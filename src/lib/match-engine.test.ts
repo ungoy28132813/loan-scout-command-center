@@ -672,3 +672,17 @@ describe("production catalog readiness", () => {
     ]);
   });
 });
+
+describe("attested owned revolving utilization", () => {
+  const r = rule({ rule_key: "max_utilization_pct", threshold: 30, text_threshold: "owned_open_revolving", requires_verified_facts: true });
+  it("never substitutes generic report utilization", () => {
+    expect(evaluateRule(r, { ...empty, bureau: { transunion: { utilization_pct: 10 } } }, now).outcome).toBe("unknown");
+  });
+  it("uses only exact attested bureau and definition", () => {
+    const f = { ...empty, attestedOwnedUtilization: { transunion: 50 }, bureau: { transunion: { utilization_pct: 10 } } };
+    expect(evaluateRule(r, f, now).outcome).toBe("fail");
+    expect(evaluateRule({ ...r, bureau: "equifax" }, f, now).outcome).toBe("unknown");
+    expect(evaluateRule({ ...r, text_threshold: null }, f, now).outcome).toBe("pass");
+    expect(evaluateRule({ ...r, source_tier: "secondary_source" }, f, now).outcome).toBe("unknown");
+  });
+});
