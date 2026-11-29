@@ -245,3 +245,14 @@ describe("supplemental account metadata", () => {
     expect(result.tradelines[2]?.metadata?.reportedOn).toBeNull();
   });
 });
+
+describe("printed total account population evidence", () => {
+  it("records a printed count only with an original PDF source location", () => {
+    const input = report();
+    input.sourceLocations = { "summary/transunion/Total Accounts": [{ page: 2, x: 220, y: 100, width: 10 }] };
+    const result = coordinateToParseResult(input, { pageCount: 2 });
+    const totals = result.fields.filter((f) => f.key === "total_tradelines");
+    expect(totals).toHaveLength(1);
+    expect(totals[0]).toMatchObject({ bureau: "transunion", value: 1, page: 2 });
+  });
+});
