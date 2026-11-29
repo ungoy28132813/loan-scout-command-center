@@ -416,3 +416,40 @@ describe("application scope and improvement explanations", () => {
     expect(unknownResult.improvement_steps[0]).toContain("Unknown is not a denial");
   });
 });
+
+describe("master audit fail-closed checks", () => {
+  const facts: Facts = {
+    ...empty,
+    scores: [{ bureau: "transunion", model: "FICO 8", value: 700 }],
+  };
+  it("rejects future and invalid verification dates", () => {
+    for (const verified_on of ["2027-01-01", "2026-02-30"]) {
+      expect(evaluateRule(rule({ verified_on }), facts, now)).toMatchObject({
+        outcome: "unknown",
+        stale: true,
+      });
+    }
+  });
+  it("does not coerce an absent threshold to zero", () => {
+    expect(evaluateRule(rule({ threshold: null }), facts, now).outcome).toBe("unknown");
+  });
+  it("does not choose a conflicting exact-model score", () => {
+    expect(
+      evaluateRule(
+        rule({}),
+        { ...facts, scores: [...facts.scores, { bureau: "transunion", model: "FICO 8", value: 500 }] },
+        now,
+      ).outcome,
+    ).toBe("unknown");
+  });
+  it("secondary passes alone never create a potential match", () => {
+    expect(evaluateProduct([rule({ source_tier: "secondary_source" })], facts, "expanded", now))
+      .toMatchObject({ status: "needs_review", score: null });
+  });
+  it("critical warnings prevent a potential match", () => {
+    expect(
+      evaluateProduct([rule({})], { ...facts, criticalWarnings: ["Review evidence"] }, "strict", now)
+        .status,
+    ).toBe("needs_review");
+  });
+});
