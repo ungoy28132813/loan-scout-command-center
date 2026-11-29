@@ -65,7 +65,14 @@ export function conflictingRuleProducts(rules: CoverageRule[], today = new Date(
     const value = JSON.stringify([
       r.threshold ?? null,
       r.rule_key === "allowed_states"
-        ? [...new Set((r.text_threshold ?? "").split(",").map((s) => s.trim()).filter(Boolean))]
+        ? [
+            ...new Set(
+              (r.text_threshold ?? "")
+                .split(",")
+                .map((s) => s.trim())
+                .filter(Boolean),
+            ),
+          ]
             .sort()
             .join(",")
         : null,
@@ -74,9 +81,7 @@ export function conflictingRuleProducts(rules: CoverageRule[], today = new Date(
     group.values.add(value);
     groups.set(scope, group);
   }
-  return new Set(
-    [...groups.values()].filter((g) => g.values.size > 1).map((g) => g.product),
-  );
+  return new Set([...groups.values()].filter((g) => g.values.size > 1).map((g) => g.product));
 }
 
 export function ruleCoverage(
