@@ -18,7 +18,17 @@ describe("extraction verification boundary cases", () => {
 
   it("includes the clamped boundary but excludes the previous day", () => {
     const fields = fieldsFromDatedInquiries(
-      [{ page: 1, lines: ["Hard Inquiries", "02/27/2026 SYNTHETIC BANK", "02/28/2026 SYNTHETIC BANK", "03/01/2026 SYNTHETIC BANK"] }],
+      [
+        {
+          page: 1,
+          lines: [
+            "Hard Inquiries",
+            "02/27/2026 SYNTHETIC BANK",
+            "02/28/2026 SYNTHETIC BANK",
+            "03/01/2026 SYNTHETIC BANK",
+          ],
+        },
+      ],
       "transunion",
       "2026-05-31",
       [],
@@ -31,25 +41,35 @@ describe("extraction verification boundary cases", () => {
   });
 
   it("does not label a two-bureau report as a tri-merge", () => {
-    const result = parseReportText([{ page: 1, lines: [
-      "TransUnion   Experian",
-      "Credit Report Date: 05/31/2026",
-      "Credit Score: 700   710",
-    ] }]);
+    const result = parseReportText([
+      {
+        page: 1,
+        lines: [
+          "TransUnion   Experian",
+          "Credit Report Date: 05/31/2026",
+          "Credit Score: 700   710",
+        ],
+      },
+    ]);
     expect(result.bureausDetected).toHaveLength(2);
     expect(result.reportType).toBe("unknown");
   });
 
   it("does not treat high credit as an explicit credit limit", () => {
-    const result = parseReportText([{ page: 1, lines: [
-      "Experian Credit Report",
-      "SYNTHETIC BANK",
-      "Account Number: ****1111",
-      "Account Type: Revolving",
-      "Balance: $100",
-      "High Credit: $500",
-      "Account Status: Open",
-    ] }]);
+    const result = parseReportText([
+      {
+        page: 1,
+        lines: [
+          "Experian Credit Report",
+          "SYNTHETIC BANK",
+          "Account Number: ****1111",
+          "Account Type: Revolving",
+          "Balance: $100",
+          "High Credit: $500",
+          "Account Status: Open",
+        ],
+      },
+    ]);
     expect(result.tradelines).toHaveLength(1);
     expect(result.tradelines[0]?.balance).toBe(100);
     expect(result.tradelines[0]?.creditLimit).toBeNull();
