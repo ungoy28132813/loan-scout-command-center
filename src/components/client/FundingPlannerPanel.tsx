@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import type { Me } from "@/lib/use-me";
 import { loadFacts } from "@/lib/facts";
+import { loadPendingResearchReview } from "@/lib/pending-research";
 import { forHistoryScenario } from "@/lib/prosper-history";
 import {
   evaluateCatalogProduct,
@@ -117,7 +118,7 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
   const q = useQuery({
     queryKey: ["funding-planner", clientId],
     queryFn: async () => {
-      const [goals, businesses, products, rules, scenarios, snapshots] = await Promise.all([
+      const [goals, businesses, products, rules, scenarios, snapshots, research] = await Promise.all([
         supabase.from("funding_goals").select("*").eq("client_id", clientId).order("created_at"),
         supabase.from("business_profiles").select("*").eq("client_id", clientId),
         supabase.from("lender_products").select("*, lenders(name)").order("name"),
@@ -131,6 +132,7 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
           .from("published_snapshots")
           .select("id, status, version, source_scenario_id, created_at")
           .eq("client_id", clientId),
+        loadPendingResearchReview(),
       ]);
       if ([goals, businesses, products, rules, scenarios, snapshots].some((result) => result.error))
         throw new Error("Funding planner evidence could not be loaded.");
@@ -139,6 +141,7 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
         businesses: businesses.data ?? [],
         products: (products.data ?? []) as ProductRow[],
         rules: rules.data ?? [],
+        research,
         scenarios: scenarios.data ?? [],
         snapshots: snapshots.data ?? [],
       };
@@ -178,10 +181,20 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
                 Object.values(items.find((item) => item.product.id === product.id)?.amounts ?? {}),
               ),
               "strict",
+              new Date(),
+              q.data?.research ?? [],
             ),
       ]),
     );
-  }, [products, q.data?.rules, factsQuery.data, factsQuery.isError, factsQuery.isFetching, items]);
+  }, [
+    products,
+    q.data?.rules,
+    q.data?.research,
+    factsQuery.data,
+    factsQuery.isError,
+    factsQuery.isFetching,
+    items,
+  ]);
   const selectedScenario = q.data?.scenarios.find((scenario) => scenario.id === scenarioId);
   const locked = selectedScenario?.status === "approved" || selectedScenario?.status === "archived";
   const includedItems = items.filter((item) => item.reviewStatus !== "rejected");
