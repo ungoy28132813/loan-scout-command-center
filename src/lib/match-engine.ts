@@ -34,6 +34,8 @@ export interface Rule {
 export interface Facts {
   scores: { bureau: Bureau; model: string; value: number | null }[];
   bureau: Partial<Record<Bureau, Record<string, number | null>>>;
+  /** Only server-attested current bureau populations; never a manually entered report field. */
+  attestedOwnedUtilization?: Partial<Record<Bureau, number>>;
   answers: Record<string, number | null>;
   answerTexts?: Record<string, string | null>;
   answerMeta?: Record<string, AnswerProvenance>;
@@ -66,7 +68,7 @@ export interface MatchEvaluation {
   pricing_assumption: string;
 }
 
-export const ENGINE_VERSION = "2.8.0";
+export const ENGINE_VERSION = "2.9.0";
 export const PRICING_ASSUMPTION =
   "Eligibility conditions do not infer individualized pricing. Marketed APR and amount ranges are product-level information only, not an offer or approval odds.";
 
@@ -674,6 +676,16 @@ function evaluateRuleInternal(r: Rule, facts: Facts, now: Date): Condition {
       comparison: "max",
     };
   }
+  if (r.rule_key === "max_utilization_pct" && r.text_threshold === "owned_open_revolving") {
+    const label = `Attested owned open revolving utilization (${r.bureau ?? "unknown bureau"})`;
+    const required = `≤ ${r.threshold}%`;
+    const value = r.bureau ? facts.attestedOwnedUtilization?.[r.bureau as Bureau] : undefined;
+    if (!r.requires_verified_facts || value == null || !Number.isFinite(value) || value < 0 || stale)
+      return unknown(r, label, required, "Unknown", "The current exact bureau population must be independently attested and contain all owned open revolving balances and limits. Raw utilization is not substituted.");
+    const observed = `${value.toFixed(2)}%`;
+    const explanation = "Exact attested report population; individual and joint open revolving accounts only. No lender approval inferred.";
+    return value <= r.threshold! ? pass(r, label, required, observed, explanation) : fail(r, label, required, observed, explanation);
+  }
   const bureauConfig = bureauRules[r.rule_key];
   if (bureauConfig) {
     const label = `${bureauConfig.label}${r.bureau ? ` (${r.bureau})` : ""}`;
@@ -726,7 +738,8 @@ export function evaluateRule(r: Rule, facts: Facts, now = new Date()): Condition
     r.text_threshold != null &&
     r.rule_key !== "allowed_states" &&
     !(r.rule_key === "min_annual_income" && r.text_threshold === "exclusive_minimum") &&
-    !(r.rule_key === "max_inquiries" && r.text_threshold === "deduplicated");
+    !(r.rule_key === "max_inquiries" && r.text_threshold === "deduplicated") &&
+    !(r.rule_key === "max_utilization_pct" && r.text_threshold === "owned_open_revolving");
   const invalidEffectiveDate =
     r.effective_date != null &&
     (!/^\d{4}-\d{2}-\d{2}$/.test(r.effective_date) ||
