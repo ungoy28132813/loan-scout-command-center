@@ -90,7 +90,7 @@ describe("Prosper individual Note Channel history", () => {
     expect(evaluateRule(rule, facts(existing), new Date("2027-10-01")).outcome).toBe("unknown");
   });
   it("generates verified product-specific questions only for personal goals", () => {
-    const definition = { ...rule, product_name: "Synthetic Note Channel", requires_verified_facts: true };
+    const definition = { rule_key: PROSPER_HISTORY_KEY, input_key: prefix, product_id: productId, product_name: "Synthetic Note Channel", requires_verified_facts: true };
     const personal = goalQuestions("personal", [definition]);
     expect(personal).toHaveLength(9);
     expect(personal.slice(1).every((q) => q.verificationRequired && q.key.startsWith(prefix))).toBe(true);
