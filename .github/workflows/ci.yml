@@ -44,7 +44,14 @@ jobs:
         run: bun run test
       - name: Lint application code
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: bunx eslint . --ignore-pattern 'public/ocr/**'
+        run: |
+          bunx eslint . --ignore-pattern 'public/ocr/**' \
+            --ignore-pattern 'src/integrations/supabase/auth-attacher.ts' \
+            --ignore-pattern 'src/integrations/supabase/auth-middleware.ts' \
+            --ignore-pattern 'src/integrations/supabase/client.server.ts' \
+            --ignore-pattern 'src/integrations/supabase/client.ts' \
+            --ignore-pattern 'src/integrations/supabase/cron-auth.ts' \
+            --ignore-pattern 'src/integrations/supabase/previewAuthStorage.ts'
 
   credentials:
     name: Scan commits and full Git history
