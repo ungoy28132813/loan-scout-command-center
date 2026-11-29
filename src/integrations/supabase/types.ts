@@ -2438,7 +2438,14 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      tradelines_with_metadata_review: {
+        Row: Database["public"]["Tables"]["tradelines"]["Row"] & {
+          metadata_review_date: string | null;
+          metadata_reviewed_by: string | null;
+          metadata_reviewed_at: string | null;
+        };
+        Relationships: [];
+      };
     };
     Functions: {
       accept_client_extraction: {
