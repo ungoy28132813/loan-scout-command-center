@@ -1,3 +1,4 @@
+import { conflictingRuleProducts } from "./lender-intelligence";
 import {
   evaluateProsperHistory,
   PROSPER_HISTORY_KEY,
@@ -861,15 +862,22 @@ export function evaluateProduct(
     if (seenIds.has(rule.id)) duplicateIds.add(rule.id);
     seenIds.add(rule.id);
   }
+  const conflicts = conflictingRuleProducts(
+    applicable.map((r) => ({ ...r, product_id: r.product_id ?? "", approval_status: "active" })),
+    now,
+  );
   const conditions = applicable.map((r) => {
-    if (!duplicateIds.has(r.id)) return evaluateRule(r, facts, now);
+    const duplicate = duplicateIds.has(r.id);
+    if (!duplicate && !conflicts.has(r.product_id ?? "")) return evaluateRule(r, facts, now);
     return {
       ...unknown(
         r,
         r.rule_key,
         "Documented requirement",
         "Unknown",
-        "Duplicate rule identity; reconcile source versions before evaluating.",
+        duplicate
+          ? "Duplicate rule identity; reconcile source versions before evaluating."
+          : "Conflicting current requirements for this product; reconcile source versions before evaluating.",
       ),
       stale: isStale(r.verified_on, r.stale_after_days, now),
     };
