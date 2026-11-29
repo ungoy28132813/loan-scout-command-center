@@ -372,8 +372,8 @@ function evaluateGuarantee(r: Rule, facts: Facts, stale: boolean): Condition {
   const label = "Personal guarantee readiness";
   const required = "Product-specific willingness to consider personal liability";
   if (
-    !r.input_key ||
-    !/^guarantee_[a-z0-9_]+$/.test(r.input_key) ||
+    !r.product_id ||
+    r.input_key !== `guarantee_${r.product_id.replaceAll("-", "")}` ||
     !r.requires_verified_facts ||
     r.threshold !== 1
   )
@@ -388,7 +388,7 @@ function evaluateGuarantee(r: Rule, facts: Facts, stale: boolean): Condition {
     return unknown(r, label, required, "Unknown", "The guarantee requirement needs a current source.");
   const observed = value === "yes" ? "Willing to consider" : "Not willing";
   return value === "yes"
-    ? pass(r, label, required, observed, "Staff-confirmed willingness only; no legal consent, signed guarantee or lender approval is implied.")
+    ? unknown(r, label, required, observed, "Staff-confirmed willingness only. The actual signed guarantee and lender eligibility remain unverified.")
     : fail(r, label, required, observed, "The applicant is not willing to consider the documented guarantee. Discuss other suitable products.");
 }
 
