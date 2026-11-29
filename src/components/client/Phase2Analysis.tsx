@@ -356,9 +356,9 @@ export function UtilizationSimulator({
           </AlertDescription>
         </Alert>
         <p className="text-xs text-muted-foreground">
-          Combined totals include selected open accounts with confirmed matching balances and limits.
-          Closed, unknown-status, unverified or conflicting entries are excluded. Ownership and
-          full population coverage are not established; these are observed-account calculations.
+          Combined totals include selected open accounts with confirmed matching balances and
+          limits. Closed, unknown-status, unverified or conflicting entries are excluded. Ownership
+          and full population coverage are not established; these are observed-account calculations.
         </p>
         <UtilizationRulePreview
           accounts={accounts}
@@ -555,8 +555,8 @@ function UtilizationRulePreview({
           Observed-account arithmetic · documented utilization criteria
         </h3>
         <p className="mt-1 text-xs text-muted-foreground">
-          Stored accounts do not establish ownership or complete lender-specific utilization coverage.
-          No pass/fail result, score change or approval is inferred.
+          Stored accounts do not establish ownership or complete lender-specific utilization
+          coverage. No pass/fail result, score change or approval is inferred.
         </p>
       </div>
       {rules.map((rule) => {
@@ -573,14 +573,12 @@ function UtilizationRulePreview({
             {current ? (
               <div className="mt-2">
                 Current {current.currentUtilization}% → hypothetical {current.proposedUtilization}%
-                · cited threshold {rule.threshold ?? "Unknown"}% · paydown {money(current.totalPaydown)} ·{" "}
-                {current.accountCount} observed open account(s) · source page(s){" "}
-                {current.sourcePages.join(", ") || "Unknown"}
+                · cited threshold {rule.threshold ?? "Unknown"}% · paydown{" "}
+                {money(current.totalPaydown)} · {current.accountCount} observed open account(s) ·
+                source page(s) {current.sourcePages.join(", ") || "Unknown"}
               </div>
             ) : (
-              <div className="mt-2">
-                Unknown: open-account inputs for {bureau} are incomplete.
-              </div>
+              <div className="mt-2">Unknown: open-account inputs for {bureau} are incomplete.</div>
             )}
             <div className="mt-1 text-muted-foreground">
               Source:{" "}
