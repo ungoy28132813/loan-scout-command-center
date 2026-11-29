@@ -97,8 +97,12 @@ describe("Prosper individual Note Channel history", () => {
   });
   it("never substitutes a verified request for a different hypothetical scenario amount", () => {
     const f = facts(existing);
-    expect(evaluateRule(rule, forHistoryScenario(f, productId, [30000, null]), now).outcome).toBe("pass");
-    expect(evaluateRule(rule, forHistoryScenario(f, productId, [30000, 31000]), now).outcome).toBe("unknown");
+    expect(evaluateRule(rule, forHistoryScenario(f, productId, [30000, null]), now).outcome).toBe(
+      "pass",
+    );
+    expect(evaluateRule(rule, forHistoryScenario(f, productId, [30000, 31000]), now).outcome).toBe(
+      "unknown",
+    );
     expect(evaluateRule(rule, forHistoryScenario(f, productId, []), now).outcome).toBe("unknown");
   });
   it("generates verified product-specific questions only for personal goals", () => {
