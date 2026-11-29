@@ -122,6 +122,31 @@ describe("quick intake acceptance requires positive evidence", () => {
     });
   });
 
+  it("blocks a report when one bureau has an unclassified payment cell", () => {
+    const input = syntheticReport();
+    input.tradelines[0]!.paymentHistory2Years.equifax![0]!.status = null;
+    expect(check(input)).toMatchObject({
+      paymentGridChecked: false,
+      eligibleForOneClickAccept: false,
+    });
+  });
+
+  it("blocks a missing bureau history even if all other observed cells are classified", () => {
+    const input = syntheticReport();
+    input.tradelines[0]!.paymentHistory2Years.equifax = null;
+    expect(check(input)).toMatchObject({
+      paymentGridChecked: false,
+      eligibleForOneClickAccept: false,
+    });
+  });
+
+  it("blocks a duplicate month even if every observed cell has a color", () => {
+    const input = syntheticReport();
+    const history = input.tradelines[0]!.paymentHistory2Years.transunion!;
+    history.push({ ...history[0]! });
+    expect(check(input).eligibleForOneClickAccept).toBe(false);
+  });
+
   it("blocks sampling failure even if some cells were classified", () => {
     const input = syntheticReport();
     input.warnings.push("Payment-grid colors could not be sampled.");
