@@ -1,13 +1,15 @@
 import {
   BUREAUS,
   type Bureau,
+  type AccountMetadata,
+  type AccountOwnership,
   type ExtractedField,
   type ExtractedScore,
   type ExtractedTradeline,
   type ParseResult,
 } from "./types";
 import { integer, money, sourceKey, type CoordinateReport, type Tradeline } from "./coordinates";
-import { calendarMonthCutoff, last4, maskSensitive } from "./text";
+import { calendarMonthCutoff, last4, maskSensitive, parseDate } from "./text";
 
 const monthStart = calendarMonthCutoff;
 
@@ -265,8 +267,52 @@ export function coordinateToParseResult(
       );
       const gridConflicts = gridLate && (lateCount === null || lateCount === 0);
       paymentConflict ||= gridConflicts;
+      const metadata: AccountMetadata = {
+        ownership: null,
+        openedOn: null,
+        reportedOn: null,
+        ownershipPage: null,
+        openedPage: null,
+        reportedPage: null,
+      };
+      if (!headerOrderIssue && !accountConflict && !dateConflict && !opts.truncated) {
+        const pageFor = (label: string) => {
+          const pages = new Set(locations(sourceKey("accounts", idx + 1, b, label)).map((span) => span.page));
+          const page = [...pages][0];
+          return pages.size === 1 && page != null && page >= 1 && page <= opts.pageCount ? page : null;
+        };
+        const rawOwnership = tl.fields["Account Description"]?.[b]?.trim().toLowerCase();
+        const ownerMap: Record<string, AccountOwnership> = {
+          individual: "individual",
+          joint: "joint",
+          "authorized user": "authorized_user",
+          terminated: "terminated",
+        };
+        const owner = rawOwnership && Object.hasOwn(ownerMap, rawOwnership) ? ownerMap[rawOwnership] : null;
+        const ownershipPage = pageFor("Account Description");
+        if (owner && ownershipPage) {
+          metadata.ownership = owner;
+          metadata.ownershipPage = ownershipPage;
+        }
+        const snapshot = rep.personal.reportDate[b];
+        const readDate = (label: string) => {
+          const raw = tl.fields[label]?.[b]?.trim();
+          const page = pageFor(label);
+          const date = raw && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(raw) ? parseDate(raw) : null;
+          return date && snapshot && date <= snapshot && page ? { date, page } : null;
+        };
+        const opened = readDate("Date Opened");
+        const reported = readDate("Date Reported");
+        if (!(opened && reported && opened.date > reported.date)) {
+          metadata.openedOn = opened?.date ?? null;
+          metadata.openedPage = opened?.page ?? null;
+          metadata.reportedOn = reported?.date ?? null;
+          metadata.reportedPage = reported?.page ?? null;
+        }
+      }
       tradelines.push({
         bureau: b,
+        metadata,
         creditor,
         last4: last4(tl.fields["Account Number"]?.[b]),
         accountType: mapAccountType(tl.section, typeTxt),
