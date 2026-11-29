@@ -13,7 +13,7 @@ import type {
   ParseResult,
 } from "./types";
 
-export const PARSER_VERSION = "ls-parse-1.2.0";
+export const PARSER_VERSION = "ls-parse-1.2.1";
 
 /** Summary rows mapped only when the label states the exact window/meaning. Anything else stays Unknown. */
 const FIELD_ROWS: [RegExp, string][] = [
@@ -107,6 +107,14 @@ export function parseReportText(rawPages: PageText[], opts: ParseOptions = {}): 
     warnings.push(
       "Local English-language OCR was used inside this browser. OCR values have low confidence and require staff review; unsupported languages or poor scans may remain unreadable.",
     );
+  if (
+    pages.some(
+      (p) => ocrPages.has(p.page) && p.lines.join("").replace(/\s/g, "").length < 10,
+    )
+  )
+    warnings.push(
+      "Some pages yielded no readable text after local OCR. Re-export the fully loaded report or supply clearer scanned pages; missing accounts cannot be reconstructed.",
+    );
   if (!hasTextLayer(pages)) {
     return {
       ...base,
@@ -136,7 +144,8 @@ export function parseReportText(rawPages: PageText[], opts: ParseOptions = {}): 
   const reportDates = new Set<string | null>();
   const scoreDates = new Set<string | null>();
   for (const line of pages.flatMap((p) => p.lines)) {
-    if (/^report\s*date\b/i.test(line)) datesIn(line).forEach((date) => reportDates.add(date));
+    if (/^(?:credit\s+)?report\s*date\b/i.test(line))
+      datesIn(line).forEach((date) => reportDates.add(date));
     if (/^(?:score\s*date|date\s*of\s*score|scores?\s+as\s+of)\b/i.test(line))
       datesIn(line).forEach((date) => scoreDates.add(date));
   }
