@@ -40,13 +40,19 @@ function report(): CoordinateReport {
     summary: {
       "Total Accounts": triple(() => "1"),
       "Open Accounts": triple(() => "1"),
-      "Delinquent": triple(() => "0"),
+      Delinquent: triple(() => "0"),
       "Inquiries (2 Years)": triple(() => "0"),
     },
     summaryPages: {},
     tradelines: [tradeline()],
     inquiries: [],
-    inquiryAudit: { headerCount: 0, counts: triple(() => 0), expected: triple(() => 0), pass: true, mismatches: [] },
+    inquiryAudit: {
+      headerCount: 0,
+      counts: triple(() => 0),
+      expected: triple(() => 0),
+      pass: true,
+      mismatches: [],
+    },
     warnings: [],
   };
 }
@@ -56,8 +62,14 @@ describe("SmartCredit coordinate adapter", () => {
     const result = coordinateToParseResult(report(), { pageCount: 2 });
     expect(result.reportDate).toBe("2026-06-15");
     expect(result.scores.every((score) => score.scoreDate === "2026-06-15")).toBe(true);
-    expect(result.tradelines.every((line) => line.balance === 378038 && line.creditLimit === 500000)).toBe(true);
-    expect(result.diagnostics).toMatchObject({ layout: "classic_3b", accountBlocks: 1, inquiriesReconciled: true });
+    expect(
+      result.tradelines.every((line) => line.balance === 378038 && line.creditLimit === 500000),
+    ).toBe(true);
+    expect(result.diagnostics).toMatchObject({
+      layout: "classic_3b",
+      accountBlocks: 1,
+      inquiriesReconciled: true,
+    });
   });
 
   it("never infers an unstated score model or marks the result verified", () => {
@@ -92,7 +104,9 @@ describe("SmartCredit coordinate adapter", () => {
 
   it("uses adverse payment-grid colors only as a review signal, not a guessed late count", () => {
     const input = report();
-    input.tradelines[0]!.paymentHistory2Years.transunion = [{ month: "2026-01", page: 2, x: 100, y: 100, w: 10, status: "30" }];
+    input.tradelines[0]!.paymentHistory2Years.transunion = [
+      { month: "2026-01", page: 2, x: 100, y: 100, w: 10, status: "30" },
+    ];
     const result = coordinateToParseResult(input, { pageCount: 2 });
     const transunion = result.tradelines.find((line) => line.bureau === "transunion");
     expect(transunion?.lateCount).toBe(0);

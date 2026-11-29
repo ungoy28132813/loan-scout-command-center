@@ -1,7 +1,20 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, type ReactNode } from "react";
-import { LayoutDashboard, Users, Landmark, ShieldCheck, UserCog, Map, LogOut, Moon, Sun, Menu, KeyRound, Cpu } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  Landmark,
+  ShieldCheck,
+  UserCog,
+  Map,
+  LogOut,
+  Moon,
+  Sun,
+  Menu,
+  KeyRound,
+  Cpu,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/lib/use-me";
 import { Logo } from "@/components/brand/Logo";
@@ -16,7 +29,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { data: me } = useMe();
   const qc = useQueryClient();
   const navigate = useNavigate();
-  useEffect(() => { if (me) applyTheme(me.theme); }, [me?.theme]);
+  useEffect(() => {
+    if (me) applyTheme(me.theme);
+  }, [me?.theme]);
 
   const toggleTheme = async () => {
     if (!me) return;
@@ -26,14 +41,20 @@ export function AppShell({ children }: { children: ReactNode }) {
     qc.invalidateQueries({ queryKey: ["me"] });
   };
   const signOut = async () => {
-    await qc.cancelQueries(); qc.clear();
+    await qc.cancelQueries();
+    qc.clear();
     await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
   };
 
   const staff = me?.primary === "owner" || me?.primary === "employee";
   const nav = [
-    { to: "/dashboard", label: me?.primary === "client" ? "My Funding" : "Command Center", icon: LayoutDashboard, show: true },
+    {
+      to: "/dashboard",
+      label: me?.primary === "client" ? "My Funding" : "Command Center",
+      icon: LayoutDashboard,
+      show: true,
+    },
     { to: "/clients", label: "Clients", icon: Users, show: staff },
     { to: "/lenders", label: "Lenders", icon: Landmark, show: staff },
     { to: "/local-ai", label: "Local AI", icon: Cpu, show: me?.primary === "owner" },
@@ -46,7 +67,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   const NavList = () => (
     <nav className="flex flex-col gap-1">
       {nav.map((n) => (
-        <Link key={n.to} to={n.to} className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground/85 hover:bg-sidebar-accent" activeProps={{ className: "bg-sidebar-accent text-sidebar-primary font-medium" }}>
+        <Link
+          key={n.to}
+          to={n.to}
+          className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground/85 hover:bg-sidebar-accent"
+          activeProps={{ className: "bg-sidebar-accent text-sidebar-primary font-medium" }}
+        >
           <n.icon className="h-4 w-4" /> {n.label}
         </Link>
       ))}
@@ -55,12 +81,27 @@ export function AppShell({ children }: { children: ReactNode }) {
   const Footer = () => (
     <div className="mt-auto space-y-2 border-t border-sidebar-border pt-4">
       <div className="truncate px-1 text-xs text-sidebar-foreground/70">{me?.email}</div>
-      <div className="label-caps px-1 text-[0.6rem] text-sidebar-primary">{me?.primary ?? "no role"}</div>
+      <div className="label-caps px-1 text-[0.6rem] text-sidebar-primary">
+        {me?.primary ?? "no role"}
+      </div>
       <div className="flex gap-2">
-        <Button size="sm" variant="ghost" className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground" onClick={toggleTheme} aria-label="Toggle theme">
+        <Button
+          size="sm"
+          variant="ghost"
+          className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"
+          onClick={toggleTheme}
+          aria-label="Toggle theme"
+        >
           {me?.theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </Button>
-        <Button size="sm" variant="ghost" className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground" onClick={signOut}><LogOut className="mr-1 h-4 w-4" /> Sign out</Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"
+          onClick={signOut}
+        >
+          <LogOut className="mr-1 h-4 w-4" /> Sign out
+        </Button>
       </div>
     </div>
   );
@@ -76,8 +117,21 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="no-print flex items-center justify-between border-b bg-sidebar p-3 md:hidden">
           <Logo compact inverted />
           <Sheet>
-            <SheetTrigger asChild><Button size="icon" variant="ghost" className="text-sidebar-foreground" aria-label="Menu"><Menu /></Button></SheetTrigger>
-            <SheetContent side="left" className="flex flex-col gap-6 bg-sidebar p-5"><Logo inverted /><NavList /><Footer /></SheetContent>
+            <SheetTrigger asChild>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="text-sidebar-foreground"
+                aria-label="Menu"
+              >
+                <Menu />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="flex flex-col gap-6 bg-sidebar p-5">
+              <Logo inverted />
+              <NavList />
+              <Footer />
+            </SheetContent>
           </Sheet>
         </header>
         <main className="flex-1 p-4 md:p-8">{children}</main>
@@ -86,7 +140,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-export function PageHeader({ title, kicker, children }: { title: string; kicker?: string; children?: ReactNode }) {
+export function PageHeader({
+  title,
+  kicker,
+  children,
+}: {
+  title: string;
+  kicker?: string;
+  children?: ReactNode;
+}) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>

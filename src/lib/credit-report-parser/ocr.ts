@@ -13,8 +13,13 @@ export interface OcrReadResult {
   skippedPages: number;
 }
 
-export function selectOcrPages(pageNumbers: number[]): { selected: number[]; skippedPages: number } {
-  const unique = [...new Set(pageNumbers)].filter((n) => Number.isInteger(n) && n >= 1 && n <= MAX_PAGES);
+export function selectOcrPages(pageNumbers: number[]): {
+  selected: number[];
+  skippedPages: number;
+} {
+  const unique = [...new Set(pageNumbers)].filter(
+    (n) => Number.isInteger(n) && n >= 1 && n <= MAX_PAGES,
+  );
   const selected = unique.slice(0, MAX_OCR_PAGES);
   return { selected, skippedPages: Math.max(0, unique.length - selected.length) };
 }
@@ -25,7 +30,8 @@ export async function ocrPdfPages(
   pageNumbers: number[],
   onProgress?: (done: number, total: number, stage: "ocr") => void,
 ): Promise<OcrReadResult> {
-  if (data.byteLength > MAX_BYTES) throw new PdfReadError("too_large", "File is larger than 25 MB.");
+  if (data.byteLength > MAX_BYTES)
+    throw new PdfReadError("too_large", "File is larger than 25 MB.");
   const { selected, skippedPages } = selectOcrPages(pageNumbers);
   if (!selected.length) return { pages: [], skippedPages };
 
@@ -33,7 +39,14 @@ export async function ocrPdfPages(
   const pdfjs = await import("pdfjs-dist");
   const workerUrl = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
   pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
-  const task = pdfjs.getDocument({ data: new Uint8Array(data.slice(0)), isEvalSupported: false, disableFontFace: true, useSystemFonts: false, stopAtErrors: false, enableXfa: false });
+  const task = pdfjs.getDocument({
+    data: new Uint8Array(data.slice(0)),
+    isEvalSupported: false,
+    disableFontFace: true,
+    useSystemFonts: false,
+    stopAtErrors: false,
+    enableXfa: false,
+  });
   let doc: Awaited<typeof task.promise> | null = null;
   let worker: import("tesseract.js").Worker | null = null;
   try {
@@ -62,13 +75,20 @@ export async function ocrPdfPages(
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
       const context = canvas.getContext("2d", { alpha: false });
-      if (!context) throw new PdfReadError("ocr_failed", "This browser could not prepare the scan for local OCR.");
+      if (!context)
+        throw new PdfReadError(
+          "ocr_failed",
+          "This browser could not prepare the scan for local OCR.",
+        );
       context.fillStyle = "#ffffff";
       context.fillRect(0, 0, canvas.width, canvas.height);
       try {
         await page.render({ canvasContext: context, viewport }).promise;
         const result = await worker.recognize(canvas, {}, { text: true });
-        const lines = result.data.text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+        const lines = result.data.text
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean);
         pages.push({ page: number, lines });
       } finally {
         page.cleanup();
@@ -80,7 +100,10 @@ export async function ocrPdfPages(
     return { pages, skippedPages };
   } catch (error) {
     if (error instanceof PdfReadError) throw error;
-    throw new PdfReadError("ocr_failed", "Local OCR could not read this scan. Use a clear, upright English-language scan or a text-based PDF. Nothing was sent to an external service.");
+    throw new PdfReadError(
+      "ocr_failed",
+      "Local OCR could not read this scan. Use a clear, upright English-language scan or a text-based PDF. Nothing was sent to an external service.",
+    );
   } finally {
     if (worker) await worker.terminate().catch(() => undefined);
     if (doc) await doc.destroy().catch(() => undefined);

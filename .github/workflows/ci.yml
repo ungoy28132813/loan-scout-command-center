@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  application:
+    name: Install, build, lint and regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.3.5
+      - name: Install locked dependencies
+        id: install
+        run: bun install --frozen-lockfile
+      - name: Type check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bunx tsc --noEmit
+      - name: Build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bun run build
+      - name: Run synthetic regression tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bun run test
+      - name: Lint application code
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          bunx eslint . --ignore-pattern 'public/ocr/**' \
+            --ignore-pattern 'src/integrations/supabase/auth-attacher.ts' \
+            --ignore-pattern 'src/integrations/supabase/auth-middleware.ts' \
+            --ignore-pattern 'src/integrations/supabase/client.server.ts' \
+            --ignore-pattern 'src/integrations/supabase/client.ts' \
+            --ignore-pattern 'src/integrations/supabase/cron-auth.ts' \
+            --ignore-pattern 'src/integrations/supabase/previewAuthStorage.ts'
+
+  credentials:
+    name: Scan commits and full Git history
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan new commits for secrets
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
+          GITLEAKS_ENABLE_SUMMARY: "false"
+          GITLEAKS_VERSION: "8.24.3"
+      - name: Scan full reachable history
+        shell: bash
+        run: |
+          report="$(mktemp)"
+          output="$(mktemp)"
+          trap 'rm -f "$report" "$output"' EXIT
+          if /tmp/gitleaks-8.24.3/gitleaks detect --source . --redact --no-banner --exit-code 2 --report-format json --report-path "$report" >"$output" 2>&1; then
+            echo "Full history scan passed."
+          else
+            code=$?
+            if [ "$code" -eq 2 ]; then
+              echo "::error::Potential credential detected in reachable Git history. Review privately and rotate any confirmed secret."
+              python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); [print("Rule:", x.get("RuleID"), "| File:", x.get("File")) for x in d]' "$report"
+            else
+              echo "::error::Full history scan failed to run (exit $code)."
+            fi
+            exit "$code"
+          fi

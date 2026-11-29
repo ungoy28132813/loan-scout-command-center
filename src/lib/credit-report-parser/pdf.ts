@@ -10,41 +10,76 @@ export const MAX_PAGES = 80;
 export const TIMEOUT_MS = 90_000;
 
 export class PdfReadError extends Error {
-  constructor(public kind: "too_large" | "encrypted" | "invalid" | "timeout" | "ocr_failed", msg: string) { super(msg); }
+  constructor(
+    public kind: "too_large" | "encrypted" | "invalid" | "timeout" | "ocr_failed",
+    msg: string,
+  ) {
+    super(msg);
+  }
 }
 
-interface Item { str: string; transform: number[]; width: number; height?: number }
+interface Item {
+  str: string;
+  transform: number[];
+  width: number;
+  height?: number;
+}
 
 function assertSize(data: ArrayBuffer) {
-  if (data.byteLength > MAX_BYTES) throw new PdfReadError("too_large", "File is larger than 25 MB.");
+  if (data.byteLength > MAX_BYTES)
+    throw new PdfReadError("too_large", "File is larger than 25 MB.");
 }
 
 async function pdfDocument(data: ArrayBuffer) {
   const pdfjs = await import("pdfjs-dist");
   const workerUrl = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
   pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
-  return pdfjs.getDocument({ data: new Uint8Array(data), isEvalSupported: false, disableFontFace: true, useSystemFonts: false, stopAtErrors: false, enableXfa: false });
+  return pdfjs.getDocument({
+    data: new Uint8Array(data),
+    isEvalSupported: false,
+    disableFontFace: true,
+    useSystemFonts: false,
+    stopAtErrors: false,
+    enableXfa: false,
+  });
 }
 
 function openError(e: unknown): PdfReadError {
   const name = (e as { name?: string })?.name ?? "";
-  if (name === "PasswordException") return new PdfReadError("encrypted", "This PDF is password-protected. Upload an unlocked copy.");
+  if (name === "PasswordException")
+    return new PdfReadError(
+      "encrypted",
+      "This PDF is password-protected. Upload an unlocked copy.",
+    );
   return new PdfReadError("invalid", "This file could not be opened as a PDF.");
 }
 
-export async function extractPdfText(data: ArrayBuffer, onProgress?: (done: number, total: number) => void): Promise<{ pages: PageText[]; positionedPages: PosPage[]; truncated: boolean }> {
+export async function extractPdfText(
+  data: ArrayBuffer,
+  onProgress?: (done: number, total: number) => void,
+): Promise<{ pages: PageText[]; positionedPages: PosPage[]; truncated: boolean }> {
   assertSize(data);
   const task = await pdfDocument(data);
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<never>((_, rej) => { timer = setTimeout(() => { void task.destroy(); rej(new PdfReadError("timeout", "Reading the PDF took too long.")); }, TIMEOUT_MS); });
+  const timeout = new Promise<never>((_, rej) => {
+    timer = setTimeout(() => {
+      void task.destroy();
+      rej(new PdfReadError("timeout", "Reading the PDF took too long."));
+    }, TIMEOUT_MS);
+  });
   try {
     return await Promise.race([read(), timeout]);
-  } finally { clearTimeout(timer); }
+  } finally {
+    clearTimeout(timer);
+  }
 
   async function read() {
     let doc;
-    try { doc = await task.promise; }
-    catch (e) { throw openError(e); }
+    try {
+      doc = await task.promise;
+    } catch (e) {
+      throw openError(e);
+    }
     const total = Math.min(doc.numPages, MAX_PAGES);
     const pages: PageText[] = [];
     const positionedPages: PosPage[] = [];
@@ -59,14 +94,21 @@ export async function extractPdfText(data: ArrayBuffer, onProgress?: (done: numb
           page: n,
           width: viewport.width,
           height: viewport.height,
-          items: items.map((item) => ({ x: item.transform[4]!, y: item.transform[5]!, w: item.width, str: item.str })),
+          items: items.map((item) => ({
+            x: item.transform[4]!,
+            y: item.transform[5]!,
+            w: item.width,
+            str: item.str,
+          })),
         });
         page.cleanup();
         onProgress?.(n, total);
       }
       const truncated = doc.numPages > MAX_PAGES;
       return { pages, positionedPages, truncated };
-    } finally { await doc.destroy(); }
+    } finally {
+      await doc.destroy();
+    }
   }
 }
 
@@ -74,7 +116,10 @@ export async function extractPdfText(data: ArrayBuffer, onProgress?: (done: numb
  * Samples only SmartCredit payment-grid pixels in this browser. Unknown colors remain null;
  * no pixel, page image or report text is logged or persisted.
  */
-export async function samplePaymentGridColors(data: ArrayBuffer, cells: MonthCell[]): Promise<void> {
+export async function samplePaymentGridColors(
+  data: ArrayBuffer,
+  cells: MonthCell[],
+): Promise<void> {
   if (!cells.length) return;
   assertSize(data);
   const byPage = new Map<number, MonthCell[]>();
@@ -86,8 +131,11 @@ export async function samplePaymentGridColors(data: ArrayBuffer, cells: MonthCel
   const scale = 2;
   const task = await pdfDocument(data);
   let doc;
-  try { doc = await task.promise; }
-  catch (e) { throw openError(e); }
+  try {
+    doc = await task.promise;
+  } catch (e) {
+    throw openError(e);
+  }
   try {
     for (const [pageNumber, pageCells] of byPage) {
       if (pageNumber > doc.numPages) continue;
@@ -97,9 +145,16 @@ export async function samplePaymentGridColors(data: ArrayBuffer, cells: MonthCel
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
-      if (!ctx) { canvas.width = 0; canvas.height = 0; page.cleanup(); continue; }
+      if (!ctx) {
+        canvas.width = 0;
+        canvas.height = 0;
+        page.cleanup();
+        continue;
+      }
       try {
-        await page.render({ canvasContext: ctx, viewport, canvas } as unknown as Parameters<typeof page.render>[0]).promise;
+        await page.render({ canvasContext: ctx, viewport, canvas } as unknown as Parameters<
+          typeof page.render
+        >[0]).promise;
         const { classifyCellColor } = await import("./coordinates");
         for (const cell of pageCells) {
           const [cx, cy] = viewport.convertToViewportPoint(cell.x + cell.w / 2, cell.y);
@@ -115,7 +170,7 @@ export async function samplePaymentGridColors(data: ArrayBuffer, cells: MonthCel
             }
           }
           const best = [...votes.entries()].sort((a, b) => b[1] - a[1])[0];
-          cell.status = best && best[1] >= 6 ? best[0] as MonthCell["status"] : null;
+          cell.status = best && best[1] >= 6 ? (best[0] as MonthCell["status"]) : null;
         }
       } finally {
         canvas.width = 0;
@@ -123,25 +178,32 @@ export async function samplePaymentGridColors(data: ArrayBuffer, cells: MonthCel
         page.cleanup();
       }
     }
-  } finally { await doc.destroy(); }
+  } finally {
+    await doc.destroy();
+  }
 }
 
 /** Groups positioned text items into visual lines (top→bottom, left→right), with wide gaps kept as column breaks. */
 export function toLines(items: Item[]): string[] {
-  const sorted = items.filter((it) => it.str && it.str.trim()).sort((a, b) => b.transform[5]! - a.transform[5]!);
+  const sorted = items
+    .filter((it) => it.str && it.str.trim())
+    .sort((a, b) => b.transform[5]! - a.transform[5]!);
   const groups: { y: number; row: Item[] }[] = [];
   for (const it of sorted) {
     const y = it.transform[5]!;
     const g = groups[groups.length - 1];
-    if (g && Math.abs(g.y - y) <= 2.5) g.row.push(it); else groups.push({ y, row: [it] });
+    if (g && Math.abs(g.y - y) <= 2.5) g.row.push(it);
+    else groups.push({ y, row: [it] });
   }
   return groups.map(({ row }) => {
     row.sort((a, b) => a.transform[4]! - b.transform[4]!);
-    let out = ""; let end = -Infinity;
+    let out = "";
+    let end = -Infinity;
     for (const it of row) {
       const x = it.transform[4]!;
       out += out ? (x - end > 12 ? "   " : x - end > 1 ? " " : "") : "";
-      out += it.str; end = x + it.width;
+      out += it.str;
+      end = x + it.width;
     }
     return out;
   });

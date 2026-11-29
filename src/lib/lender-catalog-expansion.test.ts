@@ -14,8 +14,18 @@ describe("official product catalog expansion", () => {
   });
 
   it("covers all six requested product categories with official HTTPS sources", () => {
-    for (const type of ["credit_card", "personal_loan", "personal_line_of_credit", "business_credit_card", "business_loan", "business_line_of_credit"]) {
-      expect(rows.some((row) => row.includes(`'${type}'`)), type).toBe(true);
+    for (const type of [
+      "credit_card",
+      "personal_loan",
+      "personal_line_of_credit",
+      "business_credit_card",
+      "business_loan",
+      "business_line_of_credit",
+    ]) {
+      expect(
+        rows.some((row) => row.includes(`'${type}'`)),
+        type,
+      ).toBe(true);
     }
     expect(rows.every((row) => row.includes("'https://"))).toBe(true);
     expect(seed).toContain("DATE '2026-11-17'");

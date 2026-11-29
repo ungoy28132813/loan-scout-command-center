@@ -24,12 +24,21 @@ export function isOfficialProductUrl(productUrl: string, candidateUrl: string): 
 }
 
 function decodeEntities(value: string): string {
-  const named: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+  const named: Record<string, string> = {
+    amp: "&",
+    lt: "<",
+    gt: ">",
+    quot: '"',
+    apos: "'",
+    nbsp: " ",
+  };
   return value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, code: string) => {
     if (code[0] === "#") {
       const radix = code[1]?.toLowerCase() === "x" ? 16 : 10;
       const number = Number.parseInt(code.slice(radix === 16 ? 2 : 1), radix);
-      return Number.isFinite(number) && number >= 0 && number <= 0x10ffff ? String.fromCodePoint(number) : entity;
+      return Number.isFinite(number) && number >= 0 && number <= 0x10ffff
+        ? String.fromCodePoint(number)
+        : entity;
     }
     return named[code.toLowerCase()] ?? entity;
   });
@@ -37,12 +46,14 @@ function decodeEntities(value: string): string {
 
 /** Converts public HTML to bounded review text; no AI interpretation or rule extraction. */
 export function sourceText(html: string, limit = RESEARCH_TEXT_LIMIT): string {
-  return decodeEntities(html
-    .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<(script|style|noscript|svg|template)\b[^>]*>[\s\S]*?<\/\1>/gi, " ")
-    .replace(/<\/(p|div|li|tr|h[1-6]|section|article)>/gi, "\n")
-    .replace(/<br\s*\/?\s*>/gi, "\n")
-    .replace(/<[^>]+>/g, " "))
+  return decodeEntities(
+    html
+      .replace(/<!--[\s\S]*?-->/g, " ")
+      .replace(/<(script|style|noscript|svg|template)\b[^>]*>[\s\S]*?<\/\1>/gi, " ")
+      .replace(/<\/(p|div|li|tr|h[1-6]|section|article)>/gi, "\n")
+      .replace(/<br\s*\/?\s*>/gi, "\n")
+      .replace(/<[^>]+>/g, " "),
+  )
     .replace(/[\t\f\v ]+/g, " ")
     .replace(/ *\n */g, "\n")
     .replace(/\n{3,}/g, "\n\n")
@@ -52,5 +63,8 @@ export function sourceText(html: string, limit = RESEARCH_TEXT_LIMIT): string {
 
 export function researchIsStale(sourceCheckedOn: string, now = new Date()): boolean {
   const checked = new Date(`${sourceCheckedOn}T00:00:00Z`);
-  return Number.isNaN(checked.getTime()) || now.getTime() - checked.getTime() > RESEARCH_STALE_DAYS * 86_400_000;
+  return (
+    Number.isNaN(checked.getTime()) ||
+    now.getTime() - checked.getTime() > RESEARCH_STALE_DAYS * 86_400_000
+  );
 }

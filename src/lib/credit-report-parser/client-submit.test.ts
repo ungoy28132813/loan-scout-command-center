@@ -24,14 +24,30 @@ describe("client extraction submission boundary", () => {
   it("keeps explicit models separate and unknown models null instead of inventing FICO 8", () => {
     const explicit = buildClientExtractionPayload(parseReportText(F.ficoVsVantage));
     expect(explicit.scores.find((s) => s.bureau === "transunion")?.model).toBe("VantageScore 3.0");
-    expect(explicit.scores.find((s) => s.bureau === "equifax" && s.value === 671)?.model).toBe("FICO 9");
+    expect(explicit.scores.find((s) => s.bureau === "equifax" && s.value === 671)?.model).toBe(
+      "FICO 9",
+    );
     const unknown = buildClientExtractionPayload(parseReportText(F.marketingVantageOnly));
     expect(unknown.scores.length).toBeGreaterThan(0);
     expect(unknown.scores.every((s) => s.model === null && s.needsReview)).toBe(true);
   });
 
   it("submits an unreadable status with no invented zero scores or accounts", () => {
-    const result: ParseResult = { parserVersion: "ls-parse-1.1.0", provider: "unknown", bureausDetected: [], reportType: "unknown", reportDate: null, pageCount: 2, hasTextLayer: false, ocrUsed: true, scores: [], fields: [], tradelines: [], warnings: ["No text layer"], status: "unreadable" };
+    const result: ParseResult = {
+      parserVersion: "ls-parse-1.1.0",
+      provider: "unknown",
+      bureausDetected: [],
+      reportType: "unknown",
+      reportDate: null,
+      pageCount: 2,
+      hasTextLayer: false,
+      ocrUsed: true,
+      scores: [],
+      fields: [],
+      tradelines: [],
+      warnings: ["No text layer"],
+      status: "unreadable",
+    };
     const payload = buildClientExtractionPayload(result);
     expect(payload.status).toBe("unreadable");
     expect(payload.scores).toEqual([]);
@@ -41,11 +57,19 @@ describe("client extraction submission boundary", () => {
   });
 
   it("stages OCR and adverse-account flags as structured unverified values only", () => {
-    const result = parseReportText(F.chargeoffEvidence, { originalHasTextLayer: false, ocrPages: [1] });
+    const result = parseReportText(F.chargeoffEvidence, {
+      originalHasTextLayer: false,
+      ocrPages: [1],
+    });
     const payload = buildClientExtractionPayload(result);
     expect(payload.ocrUsed).toBe(true);
     expect(payload.hasTextLayer).toBe(false);
-    expect(payload.tradelines[0]).toMatchObject({ lateCount: 2, isChargeoff: true, isCollection: false, needsReview: true });
+    expect(payload.tradelines[0]).toMatchObject({
+      lateCount: 2,
+      isChargeoff: true,
+      isCollection: false,
+      needsReview: true,
+    });
     expect(JSON.stringify(payload)).not.toMatch(/evidence|warnings|rawText|Charge-off"\]/);
   });
 

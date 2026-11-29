@@ -1,6 +1,10 @@
 import { BUREAUS, type Bureau, type PageText, type ParseResult } from "./types";
 
-const NAME: Record<Bureau, RegExp> = { transunion: /trans\s?union/i, experian: /experian/i, equifax: /equifax/i };
+const NAME: Record<Bureau, RegExp> = {
+  transunion: /trans\s?union/i,
+  experian: /experian/i,
+  equifax: /equifax/i,
+};
 
 export function detectProvider(all: string): ParseResult["provider"] {
   if (/smart\s?credit/i.test(all)) return "smartcredit";
@@ -24,7 +28,8 @@ export function headerOrder(line: string): Bureau[] | null {
 
 export function detectBureaus(pages: PageText[]): Bureau[] {
   const counts = new Map<Bureau, number>();
-  for (const p of pages) for (const l of p.lines) for (const b of bureausIn(l)) counts.set(b, (counts.get(b) ?? 0) + 1);
+  for (const p of pages)
+    for (const l of p.lines) for (const b of bureausIn(l)) counts.set(b, (counts.get(b) ?? 0) + 1);
   return BUREAUS.filter((b) => (counts.get(b) ?? 0) > 0);
 }
 

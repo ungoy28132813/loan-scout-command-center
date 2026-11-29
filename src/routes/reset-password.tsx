@@ -9,15 +9,23 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({ meta: [
-    { title: "Reset password — Loan Scout Matching Tool" },
-    { name: "description", content: "Set a new Loan Scout account password after secure email recovery." },
-    { property: "og:title", content: "Reset password — Loan Scout Matching Tool" },
-    { property: "og:description", content: "Secure password recovery for Loan Scout LLC accounts." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-    { name: "robots", content: "noindex, nofollow" },
-  ] }),
+  head: () => ({
+    meta: [
+      { title: "Reset password — Loan Scout Matching Tool" },
+      {
+        name: "description",
+        content: "Set a new Loan Scout account password after secure email recovery.",
+      },
+      { property: "og:title", content: "Reset password — Loan Scout Matching Tool" },
+      {
+        property: "og:description",
+        content: "Secure password recovery for Loan Scout LLC accounts.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   component: ResetPassword,
 });
 
@@ -60,21 +68,56 @@ function ResetPassword() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-6">
       <div className="w-full max-w-md">
-        <div className="mb-8"><Logo /></div>
+        <div className="mb-8">
+          <Logo />
+        </div>
         <Card>
-          <CardHeader><CardTitle className="label-caps">Set a new password</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle className="label-caps">Set a new password</CardTitle>
+          </CardHeader>
           <CardContent>
-            {!checked ? <p className="text-sm text-muted-foreground">Checking your recovery link…</p> : !recovery ? (
+            {!checked ? (
+              <p className="text-sm text-muted-foreground">Checking your recovery link…</p>
+            ) : !recovery ? (
               <div className="space-y-4 text-sm">
-                <p className="text-muted-foreground">This recovery link is invalid, expired, or has already been used. Request a new link from the sign-in page.</p>
-                <Button asChild variant="outline"><Link to="/auth">Back to sign in</Link></Button>
+                <p className="text-muted-foreground">
+                  This recovery link is invalid, expired, or has already been used. Request a new
+                  link from the sign-in page.
+                </p>
+                <Button asChild variant="outline">
+                  <Link to="/auth">Back to sign in</Link>
+                </Button>
               </div>
             ) : (
               <form onSubmit={save} className="space-y-4">
-                <div className="space-y-2"><Label htmlFor="new-pw">New password</Label><Input id="new-pw" type="password" required autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} /></div>
-                <div className="space-y-2"><Label htmlFor="confirm-new-pw">Confirm new password</Label><Input id="confirm-new-pw" type="password" required autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} /></div>
-                <p className="text-xs text-muted-foreground">At least 12 characters. Passwords found in known data leaks are rejected.</p>
-                <Button type="submit" className="w-full" disabled={busy}>{busy ? "Saving…" : "Save new password"}</Button>
+                <div className="space-y-2">
+                  <Label htmlFor="new-pw">New password</Label>
+                  <Input
+                    id="new-pw"
+                    type="password"
+                    required
+                    autoComplete="new-password"
+                    value={pw}
+                    onChange={(e) => setPw(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="confirm-new-pw">Confirm new password</Label>
+                  <Input
+                    id="confirm-new-pw"
+                    type="password"
+                    required
+                    autoComplete="new-password"
+                    value={pw2}
+                    onChange={(e) => setPw2(e.target.value)}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  At least 12 characters. Passwords found in known data leaks are rejected.
+                </p>
+                <Button type="submit" className="w-full" disabled={busy}>
+                  {busy ? "Saving…" : "Save new password"}
+                </Button>
               </form>
             )}
           </CardContent>

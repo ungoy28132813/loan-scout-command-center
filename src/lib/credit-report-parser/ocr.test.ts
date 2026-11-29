@@ -16,6 +16,8 @@ describe("browser-local OCR limits", () => {
   });
 
   it("rejects oversized input before opening PDF or OCR workers", async () => {
-    await expect(ocrPdfPages(new ArrayBuffer(MAX_BYTES + 1), [1])).rejects.toMatchObject({ kind: "too_large" } satisfies Partial<PdfReadError>);
+    await expect(ocrPdfPages(new ArrayBuffer(MAX_BYTES + 1), [1])).rejects.toMatchObject({
+      kind: "too_large",
+    } satisfies Partial<PdfReadError>);
   });
 });

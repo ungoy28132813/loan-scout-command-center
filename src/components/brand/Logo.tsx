@@ -5,7 +5,13 @@
  */
 const LOGO_SRC = "/loan-scout-approved-logo.webp";
 
-export function Logo({ compact = false, inverted = false }: { compact?: boolean; inverted?: boolean }) {
+export function Logo({
+  compact = false,
+  inverted = false,
+}: {
+  compact?: boolean;
+  inverted?: boolean;
+}) {
   return (
     <div className="flex items-center gap-3">
       <div className="shrink-0 rounded-md bg-[#FFFFFF] p-1 shadow-sm ring-1 ring-border/40 print:shadow-none">
@@ -19,7 +25,9 @@ export function Logo({ compact = false, inverted = false }: { compact?: boolean;
         />
       </div>
       {!compact && (
-        <div className={`font-display text-2xl leading-none tracking-wide ${inverted ? "text-sidebar-primary" : "text-primary"}`}>
+        <div
+          className={`font-display text-2xl leading-none tracking-wide ${inverted ? "text-sidebar-primary" : "text-primary"}`}
+        >
           Matching Tool
         </div>
       )}

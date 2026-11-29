@@ -37,8 +37,19 @@ export const PERMISSIONS = [
 ] as const;
 export const ROLE_PRESETS: Record<string, string[]> = {
   credit_analyst: ["can_upload_docs", "can_edit_extractions", "can_run_matching"],
-  funding_specialist: ["can_upload_docs", "can_run_matching", "can_approve_publish", "can_update_applications", "can_export_pdf"],
-  client_manager: ["can_upload_docs", "can_manage_readiness", "can_post_announcements", "can_update_applications"],
+  funding_specialist: [
+    "can_upload_docs",
+    "can_run_matching",
+    "can_approve_publish",
+    "can_update_applications",
+    "can_export_pdf",
+  ],
+  client_manager: [
+    "can_upload_docs",
+    "can_manage_readiness",
+    "can_post_announcements",
+    "can_update_applications",
+  ],
 };
 export const RULE_KEYS = [
   ["min_score", "Minimum credit score (bureau + model)"],
@@ -62,7 +73,19 @@ export const RULE_KEYS = [
   ["min_owner_share_pct", "Minimum owner share %"],
   ["allowed_states", "Allowed location / residency states"],
 ] as const;
-export const SCORE_MODELS = ["FICO 8", "FICO 9", "FICO 10", "FICO 10T", "FICO Bankcard 8", "FICO Auto 8", "FICO 2 (Experian)", "FICO 5 (Equifax)", "FICO 4 (TransUnion)", "VantageScore 3.0", "VantageScore 4.0"];
+export const SCORE_MODELS = [
+  "FICO 8",
+  "FICO 9",
+  "FICO 10",
+  "FICO 10T",
+  "FICO Bankcard 8",
+  "FICO Auto 8",
+  "FICO 2 (Experian)",
+  "FICO 5 (Equifax)",
+  "FICO 4 (TransUnion)",
+  "VantageScore 3.0",
+  "VantageScore 4.0",
+];
 export const REPORT_FIELDS = [
   ["inquiries_30d", "Hard inquiries (30 days)"],
   ["inquiries_3mo", "Hard inquiries (3 mo)"],
@@ -81,5 +104,7 @@ export const REPORT_FIELDS = [
   ["bankruptcy_on_file", "Bankruptcy on file (1 = yes, 0 = no)"],
   ["months_since_bankruptcy", "Months since bankruptcy filing"],
 ] as const;
-export const fmtMoney = (n: number | null | undefined) => n == null ? "Unknown" : `$${Number(n).toLocaleString()}`;
-export const fmtDate = (s: string | null | undefined) => s ? new Date(s).toLocaleDateString() : "—";
+export const fmtMoney = (n: number | null | undefined) =>
+  n == null ? "Unknown" : `$${Number(n).toLocaleString()}`;
+export const fmtDate = (s: string | null | undefined) =>
+  s ? new Date(s).toLocaleDateString() : "—";

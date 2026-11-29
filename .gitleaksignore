@@ -1,0 +1,4 @@
+# Confirmed Supabase publishable key in original tracked .env; not a service-role secret.
+# Exact findings only: new keys or other locations remain subject to scanning.
+c62ef485b635ebea56792877ed41d15a7ea19115:.env:generic-api-key:2
+c62ef485b635ebea56792877ed41d15a7ea19115:.env:generic-api-key:5
