@@ -3,7 +3,14 @@
  * Suggested identity stays in memory for staff confirmation and is never written to logs or diagnostics.
  */
 import { BUREAUS, type Bureau, type PageText, type ParseResult } from "./types";
-import { integer, money, type CoordinateReport, type Tradeline } from "./coordinates";
+import {
+  integer,
+  money,
+  type CoordinateReport,
+  type SourceSpan,
+  type Tradeline,
+} from "./coordinates";
+import type { AuditReadings } from "./golden-audit";
 import { hasCompleteObservedHistory } from "./payment-grid";
 
 export interface CrossFootSummary {
@@ -28,6 +35,8 @@ export interface IntakeExtraction {
   suggestedName: string | null;
   nameConflict: boolean;
   crossFoot: CrossFootSummary;
+  /** Optional owner-only audit data: never passed to a persistence or submission API. */
+  audit?: { readings: AuditReadings; locations: Record<string, SourceSpan[]> };
 }
 
 const STOP_NAME =
@@ -145,7 +154,7 @@ export function evaluateCrossFoot(
   if (unreadable) reasons.push("Report could not be read reliably.");
 
   const structuralWarning = result.warnings.some((w) =>
-    /out of SmartCredit order|Repeated summary values disagree|Conflicting score readings|Payment-grid colors conflict|Account blocks do not reconcile/i.test(
+    /out of SmartCredit order|Repeated summary values disagree|Repeated account field values disagree|Repeated report dates disagree|Alternate PDF geometry read conflicts|Payment-grid rendering needed a retry|Conflicting score readings|Payment-grid colors conflict|Account blocks do not reconcile/i.test(
       w,
     ),
   );

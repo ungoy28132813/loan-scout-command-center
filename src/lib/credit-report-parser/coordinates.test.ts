@@ -292,3 +292,65 @@ describe("SmartCredit coordinate reader", () => {
     expect(money("--")).toBeNull();
   });
 });
+
+describe("PDF source evidence and conflict detection", () => {
+  it("records split money spans by bureau without storing raw text", () => {
+    const report = parseCoordinates(syntheticClassic());
+    const spans = report.sourceLocations?.["accounts/1/transunion/Balance Owed"];
+    expect(spans).toEqual([
+      { page: 1, x: 205, y: 330, width: 5 },
+      { page: 1, x: 225, y: 330, width: 25 },
+    ]);
+    expect(JSON.stringify(report.sourceLocations)).not.toContain("SYNTHETIC");
+    expect(report.sourceLocations?.["scores/equifax"]?.[0]).toMatchObject({
+      page: 1,
+      x: 480,
+      y: 700,
+    });
+    expect(report.sourceLocations?.["inquiries/1"]?.length).toBeGreaterThan(0);
+  });
+
+  it("records conflicting repeated account rows rather than silently trusting them", () => {
+    const pages = syntheticClassic();
+    pages[0]!.items.push(
+      ...row(320, [
+        ["Balance Owed", 40],
+        ["$999", 220],
+        ["$2,000", 350],
+        ["$3,000", 480],
+      ]),
+    );
+    const report = parseCoordinates(pages);
+    expect(report.warnings.join(" ")).toMatch(/Repeated account field values disagree/);
+    expect(report.sourceLocations?.["accounts/1/transunion/Balance Owed"]).toHaveLength(3);
+  });
+
+  it("keeps conflicting repeated report dates unknown", () => {
+    const pages = syntheticClassic();
+    pages[0]!.items.push(
+      ...row(590, [
+        ["Credit Report Date", 40],
+        ["06/16/2026", 220],
+        ["06/15/2026", 350],
+        ["06/15/2026", 480],
+      ]),
+    );
+    const report = parseCoordinates(pages);
+    expect(report.personal.reportDate.transunion).toBeNull();
+    expect(report.warnings.join(" ")).toMatch(/Repeated report dates disagree/);
+  });
+});
+
+describe("SmartCredit inquiry reconciliation", () => {
+  it.each(["06/16/2026", "01/01/2023"])(
+    "does not reconcile an inquiry outside the stated two-year window: %s",
+    (date) => {
+      const pages = syntheticClassic();
+      const item = pages[0]!.items.find((entry) => entry.str === "01/01/2026")!;
+      item.str = date;
+      const report = parseCoordinates(pages);
+      expect(report.inquiryAudit.pass).toBe(false);
+      expect(report.inquiryAudit.mismatches).toContain("transunion");
+    },
+  );
+});

@@ -177,3 +177,23 @@ describe("quick intake acceptance requires positive evidence", () => {
     expect(evaluateCrossFoot(result, input).eligibleForOneClickAccept).toBe(false);
   });
 });
+
+describe("conservative retry and evidence acceptance", () => {
+  it.each([
+    "Repeated report dates disagree",
+    "Repeated account field values disagree",
+    "Alternate PDF geometry read conflicts",
+    "Payment-grid rendering needed a retry",
+  ])("blocks quick acceptance for %s", (warning) => {
+    const input = syntheticReport();
+    input.warnings.push(warning);
+    expect(check(input).eligibleForOneClickAccept).toBe(false);
+  });
+
+  it("requires every bureau's printed report date", () => {
+    const input = syntheticReport();
+    input.personal.reportDate.equifax = null;
+    expect(check(input).reportDateValid).toBe(false);
+    expect(check(input).eligibleForOneClickAccept).toBe(false);
+  });
+});

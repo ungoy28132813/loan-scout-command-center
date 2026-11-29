@@ -6,7 +6,7 @@ import {
   type ExtractedTradeline,
   type ParseResult,
 } from "./types";
-import { integer, money, type CoordinateReport, type Tradeline } from "./coordinates";
+import { integer, money, sourceKey, type CoordinateReport, type Tradeline } from "./coordinates";
 import { calendarMonthCutoff, last4, maskSensitive } from "./text";
 
 const monthStart = calendarMonthCutoff;
@@ -56,11 +56,27 @@ export function coordinateToParseResult(
     warnings.push("Only the first 80 pages were read. Remaining pages need manual review.");
   const headerOrderIssue = rep.warnings.some((w) => /out of SmartCredit order/i.test(w));
   const summaryConflict = rep.warnings.some((w) => /Repeated summary values disagree/i.test(w));
+  const accountConflict = rep.warnings.some((w) =>
+    /Repeated account field values disagree/i.test(w),
+  );
+  const dateConflict = rep.warnings.some((w) => /Repeated report dates disagree/i.test(w));
+  const locations = (key: string) => rep.sourceLocations?.[key] ?? [];
+  const evidencePage = (key: string, fallback: number) => locations(key)[0]?.page ?? fallback;
+  const evidenceSpan = (key: string) => {
+    const spans = locations(key);
+    const first = spans[0];
+    return first
+      ? `; PDF x=${first.x.toFixed(1)}, baseline y=${first.y.toFixed(1)} (${spans.length} spans)`
+      : "";
+  };
 
   const distinctDates = new Set(
     BUREAUS.map((b) => rep.personal.reportDate[b]).filter((d): d is string => Boolean(d)),
   );
-  const reportDate = distinctDates.size === 1 ? ([...distinctDates][0] ?? null) : null;
+  const reportDate =
+    !dateConflict && distinctDates.size === 1 && BUREAUS.every((b) => rep.personal.reportDate[b])
+      ? ([...distinctDates][0] ?? null)
+      : null;
   if (distinctDates.size > 1)
     warnings.push(
       "Printed report dates disagree; the snapshot date and date-based calculations stay Unknown until staff review.",
@@ -74,16 +90,18 @@ export function coordinateToParseResult(
       w.includes(`Conflicting score readings for ${b}`),
     );
     const model = rep.scoreModel;
-    const ok = Boolean(model) && !scoreConflict && !headerOrderIssue;
+    const ok = Boolean(model) && !scoreConflict && !headerOrderIssue && !dateConflict;
+    const key = sourceKey("scores", b);
+    const page = evidencePage(key, rep.scorePage);
     scores.push({
       bureau: b,
       model,
       value,
-      scoreDate: rep.personal.reportDate[b] ?? reportDate,
-      page: rep.scorePage,
+      scoreDate: dateConflict ? null : (rep.personal.reportDate[b] ?? reportDate),
+      page,
       confidence: ok ? "high" : "low",
       needsReview: !ok,
-      evidence: `Auto: page ${rep.scorePage}, SmartCredit coordinate score grid${model ? "" : " — exact score model not stated"}`,
+      evidence: `Auto: page ${page}, SmartCredit coordinate score grid${model ? "" : " — exact score model not stated"}${evidenceSpan(key)}`,
     });
   }
   if (!scores.length)
@@ -97,8 +115,9 @@ export function coordinateToParseResult(
   const pushSummaryInt = (rowName: string, key: string) => {
     const row = rep.summary[rowName];
     if (!row) return;
-    const page = rep.summaryPages[rowName] ?? 1;
     for (const b of BUREAUS) {
+      const locationKey = sourceKey("summary", b, rowName);
+      const page = evidencePage(locationKey, rep.summaryPages[rowName] ?? 1);
       const value = integer(row[b]);
       if (value == null || value < 0) continue;
       fields.push({
@@ -108,7 +127,7 @@ export function coordinateToParseResult(
         page,
         confidence: summaryConflict || headerOrderIssue ? "low" : "high",
         needsReview: summaryConflict || headerOrderIssue,
-        evidence: `Auto: page ${page}, SmartCredit "${rowName}" summary row`,
+        evidence: `Auto: page ${page}, SmartCredit "${rowName}" summary row${evidenceSpan(locationKey)}`,
       });
     }
   };
@@ -118,8 +137,9 @@ export function coordinateToParseResult(
 
   const utilRow = rep.summary["Revolving Utilization"];
   if (utilRow) {
-    const page = rep.summaryPages["Revolving Utilization"] ?? 1;
     for (const b of BUREAUS) {
+      const locationKey = sourceKey("summary", b, "Revolving Utilization");
+      const page = evidencePage(locationKey, rep.summaryPages["Revolving Utilization"] ?? 1);
       const value = parsePercent(utilRow[b]);
       if (value == null) continue;
       fields.push({
@@ -129,7 +149,7 @@ export function coordinateToParseResult(
         page,
         confidence: headerOrderIssue || summaryConflict ? "low" : "high",
         needsReview: headerOrderIssue || summaryConflict,
-        evidence: `Auto: page ${page}, SmartCredit printed revolving utilization`,
+        evidence: `Auto: page ${page}, SmartCredit printed revolving utilization${evidenceSpan(locationKey)}`,
       });
     }
   }
@@ -261,6 +281,7 @@ export function coordinateToParseResult(
         needsReview:
           headerOrderIssue ||
           accountCountMismatch.has(b) ||
+          accountConflict ||
           gridConflicts ||
           (balance == null && isOpen == null),
       });
