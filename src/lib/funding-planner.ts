@@ -75,6 +75,11 @@ export interface TierScenario {
 }
 
 const roundMoney = (value: number) => Math.round(value * 100) / 100;
+const validBound = (value: number | null) => value == null || (Number.isFinite(value) && value >= 0);
+
+function validRange(min: number | null, max: number | null): boolean {
+  return validBound(min) && validBound(max) && (min == null || max == null || min <= max);
+}
 const roundPercent = (value: number) => Math.round(value * 10) / 10;
 const validAmount = (value: number | null): value is number =>
   value != null && Number.isFinite(value) && value > 0;
@@ -105,6 +110,7 @@ export function marketingComparison(
 ): "unknown" | "within" | "below" | "above" {
   if (
     !validAmount(amount) ||
+    !validRange(product.published_min_amount, product.published_max_amount) ||
     (product.published_min_amount == null && product.published_max_amount == null)
   )
     return "unknown";
@@ -140,6 +146,8 @@ export function documentedPaymentRange(
       ...base,
       reason: "Enter a positive hypothetical loan request amount; it is not an expected approval.",
     };
+  if (!validRange(product.published_min_amount, product.published_max_amount))
+    return { ...base, reason: "Documented amount range is invalid; payment remains Unknown." };
   if (["below", "above"].includes(marketingComparison(amount, product)))
     return { ...base, reason: "Request amount is outside the documented marketed range." };
   if (
@@ -147,7 +155,14 @@ export function documentedPaymentRange(
     !product.term_source_url
   )
     return { ...base, reason: "Documented term or its source is Unknown, so payment is Unknown." };
-  if (termMonths == null || !Number.isInteger(termMonths) || termMonths <= 0)
+  if (
+    !validRange(product.published_term_min_months, product.published_term_max_months) ||
+    [product.published_term_min_months, product.published_term_max_months].some(
+      (n) => n != null && (!Number.isSafeInteger(n) || n <= 0),
+    )
+  )
+    return { ...base, reason: "Documented term range is invalid; payment remains Unknown." };
+  if (termMonths == null || !Number.isSafeInteger(termMonths) || termMonths <= 0)
     return { ...base, reason: "Choose a hypothetical term within the documented range." };
   if (
     (product.published_term_min_months != null && termMonths < product.published_term_min_months) ||
@@ -222,14 +237,32 @@ export function calculateTierScenario(
   const unknownAmountProducts: string[] = [];
   const unknownPaymentProducts: string[] = [];
   let anyAmount = false;
+  const counts = new Map<string, number>();
+  for (const item of items) counts.set(item.product.id, (counts.get(item.product.id) ?? 0) + 1);
+  const reportedDuplicates = new Set<string>();
 
   for (const item of items) {
     const amount = item.amounts[tier];
     const label = `${item.product.lender} — ${item.product.name}`;
+    if ((counts.get(item.product.id) ?? 0) > 1) {
+      unknownCash = true;
+      unknownRevolving = true;
+      if (!reportedDuplicates.has(item.product.id)) {
+        reportedDuplicates.add(item.product.id);
+        unknownAmountProducts.push(`${label} (duplicate product; reconcile requests)`);
+        unknownPaymentProducts.push(`${label} (duplicate product)`);
+      }
+      continue;
+    }
     if (!validAmount(amount)) {
       unknownAmountProducts.push(label);
       if (item.product.amount_kind === "loan_cash") unknownCash = true;
-      else unknownRevolving = true;
+      else if (["credit_limit", "available_credit"].includes(item.product.amount_kind))
+        unknownRevolving = true;
+      else {
+        unknownCash = true;
+        unknownRevolving = true;
+      }
       unknownPaymentProducts.push(label);
       continue;
     }
