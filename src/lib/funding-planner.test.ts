@@ -187,3 +187,24 @@ describe("sequencing safeguards", () => {
     );
   });
 });
+
+describe("master audit payment guards", () => {
+  it("refuses a missing or reversed APR endpoint", () => {
+    expect(documentedPaymentRange(product({ published_apr_max: null }), 10000, 12).low).toBeNull();
+    expect(documentedPaymentRange(product({ published_apr_min: 25 }), 10000, 12).low).toBeNull();
+  });
+  it("refuses amounts outside the published range and fractional terms", () => {
+    expect(documentedPaymentRange(product(), 60000, 12).low).toBeNull();
+    expect(amortizingPayment(10000, 8, 12.5)).toBeNull();
+  });
+  it("keeps unknown amount kinds out of cash and revolving totals", () => {
+    const result = calculateTierScenario(
+      [item({ product: product({ amount_kind: "unknown" }) })],
+      "medium",
+      personal,
+    );
+    expect(result.cashTotal).toBeNull();
+    expect(result.revolvingLimitTotal).toBeNull();
+    expect(result.knownRevolvingSubtotal).toBe(0);
+  });
+});
