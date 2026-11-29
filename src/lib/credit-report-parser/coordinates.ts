@@ -365,6 +365,7 @@ export function parseCoordinates(pages: PosPage[], rowTolerance = 3.8): Coordina
   const widthOf = (r: Row) => pages.find((p) => p.page === r.page)?.width ?? 612;
   let mode = "";
   let section = "";
+  let sectionRow: Row | null = null;
   let tl: Tradeline | null = null;
   let pendingHeading: Row | null = null;
   let lastLabel = "";
@@ -430,6 +431,7 @@ export function parseCoordinates(pages: PosPage[], rowTolerance = 3.8): Coordina
       !values.equifax
     ) {
       section = t.replace(/ Accounts$/i, "");
+      sectionRow = r;
       mode = "heading";
       tl = null;
       pendingHeading = null;
@@ -481,6 +483,7 @@ export function parseCoordinates(pages: PosPage[], rowTolerance = 3.8): Coordina
     if (header.length === 3) {
       const nextBounds = boundsFromHeader(header, w, mode);
       if (nextBounds) {
+        record("headers", r, header);
         if (nextBounds.order.join("|") !== "transunion|experian|equifax" && !headerOrderWarned) {
           headerOrderWarned = true;
           rep.warnings.push("Bureau headers are out of SmartCredit order; values require review.");
@@ -514,6 +517,12 @@ export function parseCoordinates(pages: PosPage[], rowTolerance = 3.8): Coordina
             pendingHeading,
             pendingHeading.items,
           );
+          if (sectionRow)
+            record(
+              sourceKey("accounts", rep.tradelines.length, "section"),
+              sectionRow,
+              sectionRow.items,
+            );
           mode = "trade";
           pendingHeading = null;
         }
@@ -697,6 +706,12 @@ export function parseCoordinates(pages: PosPage[], rowTolerance = 3.8): Coordina
           pendingHeading,
           pendingHeading.items,
         );
+        if (sectionRow)
+          record(
+            sourceKey("accounts", rep.tradelines.length, "section"),
+            sectionRow,
+            sectionRow.items,
+          );
         pendingHeading = null;
       }
       if (tl) {
