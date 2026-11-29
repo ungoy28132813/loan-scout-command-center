@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import type { Me } from "@/lib/use-me";
 import { loadFacts } from "@/lib/facts";
+import { forHistoryScenario } from "@/lib/prosper-history";
 import {
   evaluateCatalogProduct,
   type Facts,
@@ -171,12 +172,12 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
           : evaluateCatalogProduct(
               product,
               (q.data?.rules ?? []) as unknown as Rule[],
-              facts,
+              forHistoryScenario(facts, product.id, Object.values(items.find((item) => item.product.id === product.id)?.amounts ?? {})),
               "strict",
             ),
       ]),
     );
-  }, [products, q.data?.rules, factsQuery.data, factsQuery.isError, factsQuery.isFetching]);
+  }, [products, q.data?.rules, factsQuery.data, factsQuery.isError, factsQuery.isFetching, items]);
   const selectedScenario = q.data?.scenarios.find((scenario) => scenario.id === scenarioId);
   const locked = selectedScenario?.status === "approved" || selectedScenario?.status === "archived";
   const includedItems = items.filter((item) => item.reviewStatus !== "rejected");
