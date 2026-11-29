@@ -227,7 +227,12 @@ describe("exact-scope conflict review", () => {
   });
 
   it("normalizes state list order without merging distinct state lists", () => {
-    const states = { ...base, rule_key: "allowed_states", threshold: null, text_threshold: "FL,NY" };
+    const states = {
+      ...base,
+      rule_key: "allowed_states",
+      threshold: null,
+      text_threshold: "FL,NY",
+    };
     expect(
       conflictingRuleProducts([states, { ...states, text_threshold: "NY, FL" }], today).size,
     ).toBe(0);
