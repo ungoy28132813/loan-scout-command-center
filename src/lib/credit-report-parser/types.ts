@@ -53,6 +53,7 @@ export interface ParseDiagnostics {
   inquiriesReconciled: boolean;
   paymentCells: number;
   paymentCellsClassified: number;
+  geometryRetry?: "not_needed" | "agreement" | "conflict";
 }
 
 export interface ParseResult {
