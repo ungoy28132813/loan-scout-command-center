@@ -135,6 +135,9 @@ describe("coordinate verification boundaries", () => {
     ];
     input.inquiryAudit.expected.transunion = 2;
     const result = coordinateToParseResult(input, { pageCount: 2 });
-    expect(result.fields.find((field) => field.bureau === "transunion" && field.key === "inquiries_3mo")?.value).toBe(1);
+    expect(
+      result.fields.find((field) => field.bureau === "transunion" && field.key === "inquiries_3mo")
+        ?.value,
+    ).toBe(1);
   });
 });
