@@ -275,7 +275,7 @@ export function coordinateToParseResult(
         openedPage: null,
         reportedPage: null,
       };
-      if (!headerOrderIssue && !accountConflict && !dateConflict && !opts.truncated) {
+      if (!headerOrderIssue && !accountConflict && !dateConflict && !accountCountMismatch.has(b) && !opts.truncated) {
         const pageFor = (label: string) => {
           const pages = new Set(locations(sourceKey("accounts", idx + 1, b, label)).map((span) => span.page));
           const page = [...pages][0];
@@ -294,7 +294,7 @@ export function coordinateToParseResult(
           metadata.ownership = owner;
           metadata.ownershipPage = ownershipPage;
         }
-        const snapshot = rep.personal.reportDate[b];
+        const snapshot = reportDate;
         const readDate = (label: string) => {
           const raw = tl.fields[label]?.[b]?.trim();
           const page = pageFor(label);
