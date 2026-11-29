@@ -259,8 +259,9 @@ describe("whole-bureau scenario denominator", () => {
       account("new", "experian", "DEMO B", "2222", 900, 1000),
     ]);
     const key = accounts.find((a) => a.creditor === "DEMO A")!.key;
-    expect(bureauUtilizationScenario(accounts, { [key]: { selected: true, paydown: 100 } }, "experian"))
-      .toMatchObject({ currentBalance: 1000, currentLimit: 2000, proposedBalance: 900 });
+    expect(
+      bureauUtilizationScenario(accounts, { [key]: { selected: true, paydown: 100 } }, "experian"),
+    ).toMatchObject({ currentBalance: 1000, currentLimit: 2000, proposedBalance: 900 });
   });
   it("returns Unknown if any relevant account is ambiguous", () => {
     const accounts = buildUtilizationAccounts("new", [
