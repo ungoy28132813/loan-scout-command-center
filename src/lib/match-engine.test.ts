@@ -742,3 +742,61 @@ describe("rule identity and policy conflict integrity", () => {
     expect(result.conditions.map((c) => c.outcome)).toEqual(["pass", "unknown"]);
   });
 });
+
+describe("pending public research integration", () => {
+  const product = { id: "p", research_status: "verified" };
+  const condition = rule({ product_id: "p" });
+  const facts: Facts = {
+    ...empty,
+    scores: [{ bureau: "transunion", model: "FICO 8", value: 700 }],
+  };
+  const pending = {
+    id: "candidate",
+    product_id: "p",
+    review_status: "pending",
+    evidence_status: "primary_source_pending_owner",
+    representable: true,
+  };
+
+  it("requires review of an exact-product pending primary rule without evaluating it", () => {
+    const result = evaluateCatalogProduct(product, [condition], facts, "strict", now, [pending]);
+    expect(result).toMatchObject({ status: "needs_review", score: null });
+    expect(result.conditions).toHaveLength(1);
+    expect(result.conditions[0]?.outcome).toBe("pass");
+    expect(result.summary).toContain("1 primary-source research item(s)");
+  });
+
+  it("does not inherit other product research or rejected, approved or secondary candidates", () => {
+    const result = evaluateCatalogProduct(product, [condition], facts, "expanded", now, [
+      { ...pending, product_id: "other" },
+      { ...pending, review_status: "rejected" },
+      { ...pending, review_status: "approved_active" },
+      { ...pending, evidence_status: "secondary_source_pending_owner" },
+    ]);
+    expect(result.status).toBe("potential_match");
+    expect(result.summary).not.toContain("await owner review");
+  });
+
+  it("keeps nonrepresentable primary notes advisory and deduplicates candidate IDs", () => {
+    const note = { ...pending, representable: false };
+    const result = evaluateCatalogProduct(product, [condition], facts, "strict", now, [note, note]);
+    expect(result.status).toBe("potential_match");
+    expect(result.score).toBe(100);
+    expect(result.summary).toContain("1 primary-source research item(s)");
+  });
+
+  it("preserves a documented failure and never lets pending evidence create one", () => {
+    const low: Facts = {
+      ...facts,
+      scores: [{ bureau: "transunion", model: "FICO 8", value: 500 }],
+    };
+    expect(
+      evaluateCatalogProduct(product, [condition], low, "strict", now, [pending]),
+    ).toMatchObject({ status: "does_not_meet_published", score: null });
+    expect(evaluateCatalogProduct(product, [], low, "strict", now, [pending])).toMatchObject({
+      status: "needs_review",
+      score: null,
+      conditions: [],
+    });
+  });
+});
