@@ -38,8 +38,8 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path=public,pg_cat
    coalesce(bool_and((metadata_reviewed_at IS NOT NULL AND NOT needs_review AND is_open IS NOT NULL
     AND source_page BETWEEN 1 AND 80 AND trim(creditor)<>'' AND account_ref_last4 ~ '^\d{4}$'
     AND account_type IS NOT NULL) IS TRUE),false) AS all_reviewed,
-   coalesce(bool_and(account_type<>'revolving' OR NOT is_open OR
-    coalesce(ownership_status IN ('individual','joint','authorized_user','terminated'),false)),false) AS scope_known,
+   coalesce(bool_and((NOT is_open OR account_type IN ('mortgage','auto','student','installment') OR
+    (account_type='revolving' AND ownership_status IN ('individual','joint','authorized_user','terminated'))) IS TRUE),false) AS scope_known,
    count(*) FILTER(WHERE account_type='revolving' AND is_open AND ownership_status IN ('individual','joint')) AS owned_n,
    coalesce(bool_and(balance IS NOT NULL AND credit_limit IS NOT NULL AND balance::text NOT IN ('NaN','Infinity','-Infinity') AND credit_limit::text NOT IN ('NaN','Infinity','-Infinity') AND balance>=0 AND credit_limit>0)
     FILTER(WHERE account_type='revolving' AND is_open AND ownership_status IN ('individual','joint')),false) AS owned_known,
