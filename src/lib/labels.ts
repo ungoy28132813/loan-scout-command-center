@@ -64,6 +64,7 @@ export const RULE_KEYS = [
   ["min_existing_product_months", "Qualifying existing product age (months)"],
   ["min_membership_months", "Credit union membership age (months)"],
   ["requires_direct_deposit", "Qualifying direct deposit required"],
+  ["requires_personal_guarantee", "Personal guarantee readiness"],
   ["max_late_payments", "Maximum late payments in lookback"],
   ["max_delinquent_accounts", "Maximum currently delinquent accounts"],
   ["max_collections", "Maximum collections"],
