@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { loadFacts } from "@/lib/facts";
+import { loadPendingResearchReview } from "@/lib/pending-research";
 import { scopeProductsToGoal, type GoalType } from "@/lib/business-funding";
 import {
   ENGINE_VERSION,
@@ -20,9 +21,10 @@ export async function recalculateInternalMatches(
   if (goalError) throw new Error(goalError.message);
   if (!goals?.length) return { runs: 0, goals: 0 };
 
-  const [productsResult, rulesResult] = await Promise.all([
+  const [productsResult, rulesResult, research] = await Promise.all([
     supabase.from("lender_products").select("id, product_type, research_status"),
     supabase.from("lender_rules").select("*").eq("approval_status", "active"),
+    loadPendingResearchReview(),
   ]);
   if (productsResult.error) throw new Error(productsResult.error.message);
   if (rulesResult.error) throw new Error(rulesResult.error.message);
@@ -44,6 +46,8 @@ export async function recalculateInternalMatches(
         (rulesResult.data ?? []) as unknown as Rule[],
         facts,
         "strict",
+        new Date(),
+        research,
       ),
     }));
     evaluations.sort(
