@@ -112,7 +112,9 @@ function specsForUnknownCondition(condition: Condition): InputSpec[] {
         kind:
           condition.rule_key === "allowed_states"
             ? "text"
-            : ["requires_direct_deposit", "requires_personal_guarantee"].includes(condition.rule_key)
+            : ["requires_direct_deposit", "requires_personal_guarantee"].includes(
+                  condition.rule_key,
+                )
               ? "yes_no"
               : "number",
       },
