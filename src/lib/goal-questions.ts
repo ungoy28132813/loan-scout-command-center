@@ -81,7 +81,10 @@ export function goalQuestions(goalType: GoalType, rules: GoalRuleDefinition[]): 
     const customKey = rule.input_key;
     if (
       rule.rule_key === "requires_personal_guarantee" &&
-      (goalType !== "business" || !rule.product_id || !rule.product_name || customKey !== `guarantee_${rule.product_id.replaceAll("-", "")}`)
+      (goalType !== "business" ||
+        !rule.product_id ||
+        !rule.product_name ||
+        customKey !== `guarantee_${rule.product_id.replaceAll("-", "")}`)
     )
       continue;
     const definitions = customKey
