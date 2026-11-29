@@ -77,7 +77,7 @@ export interface CoordinateReport {
 }
 export const EDGE_BAND = 35;
 export const CHROME_BAND = 58;
-export const COORDINATE_VERSION = "smartcredit-coord-v6";
+export const COORDINATE_VERSION = "smartcredit-coord-v7";
 const DEFAULT_BOUNDS: ColBounds = {
   order: ["transunion", "experian", "equifax"],
   labelEnd: 172,
