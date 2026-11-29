@@ -251,6 +251,7 @@ export function auditLocations(
       copy(sourceKey(key, "scoreDate"), dates);
     }
     const summaries: Record<string, string> = {
+      total_tradelines: "Total Accounts",
       open_tradelines: "Open Accounts",
       delinquent_accounts_count: "Delinquent",
       inquiries_24mo: "Inquiries (2 Years)",
