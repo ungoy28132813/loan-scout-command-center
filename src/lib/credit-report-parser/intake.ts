@@ -26,32 +26,44 @@ export interface IntakeExtraction {
   crossFoot: CrossFootSummary;
 }
 
-const STOP_NAME = /^(?:credit|report|summary|personal|information|transunion|experian|equifax|smartcredit|identityiq|myscoreiq|none|n\/a|unknown|date|address|ssn)$/i;
+const STOP_NAME =
+  /^(?:credit|report|summary|personal|information|transunion|experian|equifax|smartcredit|identityiq|myscoreiq|none|n\/a|unknown|date|address|ssn)$/i;
 
 export function formatPersonName(raw: string): string | null {
-  const cleaned = raw.replace(/[^A-Za-z'\-.\s]/g, " ").replace(/\s+/g, " ").trim();
+  const cleaned = raw
+    .replace(/[^A-Za-z'\-.\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   const parts = cleaned.split(" ").filter(Boolean);
   if (parts.length < 2 || parts.length > 5) return null;
   if (parts.some((p) => STOP_NAME.test(p) || p.length > 28)) return null;
   return parts
-    .map((p) => p.split("-").map((seg) => seg ? seg[0]!.toUpperCase() + seg.slice(1).toLowerCase() : "").join("-"))
+    .map((p) =>
+      p
+        .split("-")
+        .map((seg) => (seg ? seg[0]!.toUpperCase() + seg.slice(1).toLowerCase() : ""))
+        .join("-"),
+    )
     .join(" ")
     .slice(0, 120);
 }
 
 function nameSignature(name: string): string {
-  const parts = name.toLowerCase().replace(/[^a-z\s]/g, "").split(/\s+/).filter(Boolean);
+  const parts = name
+    .toLowerCase()
+    .replace(/[^a-z\s]/g, "")
+    .split(/\s+/)
+    .filter(Boolean);
   if (parts.length <= 2) return parts.join(" ");
   return `${parts[0]} ${parts[parts.length - 1]}`;
 }
 
 export function extractSuggestedName(
   coordinate: CoordinateReport | null,
-  pages?: PageText[]
+  pages?: PageText[],
 ): { suggestedName: string | null; nameConflict: boolean } {
   if (coordinate?.recognized) {
-    const candidates = BUREAUS
-      .map((b) => coordinate.personal.name[b])
+    const candidates = BUREAUS.map((b) => coordinate.personal.name[b])
       .map((raw) => (raw ? formatPersonName(raw) : null))
       .filter((v): v is string => Boolean(v));
     if (candidates.length) {
@@ -84,15 +96,11 @@ function bureauReportsTradeline(tl: Tradeline, b: Bureau): boolean {
     tl.fields["Account Status"]?.[b] ||
     tl.fields["Account Rating"]?.[b] ||
     tl.fields["Date Opened"]?.[b] ||
-    tl.fields["Credit Limit"]?.[b]
+    tl.fields["Credit Limit"]?.[b],
   );
 }
 
-function sumMoneyMatch(
-  rep: CoordinateReport,
-  summaryKey: string,
-  fieldKey: string
-): boolean {
+function sumMoneyMatch(rep: CoordinateReport, summaryKey: string, fieldKey: string): boolean {
   const row = rep.summary[summaryKey];
   if (!row) return true;
   let checked = 0;
@@ -113,24 +121,29 @@ function sumMoneyMatch(
 export function evaluateCrossFoot(
   result: ParseResult,
   coordinate: CoordinateReport | null,
-  truncated = false
+  truncated = false,
 ): CrossFootSummary {
   const reasons: string[] = [];
-  const reportDateValid = Boolean(result.reportDate && Number.isFinite(Date.parse(result.reportDate)));
+  const reportDateValid = Boolean(
+    result.reportDate && Number.isFinite(Date.parse(result.reportDate)),
+  );
   if (!reportDateValid) reasons.push("Printed report date is missing or bureaus disagree.");
 
   const bureausFound = result.bureausDetected.length > 0;
   if (!bureausFound) reasons.push("No credit bureau columns were identified.");
 
   const noOcrOrTruncation = !result.ocrUsed && !truncated;
-  if (result.ocrUsed) reasons.push("Local OCR was used; scanned pages require manual staff review.");
+  if (result.ocrUsed)
+    reasons.push("Local OCR was used; scanned pages require manual staff review.");
   if (truncated) reasons.push("PDF exceeded 80 pages and was truncated; manual review required.");
 
   const unreadable = result.status === "unreadable" || result.status === "awaiting_manual_entry";
   if (unreadable) reasons.push("Report could not be read reliably.");
 
   const structuralWarning = result.warnings.some((w) =>
-    /out of SmartCredit order|Repeated summary values disagree|Conflicting score readings|Payment-grid colors conflict|Account blocks do not reconcile/i.test(w)
+    /out of SmartCredit order|Repeated summary values disagree|Conflicting score readings|Payment-grid colors conflict|Account blocks do not reconcile/i.test(
+      w,
+    ),
   );
   const noStructuralConflicts = !unreadable && !structuralWarning;
   if (structuralWarning) reasons.push("Layout, summary, score, or payment-grid conflict detected.");
@@ -151,26 +164,30 @@ export function evaluateCrossFoot(
       if (expected !== actual) allAccountsMatch = false;
     }
     accountsReconciled = checkedAccounts > 0 && allAccountsMatch;
-    if (!accountsReconciled) reasons.push("Parsed account blocks did not match the printed Total Accounts summary.");
+    if (!accountsReconciled)
+      reasons.push("Parsed account blocks did not match the printed Total Accounts summary.");
 
     balancesReconciled = sumMoneyMatch(coordinate, "Balances", "Balance Owed");
-    if (!balancesReconciled) reasons.push("Summed account balances did not match the printed Balances summary.");
+    if (!balancesReconciled)
+      reasons.push("Summed account balances did not match the printed Balances summary.");
 
     paymentsReconciled = sumMoneyMatch(coordinate, "Payments", "Payment Amount");
-    if (!paymentsReconciled) reasons.push("Summed monthly payments did not match the printed Payments summary.");
+    if (!paymentsReconciled)
+      reasons.push("Summed monthly payments did not match the printed Payments summary.");
 
     inquiriesReconciled = coordinate.inquiryAudit.pass;
-    if (!inquiriesReconciled) reasons.push("Dated inquiry entries did not reconcile with printed inquiry totals.");
+    if (!inquiriesReconciled)
+      reasons.push("Dated inquiry entries did not reconcile with printed inquiry totals.");
   } else {
     const anyFieldNeedsReview =
-      result.fields.some((f) => f.needsReview) ||
-      result.tradelines.some((t) => t.needsReview);
+      result.fields.some((f) => f.needsReview) || result.tradelines.some((t) => t.needsReview);
     const hasStructured = result.fields.length + result.tradelines.length > 0;
     accountsReconciled = hasStructured && !anyFieldNeedsReview;
     balancesReconciled = hasStructured && !anyFieldNeedsReview;
     paymentsReconciled = hasStructured && !anyFieldNeedsReview;
     inquiriesReconciled = hasStructured && !anyFieldNeedsReview;
-    if (!accountsReconciled) reasons.push("Non-SmartCredit layout has fields flagged for manual review.");
+    if (!accountsReconciled)
+      reasons.push("Non-SmartCredit layout has fields flagged for manual review.");
   }
 
   const missingScoreModels = result.scores.some((s) => !s.model);

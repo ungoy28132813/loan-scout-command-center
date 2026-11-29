@@ -1,6 +1,12 @@
 /** Text normalization and sensitive-data masking. Nothing here logs or persists text. */
 export function normalizeLine(s: string): string {
-  return s.replace(/[\u00a0\u2007\u202f]/g, " ").replace(/[®™©]/g, "").replace(/[‐‑‒–—]/g, "-").replace(/\t/g, "   ").replace(/ {2,}/g, (m) => (m.length >= 3 ? "   " : " ")).trim();
+  return s
+    .replace(/[\u00a0\u2007\u202f]/g, " ")
+    .replace(/[®™©]/g, "")
+    .replace(/[‐‑‒–—]/g, "-")
+    .replace(/\t/g, "   ")
+    .replace(/ {2,}/g, (m) => (m.length >= 3 ? "   " : " "))
+    .trim();
 }
 
 /** Masks SSNs, long digit runs and partially masked account numbers, keeping at most the last 4 digits. */
@@ -34,18 +40,44 @@ export function rowValues(rest: string): (number | null)[] {
 export function parseDate(s: string | undefined | null): string | null {
   if (!s) return null;
   const m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-  const written = s.match(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(\d{4})\b/i);
+  const written = s.match(
+    /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(\d{4})\b/i,
+  );
   if (!m && !written) return null;
-  const months = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
-  const [mo, d, y] = m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [months.indexOf(written?.[1]?.toLowerCase() ?? "") + 1, Number(written?.[2]), Number(written?.[3])];
+  const months = [
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december",
+  ];
+  const [mo, d, y] = m
+    ? [Number(m[1]), Number(m[2]), Number(m[3])]
+    : [
+        months.indexOf(written?.[1]?.toLowerCase() ?? "") + 1,
+        Number(written?.[2]),
+        Number(written?.[3]),
+      ];
   if (mo < 1 || mo > 12 || d < 1 || d > 31 || y < 1990 || y > 2100) return null;
   const iso = `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
   const date = new Date(`${iso}T00:00:00Z`);
-  return date.getUTCFullYear() === y && date.getUTCMonth() + 1 === mo && date.getUTCDate() === d ? iso : null;
+  return date.getUTCFullYear() === y && date.getUTCMonth() + 1 === mo && date.getUTCDate() === d
+    ? iso
+    : null;
 }
 
 /** All printed dates in a labeled row, including invalid dates as Unknown. */
 export function datesIn(line: string): (string | null)[] {
-  const tokens = line.match(/\d{1,2}\/\d{1,2}\/\d{4}|\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4}\b/gi) ?? [];
+  const tokens =
+    line.match(
+      /\d{1,2}\/\d{1,2}\/\d{4}|\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4}\b/gi,
+    ) ?? [];
   return tokens.map(parseDate);
 }

@@ -3,7 +3,10 @@ export const BUREAUS: Bureau[] = ["transunion", "experian", "equifax"];
 export type Confidence = "high" | "medium" | "low";
 
 /** One page of reconstructed text lines (kept in memory only; never persisted). */
-export interface PageText { page: number; lines: string[] }
+export interface PageText {
+  page: number;
+  lines: string[];
+}
 
 export interface ExtractedScore {
   bureau: Bureau;
@@ -17,7 +20,13 @@ export interface ExtractedScore {
   evidence: string; // label-only description, never values or identifiers
 }
 export interface ExtractedField {
-  bureau: Bureau; key: string; value: number; page: number; confidence: Confidence; needsReview: boolean; evidence: string;
+  bureau: Bureau;
+  key: string;
+  value: number;
+  page: number;
+  confidence: Confidence;
+  needsReview: boolean;
+  evidence: string;
 }
 export interface ExtractedTradeline {
   bureau: Bureau;
@@ -34,7 +43,8 @@ export interface ExtractedTradeline {
   page: number;
   needsReview: boolean;
 }
-export type ExtractionStatus = "awaiting_manual_entry" | "partial" | "unreadable" | "complete_unverified";
+export type ExtractionStatus =
+  "awaiting_manual_entry" | "partial" | "unreadable" | "complete_unverified";
 
 export interface ParseDiagnostics {
   layout: "classic_3b" | "ultra_4k_3b";

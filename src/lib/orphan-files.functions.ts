@@ -32,7 +32,8 @@ async function listEntries(admin: AdminClient, prefix: string) {
 
 async function scanOrphans(admin: AdminClient): Promise<OrphanedFile[]> {
   const root = await listEntries(admin, "");
-  const objects: { path: string; createdAt: string | null; sizeBytes: number; mimeType: string }[] = [];
+  const objects: { path: string; createdAt: string | null; sizeBytes: number; mimeType: string }[] =
+    [];
 
   for (const entry of root) {
     const children = entry.id === null ? await listEntries(admin, entry.name) : [entry];
@@ -43,7 +44,8 @@ async function scanOrphans(admin: AdminClient): Promise<OrphanedFile[]> {
         path,
         createdAt: child.created_at ?? child.updated_at ?? null,
         sizeBytes: Number(child.metadata?.size ?? 0),
-        mimeType: typeof child.metadata?.mimetype === "string" ? child.metadata.mimetype : "unknown",
+        mimeType:
+          typeof child.metadata?.mimetype === "string" ? child.metadata.mimetype : "unknown",
       });
     }
   }
@@ -51,7 +53,10 @@ async function scanOrphans(admin: AdminClient): Promise<OrphanedFile[]> {
   const registered = new Set<string>();
   for (let i = 0; i < objects.length; i += 200) {
     const paths = objects.slice(i, i + 200).map((object) => object.path);
-    const { data, error } = await admin.from("documents").select("storage_path").in("storage_path", paths);
+    const { data, error } = await admin
+      .from("documents")
+      .select("storage_path")
+      .in("storage_path", paths);
     if (error) throw new Error("Document records could not be checked");
     for (const row of data ?? []) registered.add(row.storage_path);
   }
@@ -81,7 +86,9 @@ export const deleteOrphanedFiles = createServerFn({ method: "POST" })
     await requireOwner(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const orphans = await scanOrphans(supabaseAdmin);
-    const eligible = new Set(orphans.filter((file) => file.eligibleForCleanup).map((file) => file.path));
+    const eligible = new Set(
+      orphans.filter((file) => file.eligibleForCleanup).map((file) => file.path),
+    );
     if (!data.paths.every((path) => eligible.has(path))) {
       throw new Error("Only selected unregistered files past the waiting period can be deleted");
     }

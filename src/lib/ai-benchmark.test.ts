@@ -8,7 +8,9 @@ describe("synthetic benchmark grader", () => {
       expect(gradeExactAnswer({}, fixture.expected).pass).toBe(false);
       const first = Object.keys(fixture.expected)[0];
       if (!first) throw new Error("Empty benchmark case");
-      expect(gradeExactAnswer({ ...fixture.expected, [first]: "wrong" }, fixture.expected).pass).toBe(false);
+      expect(
+        gradeExactAnswer({ ...fixture.expected, [first]: "wrong" }, fixture.expected).pass,
+      ).toBe(false);
     });
   }
   it("rejects numeric strings, extra fields and non-objects", () => {

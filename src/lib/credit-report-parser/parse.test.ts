@@ -9,7 +9,14 @@ describe("credit report parser (synthetic fixtures)", () => {
     const r = parseReportText(F.singleBureauExperian);
     expect(r.reportType).toBe("experian");
     expect(r.reportDate).toBe("2026-10-02");
-    expect(r.scores).toEqual([expect.objectContaining({ bureau: "experian", model: "FICO 8", value: 702, scoreDate: "2026-10-01" })]);
+    expect(r.scores).toEqual([
+      expect.objectContaining({
+        bureau: "experian",
+        model: "FICO 8",
+        value: 702,
+        scoreDate: "2026-10-01",
+      }),
+    ]);
     expect(r.fields.find((f) => f.key === "inquiries_6mo")?.value).toBe(2);
     expect(r.fields.find((f) => f.key === "collections_count")?.value).toBe(0);
     expect(r.status).not.toBe("verified" as never);
@@ -24,7 +31,9 @@ describe("credit report parser (synthetic fixtures)", () => {
     expect(s["experian"]?.value).toBe(701);
     expect(s["equifax"]).toBeUndefined();
     expect(r.scores.every((x) => x.model === "FICO 8")).toBe(true);
-    expect(r.fields.find((f) => f.bureau === "equifax" && f.key === "utilization_pct")?.value).toBe(36);
+    expect(r.fields.find((f) => f.bureau === "equifax" && f.key === "utilization_pct")?.value).toBe(
+      36,
+    );
     expect(r.fields.some((f) => f.key === "inquiries_6mo")).toBe(false); // 12-month row never becomes 6-month
   });
 
@@ -32,7 +41,10 @@ describe("credit report parser (synthetic fixtures)", () => {
     const r = parseReportText(F.ficoVsVantage);
     const vs = r.scores.filter((x) => x.model === "VantageScore 3.0");
     expect(vs.map((x) => x.value).sort()).toEqual([649, 655, 662]);
-    expect(r.scores.find((x) => x.model === "FICO 9")).toMatchObject({ bureau: "equifax", value: 671 });
+    expect(r.scores.find((x) => x.model === "FICO 9")).toMatchObject({
+      bureau: "equifax",
+      value: 671,
+    });
     expect(r.scores.some((x) => x.model?.startsWith("FICO") && x.value !== 671)).toBe(false);
   });
 
@@ -80,7 +92,9 @@ describe("credit report parser (synthetic fixtures)", () => {
       const out = JSON.stringify(parseReportText(fx));
       expect(out).not.toMatch(/123-45-6789|4111222233334444|55551111XXXX9876|Jane Synthetic/);
     }
-    expect(maskSensitive("SSN 123-45-6789 acct 4111222233334444")).toBe("SSN ***-**-**** acct ••••4444");
+    expect(maskSensitive("SSN 123-45-6789 acct 4111222233334444")).toBe(
+      "SSN ***-**-**** acct ••••4444",
+    );
   });
 
   it("never invents lender cutoffs or approval language", () => {
@@ -90,7 +104,8 @@ describe("credit report parser (synthetic fixtures)", () => {
 
   it("counts dated inquiries per bureau and exact lookback without deduplicating similar entries", () => {
     const r = parseReportText(F.datedEvidence);
-    const value = (key: string, bureau = "transunion") => r.fields.find((f) => f.key === key && f.bureau === bureau)?.value;
+    const value = (key: string, bureau = "transunion") =>
+      r.fields.find((f) => f.key === key && f.bureau === bureau)?.value;
     expect(value("inquiries_30d")).toBe(2);
     expect(value("inquiries_3mo")).toBe(3);
     expect(value("inquiries_6mo")).toBe(4);
@@ -102,11 +117,21 @@ describe("credit report parser (synthetic fixtures)", () => {
 
   it("extracts explicit delinquency, collection, charge-off and bankruptcy evidence with pages", () => {
     const r = parseReportText(F.datedEvidence);
-    expect(r.fields.find((f) => f.key === "late_30_count" && f.bureau === "transunion")).toMatchObject({ value: 1, page: 1 });
-    expect(r.fields.find((f) => f.key === "chargeoffs_count" && f.bureau === "transunion")?.value).toBe(1);
-    expect(r.fields.find((f) => f.key === "bankruptcy_on_file" && f.bureau === "equifax")).toBeUndefined();
-    expect(r.fields.find((f) => f.key === "bankruptcy_on_file" && f.bureau === "experian")?.value).toBe(0);
-    expect(r.fields.find((f) => f.key === "months_since_bankruptcy" && f.bureau === "transunion")?.value).toBe(33);
+    expect(
+      r.fields.find((f) => f.key === "late_30_count" && f.bureau === "transunion"),
+    ).toMatchObject({ value: 1, page: 1 });
+    expect(
+      r.fields.find((f) => f.key === "chargeoffs_count" && f.bureau === "transunion")?.value,
+    ).toBe(1);
+    expect(
+      r.fields.find((f) => f.key === "bankruptcy_on_file" && f.bureau === "equifax"),
+    ).toBeUndefined();
+    expect(
+      r.fields.find((f) => f.key === "bankruptcy_on_file" && f.bureau === "experian")?.value,
+    ).toBe(0);
+    expect(
+      r.fields.find((f) => f.key === "months_since_bankruptcy" && f.bureau === "transunion")?.value,
+    ).toBe(33);
     expect(r.tradelines.find((t) => t.bureau === "transunion")?.lateCount).toBe(1);
     expect(r.tradelines.find((t) => t.bureau === "experian")?.lateCount).toBe(0);
     expect(r.tradelines.every((t) => t.page === 2)).toBe(true);
@@ -114,7 +139,12 @@ describe("credit report parser (synthetic fixtures)", () => {
 
   it("keeps charge-off separate from collection and preserves explicit late count", () => {
     const r = parseReportText(F.chargeoffEvidence);
-    expect(r.tradelines[0]).toMatchObject({ isChargeoff: true, isCollection: false, lateCount: 2, balance: 450 });
+    expect(r.tradelines[0]).toMatchObject({
+      isChargeoff: true,
+      isCollection: false,
+      lateCount: 2,
+      balance: 450,
+    });
   });
 
   it("does not assume a repeated same-bureau account is a duplicate", () => {
@@ -126,11 +156,18 @@ describe("credit report parser (synthetic fixtures)", () => {
   });
 
   it("marks OCR provenance, low confidence and mandatory review without claiming a text layer", () => {
-    const r = parseReportText(F.singleBureauExperian, { originalHasTextLayer: false, ocrPages: [1, 2] });
+    const r = parseReportText(F.singleBureauExperian, {
+      originalHasTextLayer: false,
+      ocrPages: [1, 2],
+    });
     expect(r.hasTextLayer).toBe(false);
     expect(r.ocrUsed).toBe(true);
     expect(r.status).toBe("partial");
-    expect(r.scores.every((s) => s.confidence === "low" && s.needsReview && s.evidence.startsWith("OCR:"))).toBe(true);
+    expect(
+      r.scores.every(
+        (s) => s.confidence === "low" && s.needsReview && s.evidence.startsWith("OCR:"),
+      ),
+    ).toBe(true);
     expect(r.tradelines.every((t) => t.needsReview)).toBe(true);
   });
 
@@ -142,12 +179,28 @@ describe("credit report parser (synthetic fixtures)", () => {
   });
 
   it("rejects impossible dates instead of creating evidence", () => {
-    const r = parseReportText([{ page: 1, lines: ["Experian Credit Report", "Report Date: 02/31/2026", "FICO Score 8: 700"] }]);
+    const r = parseReportText([
+      {
+        page: 1,
+        lines: ["Experian Credit Report", "Report Date: 02/31/2026", "FICO Score 8: 700"],
+      },
+    ]);
     expect(r.reportDate).toBeNull();
   });
 
   it("reconstructs lines from positioned PDF text items", () => {
-    const it = (str: string, x: number, y: number) => ({ str, transform: [1, 0, 0, 1, x, y], width: str.length * 5 });
-    expect(toLines([it("Credit Score:", 10, 700), it("690", 200, 700), it("701", 300, 701), it("Header", 10, 760)])).toEqual(["Header", "Credit Score:   690   701"]);
+    const it = (str: string, x: number, y: number) => ({
+      str,
+      transform: [1, 0, 0, 1, x, y],
+      width: str.length * 5,
+    });
+    expect(
+      toLines([
+        it("Credit Score:", 10, 700),
+        it("690", 200, 700),
+        it("701", 300, 701),
+        it("Header", 10, 760),
+      ]),
+    ).toEqual(["Header", "Credit Score:   690   701"]);
   });
 });
