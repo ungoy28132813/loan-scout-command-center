@@ -77,6 +77,7 @@ export function goalQuestions(goalType: GoalType, rules: GoalRuleDefinition[]): 
   const questions = new Map<string, GoalQuestion>([[applicationQuestion.key, applicationQuestion]]);
   for (const rule of rules) {
     const customKey = rule.input_key;
+    if (rule.rule_key === "requires_personal_guarantee" && (!customKey || !/^guarantee_[a-z0-9_]+$/.test(customKey))) continue;
     const definitions = customKey
       ? [
           {
@@ -85,10 +86,13 @@ export function goalQuestions(goalType: GoalType, rules: GoalRuleDefinition[]): 
             kind:
               rule.rule_key === "allowed_states"
                 ? ("text" as const)
-                : rule.rule_key === "requires_direct_deposit"
+                : ["requires_direct_deposit", "requires_personal_guarantee"].includes(rule.rule_key)
                   ? ("yes_no" as const)
                   : ("number" as const),
-            help: "Answer only for this goal and the exact product requirement; never copy another business's value.",
+            help:
+              rule.rule_key === "requires_personal_guarantee"
+                ? "Willing to consider personal liability for this specific product? This answer is not legal consent or a signed guarantee."
+                : "Answer only for this goal and the exact product requirement; never copy another business's value.",
           },
         ]
       : (defaultQuestions[rule.rule_key] ?? []);
