@@ -340,3 +340,17 @@ describe("PDF source evidence and conflict detection", () => {
     expect(report.warnings.join(" ")).toMatch(/Repeated report dates disagree/);
   });
 });
+
+describe("SmartCredit inquiry reconciliation", () => {
+  it.each(["06/16/2026", "01/01/2023"])(
+    "does not reconcile an inquiry outside the stated two-year window: %s",
+    (date) => {
+      const pages = syntheticClassic();
+      const item = pages[0]!.items.find((entry) => entry.str === "01/01/2026")!;
+      item.str = date;
+      const report = parseCoordinates(pages);
+      expect(report.inquiryAudit.pass).toBe(false);
+      expect(report.inquiryAudit.mismatches).toContain("transunion");
+    },
+  );
+});
