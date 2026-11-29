@@ -13,6 +13,7 @@ import {
   type Condition,
 } from "@/lib/match-engine";
 import { loadFacts } from "@/lib/facts";
+import { loadPendingResearchReview } from "@/lib/pending-research";
 import { productBelongsToGoal, scopeProductsToGoal, type GoalType } from "@/lib/business-funding";
 import { MATCH_STATUS_LABEL, fmtDate, fmtMoney } from "@/lib/labels";
 import { DISCLAIMER, type SnapshotItem } from "@/components/client/PublishedStrategy";
@@ -95,10 +96,11 @@ export function MatchingPanel({ clientId, me }: { clientId: string; me: Me }) {
     if (!selectedGoal) return void toast.error("Choose the exact personal or business goal first");
     setBusy(true);
     try {
-      const [facts, prods, rules] = await Promise.all([
+      const [facts, prods, rules, research] = await Promise.all([
         loadFacts(clientId, goalId),
         supabase.from("lender_products").select("id, product_type, research_status"),
         supabase.from("lender_rules").select("*").eq("approval_status", "active"),
+        loadPendingResearchReview(),
       ]);
       if (prods.error || rules.error)
         throw new Error("Lender products or rules could not be loaded; no match run was created.");
@@ -132,6 +134,8 @@ export function MatchingPanel({ clientId, me }: { clientId: string; me: Me }) {
                 ],
               },
           mode,
+          new Date(),
+          research,
         ),
       }));
       evals.sort((a, b) => compareMatchReadiness(a.e, b.e) || a.p.id.localeCompare(b.p.id));

@@ -75,7 +75,7 @@ export interface MatchEvaluation {
   pricing_assumption: string;
 }
 
-export const ENGINE_VERSION = "2.11.0";
+export const ENGINE_VERSION = "2.12.0";
 export const PRICING_ASSUMPTION =
   "Eligibility conditions do not infer individualized pricing. Marketed APR and amount ranges are product-level information only, not an offer or approval odds.";
 
@@ -965,6 +965,15 @@ export function evaluateProduct(
   };
 }
 
+/** Minimal review metadata, deliberately excluding unapproved threshold values. */
+export interface PendingResearchCandidate {
+  id: string;
+  product_id: string;
+  review_status: string;
+  evidence_status: string;
+  representable: boolean;
+}
+
 /** Production catalog evaluation. Research status is not a guarantee of exhaustive private policy. */
 export function evaluateCatalogProduct(
   product: { id: string; research_status: string | null },
@@ -972,6 +981,7 @@ export function evaluateCatalogProduct(
   facts: Facts,
   mode: MatchMode,
   now = new Date(),
+  research: readonly PendingResearchCandidate[] = [],
 ): MatchEvaluation {
   const evaluation = evaluateProduct(
     rules.filter((r) => r.product_id === product.id),
@@ -979,19 +989,43 @@ export function evaluateCatalogProduct(
     mode,
     now,
   );
-  if (product.research_status === "verified") return evaluation;
+  const pending = new Map(
+    research
+      .filter(
+        (candidate) =>
+          candidate.product_id === product.id &&
+          candidate.review_status === "pending" &&
+          candidate.evidence_status === "primary_source_pending_owner",
+      )
+      .map((candidate) => [candidate.id, candidate]),
+  );
+  const awaitingRuleReview = [...pending.values()].some((candidate) => candidate.representable);
+  const incomplete = product.research_status !== "verified" || awaitingRuleReview;
   const knownFailure = evaluation.status === "does_not_meet_published";
+  const result: MatchEvaluation = incomplete
+    ? {
+        ...evaluation,
+        status: knownFailure ? "does_not_meet_published" : "needs_review",
+        score: null,
+        summary: knownFailure
+          ? "A documented condition was not met; remaining product research is incomplete. This is not a lender decision."
+          : `${evaluation.summary} Product underwriting research is incomplete; no overall suitability score is assigned.`,
+        improvement_steps: [
+          ...new Set([
+            ...evaluation.improvement_steps,
+            "Verify the remaining product and channel requirements before applying.",
+          ]),
+        ],
+      }
+    : evaluation;
+  if (!pending.size) return result;
   return {
-    ...evaluation,
-    status: knownFailure ? "does_not_meet_published" : "needs_review",
-    score: null,
-    summary: knownFailure
-      ? "A documented condition was not met; remaining product research is incomplete. This is not a lender decision."
-      : `${evaluation.summary} Product underwriting research is incomplete; no overall suitability score is assigned.`,
+    ...result,
+    summary: `${result.summary} ${pending.size} primary-source research item(s) await owner review for this exact product. Unapproved findings are not evaluated as rules.`,
     improvement_steps: [
       ...new Set([
-        ...evaluation.improvement_steps,
-        "Verify the remaining product and channel requirements before applying.",
+        ...result.improvement_steps,
+        "Review outstanding primary-source evidence for this exact product and channel before applying.",
       ]),
     ],
   };
