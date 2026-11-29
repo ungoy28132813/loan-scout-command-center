@@ -1078,8 +1078,14 @@ function Tradelines({
                     <div key={t.id} className="mb-1">
                       {t.bureau}: {t.ownership_status?.replaceAll("_", " ") ?? "Unknown"}
                       {t.ownership_source_page ? ` (p${t.ownership_source_page})` : ""}
-                      <div>Opened: {t.opened_on ?? "Unknown"}{t.opened_source_page ? ` (p${t.opened_source_page})` : ""}</div>
-                      <div>Reported: {t.reported_on ?? "Unknown"}{t.reported_source_page ? ` (p${t.reported_source_page})` : ""}</div>
+                      <div>
+                        Opened: {t.opened_on ?? "Unknown"}
+                        {t.opened_source_page ? ` (p${t.opened_source_page})` : ""}
+                      </div>
+                      <div>
+                        Reported: {t.reported_on ?? "Unknown"}
+                        {t.reported_source_page ? ` (p${t.reported_source_page})` : ""}
+                      </div>
                     </div>
                   ))}
                 </td>
