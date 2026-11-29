@@ -251,3 +251,22 @@ describe("revolving utilization and paydown simulator", () => {
     ).toBeNull();
   });
 });
+
+describe("whole-bureau scenario denominator", () => {
+  it("includes unselected accounts with unchanged balances", () => {
+    const accounts = buildUtilizationAccounts("new", [
+      account("new", "experian", "DEMO A", "1111", 100, 1000),
+      account("new", "experian", "DEMO B", "2222", 900, 1000),
+    ]);
+    const key = accounts.find((a) => a.creditor === "DEMO A")!.key;
+    expect(bureauUtilizationScenario(accounts, { [key]: { selected: true, paydown: 100 } }, "experian"))
+      .toMatchObject({ currentBalance: 1000, currentLimit: 2000, proposedBalance: 900 });
+  });
+  it("returns Unknown if any relevant account is ambiguous", () => {
+    const accounts = buildUtilizationAccounts("new", [
+      account("new", "experian", "DEMO A", "1111", 100, 1000),
+      account("new", "experian", "DEMO B", null, 900, 1000),
+    ]);
+    expect(bureauUtilizationScenario(accounts, {}, "experian")).toBeNull();
+  });
+});
