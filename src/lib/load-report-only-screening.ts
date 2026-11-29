@@ -65,6 +65,13 @@ export async function loadReportOnlyScreening(clientId: string) {
     reportDate: report.report_date,
     warnings: facts.criticalWarnings,
     rows: screenReportProducts(catalog, activeRules, facts, now, research),
-    individualScenario: screenReportProducts(catalog, activeRules, facts, now, research, "individual"),
+    individualScenario: screenReportProducts(
+      catalog,
+      activeRules,
+      facts,
+      now,
+      research,
+      "individual",
+    ),
   };
 }
