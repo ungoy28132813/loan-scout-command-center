@@ -91,7 +91,7 @@ describe("quick intake acceptance requires positive evidence", () => {
 
   it("does not interpret a missing monetary summary as a match", () => {
     const input = syntheticReport();
-    delete input.summary.Payments;
+    delete input.summary["Payments"];
     expect(check(input)).toMatchObject({
       paymentsReconciled: false,
       eligibleForOneClickAccept: false,
@@ -100,7 +100,7 @@ describe("quick intake acceptance requires positive evidence", () => {
 
   it("does not interpret an absent account payment as a reported zero", () => {
     const input = syntheticReport();
-    input.summary.Payments!.equifax = "$0";
+    input.summary["Payments"]!.equifax = "$0";
     input.tradelines[0]!.fields["Payment Amount"]!.equifax = null;
     expect(check(input).paymentsReconciled).toBe(false);
   });
