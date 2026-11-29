@@ -50,7 +50,12 @@ describe("independently reviewed observed-account characteristics", () => {
       account("b", { is_open: false, balance: 0, credit_limit: 9000 }),
       account("c", { ownership_status: "authorized_user", balance: 0, credit_limit: 9000 }),
       account("d", { ownership_status: "terminated", balance: 0, credit_limit: 9000 }),
-      account("e", { ownership_status: "joint", balance: 100, credit_limit: 1000, opened_on: "2026-03-15" }),
+      account("e", {
+        ownership_status: "joint",
+        balance: 100,
+        credit_limit: 1000,
+        opened_on: "2026-03-15",
+      }),
     ];
     const result = observedMetadataProfiles(report, rows, reviews(rows), now)[0];
     expect(result).toMatchObject({
@@ -68,26 +73,53 @@ describe("independently reviewed observed-account characteristics", () => {
   it("requires independent review even if ordinary report acceptance cleared all flags", () => {
     const rows = [account("a"), account("b")];
     const result = observedMetadataProfiles(report, rows, reviews(rows.slice(0, 1)), now)[0];
-    expect(result).toMatchObject({ confirmed: 1, allReviewed: false, ownedLimit: null, oldestMonths: null });
+    expect(result).toMatchObject({
+      confirmed: 1,
+      allReviewed: false,
+      ownedLimit: null,
+      oldestMonths: null,
+    });
   });
   it("rejects review from a different client or snapshot date", () => {
     const rows = [account("a")];
-    expect(observedMetadataProfiles(report, rows, [{ ...reviews(rows)[0]!, client_id: "other" }], now)[0]?.allReviewed).toBe(false);
-    expect(observedMetadataProfiles(report, rows, [{ ...reviews(rows)[0]!, report_date: "2026-06-14" }], now)[0]?.allReviewed).toBe(false);
+    expect(
+      observedMetadataProfiles(report, rows, [{ ...reviews(rows)[0]!, client_id: "other" }], now)[0]
+        ?.allReviewed,
+    ).toBe(false);
+    expect(
+      observedMetadataProfiles(
+        report,
+        rows,
+        [{ ...reviews(rows)[0]!, report_date: "2026-06-14" }],
+        now,
+      )[0]?.allReviewed,
+    ).toBe(false);
   });
   it("does not add credit from missing or ambiguous identities", () => {
     const rows = [account("a"), account("b", { creditor: "SYNTHETIC a" })];
     expect(observedMetadataProfiles(report, rows, reviews(rows), now)[0]?.ownedLimit).toBeNull();
     const missing = [account("a", { account_ref_last4: null })];
-    expect(observedMetadataProfiles(report, missing, reviews(missing), now)[0]?.ownedLimit).toBeNull();
+    expect(
+      observedMetadataProfiles(report, missing, reviews(missing), now)[0]?.ownedLimit,
+    ).toBeNull();
   });
   it("keeps invalid or missing dates and zero credit limits unknown", () => {
     const rows = [account("a", { opened_on: "2026-02-30", credit_limit: 0 })];
-    expect(observedMetadataProfiles(report, rows, reviews(rows), now)[0]).toMatchObject({ ownedUtilization: null, oldestMonths: null });
+    expect(observedMetadataProfiles(report, rows, reviews(rows), now)[0]).toMatchObject({
+      ownedUtilization: null,
+      oldestMonths: null,
+    });
   });
   it("does not mix bureaus or accept an unverified snapshot", () => {
     const rows = [account("a"), account("b", { bureau: "experian", balance: 900 })];
     expect(observedMetadataProfiles(report, rows, reviews(rows), now)[0]?.ownedBalance).toBe(500);
-    expect(observedMetadataProfiles({ ...report, extraction_status: "partial" }, rows, reviews(rows), now)[0]?.ownedBalance).toBeNull();
+    expect(
+      observedMetadataProfiles(
+        { ...report, extraction_status: "partial" },
+        rows,
+        reviews(rows),
+        now,
+      )[0]?.ownedBalance,
+    ).toBeNull();
   });
 });
