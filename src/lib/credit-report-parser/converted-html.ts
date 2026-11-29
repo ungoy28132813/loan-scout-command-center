@@ -55,12 +55,7 @@ export function readConvertedHtml(html: string): PosPage[] {
         const w = lengthInPx(span.style.width);
         const h = lengthInPx(span.style.height);
         const y = height - top - h * 0.8;
-        if (
-          ![x, y, w, h].every(Number.isFinite) ||
-          w < 0 ||
-          h <= 0 ||
-          str.length > 4096
-        )
+        if (![x, y, w, h].every(Number.isFinite) || w < 0 || h <= 0 || str.length > 4096)
           throw new Error("Invalid positioned HTML text item.");
         return [{ x, y, w, str }];
       });
