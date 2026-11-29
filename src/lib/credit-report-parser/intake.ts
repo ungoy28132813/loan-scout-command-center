@@ -16,6 +16,9 @@ export interface CrossFootSummary {
   inquiriesReconciled: boolean;
   noStructuralConflicts: boolean;
   missingScoreModels: boolean;
+  paymentGridChecked: boolean;
+  scoresReady: boolean;
+  noReviewFlags: boolean;
   reasons: string[];
 }
 
@@ -102,20 +105,20 @@ function bureauReportsTradeline(tl: Tradeline, b: Bureau): boolean {
 
 function sumMoneyMatch(rep: CoordinateReport, summaryKey: string, fieldKey: string): boolean {
   const row = rep.summary[summaryKey];
-  if (!row) return true;
-  let checked = 0;
+  if (!row) return false;
   for (const b of BUREAUS) {
     const expected = money(row[b]);
-    if (expected == null) continue;
-    checked++;
+    if (expected == null) return false;
     let sum = 0;
     for (const tl of rep.tradelines) {
       if (!bureauReportsTradeline(tl, b)) continue;
-      sum += money(tl.fields[fieldKey]?.[b]) ?? 0;
+      const value = money(tl.fields[fieldKey]?.[b]);
+      if (value == null) return false;
+      sum += value;
     }
     if (Math.abs(sum - expected) > 1) return false;
   }
-  return checked > 0;
+  return true;
 }
 
 export function evaluateCrossFoot(
@@ -129,8 +132,8 @@ export function evaluateCrossFoot(
   );
   if (!reportDateValid) reasons.push("Printed report date is missing or bureaus disagree.");
 
-  const bureausFound = result.bureausDetected.length > 0;
-  if (!bureausFound) reasons.push("No credit bureau columns were identified.");
+  const bureausFound = BUREAUS.every((b) => result.bureausDetected.includes(b));
+  if (!bureausFound) reasons.push("All three credit bureau columns must be identified.");
 
   const noOcrOrTruncation = !result.ocrUsed && !truncated;
   if (result.ocrUsed)
@@ -163,7 +166,7 @@ export function evaluateCrossFoot(
       const actual = coordinate.tradelines.filter((tl) => bureauReportsTradeline(tl, b)).length;
       if (expected !== actual) allAccountsMatch = false;
     }
-    accountsReconciled = checkedAccounts > 0 && allAccountsMatch;
+    accountsReconciled = checkedAccounts === BUREAUS.length && allAccountsMatch;
     if (!accountsReconciled)
       reasons.push("Parsed account blocks did not match the printed Total Accounts summary.");
 
@@ -179,18 +182,29 @@ export function evaluateCrossFoot(
     if (!inquiriesReconciled)
       reasons.push("Dated inquiry entries did not reconcile with printed inquiry totals.");
   } else {
-    const anyFieldNeedsReview =
-      result.fields.some((f) => f.needsReview) || result.tradelines.some((t) => t.needsReview);
-    const hasStructured = result.fields.length + result.tradelines.length > 0;
-    accountsReconciled = hasStructured && !anyFieldNeedsReview;
-    balancesReconciled = hasStructured && !anyFieldNeedsReview;
-    paymentsReconciled = hasStructured && !anyFieldNeedsReview;
-    inquiriesReconciled = hasStructured && !anyFieldNeedsReview;
-    if (!accountsReconciled)
-      reasons.push("Non-SmartCredit layout has fields flagged for manual review.");
+    reasons.push("This layout has no independent coordinate reconciliation; staff review is required.");
   }
 
   const missingScoreModels = result.scores.some((s) => !s.model);
+  const scoresReady = BUREAUS.every((b) => {
+    const scores = result.scores.filter((s) => s.bureau === b);
+    return scores.length === 1 && Boolean(scores[0]?.model) && !scores[0]?.needsReview;
+  });
+  if (!scoresReady) reasons.push("All three scores need an explicit model and conflict-free reading.");
+  const noReviewFlags =
+    !result.scores.some((s) => s.needsReview) &&
+    !result.fields.some((f) => f.needsReview) &&
+    !result.tradelines.some((t) => t.needsReview);
+  if (!noReviewFlags) reasons.push("One or more extracted values require staff review.");
+  const paymentGridChecked = Boolean(
+    coordinate?.recognized &&
+      result.diagnostics &&
+      result.diagnostics.paymentCells > 0 &&
+      result.diagnostics.paymentCellsClassified > 0 &&
+      !result.warnings.some((w) => /Payment-grid colors could not be sampled/i.test(w)),
+  );
+  if (!paymentGridChecked) reasons.push("Payment-grid color evidence is unavailable or unconfirmed.");
+
   const eligibleForOneClickAccept =
     reportDateValid &&
     bureausFound &&
@@ -199,7 +213,10 @@ export function evaluateCrossFoot(
     balancesReconciled &&
     paymentsReconciled &&
     inquiriesReconciled &&
-    noStructuralConflicts;
+    noStructuralConflicts &&
+    scoresReady &&
+    noReviewFlags &&
+    paymentGridChecked;
 
   return {
     eligibleForOneClickAccept,
@@ -212,6 +229,9 @@ export function evaluateCrossFoot(
     inquiriesReconciled,
     noStructuralConflicts,
     missingScoreModels,
+    paymentGridChecked,
+    scoresReady,
+    noReviewFlags,
     reasons,
   };
 }
