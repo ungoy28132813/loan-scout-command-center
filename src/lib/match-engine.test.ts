@@ -476,20 +476,54 @@ describe("product-scoped personal guarantee readiness", () => {
   });
   it("does not infer willingness from another product or an unverified response", () => {
     expect(evaluateRule(guarantee, empty, now).outcome).toBe("unknown");
-    expect(evaluateRule(guarantee, { ...empty, answerTexts: { [input_key]: "no" }, answerMeta: { [input_key]: selfReported } }, now).outcome).toBe("unknown");
-    expect(evaluateRule({ ...guarantee, product_id: "different" }, { ...empty, answerTexts: { [input_key]: "no" }, answerMeta: { [input_key]: verified } }, now).outcome).toBe("unknown");
+    expect(
+      evaluateRule(
+        guarantee,
+        { ...empty, answerTexts: { [input_key]: "no" }, answerMeta: { [input_key]: selfReported } },
+        now,
+      ).outcome,
+    ).toBe("unknown");
+    expect(
+      evaluateRule(
+        { ...guarantee, product_id: "different" },
+        { ...empty, answerTexts: { [input_key]: "no" }, answerMeta: { [input_key]: verified } },
+        now,
+      ).outcome,
+    ).toBe("unknown");
   });
   it("keeps verified willingness unknown because it is not an executed guarantee", () => {
-    const facts = { ...empty, answerTexts: { [input_key]: "yes" }, answerMeta: { [input_key]: verified } };
+    const facts = {
+      ...empty,
+      answerTexts: { [input_key]: "yes" },
+      answerMeta: { [input_key]: verified },
+    };
     expect(evaluateProduct([guarantee], facts, "strict", now).status).toBe("needs_review");
     expect(evaluateRule(guarantee, facts, now).observed).toBe("Willing to consider");
   });
   it("recognizes staff-confirmed unwillingness to consider this exact guarantee", () => {
-    expect(evaluateRule(guarantee, { ...empty, answerTexts: { [input_key]: "no" }, answerMeta: { [input_key]: verified } }, now).outcome).toBe("fail");
+    expect(
+      evaluateRule(
+        guarantee,
+        { ...empty, answerTexts: { [input_key]: "no" }, answerMeta: { [input_key]: verified } },
+        now,
+      ).outcome,
+    ).toBe("fail");
   });
   it("does not evaluate stale or skipped consent", () => {
-    const facts = { ...empty, answerTexts: { [input_key]: "no" }, answerMeta: { [input_key]: verified } };
-    expect(evaluateRule({ ...guarantee, verified_on: "2025-01-01" }, facts, now).outcome).toBe("unknown");
-    expect(evaluateRule(guarantee, { ...facts, answerMeta: { [input_key]: { ...verified, status: "skipped" } } }, now).outcome).toBe("unknown");
+    const facts = {
+      ...empty,
+      answerTexts: { [input_key]: "no" },
+      answerMeta: { [input_key]: verified },
+    };
+    expect(evaluateRule({ ...guarantee, verified_on: "2025-01-01" }, facts, now).outcome).toBe(
+      "unknown",
+    );
+    expect(
+      evaluateRule(
+        guarantee,
+        { ...facts, answerMeta: { [input_key]: { ...verified, status: "skipped" } } },
+        now,
+      ).outcome,
+    ).toBe("unknown");
   });
 });
