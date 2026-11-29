@@ -6,7 +6,12 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import type { Me } from "@/lib/use-me";
 import { loadFacts } from "@/lib/facts";
-import { evaluateCatalogProduct, type Facts, type MatchEvaluation, type Rule } from "@/lib/match-engine";
+import {
+  evaluateCatalogProduct,
+  type Facts,
+  type MatchEvaluation,
+  type Rule,
+} from "@/lib/match-engine";
 import { scopeProductsToGoal, type GoalType } from "@/lib/business-funding";
 import {
   PLANNER_DISCLAIMER,
@@ -161,12 +166,14 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
     return new Map(
       products.map((product) => [
         product.id,
-        factsQuery.isError || !factsQuery.data || factsQuery.isFetching ? emptyEvaluation : evaluateCatalogProduct(
-          product,
-          (q.data?.rules ?? []) as unknown as Rule[],
-          facts,
-          "strict",
-        ),
+        factsQuery.isError || !factsQuery.data || factsQuery.isFetching
+          ? emptyEvaluation
+          : evaluateCatalogProduct(
+              product,
+              (q.data?.rules ?? []) as unknown as Rule[],
+              facts,
+              "strict",
+            ),
       ]),
     );
   }, [products, q.data?.rules, factsQuery.data, factsQuery.isError, factsQuery.isFetching]);
@@ -339,7 +346,10 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
         void toast.error("Use a positive scenario amount or leave it blank for Unknown"),
         null
       );
-    if (approve && (factsQuery.isError || factsQuery.isFetching || !factsQuery.data || q.isError || q.isFetching))
+    if (
+      approve &&
+      (factsQuery.isError || factsQuery.isFetching || !factsQuery.data || q.isError || q.isFetching)
+    )
       return (void toast.error("Reload current goal and lender evidence before approving."), null);
     if (approve && !me.perms.can_approve_publish)
       return (void toast.error("You do not have strategy approval permission"), null);
@@ -419,7 +429,7 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
             }
           : null;
       })
-      .filter((item): item is DraftItem => Boolean(item));
+      .filter((item): item is NonNullable<typeof item> => item !== null);
     if (loaded.length !== stored.length)
       return void toast.error("Products in this scenario are unavailable");
     setGoalId(scenario.goal_id);
@@ -431,7 +441,12 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
     setSequencingNotes(scenario.sequencing_notes);
   };
 
-  if (q.isError) return <p role="alert">Funding planner evidence could not be loaded. Retry before preparing a strategy.</p>;
+  if (q.isError)
+    return (
+      <p role="alert">
+        Funding planner evidence could not be loaded. Retry before preparing a strategy.
+      </p>
+    );
   if (!q.data) return null;
   const goalScenarios = q.data.scenarios.filter((scenario) => scenario.goal_id === goalId);
   return (
