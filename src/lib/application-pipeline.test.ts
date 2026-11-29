@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { APP_STATUSES } from "@/lib/labels";
 import {
   guidanceItems,
+  hasCurrentGuidance,
+  matchLinkAllowed,
   hasVerifiedApplicationUrl,
   monthlyApplicationMetrics,
   shiftMonth,
@@ -80,7 +82,7 @@ describe("guided application pipeline", () => {
       application_url_source_url: "https://www.wellsfargo.com/personal-loans/checklist/",
       application_url_verified_on: "2026-11-17",
     };
-    expect(hasVerifiedApplicationUrl(product)).toBe(true);
+    expect(hasVerifiedApplicationUrl(product, new Date("2026-11-29T12:00:00Z"))).toBe(true);
     expect(
       hasVerifiedApplicationUrl({ ...product, application_url: "https://www.wellsfargo.com/" }),
     ).toBe(false);
@@ -99,5 +101,33 @@ describe("guided application pipeline", () => {
     ]);
     expect(guidanceItems({ text: "not an array" })).toEqual([]);
     expect(shiftMonth("2026-01", -1)).toBe("2025-12");
+  });
+});
+
+describe("application evidence freshness and scope", () => {
+  const now = new Date("2026-11-29T12:00:00Z");
+  const product = {
+    application_url: "https://example.com/apply",
+    application_url_source_url: "https://example.com/terms",
+    application_url_verified_on: "2026-11-01",
+  };
+  it("rejects future, rolled-over and stale source dates", () => {
+    expect(hasVerifiedApplicationUrl(product, now)).toBe(true);
+    for (const date of ["2026-12-01", "2026-09-31", "2026-01-01"])
+      expect(
+        hasVerifiedApplicationUrl({ ...product, application_url_verified_on: date }, now),
+      ).toBe(false);
+    expect(hasCurrentGuidance("https://example.com/terms", "2026-11-01", now)).toBe(true);
+    expect(hasCurrentGuidance("https://user:pass@example.com/terms", "2026-11-01", now)).toBe(
+      false,
+    );
+    expect(hasCurrentGuidance("https://example.com/terms", null, now)).toBe(false);
+  });
+  it("never links a different goal or unlisted product's match", () => {
+    const match = { product_id: "p", goal_id: "g" };
+    expect(matchLinkAllowed(match, "p", "g")).toBe(true);
+    expect(matchLinkAllowed(match, "p", "other-goal")).toBe(false);
+    expect(matchLinkAllowed(match, "p", "none")).toBe(false);
+    expect(matchLinkAllowed(match, "other", "g")).toBe(false);
   });
 });
