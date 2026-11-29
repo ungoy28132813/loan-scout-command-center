@@ -28,6 +28,7 @@ import { extractStoredReport, saveExtraction } from "@/lib/credit-report-parser/
 import { PdfReadError } from "@/lib/credit-report-parser/pdf";
 import { HistoricalComparison, UtilizationSimulator } from "@/components/client/Phase2Analysis";
 import type { AnalysisReport } from "@/lib/credit-analysis";
+import { VerifiedMetadataPanel, type MetadataReview } from "./VerifiedMetadataPanel";
 import { recalculateInternalMatches } from "@/lib/internal-matching";
 
 const BUREAUS = ["experian", "equifax", "transunion"] as const;
@@ -72,7 +73,7 @@ export function ReportsPanel({
   const q = useQuery({
     queryKey: ["reports", clientId],
     queryFn: async () => {
-      const [r, f, c, t, tc] = await Promise.all([
+      const [r, f, c, t, tc, mr] = await Promise.all([
         supabase
           .from("credit_reports")
           .select("*, documents(file_name, storage_path)")
@@ -90,6 +91,7 @@ export function ReportsPanel({
           .select("*")
           .eq("client_id", clientId)
           .order("created_at", { ascending: false }),
+        supabase.from("tradeline_metadata_reviews").select("*").eq("client_id", clientId),
       ]);
       return {
         reports: r.data ?? [],
@@ -97,6 +99,7 @@ export function ReportsPanel({
         corrections: c.data ?? [],
         tradelines: t.data ?? [],
         tradelineCorrections: tc.data ?? [],
+        metadataReviews: mr.error ? [] : (mr.data ?? []),
       };
     },
   });
@@ -381,6 +384,12 @@ export function ReportsPanel({
                   canEdit={canEdit}
                   clientId={clientId}
                   onSaved={afterValidatedUpdate}
+                  metadataReviews={q.data.metadataReviews}
+                />
+                <VerifiedMetadataPanel
+                  report={report}
+                  accounts={q.data.tradelines.filter((t) => t.report_id === report.id)}
+                  reviews={q.data.metadataReviews}
                 />
               </CardContent>
             </Card>
@@ -965,14 +974,42 @@ function Tradelines({
   canEdit,
   clientId,
   onSaved,
+  metadataReviews,
 }: {
-  report: { id: string; report_type: string };
+  report: { id: string; report_type: string; report_date: string | null };
   all: TL[];
+  metadataReviews: MetadataReview[];
   canEdit: boolean;
   clientId: string;
   onSaved: () => void;
 }) {
   const [review, setReview] = useState<TL | null>(null);
+  const [metadataBusy, setMetadataBusy] = useState<string | null>(null);
+  const confirmMetadata = async (t: TL) => {
+    if (!window.confirm("I checked the original PDF, including account identity, every displayed known ownership/date value and its source page. Missing values stay Unknown. Confirm only these supplemental readings?")) return;
+    setMetadataBusy(t.id);
+    const { error } = await supabase.rpc("confirm_tradeline_metadata", {
+      _id: t.id,
+      _expected: {
+        report_date: report.report_date,
+        report_id: t.report_id,
+        bureau: t.bureau,
+        creditor: t.creditor,
+        account_ref_last4: t.account_ref_last4,
+        account_type: t.account_type,
+        ownership_status: t.ownership_status ?? null,
+        opened_on: t.opened_on ?? null,
+        reported_on: t.reported_on ?? null,
+        ownership_source_page: t.ownership_source_page ?? null,
+        opened_source_page: t.opened_source_page ?? null,
+        reported_source_page: t.reported_source_page ?? null,
+      },
+    });
+    setMetadataBusy(null);
+    if (error) return void toast.error(error.message);
+    toast.success("Supplemental account readings confirmed independently.");
+    onSaved();
+  };
   const [f, setF] = useState({
     bureau:
       report.report_type === "tri_merge" || report.report_type === "unknown"
@@ -1033,7 +1070,7 @@ function Tradelines({
               <th className="p-2">Bureaus reporting</th>
               <th className="p-2">Balance / limit / utilization</th>
               <th className="p-2">Lates</th>
-              <th className="p-2">Supplemental readings (unverified)</th>
+              <th className="p-2">Supplemental readings / independent review</th>
               <th className="p-2">Flags and review</th>
             </tr>
           </thead>
@@ -1086,6 +1123,15 @@ function Tradelines({
                         Reported: {t.reported_on ?? "Unknown"}
                         {t.reported_source_page ? ` (p${t.reported_source_page})` : ""}
                       </div>
+                      {metadataReviews.some((m) => m.id === t.id && m.report_date === report.report_date) ? (
+                        <span className="font-medium">Independently confirmed</span>
+                      ) : (
+                        <div>Unverified{canEdit && (t.ownership_status || t.opened_on || t.reported_on) && report.report_date && (
+                          <Button size="sm" variant="outline" disabled={metadataBusy !== null} onClick={() => void confirmMetadata(t)}>
+                            Confirm from PDF
+                          </Button>
+                        )}</div>
+                      )}
                     </div>
                   ))}
                 </td>
