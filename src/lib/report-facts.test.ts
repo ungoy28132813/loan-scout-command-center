@@ -117,3 +117,35 @@ describe("current report evidence", () => {
     ).toBeNull();
   });
 });
+
+describe("snapshot date and same-day completeness", () => {
+  const asOf = new Date("2026-11-29T12:00:00Z");
+  it.each([null, "2026-02-30", "2026-12-01"])(
+    "refuses unusable report dates: %s",
+    (report_date) => {
+      expect(
+        selectReportFacts([{ ...recent, report_date }], [score("recent", 700)], asOf).scores,
+      ).toEqual([]);
+    },
+  );
+  it("does not splice different facts from two same-day reports", () => {
+    const result = selectReportFacts(
+      [recent, { ...recent, id: "second" }],
+      [
+        score("recent", 700),
+        { ...score("second", 3), field_key: "open_tradelines", score_model: null },
+      ],
+      asOf,
+    );
+    expect(result.scores[0]?.value).toBeNull();
+    expect(result.bureau.transunion?.["open_tradelines"]).toBeNull();
+  });
+  it("retains a fact when both same-day snapshots agree", () => {
+    const result = selectReportFacts(
+      [recent, { ...recent, id: "second" }],
+      [score("recent", 700), score("second", 700)],
+      asOf,
+    );
+    expect(result.scores[0]?.value).toBe(700);
+  });
+});
