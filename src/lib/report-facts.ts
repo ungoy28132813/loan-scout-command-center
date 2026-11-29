@@ -61,12 +61,8 @@ export function selectReportFacts(
       );
       continue;
     }
-    const latestDate = Math.max(
-      ...candidates.map((report) => Date.parse(report.report_date!)),
-    );
-    const current = candidates.filter(
-      (report) => Date.parse(report.report_date!) === latestDate,
-    );
+    const latestDate = Math.max(...candidates.map((report) => Date.parse(report.report_date!)));
+    const current = candidates.filter((report) => Date.parse(report.report_date!) === latestDate);
     if (
       !current.length ||
       current.some(
