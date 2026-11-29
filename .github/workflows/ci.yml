@@ -68,13 +68,15 @@ jobs:
         shell: bash
         run: |
           report="$(mktemp)"
-          trap 'rm -f "$report"' EXIT
-          if /tmp/gitleaks-8.24.3/gitleaks detect --source . --redact --no-banner --exit-code 2 >"$report" 2>&1; then
+          output="$(mktemp)"
+          trap 'rm -f "$report" "$output"' EXIT
+          if /tmp/gitleaks-8.24.3/gitleaks detect --source . --redact --no-banner --exit-code 2 --report-format json --report-path "$report" >"$output" 2>&1; then
             echo "Full history scan passed."
           else
             code=$?
             if [ "$code" -eq 2 ]; then
               echo "::error::Potential credential detected in reachable Git history. Review privately and rotate any confirmed secret."
+              python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); [print("Rule: " + str(x.get("RuleID", "unknown")) + " | File: " + str(x.get("File", "unknown"))) for x in d]' "$report"
             else
               echo "::error::Full history scan failed to run (exit $code)."
             fi
