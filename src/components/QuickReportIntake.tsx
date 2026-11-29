@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { StatusBadge } from "@/components/StatusBadge";
+import { ConvertedHtmlPreview } from "@/components/ConvertedHtmlPreview";
 
 const DEFAULT_GOAL_TITLE = "Personal Credit Lines & Cards — Maximize Funding";
 
@@ -251,6 +252,7 @@ export function QuickReportIntake({ me }: { me: Me }) {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
+        {!intake && !readingState && <ConvertedHtmlPreview />}
         {!intake && (
           <div
             onDragOver={(e) => {
