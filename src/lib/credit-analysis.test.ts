@@ -62,6 +62,7 @@ const account = (
   creditor,
   account_ref_last4: last4,
   account_type: "revolving",
+  is_open: true,
   balance,
   credit_limit: limit,
   needs_review,
@@ -267,6 +268,28 @@ describe("whole-bureau scenario denominator", () => {
     const accounts = buildUtilizationAccounts("new", [
       account("new", "experian", "DEMO A", "1111", 100, 1000),
       account("new", "experian", "DEMO B", null, 900, 1000),
+    ]);
+    expect(bureauUtilizationScenario(accounts, {}, "experian")).toBeNull();
+  });
+});
+
+describe("open revolving account scope", () => {
+  it("excludes confirmed closed accounts from paydown and bureau denominator", () => {
+    const accounts = buildUtilizationAccounts("new", [
+      account("new", "experian", "DEMO OPEN", "1111", 500, 1000),
+      { ...account("new", "experian", "DEMO CLOSED", "2222", 0, 9000), is_open: false },
+    ]);
+    expect(accounts.find((a) => a.creditor === "DEMO CLOSED")?.combinedEligible).toBe(false);
+    expect(bureauUtilizationScenario(accounts, {}, "experian")).toMatchObject({
+      currentBalance: 500,
+      currentLimit: 1000,
+      currentUtilization: 50,
+    });
+  });
+  it("keeps bureau projections unknown if account status is unknown", () => {
+    const accounts = buildUtilizationAccounts("new", [
+      account("new", "experian", "DEMO OPEN", "1111", 500, 1000),
+      { ...account("new", "experian", "DEMO UNKNOWN", "2222", 100, 1000), is_open: null },
     ]);
     expect(bureauUtilizationScenario(accounts, {}, "experian")).toBeNull();
   });
