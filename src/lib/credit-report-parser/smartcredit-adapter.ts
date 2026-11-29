@@ -278,7 +278,11 @@ export function coordinateToParseResult(
   tradelines.forEach((t) => detected.add(t.bureau));
   const bureausDetected = BUREAUS.filter((b) => detected.has(b));
   const reportType: ParseResult["reportType"] =
-    bureausDetected.length === 3 ? "tri_merge" : bureausDetected.length === 1 ? (bureausDetected[0] ?? "unknown") : "unknown";
+    bureausDetected.length === 3
+      ? "tri_merge"
+      : bureausDetected.length === 1
+        ? (bureausDetected[0] ?? "unknown")
+        : "unknown";
   const anything = scores.length + fields.length + tradelines.length > 0;
   const review =
     scores.some((s) => s.needsReview) ||
