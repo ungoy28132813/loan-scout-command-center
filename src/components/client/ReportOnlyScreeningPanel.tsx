@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { loadReportOnlyScreening } from "@/lib/load-report-only-screening";
 
 export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
+  const [individual, setIndividual] = useState(true);
   const screening = useQuery({
     queryKey: ["report-only-screening", clientId],
     queryFn: () => loadReportOnlyScreening(clientId),
@@ -12,6 +14,13 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
     gcTime: 0,
   });
   const result = screening.data;
+  const rows = individual ? result?.individualScenario : result?.rows;
+  const money = (value: number) =>
+    value.toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0,
+    });
   return (
     <Card>
       <CardHeader>
@@ -31,18 +40,31 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
             {screening.error instanceof Error ? screening.error.message : "Screening failed."}
           </p>
         )}
-        {!screening.isFetching && !screening.isError && result && (
+        {!screening.isFetching && !screening.isError && result && rows && (
           <div className="space-y-3">
             <p>
-              Report date: {result.reportDate} · {result.rows.length} in-scope catalog products.
+              Report date: {result.reportDate} · {rows.length} in-scope catalog products.
               Diagnostic credit conditions only; no approval probability, eligibility conclusion or
               saved strategy. Refresh after any evidence or policy change. Products with more
               distinct documented credit areas met appear first; ties do not imply a difference in
               compatibility. Unknown and unapproved criteria earn no credit.
             </p>
+            <label className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                checked={individual}
+                onChange={(event) => setIndividual(event.target.checked)}
+              />
+              Show hypothetical single-applicant scenario (not an assertion of application type).
+            </label>
+            <p className="text-muted-foreground">
+              {individual
+                ? "Individual-only rules are compared conditionally using this report. Joint eligibility is not assessed."
+                : "Application type remains unknown. Individual- and joint-only rules are not treated as satisfied."}
+            </p>
             {result.warnings.length > 0 && <p role="alert">{result.warnings.join(" ")}</p>}
-            {result.rows.length === 0 && <p>No in-scope products are available in the catalog.</p>}
-            {result.rows.map((row) => (
+            {rows.length === 0 && <p>No in-scope products are available in the catalog.</p>}
+            {rows.map((row) => (
               <details key={row.product.id} className="rounded border p-3">
                 <summary className="cursor-pointer">
                   <b>
@@ -93,7 +115,35 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                   {row.passes} individual conditions met / {row.failures} not met / {row.unknowns}{" "}
                   unknown. Non-report conditions are displayed but do not affect credit ranking.
                 </p>
-                {row.pending > 0 && (
+                <dl className="mt-2 space-y-1 rounded border p-2">
+                  <div>
+                    <dt className="inline font-medium">Approval probability: </dt>
+                    <dd className="inline">Not available without validated outcome data.</dd>
+                  </div>
+                  <div>
+                    <dt className="inline font-medium">
+                      {row.product.fundingEvidence.kind === "loan_cash"
+                        ? "Personalized loan request: "
+                        : "Expected credit limit: "}
+                    </dt>
+                    <dd className="inline">Not established from this credit report.</dd>
+                  </div>
+                  <div>
+                    <dt className="inline font-medium">Catalog amount range: </dt>
+                    <dd className="inline">
+                      {row.product.fundingEvidence.catalogBounds
+                        ? `${money(row.product.fundingEvidence.catalogBounds.min)} to ${money(row.product.fundingEvidence.catalogBounds.max)}`
+                        : "No current, complete catalog range."}
+                    </dd>
+                  </div>
+                  {row.product.fundingEvidence.catalogBounds && (
+                    <p className="text-xs text-muted-foreground">
+                      Catalog checked {row.product.fundingEvidence.catalogBounds.catalogVerifiedOn}.
+                      Product-level range only, not an expected limit, suggested request or offer.
+                    </p>
+                  )}
+                </dl>
+
                   <p className="text-muted-foreground">
                     {row.pending} primary research item(s) await owner review; not evaluated.
                   </p>
