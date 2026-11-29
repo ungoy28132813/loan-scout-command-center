@@ -2309,6 +2309,19 @@ export type Database = {
           },
         ];
       };
+      tradeline_metadata_reviews: {
+        Row: {
+          id: string;
+          report_id: string;
+          client_id: string;
+          report_date: string;
+          reviewed_by: string;
+          reviewed_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       tradelines: {
         Row: {
           account_ref_last4: string | null;
@@ -2472,6 +2485,10 @@ export type Database = {
           };
       confirm_benchmark_recovery: {
         Args: { _id: string; _outcome: string; _recovery: string };
+        Returns: undefined;
+      };
+      confirm_tradeline_metadata: {
+        Args: { _id: string; _expected: Json };
         Returns: undefined;
       };
       correct_tradeline: {
