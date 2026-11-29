@@ -73,3 +73,14 @@ CREATE TRIGGER invalidate_report_metadata_review AFTER UPDATE ON public.credit_r
  OR OLD.client_id IS DISTINCT FROM NEW.client_id OR OLD.report_type IS DISTINCT FROM NEW.report_type)
  EXECUTE FUNCTION public.invalidate_tradeline_metadata_review();
 COMMENT ON TABLE public.tradeline_metadata_reviews IS 'Staff confirmation of exact known supplemental readings against source PDF. Unknown values stay unknown; does not verify other account facts or lender eligibility. Any account row change or snapshot identity change invalidates confirmation.';
+
+-- Fetch the account and its review atomically under the existing staff RLS policies.
+CREATE VIEW public.tradelines_with_metadata_review WITH (security_invoker=true) AS
+SELECT t.*, m.report_date AS metadata_review_date, m.reviewed_by AS metadata_reviewed_by,
+       m.reviewed_at AS metadata_reviewed_at
+FROM public.tradelines t LEFT JOIN public.tradeline_metadata_reviews m
+ ON m.id=t.id AND m.report_id=t.report_id AND m.client_id=t.client_id;
+REVOKE ALL ON public.tradelines_with_metadata_review FROM PUBLIC,anon,authenticated;
+GRANT SELECT ON public.tradelines_with_metadata_review TO authenticated,service_role;
+CREATE INDEX tradeline_metadata_reviews_report_idx ON public.tradeline_metadata_reviews(report_id);
+CREATE INDEX tradeline_metadata_reviews_client_idx ON public.tradeline_metadata_reviews(client_id);
