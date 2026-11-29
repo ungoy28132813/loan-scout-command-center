@@ -19,6 +19,8 @@ const SLATE = rgb(66 / 255, 83 / 255, 92 / 255);
 const MIST = rgb(244 / 255, 248 / 255, 245 / 255);
 const BORDER = rgb(213 / 255, 229 / 255, 220 / 255);
 
+// Control characters are intentionally filtered before PDF rendering.
+/* eslint-disable no-control-regex */
 export function safePdfText(value: unknown): string {
   return String(value ?? "")
     .replace(/[\u2018\u2019]/g, "'")
@@ -26,14 +28,11 @@ export function safePdfText(value: unknown): string {
     .replace(/[\u2013\u2014]/g, "-")
     .replace(/\u2022/g, "-")
     .replace(/\u2026/g, "...")
-    // Control characters are intentionally removed before PDF rendering.
-    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")
-    // Permit tab and line breaks while replacing unsupported characters.
-    // eslint-disable-next-line no-control-regex
     .replace(/[^\u0009\u000a\u000d\u0020-\u007e\u00a0-\u00ff]/g, "?")
     .trim();
 }
+/* eslint-enable no-control-regex */
 
 export function strategyFilename(clientName: string, version: number): string {
   const safe =
