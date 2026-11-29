@@ -63,9 +63,10 @@ export function ConvertedHtmlPreview() {
             {preview.result.tradelines.length} bureau account entries
           </p>
           <p>
-            Account totals: {preview.crossFoot.accountsReconciled ? "Reconciled" : "Review needed"} ·
-            Balances: {preview.crossFoot.balancesReconciled ? "Reconciled" : "Review needed"} ·{" "}
-            Inquiries: {preview.crossFoot.inquiriesReconciled ? "Reconciled" : "Review needed"}
+            Account totals: {preview.crossFoot.accountsReconciled ? "Reconciled" : "Review needed"}
+          </p>
+          <p>Balances: {preview.crossFoot.balancesReconciled ? "Reconciled" : "Review needed"}</p>
+          <p>Inquiries: {preview.crossFoot.inquiriesReconciled ? "Reconciled" : "Review needed"}
           </p>
           <p>Unverified. Payment-grid colors are not sampled from HTML. Review the original PDF.</p>
           <Button size="sm" variant="outline" onClick={() => setPreview(null)}>
