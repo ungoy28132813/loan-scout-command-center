@@ -466,7 +466,16 @@ export function bureauUtilizationScenario(
   inputs: Record<string, ScenarioInput>,
   bureau: string,
 ): BureauUtilizationScenario | null {
-  const scenario = simulateUtilization(accounts, inputs);
+  // Include unchanged accounts in the denominator; a selected subset is not a bureau profile.
+  const population = accounts.filter((a) => a.members.some((m) => m.bureau === bureau));
+  if (population.some((a) => !a.combinedEligible)) return null;
+  const completeInputs = Object.fromEntries(
+    population.map((a) => [
+      a.key,
+      { selected: true, paydown: inputs[a.key]?.selected ? inputs[a.key].paydown : 0 },
+    ]),
+  );
+  const scenario = simulateUtilization(population, completeInputs);
   let currentBalance = 0,
     proposedBalance = 0,
     currentLimit = 0,
