@@ -117,21 +117,6 @@ export function MatchingPanel({ clientId, me }: { clientId: string; me: Me }) {
         warnings.push(
           "Staff explicitly included products outside the selected goal's personal/business scope; these require manual review.",
         );
-      const { data: runRow, error } = await supabase
-        .from("match_runs")
-        .insert({
-          client_id: clientId,
-          goal_id: goalId,
-          mode,
-          engine_version: ENGINE_VERSION,
-          critical_warnings: warnings,
-        })
-        .select("id")
-        .single();
-      if (error || !runRow) {
-        toast.error(error?.message ?? "Run failed");
-        return;
-      }
       const evals = scopedProducts.map((p) => ({
         p,
         e: evaluateCatalogProduct(
@@ -151,8 +136,6 @@ export function MatchingPanel({ clientId, me }: { clientId: string; me: Me }) {
       }));
       evals.sort((a, b) => compareMatchReadiness(a.e, b.e) || a.p.id.localeCompare(b.p.id));
       const rows = evals.map(({ p, e }, i) => ({
-        run_id: runRow.id,
-        client_id: clientId,
         product_id: p.id,
         status: e.status,
         suitability_score: e.score,
@@ -164,7 +147,14 @@ export function MatchingPanel({ clientId, me }: { clientId: string; me: Me }) {
         } as never,
         rank: i + 1,
       }));
-      const ins = await supabase.from("match_results").insert(rows);
+      const ins = await supabase.rpc("save_match_run_atomic", {
+        _client_id: clientId,
+        _goal_id: goalId,
+        _mode: mode,
+        _engine_version: ENGINE_VERSION,
+        _critical_warnings: warnings,
+        _results: rows,
+      });
       if (ins.error) toast.error(ins.error.message);
       else
         toast.success(
@@ -570,10 +560,10 @@ export function MatchingPanel({ clientId, me }: { clientId: string; me: Me }) {
                   <span className="flex items-center gap-2">
                     <StatusBadge value={s.status} />
                     {s.needs_rereview && <StatusBadge value="needs_review" label="re-review" />}
-                    {canReview && (s.status === "draft" || s.status === "scheduled") && (
+                    {canReview && !s.needs_rereview && (s.status === "draft" || s.status === "scheduled") && (
                       <Button
                         size="sm"
-                        onClick={() => publishSnap(clientId, s.id, me.id).then(refresh)}
+                        onClick={() => publishSnap(clientId, s.id).then(refresh)}
                       >
                         Publish now
                       </Button>
@@ -628,21 +618,11 @@ export function MatchingPanel({ clientId, me }: { clientId: string; me: Me }) {
   );
 }
 
-async function publishSnap(clientId: string, id: string, uid: string) {
-  await supabase
-    .from("published_snapshots")
-    .update({ status: "superseded" })
-    .eq("client_id", clientId)
-    .eq("status", "published");
-  const { error } = await supabase
-    .from("published_snapshots")
-    .update({
-      status: "published",
-      published_by: uid,
-      published_at: new Date().toISOString(),
-      needs_rereview: false,
-    })
-    .eq("id", id);
+async function publishSnap(clientId: string, id: string) {
+  const { error } = await supabase.rpc("publish_snapshot_atomic", {
+    _client_id: clientId,
+    _snapshot_id: id,
+  });
   if (error) toast.error(error.message);
   else toast.success("Published to client dashboard");
 }
