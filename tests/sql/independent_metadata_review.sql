@@ -1,18 +1,15 @@
--- Synthetic accounts and synthetic actors only; no existing roles modified. Entire transaction rolls back.
+-- Run only in a disposable database with no owner, never against the live database.
+-- Synthetic actors only; no existing roles modified. Entire transaction rolls back.
 BEGIN;
+DO $ BEGIN IF EXISTS(SELECT 1 FROM public.user_roles WHERE role='owner') THEN RAISE EXCEPTION 'Run this full authorization test in an isolated database with no existing owner'; END IF; END $;
 INSERT INTO auth.users(id,email,aud,role) VALUES
- ('05000000-0000-4000-8000-000000000001','metadata-employee@example.invalid','authenticated','authenticated'),
+ ('05000000-0000-4000-8000-000000000001','metadata-owner@example.invalid','authenticated','authenticated'),
  ('05000000-0000-4000-8000-000000000002','metadata-client@example.invalid','authenticated','authenticated');
 INSERT INTO public.user_roles(user_id,role) VALUES
- ('05000000-0000-4000-8000-000000000001','employee'),
+ ('05000000-0000-4000-8000-000000000001','owner'),
  ('05000000-0000-4000-8000-000000000002','client');
 INSERT INTO public.clients(id,user_id,display_name,is_demo,created_by)
  VALUES('05000000-0000-4000-8000-000000000003','05000000-0000-4000-8000-000000000002','SYNTHETIC METADATA',true,'05000000-0000-4000-8000-000000000001');
-INSERT INTO public.employee_permissions(user_id,can_edit_extractions)
- VALUES('05000000-0000-4000-8000-000000000001',true)
- ON CONFLICT(user_id) DO UPDATE SET can_edit_extractions=true;
-INSERT INTO public.client_assignments(client_id,employee_id)
- VALUES('05000000-0000-4000-8000-000000000003','05000000-0000-4000-8000-000000000001');
 INSERT INTO public.documents(id,client_id,category,storage_path,file_name,mime_type,size_bytes,uploaded_by)
  VALUES('05000000-0000-4000-8000-000000000004','05000000-0000-4000-8000-000000000003','credit_reports','05000000-0000-4000-8000-000000000003/synthetic.pdf','synthetic.pdf','application/pdf',100,'05000000-0000-4000-8000-000000000002');
 INSERT INTO public.credit_reports(id,client_id,document_id,report_date,report_type)
