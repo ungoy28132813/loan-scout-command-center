@@ -437,19 +437,27 @@ describe("master audit fail-closed checks", () => {
     expect(
       evaluateRule(
         rule({}),
-        { ...facts, scores: [...facts.scores, { bureau: "transunion", model: "FICO 8", value: 500 }] },
+        {
+          ...facts,
+          scores: [...facts.scores, { bureau: "transunion", model: "FICO 8", value: 500 }],
+        },
         now,
       ).outcome,
     ).toBe("unknown");
   });
   it("secondary passes alone never create a potential match", () => {
-    expect(evaluateProduct([rule({ source_tier: "secondary_source" })], facts, "expanded", now))
-      .toMatchObject({ status: "needs_review", score: null });
+    expect(
+      evaluateProduct([rule({ source_tier: "secondary_source" })], facts, "expanded", now),
+    ).toMatchObject({ status: "needs_review", score: null });
   });
   it("critical warnings prevent a potential match", () => {
     expect(
-      evaluateProduct([rule({})], { ...facts, criticalWarnings: ["Review evidence"] }, "strict", now)
-        .status,
+      evaluateProduct(
+        [rule({})],
+        { ...facts, criticalWarnings: ["Review evidence"] },
+        "strict",
+        now,
+      ).status,
     ).toBe("needs_review");
   });
 });
