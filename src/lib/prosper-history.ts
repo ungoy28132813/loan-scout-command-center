@@ -49,7 +49,11 @@ export function evaluateProsperHistory(rule: Rule, facts: Facts, stale: boolean)
   const key = (suffix: string) => `${rule.input_key}_${suffix}`;
   const verified = (suffix: string) => {
     const meta = facts.answerMeta?.[key(suffix)];
-    return meta?.status === "answered" && meta.verified === true && meta.financial_source !== "self_reported";
+    return (
+      meta?.status === "answered" &&
+      meta.verified === true &&
+      meta.financial_source !== "self_reported"
+    );
   };
   const yesNo = (suffix: string) => {
     if (!verified(suffix)) return null;
@@ -119,10 +123,15 @@ export function evaluateProsperHistory(rule: Rule, facts: Facts, stale: boolean)
 }
 
 /** Hypothetical alternatives cannot inherit a different verified principal request. */
-export function forHistoryScenario(facts: Facts, productId: string, amounts: readonly (number | null)[]): Facts {
+export function forHistoryScenario(
+  facts: Facts,
+  productId: string,
+  amounts: readonly (number | null)[],
+): Facts {
   const key = historyPrefix(productId) + "_request_amount";
   const present = amounts.filter((amount): amount is number => amount != null);
   const original = facts.answers[key];
-  if (present.length && original != null && present.every((amount) => amount === original)) return facts;
+  if (present.length && original != null && present.every((amount) => amount === original))
+    return facts;
   return { ...facts, answers: { ...facts.answers, [key]: null } };
 }
