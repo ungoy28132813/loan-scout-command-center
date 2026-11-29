@@ -35,17 +35,16 @@ export function MatchingPanel({ clientId, me }: { clientId: string; me: Me }) {
     queryKey: ["matching", clientId, goalId || "no-goal"],
     queryFn: async () => {
       const runs = goalId
-        ? ((
-            await supabase
-              .from("match_runs")
-              .select("*")
-              .eq("client_id", clientId)
-              .eq("goal_id", goalId)
-              .order("created_at", { ascending: false })
-              .limit(1)
-          ).data ?? [])
-        : [];
-      const run = runs[0] ?? null;
+        ? await supabase
+            .from("match_runs")
+            .select("*")
+            .eq("client_id", clientId)
+            .eq("goal_id", goalId)
+            .order("created_at", { ascending: false })
+            .limit(1)
+        : { data: [], error: null };
+      if (runs.error) throw new Error("Match runs could not be loaded.");
+      const run = runs.data?.[0] ?? null;
       const [results, products, snaps, active, goals, businesses] = await Promise.all([
         run
           ? supabase.from("match_results").select("*").eq("run_id", run.id).order("rank")
@@ -319,6 +318,13 @@ export function MatchingPanel({ clientId, me }: { clientId: string; me: Me }) {
               {q.data.run.engine_version}
             </div>
           )}
+          {q.data.run && q.data.run.engine_version !== ENGINE_VERSION && (
+            <Alert>
+              <AlertDescription>
+                This is a historical engine version. Run matching again before building a new strategy.
+              </AlertDescription>
+            </Alert>
+          )}
           {q.data.run && (q.data.run.critical_warnings as string[]).length > 0 && (
             <Alert variant="destructive">
               <AlertDescription>
@@ -502,7 +508,7 @@ export function MatchingPanel({ clientId, me }: { clientId: string; me: Me }) {
         </Card>
       )}
 
-      {canReview && results.some((r) => r.review_status === "approved") && (
+      {canReview && q.data.run?.engine_version === ENGINE_VERSION && results.some((r) => r.review_status === "approved") && (
         <PublishBuilder
           clientId={clientId}
           goalLabel={goalLabel}
