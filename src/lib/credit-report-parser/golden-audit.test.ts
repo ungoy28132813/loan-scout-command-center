@@ -37,12 +37,7 @@ function report() {
 
 describe("independent SmartCredit PDF golden audit", () => {
   it("penalizes mismatches, missing readings and unexpected readings", () => {
-    expect(
-      compareGolden(
-        { a: 1, b: null, c: 3, d: 4 },
-        { a: 1, b: null, c: 9, e: 5 },
-      ),
-    ).toEqual({
+    expect(compareGolden({ a: 1, b: null, c: 3, d: 4 }, { a: 1, b: null, c: 9, e: 5 })).toEqual({
       matchedKnown: 1,
       matchedUnknown: 1,
       mismatches: 1,
