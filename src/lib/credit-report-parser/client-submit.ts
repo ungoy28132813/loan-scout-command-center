@@ -76,14 +76,18 @@ export function buildClientExtractionPayload(r: ParseResult): ClientExtractionPa
       needsReview: f.needsReview,
     })),
     tradelines: r.tradelines.map((t) => ({
-      ...(t.metadata && (t.metadata.ownership || t.metadata.openedOn || t.metadata.reportedOn) ? { metadata: {
-        ownership: t.metadata.ownership,
-        openedOn: t.metadata.openedOn,
-        reportedOn: t.metadata.reportedOn,
-        ownershipPage: t.metadata.ownershipPage,
-        openedPage: t.metadata.openedPage,
-        reportedPage: t.metadata.reportedPage,
-      } } : {}),
+      ...(t.metadata && (t.metadata.ownership || t.metadata.openedOn || t.metadata.reportedOn)
+        ? {
+            metadata: {
+              ownership: t.metadata.ownership,
+              openedOn: t.metadata.openedOn,
+              reportedOn: t.metadata.reportedOn,
+              ownershipPage: t.metadata.ownershipPage,
+              openedPage: t.metadata.openedPage,
+              reportedPage: t.metadata.reportedPage,
+            },
+          }
+        : {}),
       bureau: t.bureau,
       creditor: t.creditor,
       last4: t.last4,
