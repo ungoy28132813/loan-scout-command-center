@@ -83,3 +83,19 @@ describe("client extraction submission boundary", () => {
     }
   });
 });
+
+it("whitelists supplemental metadata without serializing arbitrary evidence", () => {
+  const result = parseReportText(F.triMergeIdentityIQ);
+  result.provider = "smartcredit";
+  result.tradelines[0]!.metadata = {
+    ownership: "individual",
+    openedOn: "2024-01-01",
+    reportedOn: null,
+    ownershipPage: 1,
+    openedPage: 1,
+    reportedPage: null,
+  };
+  const metadata = buildClientExtractionPayload(result).tradelines[0]?.metadata;
+  expect(metadata).toEqual(result.tradelines[0]!.metadata);
+  expect(Object.keys(metadata ?? {})).toHaveLength(6);
+});
