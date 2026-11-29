@@ -779,7 +779,8 @@ export function evaluateRule(r: Rule, facts: Facts, now = new Date()): Condition
       "min_banking_history_months",
     ].includes(r.rule_key) &&
     !Number.isSafeInteger(r.threshold);
-  const invalidBureau = r.bureau != null && !["transunion", "experian", "equifax"].includes(r.bureau);
+  const invalidBureau =
+    r.bureau != null && !["transunion", "experian", "equifax"].includes(r.bureau);
   const invalidWindow =
     ["max_inquiries", "max_late_payments"].includes(r.rule_key) &&
     (r.lookback_months == null || ![3, 6, 12, 24].includes(r.lookback_months));
