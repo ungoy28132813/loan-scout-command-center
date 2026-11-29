@@ -14,17 +14,11 @@ import {
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ProductHistory } from "./ProductHistory";
-import { gatedPct, ruleCoverage, MIN_SAMPLE } from "@/lib/lender-intelligence";
+import { gatedPct, ruleCoverage, MIN_SAMPLE, type CoverageRule } from "@/lib/lender-intelligence";
 
 type L = { id: string; name: string };
 type P = { id: string; lender_id: string; name: string };
-type R = {
-  product_id: string;
-  approval_status: string;
-  verified_on: string;
-  stale_after_days: number;
-  effective_date?: string | null;
-};
+type R = CoverageRule;
 type C = { product_id: string; review_status: string };
 
 export function IntelligencePanel({
@@ -122,7 +116,8 @@ export function IntelligencePanel({
           <CardTitle className="label-caps">Rule coverage by lender</CardTitle>
           <p className="text-sm text-muted-foreground">
             Counts show products with at least one current approved rule, not complete underwriting
-            coverage. Pending sources remain inactive until owner approval.
+            coverage. Conflicting values in the same rule scope require review. Pending sources remain
+            inactive until owner approval.
           </p>
         </CardHeader>
         <CardContent>
@@ -136,6 +131,7 @@ export function IntelligencePanel({
                   <th>Pending items</th>
                   <th>Recheck</th>
                   <th>Products with current rules</th>
+                  <th>Conflicts to review</th>
                   <th>Coverage</th>
                 </tr>
               </thead>
@@ -150,15 +146,18 @@ export function IntelligencePanel({
                     <td>
                       {c.productsWithCurrentRules} / {c.products}
                     </td>
+                    <td>{c.productsWithConflictingRules}</td>
                     <td>
                       <StatusBadge
                         value="unknown"
                         label={
                           c.status === "no_products"
                             ? "No products documented"
-                            : c.productsWithCurrentRules > 0
-                              ? "Some current rule evidence"
-                              : "No current rule evidence"
+                            : c.productsWithConflictingRules > 0
+                              ? "Conflicting evidence"
+                              : c.productsWithCurrentRules > 0
+                                ? "Some current rule evidence"
+                                : "No current rule evidence"
                         }
                       />
                     </td>
