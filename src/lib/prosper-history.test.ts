@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { evaluateRule, type Facts, type Rule } from "./match-engine";
 import {
   historyPrefix,
+  forHistoryScenario,
   PROSPER_HISTORY_KEY,
   PROSPER_HISTORY_SOURCE,
   PROSPER_HISTORY_VERSION,
@@ -66,6 +67,7 @@ describe("Prosper individual Note Channel history", () => {
   it("handles first-time borrowers and contradictions", () => {
     expect(outcome({ prior: "no", outstanding_count: 0 })).toBe("pass");
     expect(outcome({ prior: "no", outstanding_count: 1 })).toBe("unknown");
+    expect(outcome({ prior: "no", outstanding_count: 0, prior_chargeoff: "yes" })).toBe("unknown");
     expect(outcome({ prior: "yes", outstanding_count: 2 })).toBe("fail");
   });
   it("requires verified lender-specific returning history", () => {
@@ -92,6 +94,12 @@ describe("Prosper individual Note Channel history", () => {
       "unknown",
     );
     expect(evaluateRule(rule, facts(existing), new Date("2027-10-01")).outcome).toBe("unknown");
+  });
+  it("never substitutes a verified request for a different hypothetical scenario amount", () => {
+    const f = facts(existing);
+    expect(evaluateRule(rule, forHistoryScenario(f, productId, [30000, null]), now).outcome).toBe("pass");
+    expect(evaluateRule(rule, forHistoryScenario(f, productId, [30000, 31000]), now).outcome).toBe("unknown");
+    expect(evaluateRule(rule, forHistoryScenario(f, productId, []), now).outcome).toBe("unknown");
   });
   it("generates verified product-specific questions only for personal goals", () => {
     const definition = {
