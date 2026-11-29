@@ -46,6 +46,18 @@ export interface Tradeline {
   paymentHistory2Years: PerBureau<MonthCell[] | null>;
   daysLate: PerBureau<{ d30: number | null; d60: number | null; d90: number | null } | null>;
 }
+/** Value-free PDF text span: native PDF x/width and baseline y, not a glyph bounding box. */
+export interface SourceSpan {
+  page: number;
+  x: number;
+  y: number;
+  width: number;
+}
+
+export function sourceKey(...parts: (string | number)[]): string {
+  return parts.join("/");
+}
+
 export interface CoordinateReport {
   parserVersion: string;
   recognized: boolean;
@@ -74,10 +86,12 @@ export interface CoordinateReport {
     mismatches: Bureau[];
   };
   warnings: string[];
+  /** Browser-local only. Keys contain fixed field labels, bureau names and block ordinals. */
+  sourceLocations?: Record<string, SourceSpan[]>;
 }
 export const EDGE_BAND = 35;
 export const CHROME_BAND = 58;
-export const COORDINATE_VERSION = "smartcredit-coord-v7";
+export const COORDINATE_VERSION = "smartcredit-coord-v8";
 const DEFAULT_BOUNDS: ColBounds = {
   order: ["transunion", "experian", "equifax"],
   labelEnd: 172,
@@ -122,13 +136,13 @@ const bureauOf = (s: string): Bureau | null => {
 export function stripEdges(p: PosPage): PosItem[] {
   return p.items.filter((it) => it.str.trim() && it.y > EDGE_BAND && it.y < p.height - EDGE_BAND);
 }
-export function toRows(pages: PosPage[]): Row[] {
+export function toRows(pages: PosPage[], tolerance = 3.8): Row[] {
   const rows: Row[] = [];
   for (const p of pages) {
     const pageRows: Row[] = [];
     let current: Row | null = null;
     for (const it of stripEdges(p).sort((a, b) => b.y - a.y || a.x - b.x)) {
-      if (current && Math.abs(current.y - it.y) <= 3.8) current.items.push(it);
+      if (current && Math.abs(current.y - it.y) <= tolerance) current.items.push(it);
       else {
         current = { page: p.page, y: it.y, items: [it], text: "" };
         pageRows.push(current);
@@ -289,8 +303,8 @@ function addresses(lines: string[]): string[] {
   return out;
 }
 const monthCutoff = calendarMonthCutoff;
-export function parseCoordinates(pages: PosPage[]): CoordinateReport {
-  const rows = toRows(pages);
+export function parseCoordinates(pages: PosPage[], rowTolerance = 3.8): CoordinateReport {
+  const rows = toRows(pages, rowTolerance);
   const text = rows.map((r) => r.text).join("\n");
   const rawAll = pages.flatMap((p) => p.items.map((it) => it.str)).join(" ");
   const explicitBrand = /SmartCredit|Classic 3B Report|Ultra 4K 3B Report/i.test(rawAll);
@@ -339,6 +353,13 @@ export function parseCoordinates(pages: PosPage[]): CoordinateReport {
       mismatches: [],
     },
     warnings: [],
+    sourceLocations: {},
+  };
+  const record = (key: string, r: Row, items: PosItem[]) => {
+    const spans = items
+      .filter((it) => [it.x, it.y, it.w].every(Number.isFinite) && it.w >= 0)
+      .map((it) => ({ page: r.page, x: it.x, y: it.y, width: it.w }));
+    if (spans.length) (rep.sourceLocations![key] ??= []).push(...spans);
   };
   if (!recognized) return rep;
   const widthOf = (r: Row) => pages.find((p) => p.page === r.page)?.width ?? 612;
@@ -349,7 +370,12 @@ export function parseCoordinates(pages: PosPage[]): CoordinateReport {
   let lastLabel = "";
   let payBureau: Bureau | null = null;
   let inquiryWindowYears: number | null = null;
-  let pendingInquiry: { date: string; bureau: Bureau | null; page: number } | null = null;
+  let pendingInquiry: { date: string; bureau: Bureau | null; page: number; rows: Row[] } | null =
+    null;
+  const recordInquiry = (rows: Row[]) => {
+    const key = sourceKey("inquiries", rep.inquiries.length);
+    for (const r of rows) record(key, r, r.items);
+  };
   let tableBounds: ColBounds = DEFAULT_BOUNDS;
   let scoreBounds: ColBounds = DEFAULT_BOUNDS;
   let lateBounds: ColBounds = {
@@ -483,6 +509,11 @@ export function parseCoordinates(pages: PosPage[]): CoordinateReport {
             daysLate: triple(() => null),
           };
           rep.tradelines.push(tl);
+          record(
+            sourceKey("accounts", rep.tradelines.length, "heading"),
+            pendingHeading,
+            pendingHeading.items,
+          );
           mode = "trade";
           pendingHeading = null;
         }
@@ -495,6 +526,7 @@ export function parseCoordinates(pages: PosPage[]): CoordinateReport {
       if (!/simulat|example|may use|lenders? use|different model/i.test(t)) {
         const models = explicitModels(t);
         for (const model of models) scoreModels.add(model);
+        if (models.length) record("scoreModel", r, r.items);
         if (models.length > 1) ambiguousModel = true;
         if (models.length === 1) {
           const named = bureausIn(t);
@@ -509,6 +541,7 @@ export function parseCoordinates(pages: PosPage[]): CoordinateReport {
           if (rep.scores[b] !== null && rep.scores[b] !== value)
             rep.warnings.push(`Conflicting score readings for ${b}.`);
           rep.scores[b] = value;
+          record(sourceKey("scores", b), r, groups[b]);
           rep.scorePage = r.page;
         }
       }
@@ -518,7 +551,10 @@ export function parseCoordinates(pages: PosPage[]): CoordinateReport {
       if (label) lastLabel = label;
       if (!lastLabel) continue;
       const target = (personal[lastLabel] ??= triple(() => []));
-      for (const b of BUREAUS) if (values[b]) target[b].push(values[b]);
+      for (const b of BUREAUS) {
+        if (values[b]) target[b].push(values[b]);
+        record(sourceKey("personal", b, lastLabel), r, groups[b]);
+      }
       continue;
     }
     if (mode === "summary") {
@@ -528,6 +564,7 @@ export function parseCoordinates(pages: PosPage[]): CoordinateReport {
           rep.warnings.push("Repeated summary values disagree; review required.");
         rep.summary[label] = values;
         rep.summaryPages[label] = r.page;
+        for (const b of BUREAUS) record(sourceKey("summary", b, label), r, groups[b]);
       }
       continue;
     }
@@ -535,9 +572,17 @@ export function parseCoordinates(pages: PosPage[]): CoordinateReport {
       // This table is transposed (bureau rows, used/available/percent columns), not a score grid.
       const b = bureauOf(label);
       if (b) {
-        (rep.summary["Revolving Used"] ??= triple(() => null))[b] = values.transunion;
-        (rep.summary["Revolving Available"] ??= triple(() => null))[b] = values.experian;
-        (rep.summary["Revolving Utilization"] ??= triple(() => null))[b] = values.equifax;
+        for (const [key, column] of [
+          ["Revolving Used", "transunion"],
+          ["Revolving Available", "experian"],
+          ["Revolving Utilization", "equifax"],
+        ] as const) {
+          const target = (rep.summary[key] ??= triple(() => null));
+          if (target[b] !== null && target[b] !== values[column])
+            rep.warnings.push("Repeated summary values disagree; review required.");
+          target[b] = values[column];
+          record(sourceKey("summary", b, key), r, groups[column]);
+        }
         rep.summaryPages["Revolving Utilization"] = r.page;
       }
       continue;
@@ -555,8 +600,9 @@ export function parseCoordinates(pages: PosPage[]): CoordinateReport {
         );
         if (b && creditor) {
           rep.inquiries.push({ date, bureau: b, page: r.page, creditor });
+          recordInquiry([r]);
           pendingInquiry = null;
-        } else pendingInquiry = { date, bureau: b, page: r.page };
+        } else pendingInquiry = { date, bureau: b, page: r.page, rows: [r] };
       } else if (
         pendingInquiry &&
         !pendingInquiry.bureau &&
@@ -564,6 +610,7 @@ export function parseCoordinates(pages: PosPage[]): CoordinateReport {
         r.items.every((it) => bureauOf(it.str) || it.str.trim() === "®")
       ) {
         pendingInquiry.bureau = b;
+        pendingInquiry.rows.push(r);
       } else if (
         pendingInquiry &&
         pendingInquiry.bureau &&
@@ -571,13 +618,15 @@ export function parseCoordinates(pages: PosPage[]): CoordinateReport {
         !/^(?:Match|No Match|Date|Bureau|Creditor|Below|The inquiries|We found)/i.test(t)
       ) {
         const creditor = clean(t);
-        if (creditor)
+        if (creditor) {
           rep.inquiries.push({
             date: pendingInquiry.date,
             bureau: pendingInquiry.bureau,
             page: pendingInquiry.page,
             creditor,
           });
+          recordInquiry([...pendingInquiry.rows, r]);
+        }
         pendingInquiry = null;
       }
       continue;
@@ -625,6 +674,7 @@ export function parseCoordinates(pages: PosPage[]): CoordinateReport {
           counts[key] = integer(cell.match(new RegExp(`${n}:\\s*(\\d+|--)`))?.[1]);
         if (Object.values(counts).some((x) => x !== null) || /--/.test(cell))
           tl.daysLate[b] = counts;
+        record(sourceKey("accounts", rep.tradelines.length, b, "Days Late"), r, groups[b]);
       }
       mode = "after_trade";
       continue;
@@ -642,10 +692,20 @@ export function parseCoordinates(pages: PosPage[]): CoordinateReport {
           daysLate: triple(() => null),
         };
         rep.tradelines.push(tl);
+        record(
+          sourceKey("accounts", rep.tradelines.length, "heading"),
+          pendingHeading,
+          pendingHeading.items,
+        );
         pendingHeading = null;
       }
       if (tl) {
+        const prior = tl.fields[label];
+        if (prior && BUREAUS.some((b) => prior[b] !== values[b]))
+          rep.warnings.push("Repeated account field values disagree; review required.");
         tl.fields[label] = values;
+        for (const b of BUREAUS)
+          record(sourceKey("accounts", rep.tradelines.length, b, label), r, groups[b]);
         lastLabel = label;
         mode = "trade";
         if (label === "Original Creditor") tl.originalCreditor = values;
@@ -655,8 +715,10 @@ export function parseCoordinates(pages: PosPage[]): CoordinateReport {
     if (tl && !label && lastLabel && mode === "trade") {
       const target = tl.fields[lastLabel];
       if (target)
-        for (const b of BUREAUS)
+        for (const b of BUREAUS) {
           if (values[b]) target[b] = clean(`${target[b] ?? ""} ${values[b]}`);
+          record(sourceKey("accounts", rep.tradelines.length, b, lastLabel), r, groups[b]);
+        }
       continue;
     }
     if (
@@ -688,8 +750,9 @@ export function parseCoordinates(pages: PosPage[]): CoordinateReport {
     );
   for (const b of BUREAUS) {
     rep.personal.name[b] = clean(personal["Name"]?.[b].join(" "));
-    const raw = personal["Credit Report Date"]?.[b].join(" ");
-    rep.personal.reportDate[b] = parseDate(raw);
+    const dates = [...new Set((personal["Credit Report Date"]?.[b] ?? []).map(parseDate))];
+    rep.personal.reportDate[b] = dates.length === 1 ? (dates[0] ?? null) : null;
+    if (dates.length > 1) rep.warnings.push("Repeated report dates disagree; review required.");
     rep.personal.currentAddresses[b] = addresses([
       ...(personal["Current Address"]?.[b] ?? []),
       ...(personal["Address"]?.[b] ?? []),
