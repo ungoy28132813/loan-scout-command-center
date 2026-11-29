@@ -114,3 +114,30 @@ describe("SmartCredit coordinate adapter", () => {
     expect(result.warnings.join(" ")).toMatch(/Payment-grid colors conflict/);
   });
 });
+
+describe("coordinate verification boundaries", () => {
+  it("flags utilization when printed summary values conflict", () => {
+    const input = report();
+    input.summary["Revolving Utilization"] = triple(() => "12%");
+    input.warnings.push("Repeated summary values disagree");
+    const result = coordinateToParseResult(input, { pageCount: 2 });
+    const fields = result.fields.filter((field) => field.key === "utilization_pct");
+    expect(fields).toHaveLength(3);
+    expect(fields.every((field) => field.needsReview && field.confidence === "low")).toBe(true);
+  });
+
+  it("counts a clamped calendar boundary in dated coordinate inquiries", () => {
+    const input = report();
+    input.personal.reportDate = triple(() => "2026-05-31");
+    input.inquiries = [
+      { bureau: "transunion", date: "2026-02-27", page: 2, creditor: "SYNTHETIC BANK" },
+      { bureau: "transunion", date: "2026-02-28", page: 2, creditor: "SYNTHETIC BANK" },
+    ];
+    input.inquiryAudit.expected.transunion = 2;
+    const result = coordinateToParseResult(input, { pageCount: 2 });
+    expect(
+      result.fields.find((field) => field.bureau === "transunion" && field.key === "inquiries_3mo")
+        ?.value,
+    ).toBe(1);
+  });
+});

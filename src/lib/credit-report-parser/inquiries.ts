@@ -1,5 +1,5 @@
 import { bureausIn, headerOrder } from "./detect";
-import { maskSensitive, parseDate } from "./text";
+import { calendarMonthCutoff, maskSensitive, parseDate } from "./text";
 import type { Bureau, ExtractedField, PageText } from "./types";
 
 interface DatedEntry {
@@ -20,11 +20,7 @@ const NEXT_SECTION =
   /^(?:accounts?|tradelines?|credit\s+scores?|public\s+records?|personal\s+information|collections?|summary|payment\s+history|statements?|messages?)\b/i;
 const DATE_AT_START = /^(\d{1,2}\/\d{1,2}\/\d{4})(?:\s+|$)/;
 
-function monthStart(reportDate: string, months: number): string {
-  const d = new Date(`${reportDate}T00:00:00Z`);
-  d.setUTCMonth(d.getUTCMonth() - months);
-  return d.toISOString().slice(0, 10);
-}
+const monthStart = calendarMonthCutoff;
 
 /**
  * Reads only explicitly labeled, dated inquiry sections. Creditor names are discarded immediately.

@@ -81,3 +81,15 @@ export function datesIn(line: string): (string | null)[] {
     ) ?? [];
   return tokens.map(parseDate);
 }
+
+/** Inclusive calendar-month lookback, clamped to the last valid target-month day.
+ * Input is an already validated ISO report date. UTC keeps the result timezone independent.
+ */
+export function calendarMonthCutoff(isoDate: string, months: number): string {
+  const date = new Date(`${isoDate}T00:00:00Z`);
+  const day = date.getUTCDate();
+  date.setUTCMonth(date.getUTCMonth() - months, 1);
+  const lastDay = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
+  date.setUTCDate(Math.min(day, lastDay));
+  return date.toISOString().slice(0, 10);
+}

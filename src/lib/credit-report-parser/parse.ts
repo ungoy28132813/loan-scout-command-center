@@ -13,7 +13,7 @@ import type {
   ParseResult,
 } from "./types";
 
-export const PARSER_VERSION = "ls-parse-1.2.1";
+export const PARSER_VERSION = "ls-parse-1.2.2";
 
 /** Summary rows mapped only when the label states the exact window/meaning. Anything else stays Unknown. */
 const FIELD_ROWS: [RegExp, string][] = [
@@ -131,7 +131,7 @@ export function parseReportText(rawPages: PageText[], opts: ParseOptions = {}): 
   const bureausDetected = detectBureaus(pages);
   const single: Bureau | null = bureausDetected.length === 1 ? bureausDetected[0]! : null;
   const reportType: ParseResult["reportType"] =
-    bureausDetected.length >= 2 ? "tri_merge" : (single ?? "unknown");
+    bureausDetected.length === 3 ? "tri_merge" : (single ?? "unknown");
   if (!bureausDetected.length)
     warnings.push(
       "No credit bureau named in the report text — bureau-specific values were not extracted.",
@@ -545,7 +545,7 @@ function collectBlock(lines: string[], i: number): Block {
     if (/^account\s*(?:#|number|no\.?)/i.test(line)) break;
     const [label, rest] = labelAndRest(line);
     if (/^balance\b/i.test(label)) block["balance"] = rowValues(rest);
-    else if (/^(credit\s+limit|high\s+credit)/i.test(label)) block["limit"] ??= rowValues(rest);
+    else if (/^credit\s+limit\b/i.test(label)) block["limit"] ??= rowValues(rest);
     else if (/^late\s+payments?\b/i.test(label)) block["late"] = rowValues(rest);
     else if (/^(?:30[- ]day|30\s+days?)\s+(?:lates?|late\s+payments?)/i.test(label))
       block["late30"] = rowValues(rest);
