@@ -188,6 +188,41 @@ describe("credit report parser (synthetic fixtures)", () => {
     expect(r.reportDate).toBeNull();
   });
 
+  it("reads the explicit Credit Report Date label from a three-bureau report", () => {
+    const r = parseReportText([
+      {
+        page: 1,
+        lines: [
+          "TransUnion   Experian   Equifax",
+          "Credit Report Date   05/12/2025   05/12/2025   05/12/2025",
+        ],
+      },
+    ]);
+    expect(r.reportDate).toBe("2025-05-12");
+  });
+
+  it("keeps conflicting Credit Report Date values unknown", () => {
+    const r = parseReportText([
+      {
+        page: 1,
+        lines: [
+          "TransUnion   Experian   Equifax",
+          "Credit Report Date   05/12/2025   05/13/2025   05/12/2025",
+        ],
+      },
+    ]);
+    expect(r.reportDate).toBeNull();
+    expect(r.warnings.join(" ")).toMatch(/Printed report dates disagree/);
+  });
+
+  it("warns about empty OCR pages without inventing missing accounts", () => {
+    const pages = [...F.singleBureauExperian, { page: 99, lines: [] }];
+    const r = parseReportText(pages, { ocrPages: [99], originalHasTextLayer: true });
+    expect(r.ocrUsed).toBe(true);
+    expect(r.warnings.join(" ")).toMatch(/Re-export the fully loaded report/);
+    expect(r.tradelines).toEqual(parseReportText(F.singleBureauExperian).tradelines);
+  });
+
   it("reconstructs lines from positioned PDF text items", () => {
     const it = (str: string, x: number, y: number) => ({
       str,
