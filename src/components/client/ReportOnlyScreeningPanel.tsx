@@ -43,10 +43,10 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
         {!screening.isFetching && !screening.isError && result && rows && (
           <div className="space-y-3">
             <p>
-              Report date: {result.reportDate} · {rows.length} in-scope catalog products.
-              Diagnostic credit conditions only; no approval probability, eligibility conclusion or
-              saved strategy. Refresh after any evidence or policy change. Products with more
-              distinct documented credit areas met appear first; ties do not imply a difference in
+              Report date: {result.reportDate} · {rows.length} in-scope catalog products. Diagnostic
+              credit conditions only; no approval probability, eligibility conclusion or saved
+              strategy. Refresh after any evidence or policy change. Products with more distinct
+              documented credit areas met appear first; ties do not imply a difference in
               compatibility. Unknown and unapproved criteria earn no credit.
             </p>
             <label className="flex items-start gap-2">
