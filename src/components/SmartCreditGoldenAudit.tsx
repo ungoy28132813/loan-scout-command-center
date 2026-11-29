@@ -88,13 +88,15 @@ export function SmartCreditGoldenAudit() {
 
   const summary = summarizeGoldenCorpus(runs.map((row) => row.counts));
   return (
-    <section className="space-y-2 rounded-md border p-3" aria-label="SmartCredit PDF accuracy audit">
+    <section
+      className="space-y-2 rounded-md border p-3"
+      aria-label="SmartCredit PDF accuracy audit"
+    >
       <p className="text-sm font-medium">SmartCredit PDF accuracy audit (local only)</p>
       <p className="text-xs text-muted-foreground">
         Compare the original PDF with independently transcribed labels bound to its SHA-256 hash.
         Neither file is uploaded. Counts, timing and value-free source spans remain in this session.
-        This is a sample
-        measurement, not proof of accuracy on future reports.
+        This is a sample measurement, not proof of accuracy on future reports.
       </p>
       <label className="block text-xs">
         Original SmartCredit PDF {pdf ? "(selected)" : ""}
