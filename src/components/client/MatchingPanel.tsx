@@ -5,7 +5,13 @@ import { toast } from "sonner";
 import { ArrowDown, ArrowUp, Check, X, Play, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Me } from "@/lib/use-me";
-import { evaluateProduct, ENGINE_VERSION, type Rule, type Condition } from "@/lib/match-engine";
+import {
+  evaluateCatalogProduct,
+  compareMatchReadiness,
+  ENGINE_VERSION,
+  type Rule,
+  type Condition,
+} from "@/lib/match-engine";
 import { loadFacts } from "@/lib/facts";
 import { productBelongsToGoal, scopeProductsToGoal, type GoalType } from "@/lib/business-funding";
 import { MATCH_STATUS_LABEL, fmtDate, fmtMoney } from "@/lib/labels";
@@ -35,17 +41,16 @@ export function MatchingPanel({ clientId, me }: { clientId: string; me: Me }) {
     queryKey: ["matching", clientId, goalId || "no-goal"],
     queryFn: async () => {
       const runs = goalId
-        ? ((
-            await supabase
-              .from("match_runs")
-              .select("*")
-              .eq("client_id", clientId)
-              .eq("goal_id", goalId)
-              .order("created_at", { ascending: false })
-              .limit(1)
-          ).data ?? [])
-        : [];
-      const run = runs[0] ?? null;
+        ? await supabase
+            .from("match_runs")
+            .select("*")
+            .eq("client_id", clientId)
+            .eq("goal_id", goalId)
+            .order("created_at", { ascending: false })
+            .limit(1)
+        : { data: [], error: null };
+      if (runs.error) throw new Error("Match runs could not be loaded.");
+      const run = runs.data?.[0] ?? null;
       const [results, products, snaps, active, goals, businesses] = await Promise.all([
         run
           ? supabase.from("match_results").select("*").eq("run_id", run.id).order("rank")
@@ -63,6 +68,15 @@ export function MatchingPanel({ clientId, me }: { clientId: string; me: Me }) {
         supabase.from("funding_goals").select("*").eq("client_id", clientId).order("created_at"),
         supabase.from("business_profiles").select("id, name").eq("client_id", clientId),
       ]);
+      if (
+        products.error ||
+        active.error ||
+        goals.error ||
+        businesses.error ||
+        snaps.error ||
+        ("error" in results && results.error)
+      )
+        throw new Error("The current matching records or lender catalog could not be loaded.");
       return {
         run,
         results: results.data ?? [],
@@ -83,9 +97,11 @@ export function MatchingPanel({ clientId, me }: { clientId: string; me: Me }) {
     try {
       const [facts, prods, rules] = await Promise.all([
         loadFacts(clientId, goalId),
-        supabase.from("lender_products").select("id, product_type"),
+        supabase.from("lender_products").select("id, product_type, research_status"),
         supabase.from("lender_rules").select("*").eq("approval_status", "active"),
       ]);
+      if (prods.error || rules.error)
+        throw new Error("Lender products or rules could not be loaded; no match run was created.");
       const scopedProducts = scopeProductsToGoal(
         prods.data ?? [],
         selectedGoal.goal_type as GoalType,
@@ -118,13 +134,22 @@ export function MatchingPanel({ clientId, me }: { clientId: string; me: Me }) {
       }
       const evals = scopedProducts.map((p) => ({
         p,
-        e: evaluateProduct(
-          (rules.data ?? []).filter((r) => r.product_id === p.id) as unknown as Rule[],
-          facts,
+        e: evaluateCatalogProduct(
+          p,
+          (rules.data ?? []) as unknown as Rule[],
+          productBelongsToGoal(p.product_type, selectedGoal.goal_type as GoalType)
+            ? facts
+            : {
+                ...facts,
+                criticalWarnings: [
+                  ...facts.criticalWarnings,
+                  "Product is outside the selected funding goal scope.",
+                ],
+              },
           mode,
         ),
       }));
-      evals.sort((a, b) => (b.e.score ?? -1) - (a.e.score ?? -1));
+      evals.sort((a, b) => compareMatchReadiness(a.e, b.e) || a.p.id.localeCompare(b.p.id));
       const rows = evals.map(({ p, e }, i) => ({
         run_id: runRow.id,
         client_id: clientId,
@@ -153,6 +178,12 @@ export function MatchingPanel({ clientId, me }: { clientId: string; me: Me }) {
     }
   };
 
+  if (q.isError)
+    return (
+      <p role="alert">
+        Matching evidence could not be loaded. Retry before reviewing or publishing results.
+      </p>
+    );
   if (!q.data) return null;
   const { results, products, snaps } = q.data;
   const selectedGoal = q.data.goals.find((goal) => goal.id === goalId);
@@ -217,8 +248,9 @@ export function MatchingPanel({ clientId, me }: { clientId: string; me: Me }) {
         <CardContent className="space-y-3 text-sm">
           <p className="text-muted-foreground">
             Deterministic evaluation against owner-approved, cited lender rules only. The
-            suitability index (0–100) is relative fit — <b>not</b> approval probability. Unknown
-            evidence never disqualifies.
+            suitability index (0–100) is available only for a conclusive published-condition
+            comparison, not approval probability. Incomplete research cannot establish overall
+            suitability.
           </p>
           {q.data.activeRules === 0 && (
             <p className="rounded border border-gold p-2 text-sm">
@@ -312,6 +344,14 @@ export function MatchingPanel({ clientId, me }: { clientId: string; me: Me }) {
               Last run {fmtDate(q.data.run.created_at)} · {q.data.run.mode} ·{" "}
               {q.data.run.engine_version}
             </div>
+          )}
+          {q.data.run && q.data.run.engine_version !== ENGINE_VERSION && (
+            <Alert>
+              <AlertDescription>
+                This is a historical engine version. Run matching again before building a new
+                strategy.
+              </AlertDescription>
+            </Alert>
           )}
           {q.data.run && (q.data.run.critical_warnings as string[]).length > 0 && (
             <Alert variant="destructive">
@@ -496,16 +536,18 @@ export function MatchingPanel({ clientId, me }: { clientId: string; me: Me }) {
         </Card>
       )}
 
-      {canReview && results.some((r) => r.review_status === "approved") && (
-        <PublishBuilder
-          clientId={clientId}
-          goalLabel={goalLabel}
-          results={results.filter((r) => r.review_status === "approved")}
-          prod={prod}
-          nextVersion={(snaps[0]?.version ?? 0) + 1}
-          onDone={refresh}
-        />
-      )}
+      {canReview &&
+        q.data.run?.engine_version === ENGINE_VERSION &&
+        results.some((r) => r.review_status === "approved") && (
+          <PublishBuilder
+            clientId={clientId}
+            goalLabel={goalLabel}
+            results={results.filter((r) => r.review_status === "approved")}
+            prod={prod}
+            nextVersion={(snaps[0]?.version ?? 0) + 1}
+            onDone={refresh}
+          />
+        )}
 
       <Card>
         <CardHeader>

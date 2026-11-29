@@ -1,7 +1,12 @@
 import { supabase } from "@/integrations/supabase/client";
 import { loadFacts } from "@/lib/facts";
 import { scopeProductsToGoal, type GoalType } from "@/lib/business-funding";
-import { ENGINE_VERSION, evaluateProduct, type Rule } from "@/lib/match-engine";
+import {
+  ENGINE_VERSION,
+  evaluateCatalogProduct,
+  compareMatchReadiness,
+  type Rule,
+} from "@/lib/match-engine";
 
 /** Creates fresh internal draft runs after validated evidence changes. Never modifies or publishes snapshots. */
 export async function recalculateInternalMatches(
@@ -16,7 +21,7 @@ export async function recalculateInternalMatches(
   if (!goals?.length) return { runs: 0, goals: 0 };
 
   const [productsResult, rulesResult] = await Promise.all([
-    supabase.from("lender_products").select("id, product_type"),
+    supabase.from("lender_products").select("id, product_type, research_status"),
     supabase.from("lender_rules").select("*").eq("approval_status", "active"),
   ]);
   if (productsResult.error) throw new Error(productsResult.error.message);
@@ -48,15 +53,18 @@ export async function recalculateInternalMatches(
 
     const evaluations = products.map((product) => ({
       product,
-      evaluation: evaluateProduct(
-        (rulesResult.data ?? []).filter(
-          (rule) => rule.product_id === product.id,
-        ) as unknown as Rule[],
+      evaluation: evaluateCatalogProduct(
+        product,
+        (rulesResult.data ?? []) as unknown as Rule[],
         facts,
         "strict",
       ),
     }));
-    evaluations.sort((a, b) => (b.evaluation.score ?? -1) - (a.evaluation.score ?? -1));
+    evaluations.sort(
+      (a, b) =>
+        compareMatchReadiness(a.evaluation, b.evaluation) ||
+        a.product.id.localeCompare(b.product.id),
+    );
     const rows = evaluations.map(({ product, evaluation }, index) => ({
       run_id: run.id,
       client_id: clientId,

@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import {
   evaluateProduct,
+  evaluateCatalogProduct,
+  compareMatchReadiness,
   evaluateRule,
   PRICING_ASSUMPTION,
   type Facts,
@@ -604,5 +606,69 @@ describe("precise underwriting inputs", () => {
       criticalWarnings: ["Conflicting evidence"],
     };
     expect(evaluateProduct([rule({})], f, "strict", now).status).toBe("needs_review");
+  });
+});
+
+describe("production catalog readiness", () => {
+  const product = { id: "p", research_status: "partially_verified" };
+  const condition = rule({ product_id: "p" });
+  const facts = {
+    ...empty,
+    scores: [{ bureau: "transunion" as const, model: "FICO 8", value: 700 }],
+  };
+  it("withholds overall suitability when all known rules pass but research is partial", () => {
+    const result = evaluateCatalogProduct(product, [condition], facts, "strict", now);
+    expect(result).toMatchObject({ status: "needs_review", score: null });
+    expect(result.conditions[0]?.outcome).toBe("pass");
+  });
+  it("isolates product IDs, never borrowing another product's rule", () => {
+    const result = evaluateCatalogProduct(
+      product,
+      [rule({ product_id: "other" })],
+      facts,
+      "strict",
+      now,
+    );
+    expect(result).toMatchObject({ status: "needs_review", score: null, conditions: [] });
+  });
+  it("preserves a documented failure without assigning an overall score", () => {
+    const low = {
+      ...facts,
+      scores: [{ bureau: "transunion" as const, model: "FICO 8", value: 580 }],
+    };
+    expect(evaluateCatalogProduct(product, [condition], low, "strict", now)).toMatchObject({
+      status: "does_not_meet_published",
+      score: null,
+    });
+  });
+  it("withholds scores with critical evidence warnings", () => {
+    const result = evaluateProduct(
+      [condition],
+      { ...facts, criticalWarnings: ["Missing evidence"] },
+      "strict",
+      now,
+    );
+    expect(result).toMatchObject({ status: "needs_review", score: null });
+  });
+  it("ranks known failures behind review candidates and potential matches", () => {
+    const good = evaluateCatalogProduct(
+      { ...product, research_status: "verified" },
+      [condition],
+      facts,
+      "strict",
+      now,
+    );
+    const review = evaluateCatalogProduct(product, [condition], facts, "strict", now);
+    const fail = evaluateProduct(
+      [condition],
+      { ...facts, scores: [{ bureau: "transunion" as const, model: "FICO 8", value: 580 }] },
+      "strict",
+      now,
+    );
+    expect([fail, review, good].sort(compareMatchReadiness).map((r) => r.status)).toEqual([
+      "potential_match",
+      "needs_review",
+      "does_not_meet_published",
+    ]);
   });
 });

@@ -6,7 +6,12 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import type { Me } from "@/lib/use-me";
 import { loadFacts } from "@/lib/facts";
-import { evaluateProduct, type Facts, type MatchEvaluation, type Rule } from "@/lib/match-engine";
+import {
+  evaluateCatalogProduct,
+  type Facts,
+  type MatchEvaluation,
+  type Rule,
+} from "@/lib/match-engine";
 import { scopeProductsToGoal, type GoalType } from "@/lib/business-funding";
 import {
   PLANNER_DISCLAIMER,
@@ -73,9 +78,10 @@ type StoredItem = {
   assumption: string;
 };
 
-function toPlannerProduct(row: ProductRow): PlannerProduct {
+function toPlannerProduct(row: ProductRow): PlannerProduct & { research_status: string } {
   return {
     id: row.id,
+    research_status: row.research_status,
     name: row.name,
     lender: row.lenders?.name ?? "Unknown lender",
     product_type: row.product_type,
@@ -125,6 +131,8 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
           .select("id, status, version, source_scenario_id, created_at")
           .eq("client_id", clientId),
       ]);
+      if ([goals, businesses, products, rules, scenarios, snapshots].some((result) => result.error))
+        throw new Error("Funding planner evidence could not be loaded.");
       return {
         goals: goals.data ?? [],
         businesses: businesses.data ?? [],
@@ -158,16 +166,17 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
     return new Map(
       products.map((product) => [
         product.id,
-        evaluateProduct(
-          (q.data?.rules ?? []).filter(
-            (rule) => rule.product_id === product.id,
-          ) as unknown as Rule[],
-          facts,
-          "strict",
-        ),
+        factsQuery.isError || !factsQuery.data || factsQuery.isFetching
+          ? emptyEvaluation
+          : evaluateCatalogProduct(
+              product,
+              (q.data?.rules ?? []) as unknown as Rule[],
+              facts,
+              "strict",
+            ),
       ]),
     );
-  }, [products, q.data?.rules, factsQuery.data]);
+  }, [products, q.data?.rules, factsQuery.data, factsQuery.isError, factsQuery.isFetching]);
   const selectedScenario = q.data?.scenarios.find((scenario) => scenario.id === scenarioId);
   const locked = selectedScenario?.status === "approved" || selectedScenario?.status === "archived";
   const includedItems = items.filter((item) => item.reviewStatus !== "rejected");
@@ -337,6 +346,11 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
         void toast.error("Use a positive scenario amount or leave it blank for Unknown"),
         null
       );
+    if (
+      approve &&
+      (factsQuery.isError || factsQuery.isFetching || !factsQuery.data || q.isError || q.isFetching)
+    )
+      return (void toast.error("Reload current goal and lender evidence before approving."), null);
     if (approve && !me.perms.can_approve_publish)
       return (void toast.error("You do not have strategy approval permission"), null);
     if (approve && includedItems.some((item) => item.reviewStatus !== "approved"))
@@ -415,8 +429,8 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
             }
           : null;
       })
-      .filter((item): item is DraftItem => Boolean(item));
-    if (!loaded.length && stored.length)
+      .filter((item): item is NonNullable<typeof item> => item !== null);
+    if (loaded.length !== stored.length)
       return void toast.error("Products in this scenario are unavailable");
     setGoalId(scenario.goal_id);
     setScenarioId(scenario.id);
@@ -427,6 +441,12 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
     setSequencingNotes(scenario.sequencing_notes);
   };
 
+  if (q.isError)
+    return (
+      <p role="alert">
+        Funding planner evidence could not be loaded. Retry before preparing a strategy.
+      </p>
+    );
   if (!q.data) return null;
   const goalScenarios = q.data.scenarios.filter((scenario) => scenario.goal_id === goalId);
   return (
