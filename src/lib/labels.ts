@@ -93,6 +93,7 @@ export const REPORT_FIELDS = [
   ["inquiries_6mo", "Hard inquiries (6 mo)"],
   ["inquiries_12mo", "Hard inquiries (12 mo)"],
   ["inquiries_24mo", "Hard inquiries (24 mo)"],
+  ["total_tradelines", "Total reported accounts"],
   ["open_tradelines", "Open tradelines"],
   ["utilization_pct", "Revolving utilization %"],
   ["late_30_count", "30-day late payments"],
