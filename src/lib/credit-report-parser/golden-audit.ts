@@ -138,16 +138,16 @@ export function parseGoldenLabels(value: unknown): GoldenLabelFile {
   if (!value || typeof value !== "object") throw new Error("Invalid label file.");
   const v = value as Record<string, unknown>;
   if (
-    v.schemaVersion !== 1 ||
-    v.independentlyLabeled !== true ||
-    typeof v.pdfSha256 !== "string" ||
-    !/^[a-f0-9]{64}$/i.test(v.pdfSha256) ||
-    !v.readings ||
-    typeof v.readings !== "object" ||
-    Array.isArray(v.readings)
+    v["schemaVersion"] !== 1 ||
+    v["independentlyLabeled"] !== true ||
+    typeof v["pdfSha256"] !== "string" ||
+    !/^[a-f0-9]{64}$/i.test(v["pdfSha256"]) ||
+    !v["readings"] ||
+    typeof v["readings"] !== "object" ||
+    Array.isArray(v["readings"])
   )
     throw new Error("Invalid label file.");
-  const entries = Object.entries(v.readings);
+  const entries = Object.entries(v["readings"]);
   if (!entries.length || entries.length > 200_000) throw new Error("Invalid label count.");
   for (const [key, reading] of entries) {
     if (
@@ -162,7 +162,7 @@ export function parseGoldenLabels(value: unknown): GoldenLabelFile {
   }
   return {
     schemaVersion: 1,
-    pdfSha256: v.pdfSha256.toLowerCase(),
+    pdfSha256: v["pdfSha256"].toLowerCase(),
     independentlyLabeled: true,
     readings: Object.fromEntries(entries) as AuditReadings,
   };
@@ -209,9 +209,7 @@ export function auditLocations(
   for (const [index, account] of report.tradelines.entries()) {
     const block = index + 1;
     const heading = out[sourceKey("accounts", block, "heading")];
-    if (heading) {
-      out[sourceKey("accounts", block, "creditor")] = heading;
-    }
+    if (heading) out[sourceKey("accounts", block, "creditor")] = heading;
     for (const bureau of BUREAUS) {
       const late = out[sourceKey("accounts", block, bureau, "Days Late")];
       if (late)
@@ -235,7 +233,9 @@ export function auditLocations(
   }
   if (result) {
     const copy = (key: string, sources: string[]) => {
-      const spans = sources.flatMap((source) => out[source] ?? []);
+      const spans = sources.flatMap((source) =>
+        source === "headers" ? (out[source] ?? []).slice(0, 3) : (out[source] ?? []),
+      );
       if (spans.length) out[key] = spans;
     };
     const dates = BUREAUS.map((b) => sourceKey("reportDate", b));
