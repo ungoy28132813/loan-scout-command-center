@@ -409,7 +409,11 @@ export function ReportsPanel({
                   reviews={q.data.metadataReviews}
                   fields={q.data.fields.filter((f) => f.report_id === report.id)}
                 />
-                <BureauPopulationReview reportId={report.id} canEdit={canEdit} onSaved={afterValidatedUpdate} />
+                <BureauPopulationReview
+                  reportId={report.id}
+                  canEdit={canEdit}
+                  onSaved={afterValidatedUpdate}
+                />
               </CardContent>
             </Card>
           )}
