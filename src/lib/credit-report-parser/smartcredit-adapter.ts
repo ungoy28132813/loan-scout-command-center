@@ -74,7 +74,9 @@ export function coordinateToParseResult(
     BUREAUS.map((b) => rep.personal.reportDate[b]).filter((d): d is string => Boolean(d)),
   );
   const reportDate =
-    !dateConflict && distinctDates.size === 1 ? ([...distinctDates][0] ?? null) : null;
+    !dateConflict && distinctDates.size === 1 && BUREAUS.every((b) => rep.personal.reportDate[b])
+      ? ([...distinctDates][0] ?? null)
+      : null;
   if (distinctDates.size > 1)
     warnings.push(
       "Printed report dates disagree; the snapshot date and date-based calculations stay Unknown until staff review.",
