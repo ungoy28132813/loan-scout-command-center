@@ -883,13 +883,15 @@ export function evaluateCatalogProduct(
     mode,
     now,
   );
-  if (product.research_status === "verified" || evaluation.status === "does_not_meet_published")
-    return evaluation;
+  if (product.research_status === "verified") return evaluation;
+  const knownFailure = evaluation.status === "does_not_meet_published";
   return {
     ...evaluation,
-    status: "needs_review",
+    status: knownFailure ? "does_not_meet_published" : "needs_review",
     score: null,
-    summary: "Product underwriting research is incomplete. Known conditions are diagnostic; no overall suitability score or complete eligibility conclusion is assigned.",
+    summary: knownFailure
+      ? "A documented condition was not met; remaining product research is incomplete. This is not a lender decision."
+      : `${evaluation.summary} Product underwriting research is incomplete; no overall suitability score is assigned.`,
     improvement_steps: [
       ...new Set([...evaluation.improvement_steps, "Verify the remaining product and channel requirements before applying."]),
     ],
