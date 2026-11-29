@@ -74,7 +74,7 @@ export interface MatchEvaluation {
   pricing_assumption: string;
 }
 
-export const ENGINE_VERSION = "2.10.0";
+export const ENGINE_VERSION = "2.11.0";
 export const PRICING_ASSUMPTION =
   "Eligibility conditions do not infer individualized pricing. Marketed APR and amount ranges are product-level information only, not an offer or approval odds.";
 
@@ -90,8 +90,8 @@ export function isStale(verifiedOn: string, staleAfterDays: number, now = new Da
   if (
     !Number.isFinite(verified) ||
     !Number.isFinite(now.getTime()) ||
-    !Number.isFinite(staleAfterDays) ||
-    staleAfterDays < 0 ||
+    !Number.isSafeInteger(staleAfterDays) ||
+    staleAfterDays <= 0 ||
     verified > now.getTime() ||
     new Date(verified).toISOString().slice(0, 10) !== verifiedOn
   )
@@ -294,7 +294,7 @@ const numericAnswerRules: Record<
 };
 
 function bureauValue(r: Rule, facts: Facts, field: string): number | null {
-  if (!r.bureau) return null;
+  if (!["transunion", "experian", "equifax"].includes(r.bureau ?? "")) return null;
   const value = facts.bureau[r.bureau as Bureau]?.[field];
   return value == null || !Number.isFinite(value) || value < 0 ? null : value;
 }
@@ -761,6 +761,24 @@ export function evaluateRule(r: Rule, facts: Facts, now = new Date()): Condition
   const invalidThreshold =
     !["allowed_states", "requires_direct_deposit"].includes(r.rule_key) &&
     (r.threshold == null || !Number.isFinite(r.threshold) || r.threshold < 0);
+  const invalidDiscreteThreshold =
+    r.threshold != null &&
+    [
+      "min_score",
+      "max_inquiries",
+      "max_late_payments",
+      "min_open_tradelines",
+      "max_delinquent_accounts",
+      "max_collections",
+      "max_chargeoffs",
+      "min_months_since_bankruptcy",
+      "min_membership_months",
+      "min_existing_product_months",
+      "min_months_in_business",
+      "min_banking_history_months",
+    ].includes(r.rule_key) &&
+    !Number.isSafeInteger(r.threshold);
+  const invalidBureau = r.bureau != null && !["transunion", "experian", "equifax"].includes(r.bureau);
   const invalidWindow =
     ["max_inquiries", "max_late_payments"].includes(r.rule_key) &&
     (r.lookback_months == null || ![3, 6, 12, 24].includes(r.lookback_months));
@@ -776,7 +794,14 @@ export function evaluateRule(r: Rule, facts: Facts, now = new Date()): Condition
     (!/^\d{4}-\d{2}-\d{2}$/.test(r.effective_date) ||
       !Number.isFinite(Date.parse(r.effective_date)) ||
       new Date(r.effective_date).toISOString().slice(0, 10) !== r.effective_date);
-  if (invalidThreshold || invalidWindow || invalidEffectiveDate || invalidText)
+  if (
+    invalidThreshold ||
+    invalidDiscreteThreshold ||
+    invalidBureau ||
+    invalidWindow ||
+    invalidEffectiveDate ||
+    invalidText
+  )
     return {
       ...unknown(
         r,
@@ -830,7 +855,25 @@ export function evaluateProduct(
   const applicable = rules.filter(
     (r) => mode === "expanded" || r.source_tier === "verified_primary",
   );
-  const conditions = applicable.map((r) => evaluateRule(r, facts, now));
+  const duplicateIds = new Set<string>();
+  const seenIds = new Set<string>();
+  for (const rule of applicable) {
+    if (seenIds.has(rule.id)) duplicateIds.add(rule.id);
+    seenIds.add(rule.id);
+  }
+  const conditions = applicable.map((r) => {
+    if (!duplicateIds.has(r.id)) return evaluateRule(r, facts, now);
+    return {
+      ...unknown(
+        r,
+        r.rule_key,
+        "Documented requirement",
+        "Unknown",
+        "Duplicate rule identity; reconcile source versions before evaluating.",
+      ),
+      stale: isStale(r.verified_on, r.stale_after_days, now),
+    };
+  });
   const passes = conditions.filter((c) => c.outcome === "pass").length;
   const primaryCount = conditions.filter((c) => c.source_tier === "verified_primary").length;
   const primaryFails = conditions.filter(
