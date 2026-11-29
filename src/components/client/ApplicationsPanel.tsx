@@ -6,7 +6,12 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import type { Me } from "@/lib/use-me";
 import { APP_STATUSES, fmtDate, fmtMoney } from "@/lib/labels";
-import { guidanceItems, hasVerifiedApplicationUrl, hasCurrentGuidance, matchLinkAllowed } from "@/lib/application-pipeline";
+import {
+  guidanceItems,
+  hasVerifiedApplicationUrl,
+  hasCurrentGuidance,
+  matchLinkAllowed,
+} from "@/lib/application-pipeline";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -78,7 +83,10 @@ export function ApplicationsPanel({ clientId, me }: { clientId: string; me: Me }
         products: products.data ?? [],
         lenders: lenders.data ?? [],
         goals: goals.data ?? [],
-        matches: (matches.data ?? []).map(({ match_runs, ...match }) => ({ ...match, goal_id: match_runs?.goal_id ?? null })),
+        matches: (matches.data ?? []).map(({ match_runs, ...match }) => ({
+          ...match,
+          goal_id: match_runs?.goal_id ?? null,
+        })),
         outcomes: outcomes.data ?? [],
         documents: documents.data ?? [],
       };
@@ -150,7 +158,13 @@ export function ApplicationsPanel({ clientId, me }: { clientId: string; me: Me }
                 value={label}
                 onChange={(event) => setLabel(event.target.value)}
               />
-              <Select value={goalId} onValueChange={(id) => { setGoalId(id); setMatchId("none"); }}>
+              <Select
+                value={goalId}
+                onValueChange={(id) => {
+                  setGoalId(id);
+                  setMatchId("none");
+                }}
+              >
                 <SelectTrigger aria-label="Application goal">
                   <SelectValue />
                 </SelectTrigger>
@@ -163,7 +177,11 @@ export function ApplicationsPanel({ clientId, me }: { clientId: string; me: Me }
                   ))}
                 </SelectContent>
               </Select>
-              <Select value={matchId} onValueChange={setMatchId} disabled={productId === "other" || goalId === "none"}>
+              <Select
+                value={matchId}
+                onValueChange={setMatchId}
+                disabled={productId === "other" || goalId === "none"}
+              >
                 <SelectTrigger aria-label="Original recommendation">
                   <SelectValue />
                 </SelectTrigger>
@@ -257,8 +275,14 @@ function ApplicationCard({
   const [denialModel, setDenialModel] = useState(outcome?.denial_score_model ?? "");
   const [evidence, setEvidence] = useState(outcome?.evidence_document_id ?? "none");
   const [sourceNote, setSourceNote] = useState(outcome?.source_note ?? "");
-  const guidanceCurrent = hasCurrentGuidance(product?.application_guidance_source_url, product?.application_guidance_verified_on);
-  const pullCurrent = hasCurrentGuidance(product?.pull_risk_source_url, product?.pull_risk_verified_on);
+  const guidanceCurrent = hasCurrentGuidance(
+    product?.application_guidance_source_url,
+    product?.application_guidance_verified_on,
+  );
+  const pullCurrent = hasCurrentGuidance(
+    product?.pull_risk_source_url,
+    product?.pull_risk_verified_on,
+  );
   const checklist = guidanceCurrent ? guidanceItems(product?.application_checklist) : [];
   const requiredDocuments = guidanceCurrent ? guidanceItems(product?.required_documents) : [];
   const match = matches.find((item) => item.id === application.match_result_id);
@@ -372,7 +396,8 @@ function ApplicationCard({
               </>
             ) : (
               <p className="mt-2 text-xs text-muted-foreground">
-                No current verified application destination. Missing, stale or invalid evidence must be rechecked; a home page is not substituted.
+                No current verified application destination. Missing, stale or invalid evidence must
+                be rechecked; a home page is not substituted.
               </p>
             )}
             {product.application_pull_risk && pullCurrent && (
@@ -389,7 +414,11 @@ function ApplicationCard({
                 · {product.pull_risk_verified_on}
               </p>
             )}
-            {(!product.application_pull_risk || !pullCurrent) && <p className="mt-3 text-xs text-muted-foreground">Inquiry type is unknown or source is stale. Verify directly before proceeding.</p>}
+            {(!product.application_pull_risk || !pullCurrent) && (
+              <p className="mt-3 text-xs text-muted-foreground">
+                Inquiry type is unknown or source is stale. Verify directly before proceeding.
+              </p>
+            )}
           </section>
           <section className="rounded border p-3">
             <div className="label-caps text-muted-foreground">Sourced preparation checklist</div>
@@ -401,7 +430,8 @@ function ApplicationCard({
               </ul>
             ) : (
               <p className="mt-2 text-xs text-muted-foreground">
-                No current sourced preparation checklist recorded; recheck missing or stale evidence.
+                No current sourced preparation checklist recorded; recheck missing or stale
+                evidence.
               </p>
             )}
             <div className="label-caps mt-3 text-muted-foreground">
@@ -475,9 +505,8 @@ function ApplicationCard({
                 <SelectContent>
                   <SelectItem value="none">No original recommendation</SelectItem>
                   {matches
-                    .filter(
-                      (item) =>
-                        matchLinkAllowed(item, application.product_id ?? "other", goalId),
+                    .filter((item) =>
+                      matchLinkAllowed(item, application.product_id ?? "other", goalId),
                     )
                     .map((item) => (
                       <SelectItem key={item.id} value={item.id}>
