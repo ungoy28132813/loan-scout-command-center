@@ -1,6 +1,7 @@
 import {
   evaluateCatalogProduct,
   type Bureau,
+  type Condition,
   type Facts,
   type PendingResearchCandidate,
   type Rule,
@@ -32,7 +33,9 @@ export function latestTriMerge(reports: FactReport[], now: Date): FactReport {
   const latest = Math.max(...candidates.map((report) => Date.parse(report.report_date!)));
   const current = candidates.filter((report) => Date.parse(report.report_date!) === latest);
   if (current.length !== 1)
-    throw new Error("Multiple tri-merge reports have the latest date. Reconcile them before screening.");
+    throw new Error(
+      "Multiple tri-merge reports have the latest date. Reconcile them before screening.",
+    );
   const report = current[0]!;
   if (report.extraction_status !== "verified")
     throw new Error("The latest tri-merge report requires staff verification before screening.");
@@ -68,6 +71,55 @@ export function triMergeFacts(
   };
 }
 
+// Count each distinct report-derived credit area once, regardless of the number
+// of bureau variants, lookback windows, thresholds or supporting citations.
+const creditAreaByRule = new Map([
+  ["min_score", "Credit score"],
+  ["max_utilization_pct", "Utilization"],
+  ["max_inquiries", "Inquiries"],
+  ["min_open_tradelines", "Credit depth"],
+  ["min_months_since_bankruptcy", "Bankruptcy"],
+  ["max_late_payments", "Payment history"],
+  ["max_delinquent_accounts", "Payment history"],
+  ["max_collections", "Collections"],
+  ["max_chargeoffs", "Charge-offs"],
+]);
+const creditAreas = [...new Set(creditAreaByRule.values())];
+
+export function creditCompatibility(conditions: readonly Condition[]) {
+  const met: string[] = [];
+  const partial: string[] = [];
+  const unknown: string[] = [];
+  const unmet: string[] = [];
+  const notDocumented: string[] = [];
+  const outcomes = new Map<string, Set<Condition["outcome"]>>();
+  for (const condition of conditions) {
+    if (condition.source_tier !== "verified_primary") continue;
+    const area = creditAreaByRule.get(condition.rule_key);
+    if (!area) continue;
+    const observed = outcomes.get(area) ?? new Set<Condition["outcome"]>();
+    observed.add(condition.stale ? "unknown" : condition.outcome);
+    outcomes.set(area, observed);
+  }
+  for (const area of creditAreas) {
+    const observed = outcomes.get(area);
+    if (!observed) notDocumented.push(area);
+    else if (observed.has("fail")) unmet.push(area);
+    else if (observed.has("pass") && observed.has("unknown")) partial.push(area);
+    else if (observed.has("pass")) met.push(area);
+    else unknown.push(area);
+  }
+  const group = unmet.length ? 3 : met.length ? 0 : partial.length ? 1 : 2;
+  return { group, met, partial, unknown, unmet, notDocumented };
+}
+
+type CreditCompatibility = ReturnType<typeof creditCompatibility>;
+
+/** Ordinal evidence ranking, never an approval likelihood or eligibility score. */
+export function compareCreditCompatibility(a: CreditCompatibility, b: CreditCompatibility) {
+  return a.group - b.group || (a.group === 0 ? b.met.length - a.met.length : 0);
+}
+
 export function screenReportProducts<
   T extends { id: string; product_type: string; research_status: string | null },
 >(
@@ -81,45 +133,66 @@ export function screenReportProducts<
   const reportOnly: Facts = {
     scores: facts.scores,
     bureau: facts.bureau,
-    attestedOwnedUtilization: facts.attestedOwnedUtilization,
+    attestedOwnedUtilization: facts.attestedOwnedUtilization ?? {},
     answers: {},
     answerTexts: {},
     answerMeta: {},
     applicationMode: "unknown",
     criticalWarnings: facts.criticalWarnings,
   };
+  const rulesByProduct = new Map<string, Rule[]>();
+  for (const rule of rules) {
+    if (!rule.product_id || rule.source_tier !== "verified_primary") continue;
+    const bucket = rulesByProduct.get(rule.product_id) ?? [];
+    bucket.push(rule);
+    rulesByProduct.set(rule.product_id, bucket);
+  }
+  const researchByProduct = new Map<string, PendingResearchCandidate[]>();
+  for (const candidate of research) {
+    if (
+      candidate.review_status !== "pending" ||
+      candidate.evidence_status !== "primary_source_pending_owner"
+    )
+      continue;
+    const bucket = researchByProduct.get(candidate.product_id) ?? [];
+    bucket.push(candidate);
+    researchByProduct.set(candidate.product_id, bucket);
+  }
   return products
     .filter((product) => productTypes.has(product.product_type))
     .map((product) => {
-      const evaluation = evaluateCatalogProduct(product, rules, reportOnly, "strict", now, research);
-      const passes = evaluation.conditions.filter((condition) => condition.outcome === "pass").length;
-      const failures = evaluation.conditions.filter(
-        (condition) => condition.outcome === "fail",
-      ).length;
-      const unknowns = evaluation.conditions.filter(
-        (condition) => condition.outcome === "unknown",
-      ).length;
-      const group = failures > 0 ? 2 : passes > 0 ? 0 : 1;
-      // This is a diagnostic grouping, not eligibility, an approval score or a recommendation.
-      const pending = new Set(
-        research
-          .filter(
-            (candidate) =>
-              candidate.product_id === product.id &&
-              candidate.review_status === "pending" &&
-              candidate.evidence_status === "primary_source_pending_owner",
-          )
-          .map((candidate) => candidate.id),
-      ).size;
+      const pendingResearch = researchByProduct.get(product.id) ?? [];
+      const evaluation = evaluateCatalogProduct(
+        product,
+        rulesByProduct.get(product.id) ?? [],
+        reportOnly,
+        "strict",
+        now,
+        pendingResearch,
+      );
+      const conditions = evaluation.conditions.map((condition) =>
+        condition.stale && condition.outcome !== "unknown"
+          ? { ...condition, outcome: "unknown" as const }
+          : condition,
+      );
+      const passes = conditions.filter((condition) => condition.outcome === "pass").length;
+      const failures = conditions.filter((condition) => condition.outcome === "fail").length;
+      const unknowns = conditions.filter((condition) => condition.outcome === "unknown").length;
+      const compatibility = creditCompatibility(conditions);
+      const pending = new Set(pendingResearch.map((candidate) => candidate.id)).size;
       return {
         product,
-        conditions: evaluation.conditions,
+        conditions,
         passes,
         failures,
         unknowns,
-        group,
+        compatibility,
         pending,
       };
     })
-    .sort((a, b) => a.group - b.group || a.product.id.localeCompare(b.product.id));
+    .sort(
+      (a, b) =>
+        compareCreditCompatibility(a.compatibility, b.compatibility) ||
+        a.product.id.localeCompare(b.product.id),
+    );
 }
