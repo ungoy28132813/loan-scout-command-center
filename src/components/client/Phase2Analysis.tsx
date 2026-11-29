@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { GitCompareArrows, Calculator, AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { evaluateRule, type Facts, type Rule } from "@/lib/match-engine";
+import type { Rule } from "@/lib/match-engine";
 import {
   compareSnapshots,
   buildUtilizationAccounts,
@@ -27,7 +27,6 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { StatusBadge } from "@/components/StatusBadge";
 
 const FIELD_LABELS: Record<string, string> = {
   inquiries_6mo: "Hard inquiries (6 mo)",
@@ -357,9 +356,9 @@ export function UtilizationSimulator({
           </AlertDescription>
         </Alert>
         <p className="text-xs text-muted-foreground">
-          Combined totals include only selected accounts with confirmed matching balances and limits
-          across bureaus. Unverified, missing-limit, duplicate, or conflicting entries remain
-          informational and are excluded. Balances may be out of date after the report date.
+          Combined totals include selected open accounts with confirmed matching balances and limits.
+          Closed, unknown-status, unverified or conflicting entries are excluded. Ownership and
+          full population coverage are not established; these are observed-account calculations.
         </p>
         <UtilizationRulePreview
           accounts={accounts}
@@ -553,62 +552,34 @@ function UtilizationRulePreview({
     <section className="space-y-2 rounded border p-3">
       <div>
         <h3 className="label-caps text-muted-foreground">
-          Internal hypothetical preview · owner-approved utilization criteria
+          Observed-account arithmetic · documented utilization criteria
         </h3>
         <p className="mt-1 text-xs text-muted-foreground">
-          Only confirmed, eligible bureau-specific accounts feed this arithmetic. No FICO or other
-          score change is predicted, no actual match record changes, and nothing publishes.
+          Stored accounts do not establish ownership or complete lender-specific utilization coverage.
+          No pass/fail result, score change or approval is inferred.
         </p>
       </div>
       {rules.map((rule) => {
         const bureau = rule.bureau ?? "unknown";
         const current = bureauUtilizationScenario(accounts, inputs, bureau);
-        const factsFor = (value: number): Facts => ({
-          scores: [],
-          bureau: { [bureau]: { utilization_pct: value } } as Facts["bureau"],
-          answers: {},
-          answerTexts: {},
-          answerMeta: {},
-          applicationMode: "unknown",
-          criticalWarnings: [],
-        });
-        const currentCondition = current
-          ? evaluateRule(rule, factsFor(current.currentUtilization))
-          : null;
-        const proposedCondition = current
-          ? evaluateRule(rule, factsFor(current.proposedUtilization))
-          : null;
         return (
           <div key={rule.id} className="rounded bg-muted/40 p-3 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <b>
                 {rule.source_title} · {bureau}
               </b>
-              <span className="flex items-center gap-1">
-                {currentCondition && (
-                  <StatusBadge
-                    value={currentCondition.outcome}
-                    label={`Current ${currentCondition.outcome}`}
-                  />
-                )}
-                {proposedCondition && (
-                  <StatusBadge
-                    value={proposedCondition.outcome}
-                    label={`Hypothetical ${proposedCondition.outcome}`}
-                  />
-                )}
-              </span>
+              <span className="text-muted-foreground">Eligibility unknown</span>
             </div>
             {current ? (
               <div className="mt-2">
                 Current {current.currentUtilization}% → hypothetical {current.proposedUtilization}%
-                · required {proposedCondition?.required} · paydown {money(current.totalPaydown)} ·{" "}
-                {current.accountCount} confirmed account(s) · source page(s){" "}
+                · cited threshold {rule.threshold ?? "Unknown"}% · paydown {money(current.totalPaydown)} ·{" "}
+                {current.accountCount} observed open account(s) · source page(s){" "}
                 {current.sourcePages.join(", ") || "Unknown"}
               </div>
             ) : (
               <div className="mt-2">
-                Unknown — no eligible confirmed {bureau} accounts are selected for this scenario.
+                Unknown: open-account inputs for {bureau} are incomplete.
               </div>
             )}
             <div className="mt-1 text-muted-foreground">
@@ -616,8 +587,7 @@ function UtilizationRulePreview({
               <a className="underline" href={rule.source_url} target="_blank" rel="noreferrer">
                 {rule.source_title}
               </a>{" "}
-              · verified {rule.verified_on} ·{" "}
-              {proposedCondition?.explanation ?? "No rule evaluation without comparable accounts."}
+              · verified {rule.verified_on} · No eligibility evaluation without complete scope.
             </div>
           </div>
         );
