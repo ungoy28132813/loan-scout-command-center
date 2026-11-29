@@ -18,10 +18,13 @@ export function ConvertedHtmlPreview() {
     }
     setReading(true);
     try {
-      const { extractConvertedHtmlPreview } = await import("@/lib/credit-report-parser/converted-html");
+      const { extractConvertedHtmlPreview } =
+        await import("@/lib/credit-report-parser/converted-html");
       setPreview(extractConvertedHtmlPreview(await file.text()));
     } catch {
-      setError("Could not read this converted HTML. Use the supported PDF-derived export or original PDF.");
+      setError(
+        "Could not read this converted HTML. Use the supported PDF-derived export or original PDF.",
+      );
     } finally {
       setReading(false);
     }
@@ -48,7 +51,11 @@ export function ConvertedHtmlPreview() {
         }}
       />
       {reading && <p role="status">Reading HTML locally…</p>}
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
       {preview && (
         <div className="space-y-2 text-sm" role="status">
           <p>
@@ -57,7 +64,7 @@ export function ConvertedHtmlPreview() {
           </p>
           <p>
             Account totals: {preview.crossFoot.accountsReconciled ? "Reconciled" : "Review needed"} ·
-            Balances: {preview.crossFoot.balancesReconciled ? "Reconciled" : "Review needed"} ·
+            Balances: {preview.crossFoot.balancesReconciled ? "Reconciled" : "Review needed"} ·{" "}
             Inquiries: {preview.crossFoot.inquiriesReconciled ? "Reconciled" : "Review needed"}
           </p>
           <p>Unverified. Payment-grid colors are not sampled from HTML. Review the original PDF.</p>
