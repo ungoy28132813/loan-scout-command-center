@@ -83,9 +83,11 @@ export function eligibleOutcomeContext(
 function numericTokens(value: string): Set<string> {
   const normalized = value.replace(/(\d),(?=\d{3}\b)/g, "$1");
   return new Set(
-    [...normalized.matchAll(/(?:[$€£]\s*)?[+-]?\d+(?:\.\d+)?(?:\s*%|\s*(?:months?|years?|days?)\b)?/gi)].map(
-      (m) => m[0].toLowerCase().replace(/\s+/g, ""),
-    ),
+    [
+      ...normalized.matchAll(
+        /(?:[$€£]\s*)?[+-]?\d+(?:\.\d+)?(?:\s*%|\s*(?:months?|years?|days?)\b)?/gi,
+      ),
+    ].map((m) => m[0].toLowerCase().replace(/\s+/g, "")),
   );
 }
 
@@ -106,10 +108,7 @@ export function validateAdvice(value: unknown, input: LocalInput): LocalAdvice {
     if (!source.includes(quote)) throw new Error("Unsubstantiated evidence quote");
     requireSupportedNumbers(finding.statement, quote);
   }
-  requireSupportedNumbers(
-    advice.summary,
-    advice.findings.map((f) => f.evidenceQuote).join(" "),
-  );
+  requireSupportedNumbers(advice.summary, advice.findings.map((f) => f.evidenceQuote).join(" "));
   return advice;
 }
 
