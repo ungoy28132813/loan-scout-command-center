@@ -797,7 +797,10 @@ export function parseCoordinates(pages: PosPage[], rowTolerance = 3.8): Coordina
   const distinctDates = new Set(
     BUREAUS.map((b) => rep.personal.reportDate[b]).filter((d): d is string => Boolean(d)),
   );
-  const commonDate = distinctDates.size === 1 ? ([...distinctDates][0] ?? null) : null;
+  const commonDate =
+    distinctDates.size === 1 && BUREAUS.every((b) => rep.personal.reportDate[b] !== null)
+      ? ([...distinctDates][0] ?? null)
+      : null;
   const counts24 = triple(() => 0);
   if (commonDate) {
     const cutoff = monthCutoff(commonDate, 24);
@@ -807,8 +810,12 @@ export function parseCoordinates(pages: PosPage[], rowTolerance = 3.8): Coordina
   rep.inquiryAudit.mismatches = BUREAUS.filter((b) => {
     const exp = rep.inquiryAudit.expected[b];
     if (exp === null) return true;
-    if (exp === rep.inquiryAudit.counts[b]) return false;
-    return !(commonDate && inquiryWindowYears && inquiryWindowYears > 2 && exp === counts24[b]);
+    if (!commonDate || exp !== counts24[b]) return true;
+    if (rep.inquiries.some((q) => q.bureau === b && q.date > commonDate)) return true;
+    return !(
+      exp === rep.inquiryAudit.counts[b] ||
+      (inquiryWindowYears !== null && inquiryWindowYears > 2)
+    );
   });
   rep.inquiryAudit.pass =
     !rep.inquiryAudit.mismatches.length &&
