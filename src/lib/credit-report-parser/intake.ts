@@ -207,13 +207,16 @@ export function evaluateCrossFoot(
     result.diagnostics.paymentCellsClassified === result.diagnostics.paymentCells &&
     coordinate.tradelines.every((tl) =>
       BUREAUS.every(
-        (b) => !bureauReportsTradeline(tl, b) || hasCompleteObservedHistory(tl.paymentHistory2Years[b]),
+        (b) =>
+          !bureauReportsTradeline(tl, b) || hasCompleteObservedHistory(tl.paymentHistory2Years[b]),
       ),
     ) &&
     !result.warnings.some((w) => /Payment-grid colors could not be sampled/i.test(w)),
   );
   if (!paymentGridChecked)
-    reasons.push("Payment-grid evidence is missing, ambiguous, or incomplete; staff review required.");
+    reasons.push(
+      "Payment-grid evidence is missing, ambiguous, or incomplete; staff review required.",
+    );
 
   const eligibleForOneClickAccept =
     reportDateValid &&
