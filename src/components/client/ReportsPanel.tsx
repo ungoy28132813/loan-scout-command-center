@@ -73,7 +73,7 @@ export function ReportsPanel({
   const q = useQuery({
     queryKey: ["reports", clientId],
     queryFn: async () => {
-      const [r, f, c, t, tc, mr] = await Promise.all([
+      const [r, f, c, t, tc] = await Promise.all([
         supabase
           .from("credit_reports")
           .select("*, documents(file_name, storage_path)")
@@ -85,21 +85,26 @@ export function ReportsPanel({
           .select("*")
           .eq("client_id", clientId)
           .order("created_at", { ascending: false }),
-        supabase.from("tradelines").select("*").eq("client_id", clientId),
+        supabase.from("tradelines_with_metadata_review").select("*").eq("client_id", clientId),
         supabase
           .from("tradeline_corrections")
           .select("*")
           .eq("client_id", clientId)
           .order("created_at", { ascending: false }),
-        supabase.from("tradeline_metadata_reviews").select("*").eq("client_id", clientId),
       ]);
+      if (r.error || f.error || t.error) throw new Error("Could not load the current report evidence.");
+      const metadataReviews = (t.data ?? []).flatMap((row) =>
+        row.metadata_review_date && row.metadata_reviewed_by && row.metadata_reviewed_at
+          ? [{ id: row.id, report_id: row.report_id, client_id: row.client_id, report_date: row.metadata_review_date, reviewed_by: row.metadata_reviewed_by, reviewed_at: row.metadata_reviewed_at }]
+          : [],
+      );
       return {
         reports: r.data ?? [],
         fields: f.data ?? [],
         corrections: c.data ?? [],
         tradelines: t.data ?? [],
         tradelineCorrections: tc.data ?? [],
-        metadataReviews: mr.error ? [] : (mr.data ?? []),
+        metadataReviews,
       };
     },
   });
