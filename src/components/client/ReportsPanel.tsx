@@ -29,6 +29,7 @@ import { PdfReadError } from "@/lib/credit-report-parser/pdf";
 import { HistoricalComparison, UtilizationSimulator } from "@/components/client/Phase2Analysis";
 import type { AnalysisReport } from "@/lib/credit-analysis";
 import { VerifiedMetadataPanel, type MetadataReview } from "./VerifiedMetadataPanel";
+import { BureauPopulationReview } from "./BureauPopulationReview";
 import { recalculateInternalMatches } from "@/lib/internal-matching";
 
 const BUREAUS = ["experian", "equifax", "transunion"] as const;
@@ -133,6 +134,7 @@ export function ReportsPanel({
   const [submissionBusy, setSubmissionBusy] = useState<string | null>(null);
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["reports", clientId] });
+    qc.invalidateQueries({ queryKey: ["population-evidence"] });
     qc.invalidateQueries({ queryKey: ["client-extraction-submissions", clientId] });
     onChanged();
   };
@@ -407,6 +409,7 @@ export function ReportsPanel({
                   reviews={q.data.metadataReviews}
                   fields={q.data.fields.filter((f) => f.report_id === report.id)}
                 />
+                <BureauPopulationReview reportId={report.id} canEdit={canEdit} onSaved={afterValidatedUpdate} />
               </CardContent>
             </Card>
           )}
