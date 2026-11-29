@@ -76,7 +76,7 @@ export function buildClientExtractionPayload(r: ParseResult): ClientExtractionPa
       needsReview: f.needsReview,
     })),
     tradelines: r.tradelines.map((t) => ({
-      ...(t.metadata ? { metadata: {
+      ...(t.metadata && (t.metadata.ownership || t.metadata.openedOn || t.metadata.reportedOn) ? { metadata: {
         ownership: t.metadata.ownership,
         openedOn: t.metadata.openedOn,
         reportedOn: t.metadata.reportedOn,
