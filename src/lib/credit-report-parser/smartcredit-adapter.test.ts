@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildBureauProfiles, paydownToTarget } from "./credit-profile";
 import { evaluateCrossFoot } from "./intake";
 import { coordinateToParseResult } from "./smartcredit-adapter";
+import { auditLocations, matchingReadings } from "./golden-audit";
 import { triple, type CoordinateReport, type Tradeline } from "./coordinates";
 
 function tradeline(index = 0): Tradeline {
@@ -187,5 +188,57 @@ describe("local bureau characteristics", () => {
     input.tradelines[0]!.fields["Credit Limit"] = triple(() => "$0");
     input.tradelines[0]!.fields["High Balance"] = triple(() => "$500");
     expect(profiles(input)[0]?.ownedUtilization).toBeNull();
+  });
+});
+
+describe("supplemental account metadata", () => {
+  function example() {
+    const input = report();
+    const row = input.tradelines[0]!;
+    row.fields["Account Description"] = triple(() => "Individual");
+    row.fields["Date Opened"] = triple(() => "06/15/2024");
+    row.fields["Date Reported"] = triple(() => "06/01/2026");
+    row.fields["Account Description"].experian = "Terminated";
+    input.sourceLocations = Object.fromEntries(
+      ["transunion", "experian", "equifax"].flatMap((b) =>
+        ["Account Description", "Date Opened", "Date Reported"].map((label) => [
+          `accounts/1/${b}/${label}`,
+          [{ page: 2, x: 210, y: 100, width: 30 }],
+        ]),
+      ),
+    );
+    return input;
+  }
+  it("preserves ownership and exact source pages independently per bureau", () => {
+    const source = example();
+    const result = coordinateToParseResult(source, { pageCount: 2 });
+    expect(result.tradelines[0]?.metadata).toEqual({
+      ownership: "individual",
+      openedOn: "2024-06-15",
+      reportedOn: "2026-06-01",
+      ownershipPage: 2,
+      openedPage: 2,
+      reportedPage: 2,
+    });
+    expect(result.tradelines[1]?.metadata?.ownership).toBe("terminated");
+    expect(matchingReadings(result)["result/accounts/1/openedOn"]).toBe("2024-06-15");
+    expect(auditLocations(source, result)["result/accounts/1/openedOn"]?.[0]?.page).toBe(2);
+  });
+  it("does not infer unrecognized ownership or missing source locations", () => {
+    const input = example();
+    input.tradelines[0]!.fields["Account Description"].transunion = "Other";
+    delete input.sourceLocations!["accounts/1/transunion/Date Opened"];
+    expect(coordinateToParseResult(input, { pageCount: 2 }).tradelines[0]?.metadata)
+      .toMatchObject({ ownership: null, openedOn: null, reportedOn: "2026-06-01" });
+  });
+  it("rejects conflicting, impossible or future account dates", () => {
+    const input = example();
+    input.tradelines[0]!.fields["Date Opened"].transunion = "06/10/2026";
+    input.tradelines[0]!.fields["Date Opened"].experian = "02/30/2026";
+    input.tradelines[0]!.fields["Date Reported"].equifax = "06/20/2026";
+    const result = coordinateToParseResult(input, { pageCount: 2 });
+    expect(result.tradelines[0]?.metadata).toMatchObject({ openedOn: null, reportedOn: null });
+    expect(result.tradelines[1]?.metadata?.openedOn).toBeNull();
+    expect(result.tradelines[2]?.metadata?.reportedOn).toBeNull();
   });
 });
