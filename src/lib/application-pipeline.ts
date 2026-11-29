@@ -7,6 +7,7 @@ export type ApplicationMetricRow = {
   statusDate: string;
   isDemo: boolean;
   outcomeVerification?: string | null;
+  outcomeVerifiedAt?: string | null;
 };
 
 export type StatusCounts = Record<(typeof APP_STATUSES)[number]["value"], number>;
@@ -27,16 +28,22 @@ export function monthlyApplicationMetrics(rows: ApplicationMetricRow[], month: s
   let verifiedTotal = 0;
   for (const row of rows) {
     const status = APP_STATUSES.find((item) => item.value === row.status)?.value;
+    const statusTime = Date.parse(row.statusDate);
     if (
       row.isDemo ||
       !status ||
-      !Number.isFinite(Date.parse(row.statusDate)) ||
-      row.statusDate.slice(0, 7) !== month
+      !Number.isFinite(statusTime) ||
+      new Date(statusTime).toISOString().slice(0, 7) !== month
     )
       continue;
     counts[status] += 1;
     total += 1;
-    if (row.outcomeVerification === "staff_verified") {
+    const verifiedTime = Date.parse(row.outcomeVerifiedAt ?? "");
+    if (
+      row.outcomeVerification === "staff_verified" &&
+      Number.isFinite(verifiedTime) &&
+      verifiedTime >= statusTime
+    ) {
       verifiedCounts[status] += 1;
       verifiedTotal += 1;
     }
