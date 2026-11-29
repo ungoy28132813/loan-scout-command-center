@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { buildBureauProfiles, paydownToTarget } from "./credit-profile";
+import { evaluateCrossFoot } from "./intake";
 import { coordinateToParseResult } from "./smartcredit-adapter";
 import { triple, type CoordinateReport, type Tradeline } from "./coordinates";
 
@@ -139,5 +141,51 @@ describe("coordinate verification boundaries", () => {
       result.fields.find((field) => field.bureau === "transunion" && field.key === "inquiries_3mo")
         ?.value,
     ).toBe(1);
+  });
+});
+
+describe("local bureau characteristics", () => {
+  function example() {
+    const input = report();
+    const row = input.tradelines[0]!;
+    row.fields["Account Description"] = triple(() => "Individual");
+    row.fields["Balance Owed"] = triple(() => "$250");
+    row.fields["Credit Limit"] = triple(() => "$1000");
+    row.fields["Payment Amount"] = triple(() => "$20");
+    row.fields["Date Opened"] = triple(() => "06/15/2024");
+    input.summary["Balances"] = triple(() => "$250");
+    input.summary["Payments"] = triple(() => "$20");
+    return input;
+  }
+  function profiles(input: CoordinateReport) {
+    return buildBureauProfiles(
+      input,
+      evaluateCrossFoot(coordinateToParseResult(input, { pageCount: 2 }), input),
+    );
+  }
+  it("calculates owned revolving metrics independently of the score model", () => {
+    const p = profiles(example())[0]!;
+    expect(p).toMatchObject({
+      reconciled: true,
+      ownedRevolvingLimit: 1000,
+      ownedUtilization: 25,
+      oldestMonths: 24,
+      reportedPayments: 20,
+    });
+    expect(paydownToTarget(p, 10)).toBe(150);
+  });
+  it("does not count terminated ownership as owned available credit", () => {
+    const input = example();
+    input.tradelines[0]!.fields["Account Description"] = triple(() => "Terminated");
+    expect(profiles(input)[0]).toMatchObject({
+      ownedRevolvingLimit: null,
+      authorizedOrTerminated: 1,
+    });
+  });
+  it("does not substitute high balance for an absent or zero limit", () => {
+    const input = example();
+    input.tradelines[0]!.fields["Credit Limit"] = triple(() => "$0");
+    input.tradelines[0]!.fields["High Balance"] = triple(() => "$500");
+    expect(profiles(input)[0]?.ownedUtilization).toBeNull();
   });
 });
