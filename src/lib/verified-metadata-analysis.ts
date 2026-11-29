@@ -86,23 +86,37 @@ export function observedMetadataProfiles(
       identities.every(Boolean) &&
       new Set(identities).size === identities.length;
     const owned = rows.filter(
-      (a) => a.is_open === true && a.account_type === "revolving" &&
+      (a) =>
+        a.is_open === true &&
+        a.account_type === "revolving" &&
         (a.ownership_status === "individual" || a.ownership_status === "joint"),
     );
     const scopeKnown = rows.every(
-      (a) => a.account_type != null &&
-        (a.account_type !== "revolving" || (a.is_open != null &&
-          (!a.is_open || ["individual", "joint", "authorized_user", "terminated"].includes(a.ownership_status ?? "")))),
+      (a) =>
+        a.account_type != null &&
+        (a.account_type !== "revolving" ||
+          (a.is_open != null &&
+            (!a.is_open ||
+              ["individual", "joint", "authorized_user", "terminated"].includes(
+                a.ownership_status ?? "",
+              )))),
     );
-    const moneyComplete = allReviewed && scopeKnown && owned.length > 0 &&
+    const moneyComplete =
+      allReviewed &&
+      scopeKnown &&
+      owned.length > 0 &&
       owned.every((a) => knownMoney(a.balance) && knownMoney(a.credit_limit) && a.credit_limit > 0);
     const balance = moneyComplete ? owned.reduce((sum, a) => sum + a.balance!, 0) : null;
     const limit = moneyComplete ? owned.reduce((sum, a) => sum + a.credit_limit!, 0) : null;
-    const datesKnown = allReviewed && date != null &&
+    const datesKnown =
+      allReviewed &&
+      date != null &&
       rows.every((a) => validDate(a.opened_on) && a.opened_on! <= date);
     const ages = datesKnown && date ? rows.map((a) => ageMonths(a.opened_on!, date)) : [];
     const newCount = (months: number) =>
-      datesKnown && date ? rows.filter((a) => a.opened_on! >= calendarMonthCutoff(date, months)).length : null;
+      datesKnown && date
+        ? rows.filter((a) => a.opened_on! >= calendarMonthCutoff(date, months)).length
+        : null;
     return {
       bureau,
       observed: rows.length,
@@ -110,9 +124,11 @@ export function observedMetadataProfiles(
       allReviewed,
       ownedBalance: balance,
       ownedLimit: limit,
-      ownedUtilization: balance != null && limit ? 100 * balance / limit : null,
+      ownedUtilization: balance != null && limit ? (100 * balance) / limit : null,
       oldestMonths: ages.length ? Math.max(...ages) : null,
-      averageMonths: ages.length ? Math.round(ages.reduce((sum, age) => sum + age, 0) / ages.length) : null,
+      averageMonths: ages.length
+        ? Math.round(ages.reduce((sum, age) => sum + age, 0) / ages.length)
+        : null,
       newAccounts3mo: newCount(3),
       newAccounts6mo: newCount(6),
       newAccounts12mo: newCount(12),
