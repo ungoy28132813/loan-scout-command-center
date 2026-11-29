@@ -37,6 +37,8 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
               Report date: {result.reportDate} · {result.rows.length} in-scope catalog products.
               Diagnostic credit conditions only; no approval probability, eligibility conclusion or
               saved strategy. Refresh after any evidence or policy change.
+              Products with more distinct documented credit areas met appear first; ties do not
+              imply a difference in compatibility. Unknown and unapproved criteria earn no credit.
             </p>
             {result.warnings.length > 0 && <p role="alert">{result.warnings.join(" ")}</p>}
             {result.rows.length === 0 && <p>No in-scope products are available in the catalog.</p>}
@@ -48,18 +50,48 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                     {row.product.name}
                   </b>{" "}
                   · {row.product.product_type.replaceAll("_", " ")} ·{" "}
-                  {row.failures > 0
-                    ? "Documented condition not met"
-                    : row.passes > 0
-                      ? "Some documented conditions met"
-                      : "Insufficient evaluated evidence"}
+                  {row.compatibility.group === 3
+                    ? "Documented credit condition not met"
+                    : row.compatibility.group === 0
+                      ? "Documented credit areas met"
+                      : row.compatibility.group === 1
+                        ? "Partial supporting credit evidence"
+                        : "Insufficient evaluated credit evidence"}
                   {" · "}
-                  {row.passes} met / {row.failures} not met / {row.unknowns} unknown
+                  {row.compatibility.met.length} distinct credit areas met
                 </summary>
                 <p className="mt-2 text-muted-foreground">
                   {row.conditions.length === 0
                     ? "No active primary rules for this exact product."
                     : "Only the listed conditions were compared. Remaining requirements and research may be incomplete."}
+                </p>
+                <dl className="mt-2 space-y-1">
+                  <div>
+                    <dt className="inline font-medium">Met: </dt>
+                    <dd className="inline">{row.compatibility.met.join(", ") || "None"}</dd>
+                  </div>
+                  <div>
+                    <dt className="inline font-medium">Not met: </dt>
+                    <dd className="inline">{row.compatibility.unmet.join(", ") || "None"}</dd>
+                  </div>
+                  <div>
+                    <dt className="inline font-medium">Partial: </dt>
+                    <dd className="inline">{row.compatibility.partial.join(", ") || "None"}</dd>
+                  </div>
+                  <div>
+                    <dt className="inline font-medium">Unknown: </dt>
+                    <dd className="inline">{row.compatibility.unknown.join(", ") || "None"}</dd>
+                  </div>
+                  <div>
+                    <dt className="inline font-medium">No active primary rule in this area: </dt>
+                    <dd className="inline">
+                      {row.compatibility.notDocumented.join(", ") || "None"}
+                    </dd>
+                  </div>
+                </dl>
+                <p className="mt-2 text-muted-foreground">
+                  {row.passes} individual conditions met / {row.failures} not met / {row.unknowns}{" "}
+                  unknown. Non-report conditions are displayed but do not affect credit ranking.
                 </p>
                 {row.pending > 0 && (
                   <p className="text-muted-foreground">
