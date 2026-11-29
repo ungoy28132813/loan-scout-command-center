@@ -461,3 +461,35 @@ describe("master audit fail-closed checks", () => {
     ).toBe("needs_review");
   });
 });
+
+describe("product-scoped personal guarantee readiness", () => {
+  const product_id = "00000000-0000-4000-8000-000000000001";
+  const input_key = "guarantee_" + product_id.replaceAll("-", "");
+  const guarantee = rule({
+    rule_key: "requires_personal_guarantee",
+    product_id,
+    input_key,
+    requires_verified_facts: true,
+    threshold: 1,
+    bureau: null,
+    score_model: null,
+  });
+  it("does not infer willingness from another product or an unverified response", () => {
+    expect(evaluateRule(guarantee, empty, now).outcome).toBe("unknown");
+    expect(evaluateRule(guarantee, { ...empty, answerTexts: { [input_key]: "no" }, answerMeta: { [input_key]: selfReported } }, now).outcome).toBe("unknown");
+    expect(evaluateRule({ ...guarantee, product_id: "different" }, { ...empty, answerTexts: { [input_key]: "no" }, answerMeta: { [input_key]: verified } }, now).outcome).toBe("unknown");
+  });
+  it("keeps verified willingness unknown because it is not an executed guarantee", () => {
+    const facts = { ...empty, answerTexts: { [input_key]: "yes" }, answerMeta: { [input_key]: verified } };
+    expect(evaluateProduct([guarantee], facts, "strict", now).status).toBe("needs_review");
+    expect(evaluateRule(guarantee, facts, now).observed).toBe("Willing to consider");
+  });
+  it("recognizes staff-confirmed unwillingness to consider this exact guarantee", () => {
+    expect(evaluateRule(guarantee, { ...empty, answerTexts: { [input_key]: "no" }, answerMeta: { [input_key]: verified } }, now).outcome).toBe("fail");
+  });
+  it("does not evaluate stale or skipped consent", () => {
+    const facts = { ...empty, answerTexts: { [input_key]: "no" }, answerMeta: { [input_key]: verified } };
+    expect(evaluateRule({ ...guarantee, verified_on: "2025-01-01" }, facts, now).outcome).toBe("unknown");
+    expect(evaluateRule(guarantee, { ...facts, answerMeta: { [input_key]: { ...verified, status: "skipped" } } }, now).outcome).toBe("unknown");
+  });
+});
