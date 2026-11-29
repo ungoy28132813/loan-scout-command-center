@@ -100,21 +100,7 @@ begin
         SELECT 1 FROM (VALUES ('openedOn'),('reportedOn')) AS v(date_key)
         WHERE item->'metadata'->>v.date_key IS NOT NULL AND
           CASE WHEN jsonb_typeof(item->'metadata'->v.date_key) IS DISTINCT FROM 'string' OR
-            item->'metadata'->>v.date_key !~ '^\d{4}-\d{2}-\d{2}
-    if coalesce(item->>'creditor','') !~ '^[A-Za-z][A-Za-z0-9 &.,''/-]{1,59}$' or item->>'creditor' ~ '\d{5,}' or item->>'creditor' ~ '\d{3}-\d{2}-\d{4}' then raise exception 'Creditor must be a short masked name without account identifiers'; end if;
-    if item->>'last4' is not null and (jsonb_typeof(item->'last4') <> 'string' or item->>'last4' !~ '^\d{4}$') then raise exception 'Only four account-ending digits are allowed'; end if;
-    if item->>'accountType' is not null and (jsonb_typeof(item->'accountType') <> 'string' or item->>'accountType' not in ('revolving','installment','mortgage','auto','student','other')) then raise exception 'Invalid account type'; end if;
-    if item->>'balance' is not null and (jsonb_typeof(item->'balance') <> 'number' or (item->>'balance')::numeric < 0 or (item->>'balance')::numeric > 1000000000000) then raise exception 'Invalid balance'; end if;
-    if item->>'creditLimit' is not null and (jsonb_typeof(item->'creditLimit') <> 'number' or (item->>'creditLimit')::numeric < 0 or (item->>'creditLimit')::numeric > 1000000000000) then raise exception 'Invalid credit limit'; end if;
-    if item->>'isOpen' is not null and jsonb_typeof(item->'isOpen') <> 'boolean' then raise exception 'Invalid open-account flag'; end if;
-    if item->>'lateCount' is not null and (jsonb_typeof(item->'lateCount') <> 'number' or (item->>'lateCount')::numeric < 0 or (item->>'lateCount')::numeric > 1000 or (item->>'lateCount')::numeric <> trunc((item->>'lateCount')::numeric)) then raise exception 'Invalid late count'; end if;
-    if jsonb_typeof(item->'isCollection') <> 'boolean' or jsonb_typeof(item->'needsReview') <> 'boolean' then raise exception 'Invalid tradeline review flags'; end if;
-    if item ? 'isChargeoff' and jsonb_typeof(item->'isChargeoff') <> 'boolean' then raise exception 'Invalid charge-off flag'; end if;
-    if jsonb_typeof(item->'sourcePage') <> 'number' or (item->>'sourcePage')::int < 1 or (item->>'sourcePage')::int > (_payload->>'pageCount')::int then raise exception 'Invalid tradeline source page'; end if;
-  end loop;
-end
-$function$
- THEN true
+            item->'metadata'->>v.date_key !~ '^\d{4}-\d{2}-\d{2}$' THEN true
           ELSE _payload->>'reportDate' IS NULL OR (item->'metadata'->>v.date_key)::date < DATE '1990-01-01'
             OR (item->'metadata'->>v.date_key)::date > (_payload->>'reportDate')::date END
       ) then raise exception 'Invalid account metadata date'; end if;
