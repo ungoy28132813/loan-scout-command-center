@@ -2313,6 +2313,12 @@ export type Database = {
         Row: {
           account_ref_last4: string | null;
           account_type: string | null;
+          ownership_status: string | null;
+          opened_on: string | null;
+          reported_on: string | null;
+          ownership_source_page: number | null;
+          opened_source_page: number | null;
+          reported_source_page: number | null;
           balance: number | null;
           bureau: string;
           client_id: string;
@@ -2333,6 +2339,12 @@ export type Database = {
         Insert: {
           account_ref_last4?: string | null;
           account_type?: string | null;
+          ownership_status?: string | null;
+          opened_on?: string | null;
+          reported_on?: string | null;
+          ownership_source_page?: number | null;
+          opened_source_page?: number | null;
+          reported_source_page?: number | null;
           balance?: number | null;
           bureau: string;
           client_id: string;
@@ -2353,6 +2365,12 @@ export type Database = {
         Update: {
           account_ref_last4?: string | null;
           account_type?: string | null;
+          ownership_status?: string | null;
+          opened_on?: string | null;
+          reported_on?: string | null;
+          ownership_source_page?: number | null;
+          opened_source_page?: number | null;
+          reported_source_page?: number | null;
           balance?: number | null;
           bureau?: string;
           client_id?: string;

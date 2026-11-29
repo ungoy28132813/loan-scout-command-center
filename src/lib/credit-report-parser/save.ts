@@ -75,6 +75,12 @@ export async function saveExtraction(
     bureau: x.bureau,
     creditor: x.creditor.slice(0, 80),
     account_type: x.accountType,
+    ownership_status: x.metadata?.ownership ?? null,
+    opened_on: x.metadata?.openedOn ?? null,
+    reported_on: x.metadata?.reportedOn ?? null,
+    ownership_source_page: x.metadata?.ownershipPage ?? null,
+    opened_source_page: x.metadata?.openedPage ?? null,
+    reported_source_page: x.metadata?.reportedPage ?? null,
     account_ref_last4: x.last4,
     balance: x.balance,
     credit_limit: x.creditLimit,
@@ -238,7 +244,10 @@ export async function extractFileForIntake(
           item.needsReview = true;
           item.confidence = "low";
         }
-        for (const account of result.tradelines) account.needsReview = true;
+        for (const account of result.tradelines) {
+          account.needsReview = true;
+          delete account.metadata;
+        }
         result.status = "partial";
       }
       if (result.diagnostics) result.diagnostics.geometryRetry = retry;

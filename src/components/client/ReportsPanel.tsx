@@ -940,6 +940,12 @@ type TL = {
   bureau: string;
   creditor: string;
   account_type: string | null;
+  ownership_status?: string | null;
+  opened_on?: string | null;
+  reported_on?: string | null;
+  ownership_source_page?: number | null;
+  opened_source_page?: number | null;
+  reported_source_page?: number | null;
   account_ref_last4: string | null;
   balance: number | null;
   credit_limit: number | null;
@@ -1027,6 +1033,7 @@ function Tradelines({
               <th className="p-2">Bureaus reporting</th>
               <th className="p-2">Balance / limit / utilization</th>
               <th className="p-2">Lates</th>
+              <th className="p-2">Supplemental readings (unverified)</th>
               <th className="p-2">Flags and review</th>
             </tr>
           </thead>
@@ -1063,6 +1070,22 @@ function Tradelines({
                   {g.map((t) => (
                     <div key={t.id}>
                       {t.bureau}: {t.late_count ?? "Unknown"}
+                    </div>
+                  ))}
+                </td>
+                <td className="p-2 text-xs">
+                  {g.map((t) => (
+                    <div key={t.id} className="mb-1">
+                      {t.bureau}: {t.ownership_status?.replaceAll("_", " ") ?? "Unknown"}
+                      {t.ownership_source_page ? ` (p${t.ownership_source_page})` : ""}
+                      <div>
+                        Opened: {t.opened_on ?? "Unknown"}
+                        {t.opened_source_page ? ` (p${t.opened_source_page})` : ""}
+                      </div>
+                      <div>
+                        Reported: {t.reported_on ?? "Unknown"}
+                        {t.reported_source_page ? ` (p${t.reported_source_page})` : ""}
+                      </div>
                     </div>
                   ))}
                 </td>

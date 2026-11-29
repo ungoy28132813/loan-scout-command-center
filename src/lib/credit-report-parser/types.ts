@@ -28,7 +28,18 @@ export interface ExtractedField {
   needsReview: boolean;
   evidence: string;
 }
+export type AccountOwnership = "individual" | "joint" | "authorized_user" | "terminated";
+export interface AccountMetadata {
+  ownership: AccountOwnership | null;
+  openedOn: string | null;
+  reportedOn: string | null;
+  ownershipPage: number | null;
+  openedPage: number | null;
+  reportedPage: number | null;
+}
 export interface ExtractedTradeline {
+  /** Supplemental PDF readings only; never automatically verified for matching. */
+  metadata?: AccountMetadata;
   bureau: Bureau;
   creditor: string;
   last4: string | null;

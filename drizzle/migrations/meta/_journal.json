@@ -344,6 +344,13 @@
       "when": 1795960800000,
       "tag": "0048_align_lender_rule_constraints",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1795960860000,
+      "tag": "0049_preserve_unverified_account_metadata",
+      "breakpoints": true
     }
   ]
 }

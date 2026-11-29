@@ -76,6 +76,8 @@ export function matchingReadings(result: ParseResult): AuditReadings {
       "isChargeoff",
     ] as const)
       out[sourceKey(key, field)] = account[field];
+    for (const field of ["ownership", "openedOn", "reportedOn"] as const)
+      out[sourceKey(key, field)] = account.metadata?.[field] ?? null;
   }
   return out;
 }
@@ -271,7 +273,7 @@ export function auditLocations(
       for (const part of ["bureau", "key", "value"]) copy(sourceKey(key, part), sources);
     }
     for (const [index, account] of result.tradelines.entries()) {
-      const block = Number(account.reconcileKey.match(/^blk:(\\d+)$/)?.[1]) + 1;
+      const block = Number(account.reconcileKey.match(/^blk:(\d+)$/)?.[1]) + 1;
       if (!Number.isFinite(block)) continue;
       const key = sourceKey("result", "accounts", index + 1);
       const source = (label: string) => sourceKey("accounts", block, account.bureau, label);
@@ -280,6 +282,9 @@ export function auditLocations(
       copy(sourceKey(key, "bureau"), ["headers", source("Account Number")]);
       copy(sourceKey(key, "creditor"), [heading]);
       copy(sourceKey(key, "last4"), [source("Account Number")]);
+      copy(sourceKey(key, "ownership"), [source("Account Description")]);
+      copy(sourceKey(key, "openedOn"), [source("Date Opened")]);
+      copy(sourceKey(key, "reportedOn"), [source("Date Reported")]);
       copy(sourceKey(key, "accountType"), [section, source("Account Type")]);
       copy(sourceKey(key, "balance"), [source("Balance Owed")]);
       copy(sourceKey(key, "creditLimit"), [source("Credit Limit")]);
