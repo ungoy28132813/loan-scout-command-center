@@ -1,4 +1,10 @@
-import { evaluateCatalogProduct, type Bureau, type Facts, type PendingResearchCandidate, type Rule } from "./match-engine";
+import {
+  evaluateCatalogProduct,
+  type Bureau,
+  type Facts,
+  type PendingResearchCandidate,
+  type Rule,
+} from "./match-engine";
 import { selectReportFacts, type FactField, type FactReport } from "./report-facts";
 
 const productTypes = new Set([
@@ -40,7 +46,11 @@ export function triMergeFacts(
   now: Date,
 ): Facts {
   latestTriMerge([report], now);
-  const selected = selectReportFacts([report], fields.filter((row) => row.report_id === report.id), now);
+  const selected = selectReportFacts(
+    [report],
+    fields.filter((row) => row.report_id === report.id),
+    now,
+  );
   const warnings = [...selected.criticalWarnings];
   for (const bureau of ["transunion", "experian", "equifax"] as const) {
     if (!selected.scores.some((score) => score.bureau === bureau && score.value != null))
@@ -58,7 +68,9 @@ export function triMergeFacts(
   };
 }
 
-export function screenReportProducts<T extends { id: string; product_type: string; research_status: string | null }>(
+export function screenReportProducts<
+  T extends { id: string; product_type: string; research_status: string | null },
+>(
   products: T[],
   rules: Rule[],
   facts: Facts,
@@ -81,11 +93,33 @@ export function screenReportProducts<T extends { id: string; product_type: strin
     .map((product) => {
       const evaluation = evaluateCatalogProduct(product, rules, reportOnly, "strict", now, research);
       const passes = evaluation.conditions.filter((condition) => condition.outcome === "pass").length;
-      const failures = evaluation.conditions.filter((condition) => condition.outcome === "fail").length;
-      const unknowns = evaluation.conditions.filter((condition) => condition.outcome === "unknown").length;
+      const failures = evaluation.conditions.filter(
+        (condition) => condition.outcome === "fail",
+      ).length;
+      const unknowns = evaluation.conditions.filter(
+        (condition) => condition.outcome === "unknown",
+      ).length;
       const group = failures > 0 ? 2 : passes > 0 ? 0 : 1;
       // This is a diagnostic grouping, not eligibility, an approval score or a recommendation.
-      return { product, conditions: evaluation.conditions, passes, failures, unknowns, group, summary: evaluation.summary };
+      const pending = new Set(
+        research
+          .filter(
+            (candidate) =>
+              candidate.product_id === product.id &&
+              candidate.review_status === "pending" &&
+              candidate.evidence_status === "primary_source_pending_owner",
+          )
+          .map((candidate) => candidate.id),
+      ).size;
+      return {
+        product,
+        conditions: evaluation.conditions,
+        passes,
+        failures,
+        unknowns,
+        group,
+        pending,
+      };
     })
     .sort((a, b) => a.group - b.group || a.product.id.localeCompare(b.product.id));
 }
