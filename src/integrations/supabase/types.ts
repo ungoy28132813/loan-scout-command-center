@@ -2509,6 +2509,14 @@ export type Database = {
         Args: { _client_id: string; _snapshot_id: string };
         Returns: undefined;
       };
+      bureau_population_evidence: {
+        Args: { _report_id: string; _bureau: string };
+        Returns: Json;
+      };
+      confirm_bureau_population: {
+        Args: { _report_id: string; _bureau: string; _fingerprint: string };
+        Returns: undefined;
+      };
       confirm_tradeline_metadata: {
         Args: { _id: string; _expected: Json };
         Returns: undefined;
