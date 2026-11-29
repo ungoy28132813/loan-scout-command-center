@@ -1,0 +1,66 @@
+import { supabase } from "@/integrations/supabase/client";
+import { loadPendingResearchReview } from "./pending-research";
+import { attestedOwnedValue } from "./population-evidence";
+import { latestTriMerge, screenReportProducts, triMergeFacts } from "./report-only-screening";
+import type { Bureau, Rule } from "./match-engine";
+
+/** Read-only staff screening. No goals, questionnaire data, draft runs or publication. */
+export async function loadReportOnlyScreening(clientId: string) {
+  const now = new Date();
+  const reports = await supabase
+    .from("credit_reports")
+    .select("id, extraction_status, report_date, created_at, report_type", { count: "exact" })
+    .eq("client_id", clientId)
+    .eq("report_type", "tri_merge");
+  if (reports.error || reports.count == null || reports.count !== (reports.data?.length ?? 0))
+    throw new Error("Tri-merge report inventory could not be completely loaded.");
+  const report = latestTriMerge(reports.data ?? [], now);
+  const [fields, products, rules, research] = await Promise.all([
+    supabase
+      .from("report_fields")
+      .select(
+        "report_id, bureau, field_key, score_model, value, needs_review, confidence, status",
+        { count: "exact" },
+      )
+      .eq("client_id", clientId)
+      .eq("report_id", report.id),
+    supabase
+      .from("lender_products")
+      .select("id, name, product_type, research_status, lenders(name)", { count: "exact" }),
+    supabase.from("lender_rules").select("*", { count: "exact" }).eq("approval_status", "active"),
+    loadPendingResearchReview(),
+  ]);
+  if (
+    [fields, products, rules].some(
+      (result) =>
+        result.error || result.count == null || result.count !== (result.data?.length ?? 0),
+    )
+  )
+    throw new Error(
+      "Report or lender evidence could not be completely loaded; no screening was produced.",
+    );
+  const attested: Partial<Record<Bureau, number>> = {};
+  await Promise.all(
+    (["transunion", "experian", "equifax"] as const).map(async (bureau) => {
+      const result = await supabase.rpc("bureau_population_evidence", {
+        _report_id: report.id,
+        _bureau: bureau,
+      });
+      if (result.error || !report.report_date) return;
+      const value = attestedOwnedValue(result.data, report.id, bureau, report.report_date);
+      if (value != null) attested[bureau] = value;
+    }),
+  );
+  const facts = triMergeFacts(report, fields.data ?? [], attested, now);
+  return {
+    reportDate: report.report_date,
+    warnings: facts.criticalWarnings,
+    rows: screenReportProducts(
+      products.data ?? [],
+      (rules.data ?? []) as unknown as Rule[],
+      facts,
+      now,
+      research,
+    ),
+  };
+}
