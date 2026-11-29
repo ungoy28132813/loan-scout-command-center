@@ -6,6 +6,7 @@ export interface GoalRuleDefinition {
   input_key: string | null;
   requires_verified_facts: boolean;
   product_id?: string;
+  product_name?: string;
 }
 export interface GoalQuestion {
   key: string;
@@ -80,14 +81,17 @@ export function goalQuestions(goalType: GoalType, rules: GoalRuleDefinition[]): 
     const customKey = rule.input_key;
     if (
       rule.rule_key === "requires_personal_guarantee" &&
-      (!rule.product_id || customKey !== `guarantee_${rule.product_id.replaceAll("-", "")}`)
+      (goalType !== "business" || !rule.product_id || !rule.product_name || customKey !== `guarantee_${rule.product_id.replaceAll("-", "")}`)
     )
       continue;
     const definitions = customKey
       ? [
           {
             key: customKey,
-            label: `${humanize(customKey)} (product-specific, for this goal)`,
+            label:
+              rule.rule_key === "requires_personal_guarantee"
+                ? `Personal guarantee readiness: ${rule.product_name}`
+                : `${humanize(customKey)} (product-specific, for this goal)`,
             kind:
               rule.rule_key === "allowed_states"
                 ? ("text" as const)
