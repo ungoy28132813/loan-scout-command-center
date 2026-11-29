@@ -119,7 +119,10 @@ describe("safe cross-product scenarios and affordability", () => {
     expect(result.scenarioDtiHigh).toBeNull();
   });
   it("does not convert unknown product amounts into zero", () => {
-    const unknown = item({ amounts: { conservative: null, medium: null, expanded: null } });
+    const unknown = item({
+      product: product({ id: "unknown-loan" }),
+      amounts: { conservative: null, medium: null, expanded: null },
+    });
     const result = calculateTierScenario([item(), unknown], "medium", personal);
     expect(result.cashTotal).toBeNull();
     expect(result.knownCashSubtotal).toBe(10000);
@@ -206,5 +209,45 @@ describe("master audit payment guards", () => {
     expect(result.cashTotal).toBeNull();
     expect(result.revolvingLimitTotal).toBeNull();
     expect(result.knownRevolvingSubtotal).toBe(0);
+  });
+});
+
+describe("funding scenario integrity", () => {
+  it("excludes duplicate requests rather than inflating totals", () => {
+    const result = calculateTierScenario([item(), item()], "medium", personal);
+    expect(result.cashTotal).toBeNull();
+    expect(result.revolvingLimitTotal).toBeNull();
+    expect(result.knownCashSubtotal).toBe(0);
+    expect(result.paymentLow).toBeNull();
+    expect(result.unknownAmountProducts).toHaveLength(1);
+  });
+
+  it("rejects invalid marketing ranges and noninteger advertised terms", () => {
+    for (const invalid of [
+      product({ published_min_amount: 50000, published_max_amount: 1000 }),
+      product({ published_min_amount: -1 }),
+      product({ published_max_amount: NaN }),
+    ]) {
+      expect(marketingComparison(10000, invalid)).toBe("unknown");
+      expect(documentedPaymentRange(invalid, 10000, 12).low).toBeNull();
+    }
+    expect(
+      documentedPaymentRange(product({ published_term_min_months: 11.5 }), 10000, 12).low,
+    ).toBeNull();
+  });
+
+  it("keeps both totals unknown for an unknown product amount and amount kind", () => {
+    const result = calculateTierScenario(
+      [
+        item({
+          product: product({ amount_kind: "unknown" }),
+          amounts: { conservative: null, medium: null, expanded: null },
+        }),
+      ],
+      "medium",
+      personal,
+    );
+    expect(result.cashTotal).toBeNull();
+    expect(result.revolvingLimitTotal).toBeNull();
   });
 });
