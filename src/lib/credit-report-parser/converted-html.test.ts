@@ -72,9 +72,9 @@ describe("local converted HTML preview", () => {
 
   it("rejects missing pages, duplicate page numbers, and malformed coordinates", () => {
     expect(() => readConvertedHtml(wrap(""))).toThrow(/between 1 and 80/);
-    expect(() => readConvertedHtml(wrap(page(span("X", 10, 100)) + page(span("Y", 10, 100))))).toThrow(
-      /out-of-order/,
-    );
+    expect(() =>
+      readConvertedHtml(wrap(page(span("X", 10, 100)) + page(span("Y", 10, 100)))),
+    ).toThrow(/out-of-order/);
     expect(() => readConvertedHtml(wrap(page('<span style="left:auto">X</span>')))).toThrow(
       /Invalid positioned/,
     );
