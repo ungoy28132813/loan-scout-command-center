@@ -182,7 +182,9 @@ export function evaluateCrossFoot(
     if (!inquiriesReconciled)
       reasons.push("Dated inquiry entries did not reconcile with printed inquiry totals.");
   } else {
-    reasons.push("This layout has no independent coordinate reconciliation; staff review is required.");
+    reasons.push(
+      "This layout has no independent coordinate reconciliation; staff review is required.",
+    );
   }
 
   const missingScoreModels = result.scores.some((s) => !s.model);
@@ -190,7 +192,8 @@ export function evaluateCrossFoot(
     const scores = result.scores.filter((s) => s.bureau === b);
     return scores.length === 1 && Boolean(scores[0]?.model) && !scores[0]?.needsReview;
   });
-  if (!scoresReady) reasons.push("All three scores need an explicit model and conflict-free reading.");
+  if (!scoresReady)
+    reasons.push("All three scores need an explicit model and conflict-free reading.");
   const noReviewFlags =
     !result.scores.some((s) => s.needsReview) &&
     !result.fields.some((f) => f.needsReview) &&
@@ -198,12 +201,13 @@ export function evaluateCrossFoot(
   if (!noReviewFlags) reasons.push("One or more extracted values require staff review.");
   const paymentGridChecked = Boolean(
     coordinate?.recognized &&
-      result.diagnostics &&
-      result.diagnostics.paymentCells > 0 &&
-      result.diagnostics.paymentCellsClassified > 0 &&
-      !result.warnings.some((w) => /Payment-grid colors could not be sampled/i.test(w)),
+    result.diagnostics &&
+    result.diagnostics.paymentCells > 0 &&
+    result.diagnostics.paymentCellsClassified > 0 &&
+    !result.warnings.some((w) => /Payment-grid colors could not be sampled/i.test(w)),
   );
-  if (!paymentGridChecked) reasons.push("Payment-grid color evidence is unavailable or unconfirmed.");
+  if (!paymentGridChecked)
+    reasons.push("Payment-grid color evidence is unavailable or unconfirmed.");
 
   const eligibleForOneClickAccept =
     reportDateValid &&
