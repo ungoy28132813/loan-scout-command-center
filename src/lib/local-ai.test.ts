@@ -110,3 +110,54 @@ describe("local AI advisory boundaries", () => {
     expect(LOCAL_AI_LIMITS.dailyJobs).toBe(30);
   });
 });
+
+describe("numerical evidence boundaries", () => {
+  const withSource = {
+    ...input,
+    source: {
+      ...input.source,
+      excerpt: "Minimum amount $2,000. Maximum DTI 50%. Term 12 months. Other offer $5,000.",
+    },
+  };
+  const advice = (statement: string, evidenceQuote: string, summary = "Review") => ({
+    summary,
+    findings: [{ statement, evidenceQuote }],
+    unknowns: [],
+  });
+
+  it("rejects a number borrowed from another product or sentence", () => {
+    expect(() =>
+      validateAdvice(advice("Minimum amount $5,000", "Minimum amount $2,000."), withSource),
+    ).toThrow("Unsupported numerical claim");
+  });
+
+  it("preserves currency, percentage and time units", () => {
+    for (const [claim, quote] of [
+      ["Minimum score 2000", "Minimum amount $2,000."],
+      ["Maximum DTI 50", "Maximum DTI 50%."],
+      ["Term 12 years", "Term 12 months."],
+    ] as const) {
+      expect(() => validateAdvice(advice(claim, quote), withSource)).toThrow(
+        "Unsupported numerical claim",
+      );
+    }
+    expect(
+      validateAdvice(advice("Minimum $2000", "Minimum amount $2,000."), withSource).findings,
+    ).toHaveLength(1);
+  });
+
+  it("rejects unsupported numeric summary claims even with an accurate quote", () => {
+    expect(() =>
+      validateAdvice(
+        advice("Amount $2,000", "Minimum amount $2,000.", "Approval probability 99%"),
+        withSource,
+      ),
+    ).toThrow("Unsupported numerical claim");
+  });
+
+  it("rejects internally inconsistent outcome counts", () => {
+    expect(
+      inputSchema.safeParse({ ...input, outcomes: { sample: 8, approved: 3, denied: 2 } }).success,
+    ).toBe(false);
+  });
+});
