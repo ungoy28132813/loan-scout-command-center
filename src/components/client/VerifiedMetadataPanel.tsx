@@ -28,14 +28,23 @@ export function VerifiedMetadataPanel({
         {profiles.map((p) => (
           <div key={p.bureau} className="space-y-1 rounded border p-2">
             <strong className="capitalize">{p.bureau}</strong>
-            <div>Metadata reviewed: {p.confirmed} / {p.observed}</div>
+            <div>
+              Metadata reviewed: {p.confirmed} / {p.observed}
+            </div>
             <div>Observed set ready: {p.allReviewed ? "Yes" : "No"}</div>
             <div>Owned open revolving balance: {p.ownedBalance?.toLocaleString() ?? "Unknown"}</div>
             <div>Owned open revolving limit: {p.ownedLimit?.toLocaleString() ?? "Unknown"}</div>
-            <div>Owned utilization: {p.ownedUtilization == null ? "Unknown" : p.ownedUtilization.toFixed(2) + "%"}</div>
+            <div>
+              Owned utilization:{" "}
+              {p.ownedUtilization == null ? "Unknown" : p.ownedUtilization.toFixed(2) + "%"}
+            </div>
             <div>Oldest account (months): {p.oldestMonths ?? "Unknown"}</div>
             <div>Average age (months): {p.averageMonths ?? "Unknown"}</div>
-            <div>New accounts (3 / 6 / 12 / 24 mo): {p.newAccounts3mo ?? "Unknown"} / {p.newAccounts6mo ?? "Unknown"} / {p.newAccounts12mo ?? "Unknown"} / {p.newAccounts24mo ?? "Unknown"}</div>
+            <div>
+              New accounts (3 / 6 / 12 / 24 mo): {p.newAccounts3mo ?? "Unknown"} /{" "}
+              {p.newAccounts6mo ?? "Unknown"} / {p.newAccounts12mo ?? "Unknown"} /{" "}
+              {p.newAccounts24mo ?? "Unknown"}
+            </div>
           </div>
         ))}
       </div>
