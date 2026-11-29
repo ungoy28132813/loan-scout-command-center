@@ -27,7 +27,9 @@ export function selectReportFacts(
   reports: FactReport[],
   fields: FactField[],
   now = new Date(),
-): Pick<Facts, "scores" | "bureau" | "criticalWarnings"> & { selectedReportIds: Partial<Record<Bureau, string[]>> } {
+): Pick<Facts, "scores" | "bureau" | "criticalWarnings"> & {
+  selectedReportIds: Partial<Record<Bureau, string[]>>;
+} {
   const scores: Facts["scores"] = [];
   const bureau: Facts["bureau"] = {};
   const warnings = new Set<string>();
