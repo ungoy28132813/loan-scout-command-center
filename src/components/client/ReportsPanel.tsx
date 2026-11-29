@@ -92,10 +92,20 @@ export function ReportsPanel({
           .eq("client_id", clientId)
           .order("created_at", { ascending: false }),
       ]);
-      if (r.error || f.error || t.error) throw new Error("Could not load the current report evidence.");
+      if (r.error || f.error || t.error)
+        throw new Error("Could not load the current report evidence.");
       const metadataReviews = (t.data ?? []).flatMap((row) =>
         row.metadata_review_date && row.metadata_reviewed_by && row.metadata_reviewed_at
-          ? [{ id: row.id, report_id: row.report_id, client_id: row.client_id, report_date: row.metadata_review_date, reviewed_by: row.metadata_reviewed_by, reviewed_at: row.metadata_reviewed_at }]
+          ? [
+              {
+                id: row.id,
+                report_id: row.report_id,
+                client_id: row.client_id,
+                report_date: row.metadata_review_date,
+                reviewed_by: row.metadata_reviewed_by,
+                reviewed_at: row.metadata_reviewed_at,
+              },
+            ]
           : [],
       );
       return {
@@ -991,7 +1001,12 @@ function Tradelines({
   const [review, setReview] = useState<TL | null>(null);
   const [metadataBusy, setMetadataBusy] = useState<string | null>(null);
   const confirmMetadata = async (t: TL) => {
-    if (!window.confirm("I checked the original PDF, including account identity, every displayed known ownership/date value and its source page. Missing values stay Unknown. Confirm only these supplemental readings?")) return;
+    if (
+      !window.confirm(
+        "I checked the original PDF, including account identity, every displayed known ownership/date value and its source page. Missing values stay Unknown. Confirm only these supplemental readings?",
+      )
+    )
+      return;
     setMetadataBusy(t.id);
     const { error } = await supabase.rpc("confirm_tradeline_metadata", {
       _id: t.id,
@@ -1128,14 +1143,26 @@ function Tradelines({
                         Reported: {t.reported_on ?? "Unknown"}
                         {t.reported_source_page ? ` (p${t.reported_source_page})` : ""}
                       </div>
-                      {metadataReviews.some((m) => m.id === t.id && m.report_date === report.report_date) ? (
+                      {metadataReviews.some(
+                        (m) => m.id === t.id && m.report_date === report.report_date,
+                      ) ? (
                         <span className="font-medium">Independently confirmed</span>
                       ) : (
-                        <div>Unverified{canEdit && (t.ownership_status || t.opened_on || t.reported_on) && report.report_date && (
-                          <Button size="sm" variant="outline" disabled={metadataBusy !== null} onClick={() => void confirmMetadata(t)}>
-                            Confirm from PDF
-                          </Button>
-                        )}</div>
+                        <div>
+                          Unverified
+                          {canEdit &&
+                            (t.ownership_status || t.opened_on || t.reported_on) &&
+                            report.report_date && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={metadataBusy !== null}
+                                onClick={() => void confirmMetadata(t)}
+                              >
+                                Confirm from PDF
+                              </Button>
+                            )}
+                        </div>
                       )}
                     </div>
                   ))}
