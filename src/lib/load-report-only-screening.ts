@@ -18,23 +18,33 @@ export async function loadReportOnlyScreening(clientId: string) {
   const [fields, products, rules, research] = await Promise.all([
     supabase
       .from("report_fields")
-      .select("report_id, bureau, field_key, score_model, value, needs_review, confidence, status", { count: "exact" })
+      .select(
+        "report_id, bureau, field_key, score_model, value, needs_review, confidence, status",
+        { count: "exact" },
+      )
       .eq("client_id", clientId)
       .eq("report_id", report.id),
-    supabase.from("lender_products").select("id, name, product_type, research_status, lenders(name)", { count: "exact" }),
+    supabase
+      .from("lender_products")
+      .select("id, name, product_type, research_status, lenders(name)", { count: "exact" }),
     supabase.from("lender_rules").select("*", { count: "exact" }).eq("approval_status", "active"),
     loadPendingResearchReview(),
   ]);
   if (
-    [fields, products, rules].some((result) =>
-      result.error || result.count == null || result.count !== (result.data?.length ?? 0),
+    [fields, products, rules].some(
+      (result) => result.error || result.count == null || result.count !== (result.data?.length ?? 0),
     )
   )
-    throw new Error("Report or lender evidence could not be completely loaded; no screening was produced.");
+    throw new Error(
+      "Report or lender evidence could not be completely loaded; no screening was produced.",
+    );
   const attested: Partial<Record<Bureau, number>> = {};
   await Promise.all(
     (["transunion", "experian", "equifax"] as const).map(async (bureau) => {
-      const result = await supabase.rpc("bureau_population_evidence", { _report_id: report.id, _bureau: bureau });
+      const result = await supabase.rpc("bureau_population_evidence", {
+        _report_id: report.id,
+        _bureau: bureau,
+      });
       if (result.error || !report.report_date) return;
       const value = attestedOwnedValue(result.data, report.id, bureau, report.report_date);
       if (value != null) attested[bureau] = value;
@@ -44,6 +54,12 @@ export async function loadReportOnlyScreening(clientId: string) {
   return {
     reportDate: report.report_date,
     warnings: facts.criticalWarnings,
-    rows: screenReportProducts(products.data ?? [], (rules.data ?? []) as unknown as Rule[], facts, now, research),
+    rows: screenReportProducts(
+      products.data ?? [],
+      (rules.data ?? []) as unknown as Rule[],
+      facts,
+      now,
+      research,
+    ),
   };
 }
