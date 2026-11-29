@@ -26,11 +26,21 @@ const UNREADABLE = new Set(["unreadable", "awaiting_manual_entry", "clearer_pdf_
 export function selectReportFacts(
   reports: FactReport[],
   fields: FactField[],
+  now = new Date(),
 ): Pick<Facts, "scores" | "bureau" | "criticalWarnings"> {
   const scores: Facts["scores"] = [];
   const bureau: Facts["bureau"] = {};
   const warnings = new Set<string>();
   if (!reports.length) warnings.add("No credit report on file.");
+  const validDate = (date: string | null) => {
+    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+    const time = Date.parse(date);
+    return (
+      Number.isFinite(time) &&
+      time <= now.getTime() &&
+      new Date(time).toISOString().slice(0, 10) === date
+    );
+  };
 
   for (const b of BUREAUS) {
     const candidates = reports.filter((report) => {
@@ -45,24 +55,17 @@ export function selectReportFacts(
       );
     });
     if (!candidates.length) continue;
-    if (
-      candidates.length > 1 &&
-      candidates.some(
-        (report) => !report.report_date || !Number.isFinite(Date.parse(report.report_date)),
-      )
-    ) {
+    if (candidates.some((report) => !validDate(report.report_date))) {
       warnings.add(
-        `${b}: report dates are missing or invalid; current evidence cannot be selected safely.`,
+        `${b}: report dates are missing, invalid or future-dated; current evidence cannot be selected safely.`,
       );
       continue;
     }
-    if (candidates.length === 1 && !candidates[0]?.report_date)
-      warnings.add(`${b}: report date is unknown; freshness requires review.`);
     const latestDate = Math.max(
-      ...candidates.map((report) => Date.parse(report.report_date ?? report.created_at)),
+      ...candidates.map((report) => Date.parse(report.report_date!)),
     );
     const current = candidates.filter(
-      (report) => Date.parse(report.report_date ?? report.created_at) === latestDate,
+      (report) => Date.parse(report.report_date!) === latestDate,
     );
     if (
       !current.length ||
@@ -111,8 +114,10 @@ export function selectReportFacts(
           row.value == null ||
           !Number.isFinite(row.value),
       );
-      const value = unusable || values.size !== 1 ? null : first.value;
-      if (unusable || values.size !== 1)
+      // Same-day reports must independently contain this fact; never splice partial snapshots.
+      const incomplete = new Set(group.map((row) => row.report_id)).size !== ids.size;
+      const value = unusable || incomplete || values.size !== 1 ? null : first.value;
+      if (unusable || incomplete || values.size !== 1)
         warnings.add(
           `${b}: missing, low-confidence, flagged or conflicting ${first.field_key} evidence remains Unknown.`,
         );
