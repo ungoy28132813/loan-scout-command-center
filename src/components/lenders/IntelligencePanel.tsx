@@ -116,8 +116,8 @@ export function IntelligencePanel({
           <CardTitle className="label-caps">Rule coverage by lender</CardTitle>
           <p className="text-sm text-muted-foreground">
             Counts show products with at least one current approved rule, not complete underwriting
-            coverage. Conflicting values in the same rule scope require review. Pending sources remain
-            inactive until owner approval.
+            coverage. Conflicting values in the same rule scope require review. Pending sources
+            remain inactive until owner approval.
           </p>
         </CardHeader>
         <CardContent>
