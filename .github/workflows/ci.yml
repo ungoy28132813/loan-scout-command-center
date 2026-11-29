@@ -47,7 +47,7 @@ jobs:
         run: bun run test
 
   credentials:
-    name: Scan Git history for credentials
+    name: Scan commits and full Git history
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -56,10 +56,27 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Scan for secrets
+      - name: Scan new commits for secrets
         uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_COMMENTS: "false"
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
           GITLEAKS_ENABLE_SUMMARY: "false"
+          GITLEAKS_VERSION: "8.24.3"
+      - name: Scan full reachable history
+        shell: bash
+        run: |
+          report="$(mktemp)"
+          trap 'rm -f "$report"' EXIT
+          if /tmp/gitleaks-8.24.3/gitleaks detect --source . --redact --no-banner --exit-code 2 >"$report" 2>&1; then
+            echo "Full history scan passed."
+          else
+            code=$?
+            if [ "$code" -eq 2 ]; then
+              echo "::error::Potential credential detected in reachable Git history. Review privately and rotate any confirmed secret."
+            else
+              echo "::error::Full history scan failed to run (exit $code)."
+            fi
+            exit "$code"
+          fi
