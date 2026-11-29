@@ -472,7 +472,7 @@ export function bureauUtilizationScenario(
   const completeInputs = Object.fromEntries(
     population.map((a) => [
       a.key,
-      { selected: true, paydown: inputs[a.key]?.selected ? inputs[a.key].paydown : 0 },
+      { selected: true, paydown: inputs[a.key]?.selected ? (inputs[a.key]?.paydown ?? 0) : 0 },
     ]),
   );
   const scenario = simulateUtilization(population, completeInputs);
