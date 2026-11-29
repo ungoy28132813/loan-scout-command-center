@@ -19,8 +19,7 @@ export function hasCompleteObservedHistory(cells: readonly MonthCell[] | null): 
   if (!cells?.length) return false;
   const months = new Set<string>();
   for (const cell of cells) {
-    if (!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(cell.month) || cell.status === null)
-      return false;
+    if (!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(cell.month) || cell.status === null) return false;
     if (months.has(cell.month)) return false;
     months.add(cell.month);
   }
