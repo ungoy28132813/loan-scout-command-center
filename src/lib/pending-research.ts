@@ -9,6 +9,8 @@ export async function loadPendingResearchReview(): Promise<PendingResearchCandid
     .eq("review_status", "pending")
     .eq("evidence_status", "primary_source_pending_owner");
   if (error || count === null || count !== (data?.length ?? 0))
-    throw new Error("Pending lender research could not be completely loaded; retry before matching.");
+    throw new Error(
+      "Pending lender research could not be completely loaded; retry before matching.",
+    );
   return data ?? [];
 }
