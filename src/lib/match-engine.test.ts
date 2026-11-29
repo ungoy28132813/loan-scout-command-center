@@ -531,31 +531,78 @@ describe("product-scoped personal guarantee readiness", () => {
 describe("precise underwriting inputs", () => {
   it("keeps skipped stored values unknown", () => {
     const r = rule({ rule_key: "min_annual_income", threshold: 1 });
-    expect(evaluateRule(r, { ...empty, answers: { annual_income: 50000 }, answerMeta: { annual_income: { ...verified, status: "skipped" } } }, now).outcome).toBe("unknown");
+    expect(
+      evaluateRule(
+        r,
+        {
+          ...empty,
+          answers: { annual_income: 50000 },
+          answerMeta: { annual_income: { ...verified, status: "skipped" } },
+        },
+        now,
+      ).outcome,
+    ).toBe("unknown");
   });
   it("distinguishes positive income from inclusive zero", () => {
-    const r = rule({ rule_key: "min_annual_income", threshold: 0, text_threshold: "exclusive_minimum" });
+    const r = rule({
+      rule_key: "min_annual_income",
+      threshold: 0,
+      text_threshold: "exclusive_minimum",
+    });
     expect(evaluateRule(r, { ...empty, answers: { annual_income: 0 } }, now).outcome).toBe("fail");
-    expect(evaluateRule(r, { ...empty, answers: { annual_income: 0.01 } }, now).outcome).toBe("pass");
-    expect(evaluateRule(r, { ...empty, answers: { annual_income: -1 } }, now).outcome).toBe("unknown");
+    expect(evaluateRule(r, { ...empty, answers: { annual_income: 0.01 } }, now).outcome).toBe(
+      "pass",
+    );
+    expect(evaluateRule(r, { ...empty, answers: { annual_income: -1 } }, now).outcome).toBe(
+      "unknown",
+    );
   });
   it("does not substitute raw inquiries for a deduplicated lender method", () => {
-    const r = rule({ rule_key: "max_inquiries", threshold: 9, lookback_months: 6, text_threshold: "deduplicated" });
-    expect(evaluateRule(r, { ...empty, bureau: { transunion: { inquiries_6mo: 2 } } }, now).outcome).toBe("unknown");
-    expect(evaluateRule(r, { ...empty, bureau: { transunion: { inquiries_6mo: 12 } } }, now).outcome).toBe("unknown");
+    const r = rule({
+      rule_key: "max_inquiries",
+      threshold: 9,
+      lookback_months: 6,
+      text_threshold: "deduplicated",
+    });
+    expect(
+      evaluateRule(r, { ...empty, bureau: { transunion: { inquiries_6mo: 2 } } }, now).outcome,
+    ).toBe("unknown");
+    expect(
+      evaluateRule(r, { ...empty, bureau: { transunion: { inquiries_6mo: 12 } } }, now).outcome,
+    ).toBe("unknown");
   });
   it("rejects invalid count values and missing late-payment windows", () => {
-    const f = { ...empty, bureau: { transunion: { inquiries_6mo: -1, late_payments_24mo: 0, open_tradelines: 2.5 } } };
-    expect(evaluateRule(rule({ rule_key: "max_inquiries", threshold: 9, lookback_months: 6 }), f, now).outcome).toBe("unknown");
-    expect(evaluateRule(rule({ rule_key: "max_late_payments", threshold: 0 }), f, now).outcome).toBe("unknown");
-    expect(evaluateRule(rule({ rule_key: "min_open_tradelines", threshold: 2 }), f, now).outcome).toBe("unknown");
+    const f = {
+      ...empty,
+      bureau: { transunion: { inquiries_6mo: -1, late_payments_24mo: 0, open_tradelines: 2.5 } },
+    };
+    expect(
+      evaluateRule(rule({ rule_key: "max_inquiries", threshold: 9, lookback_months: 6 }), f, now)
+        .outcome,
+    ).toBe("unknown");
+    expect(
+      evaluateRule(rule({ rule_key: "max_late_payments", threshold: 0 }), f, now).outcome,
+    ).toBe("unknown");
+    expect(
+      evaluateRule(rule({ rule_key: "min_open_tradelines", threshold: 2 }), f, now).outcome,
+    ).toBe("unknown");
   });
   it("rejects contradictory direct-deposit inputs", () => {
     const r = rule({ rule_key: "requires_direct_deposit", threshold: 1 });
-    expect(evaluateRule(r, { ...empty, answers: { direct_deposit: 0 }, answerTexts: { direct_deposit: "yes" } }, now).outcome).toBe("unknown");
+    expect(
+      evaluateRule(
+        r,
+        { ...empty, answers: { direct_deposit: 0 }, answerTexts: { direct_deposit: "yes" } },
+        now,
+      ).outcome,
+    ).toBe("unknown");
   });
   it("critical evidence warnings also prevent definitive failure", () => {
-    const f = { ...empty, scores: [{ bureau: "transunion" as const, model: "FICO 8", value: 580 }], criticalWarnings: ["Conflicting evidence"] };
+    const f = {
+      ...empty,
+      scores: [{ bureau: "transunion" as const, model: "FICO 8", value: 580 }],
+      criticalWarnings: ["Conflicting evidence"],
+    };
     expect(evaluateProduct([rule({})], f, "strict", now).status).toBe("needs_review");
   });
 });
