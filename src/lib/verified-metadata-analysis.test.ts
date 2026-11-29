@@ -123,3 +123,31 @@ describe("independently reviewed observed-account characteristics", () => {
     ).toBeNull();
   });
 });
+
+describe("printed account population reconciliation", () => {
+  const field = (field_key: string, value: number) => ({
+    report_id: "report",
+    bureau: "transunion",
+    field_key,
+    value,
+    status: "verified",
+    needs_review: false,
+    confidence: "high",
+    source_page: 2,
+  });
+  it("requires matching printed total and open counts plus confirmed identities", () => {
+    const rows = [account("a"), account("b", { is_open: false })];
+    const fields = [field("total_tradelines", 2), field("open_tradelines", 1)];
+    expect(observedMetadataProfiles(report, rows, reviews(rows), now, fields)[0]).toMatchObject({
+      countReconciled: true, printedTotal: 2, printedOpen: 1, observedOpen: 1, populationComplete: false,
+    });
+    expect(observedMetadataProfiles(report, rows, reviews(rows), now, [field("total_tradelines", 3), fields[1]!])[0]?.countReconciled).toBe(false);
+  });
+  it("does not treat duplicate or unverified summary readings as complete coverage", () => {
+    const rows = [account("a")];
+    const fields = [field("total_tradelines", 1), field("open_tradelines", 1)];
+    expect(observedMetadataProfiles(report, rows, reviews(rows), now, [...fields, fields[0]!])[0]?.printedTotal).toBeNull();
+    expect(observedMetadataProfiles(report, rows, reviews(rows), now, [fields[0]!, { ...fields[1]!, needs_review: true }])[0]?.countReconciled).toBe(false);
+    expect(observedMetadataProfiles(report, rows, [], now, fields)[0]?.countReconciled).toBe(false);
+  });
+});
