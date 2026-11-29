@@ -1,4 +1,8 @@
-import { evaluateProsperHistory, PROSPER_HISTORY_KEY, PROSPER_HISTORY_VERSION } from "./prosper-history";
+import {
+  evaluateProsperHistory,
+  PROSPER_HISTORY_KEY,
+  PROSPER_HISTORY_VERSION,
+} from "./prosper-history";
 
 export type Bureau = "transunion" | "experian" | "equifax";
 export type SourceTier = "verified_primary" | "secondary_source" | "observational";
