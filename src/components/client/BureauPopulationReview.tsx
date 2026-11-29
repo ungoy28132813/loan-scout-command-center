@@ -100,7 +100,7 @@ export function BureauPopulationReview({
       {(q.data ?? []).map((e) => (
         <details className="rounded border p-2" key={e.bureau}>
           <summary className="cursor-pointer">
-            <strong className="capitalize">{e.bureau}</strong> | {" "}
+            <strong className="capitalize">{e.bureau}</strong> |{" "}
             {e.confirmed && !q.isFetching
               ? "Population confirmed"
               : e.eligible
@@ -123,12 +123,12 @@ export function BureauPopulationReview({
                     {row.creditor} | {row.last4 ?? "Unknown"} | p{row.source_page ?? "?"}
                   </b>
                   <div>
-                    {row.account_type ?? "Unknown type"} | {" "}
-                    {row.is_open == null ? "Unknown status" : row.is_open ? "Open" : "Closed"}  
+                    {row.account_type ?? "Unknown type"} |{" "}
+                    {row.is_open == null ? "Unknown status" : row.is_open ? "Open" : "Closed"}
                     balance {row.balance ?? "Unknown"} | limit {row.credit_limit ?? "Unknown"}
                   </div>
                   <div>
-                    Ownership {row.ownership_status ?? "Unknown"} (p{row.ownership_page ?? "?"})  
+                    Ownership {row.ownership_status ?? "Unknown"} (p{row.ownership_page ?? "?"})
                     opened {row.opened_on ?? "Unknown"} (p{row.opened_page ?? "?"}) | reported{" "}
                     {row.reported_on ?? "Unknown"} (p{row.reported_page ?? "?"})
                   </div>
