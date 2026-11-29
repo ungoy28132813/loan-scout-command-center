@@ -66,7 +66,7 @@ export interface MatchEvaluation {
   pricing_assumption: string;
 }
 
-export const ENGINE_VERSION = "2.7.0";
+export const ENGINE_VERSION = "2.8.0";
 export const PRICING_ASSUMPTION =
   "Eligibility conditions do not infer individualized pricing. Marketed APR and amount ranges are product-level information only, not an offer or approval odds.";
 
@@ -824,7 +824,9 @@ export function evaluateProduct(
     status = "potential_match";
 
   const score =
-    primaryCount > 0 && !jointUnsupported ? Math.round((passes / conditions.length) * 100) : null;
+    status !== "needs_review" && primaryCount > 0
+      ? Math.round((passes / conditions.length) * 100)
+      : null;
   const failureSteps = conditions.filter((c) => c.outcome === "fail").map(improvementForFailure);
   const unknownSteps = conditions
     .filter((c) => c.outcome === "unknown")
@@ -865,4 +867,42 @@ export function evaluateProduct(
     summary,
     pricing_assumption: PRICING_ASSUMPTION,
   };
+}
+
+/** Production catalog evaluation. Research status is not a guarantee of exhaustive private policy. */
+export function evaluateCatalogProduct(
+  product: { id: string; research_status: string | null },
+  rules: Rule[],
+  facts: Facts,
+  mode: MatchMode,
+  now = new Date(),
+): MatchEvaluation {
+  const evaluation = evaluateProduct(
+    rules.filter((r) => r.product_id === product.id),
+    facts,
+    mode,
+    now,
+  );
+  if (product.research_status === "verified" || evaluation.status === "does_not_meet_published")
+    return evaluation;
+  return {
+    ...evaluation,
+    status: "needs_review",
+    score: null,
+    summary: "Product underwriting research is incomplete. Known conditions are diagnostic; no overall suitability score or complete eligibility conclusion is assigned.",
+    improvement_steps: [
+      ...new Set([...evaluation.improvement_steps, "Verify the remaining product and channel requirements before applying."]),
+    ],
+  };
+}
+
+/** A known requirement failure never outranks a review or potential match by pass percentage. */
+export function compareMatchReadiness(a: MatchEvaluation, b: MatchEvaluation): number {
+  const priority: Record<MatchStatus, number> = {
+    potential_match: 0,
+    needs_review: 1,
+    does_not_meet_published: 2,
+  };
+  return priority[a.status] - priority[b.status] ||
+    (b.score ?? -1) - (a.score ?? -1);
 }
