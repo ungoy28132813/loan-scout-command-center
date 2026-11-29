@@ -680,11 +680,28 @@ function evaluateRuleInternal(r: Rule, facts: Facts, now: Date): Condition {
     const label = `Attested owned open revolving utilization (${r.bureau ?? "unknown bureau"})`;
     const required = `≤ ${r.threshold}%`;
     const value = r.bureau ? facts.attestedOwnedUtilization?.[r.bureau as Bureau] : undefined;
-    if (!r.requires_verified_facts || r.source_tier !== "verified_primary" || !["transunion", "experian", "equifax"].includes(r.bureau ?? "") || value == null || !Number.isFinite(value) || value < 0 || stale)
-      return unknown(r, label, required, "Unknown", "The current exact bureau population must be independently attested and contain all owned open revolving balances and limits. Raw utilization is not substituted.");
+    if (
+      !r.requires_verified_facts ||
+      r.source_tier !== "verified_primary" ||
+      !["transunion", "experian", "equifax"].includes(r.bureau ?? "") ||
+      value == null ||
+      !Number.isFinite(value) ||
+      value < 0 ||
+      stale
+    )
+      return unknown(
+        r,
+        label,
+        required,
+        "Unknown",
+        "The current exact bureau population must be independently attested and contain all owned open revolving balances and limits. Raw utilization is not substituted.",
+      );
     const observed = `${value.toFixed(2)}%`;
-    const explanation = "Exact attested report population; individual and joint open revolving accounts only. No lender approval inferred.";
-    return value <= r.threshold! ? pass(r, label, required, observed, explanation) : fail(r, label, required, observed, explanation);
+    const explanation =
+      "Exact attested report population; individual and joint open revolving accounts only. No lender approval inferred.";
+    return value <= r.threshold!
+      ? pass(r, label, required, observed, explanation)
+      : fail(r, label, required, observed, explanation);
   }
   const bureauConfig = bureauRules[r.rule_key];
   if (bureauConfig) {
