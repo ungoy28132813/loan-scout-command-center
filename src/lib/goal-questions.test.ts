@@ -60,7 +60,11 @@ describe("personal guarantee question isolation", () => {
   it("asks only for a named business product with an exact scoped key", () => {
     const product_id = "00000000-0000-4000-8000-000000000001";
     const input_key = "guarantee_" + product_id.replaceAll("-", "");
-    const definition = { ...rule("requires_personal_guarantee", input_key, true), product_id, product_name: "Synthetic business card" };
+    const definition = {
+      ...rule("requires_personal_guarantee", input_key, true),
+      product_id,
+      product_name: "Synthetic business card",
+    };
     expect(goalQuestions("business", [definition])[1]).toMatchObject({
       key: input_key,
       label: "Personal guarantee readiness: Synthetic business card",
@@ -68,6 +72,8 @@ describe("personal guarantee question isolation", () => {
       verificationRequired: true,
     });
     expect(goalQuestions("personal", [definition])).toHaveLength(1);
-    expect(goalQuestions("business", [{ ...definition, input_key: "guarantee_other" }])).toHaveLength(1);
+    expect(
+      goalQuestions("business", [{ ...definition, input_key: "guarantee_other" }]),
+    ).toHaveLength(1);
   });
 });
