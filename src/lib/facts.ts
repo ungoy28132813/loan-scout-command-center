@@ -5,8 +5,9 @@ import {
   type BusinessFinancialProfile,
   type GoalType,
 } from "@/lib/business-funding";
-import type { AnswerProvenance, ApplicationMode, Facts } from "@/lib/match-engine";
+import type { AnswerProvenance, ApplicationMode, Bureau, Facts } from "@/lib/match-engine";
 import { selectReportFacts } from "@/lib/report-facts";
+import { attestedOwnedValue } from "@/lib/population-evidence";
 
 const GOAL_SCOPED_PERSONAL_KEYS = new Set([
   "annual_income",
@@ -113,6 +114,17 @@ export async function loadFacts(clientId: string, goalId: string): Promise<Facts
 
   const reps = reports.data ?? [];
   const reportFacts = selectReportFacts(reps, fields.data ?? []);
+  const attestedOwnedUtilization: Partial<Record<Bureau, number>> = {};
+  await Promise.all((["transunion", "experian", "equifax"] as const).map(async (bureau) => {
+    const ids = reportFacts.selectedReportIds[bureau];
+    const id = ids?.length === 1 ? ids[0] : undefined;
+    const report = reps.find((row) => row.id === id);
+    if (!id || !report?.report_date) return;
+    const result = await supabase.rpc("bureau_population_evidence", { _report_id: id, _bureau: bureau });
+    if (result.error) return;
+    const value = attestedOwnedValue(result.data, id, bureau, report.report_date);
+    if (value != null) attestedOwnedUtilization[bureau] = value;
+  }));
 
   // Legacy client-global financial answers remain background data only. Rule inputs come from the exact goal.
   const personalRows = (personalAnswers.data ?? []).filter(
@@ -198,6 +210,7 @@ export async function loadFacts(clientId: string, goalId: string): Promise<Facts
   return {
     scores: reportFacts.scores,
     bureau: reportFacts.bureau,
+    attestedOwnedUtilization,
     answers,
     answerTexts,
     answerMeta: answerMetaByScope,
