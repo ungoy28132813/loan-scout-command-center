@@ -2,7 +2,8 @@
  * Browser-only PDF text extraction with a locally bundled pdf.js worker (no CDN, no network).
  * Text stays in memory; it is never logged, stored or sent anywhere.
  */
-import type { MonthCell, PosPage } from "./coordinates";
+import type { MonthCell, PayStatus, PosPage } from "./coordinates";
+import { choosePaymentStatus } from "./payment-grid";
 import type { PageText } from "./types";
 
 export const MAX_BYTES = 25 * 1024 * 1024;
@@ -159,19 +160,20 @@ export async function samplePaymentGridColors(
         const { classifyCellColor } = await import("./coordinates");
         for (const cell of pageCells) {
           const [cx, cy] = viewport.convertToViewportPoint(cell.x + cell.w / 2, cell.y);
-          const votes = new Map<string, number>();
+          const samples: (PayStatus | null)[] = [];
           for (let dy = 12; dy <= 16; dy++) {
             for (const dx of [-5, -3, 3, 5]) {
               const x = Math.round(cx + dx * scale);
               const y = Math.round(cy - dy * scale);
-              if (x < 0 || y < 0 || x >= canvas.width || y >= canvas.height) continue;
+              if (x < 0 || y < 0 || x >= canvas.width || y >= canvas.height) {
+                samples.push(null);
+                continue;
+              }
               const pixel = ctx.getImageData(x, y, 1, 1).data;
-              const status = classifyCellColor(pixel[0]!, pixel[1]!, pixel[2]!);
-              if (status) votes.set(status, (votes.get(status) ?? 0) + 1);
+              samples.push(classifyCellColor(pixel[0]!, pixel[1]!, pixel[2]!));
             }
           }
-          const best = [...votes.entries()].sort((a, b) => b[1] - a[1])[0];
-          cell.status = best && best[1] >= 6 ? (best[0] as MonthCell["status"]) : null;
+          cell.status = choosePaymentStatus(samples);
         }
       } finally {
         canvas.width = 0;

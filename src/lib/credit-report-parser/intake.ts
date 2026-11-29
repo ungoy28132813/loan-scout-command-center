@@ -4,6 +4,7 @@
  */
 import { BUREAUS, type Bureau, type PageText, type ParseResult } from "./types";
 import { integer, money, type CoordinateReport, type Tradeline } from "./coordinates";
+import { hasCompleteObservedHistory } from "./payment-grid";
 
 export interface CrossFootSummary {
   eligibleForOneClickAccept: boolean;
@@ -203,11 +204,19 @@ export function evaluateCrossFoot(
     coordinate?.recognized &&
     result.diagnostics &&
     result.diagnostics.paymentCells > 0 &&
-    result.diagnostics.paymentCellsClassified > 0 &&
+    result.diagnostics.paymentCellsClassified === result.diagnostics.paymentCells &&
+    coordinate.tradelines.every((tl) =>
+      BUREAUS.every(
+        (b) =>
+          !bureauReportsTradeline(tl, b) || hasCompleteObservedHistory(tl.paymentHistory2Years[b]),
+      ),
+    ) &&
     !result.warnings.some((w) => /Payment-grid colors could not be sampled/i.test(w)),
   );
   if (!paymentGridChecked)
-    reasons.push("Payment-grid color evidence is unavailable or unconfirmed.");
+    reasons.push(
+      "Payment-grid evidence is missing, ambiguous, or incomplete; staff review required.",
+    );
 
   const eligibleForOneClickAccept =
     reportDateValid &&
