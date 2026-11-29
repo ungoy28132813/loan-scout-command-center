@@ -37,20 +37,6 @@ export async function recalculateInternalMatches(
     if (!products.length) continue;
     const facts = await loadFacts(clientId, goal.id);
     const warnings = [...facts.criticalWarnings];
-    const { data: run, error: runError } = await supabase
-      .from("match_runs")
-      .insert({
-        client_id: clientId,
-        goal_id: goal.id,
-        mode: "strict",
-        engine_version: ENGINE_VERSION,
-        critical_warnings: warnings,
-      })
-      .select("id")
-      .single();
-    if (runError || !run)
-      throw new Error(runError?.message ?? "Could not create an internal match run");
-
     const evaluations = products.map((product) => ({
       product,
       evaluation: evaluateCatalogProduct(
@@ -66,8 +52,6 @@ export async function recalculateInternalMatches(
         a.product.id.localeCompare(b.product.id),
     );
     const rows = evaluations.map(({ product, evaluation }, index) => ({
-      run_id: run.id,
-      client_id: clientId,
       product_id: product.id,
       status: evaluation.status,
       suitability_score: evaluation.score,
@@ -79,7 +63,14 @@ export async function recalculateInternalMatches(
       } as never,
       rank: index + 1,
     }));
-    const { error: resultError } = await supabase.from("match_results").insert(rows);
+    const { error: resultError } = await supabase.rpc("save_match_run_atomic", {
+      _client_id: clientId,
+      _goal_id: goal.id,
+      _mode: "strict",
+      _engine_version: ENGINE_VERSION,
+      _critical_warnings: warnings,
+      _results: rows,
+    });
     if (resultError) throw new Error(resultError.message);
     runs++;
   }

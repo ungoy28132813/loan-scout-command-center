@@ -2494,6 +2494,21 @@ export type Database = {
         Args: { _id: string; _outcome: string; _recovery: string };
         Returns: undefined;
       };
+      save_match_run_atomic: {
+        Args: {
+          _client_id: string;
+          _goal_id: string;
+          _mode: string;
+          _engine_version: string;
+          _critical_warnings: Json;
+          _results: Json;
+        };
+        Returns: string;
+      };
+      publish_snapshot_atomic: {
+        Args: { _client_id: string; _snapshot_id: string };
+        Returns: undefined;
+      };
       confirm_tradeline_metadata: {
         Args: { _id: string; _expected: Json };
         Returns: undefined;
