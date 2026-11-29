@@ -75,7 +75,8 @@ export interface TierScenario {
 }
 
 const roundMoney = (value: number) => Math.round(value * 100) / 100;
-const validBound = (value: number | null) => value == null || (Number.isFinite(value) && value >= 0);
+const validBound = (value: number | null) =>
+  value == null || (Number.isFinite(value) && value >= 0);
 
 function validRange(min: number | null, max: number | null): boolean {
   return validBound(min) && validBound(max) && (min == null || max == null || min <= max);
