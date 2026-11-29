@@ -90,13 +90,13 @@ export function ProductHistory({
                   </span>
                   <span className="font-medium">{e.title}</span>
                   <StatusBadge
-                    value={e.status === "active" ? "verified" : "unknown"}
+                    value={e.status === "active" && e.freshness === "fresh" ? "verified" : "unknown"}
                     label={e.status.replace(/_/g, " ")}
                   />
                   {e.freshness !== "not_applicable" && (
                     <StatusBadge
                       value={e.freshness === "fresh" ? "verified" : "unknown"}
-                      label={e.freshness === "fresh" ? "Fresh" : "Stale — recheck source"}
+                      label={e.freshness === "fresh" ? "Fresh" : "Recheck date or source"}
                     />
                   )}
                 </div>
