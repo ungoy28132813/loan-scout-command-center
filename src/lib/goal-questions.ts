@@ -5,6 +5,7 @@ export interface GoalRuleDefinition {
   rule_key: string;
   input_key: string | null;
   requires_verified_facts: boolean;
+  product_id?: string;
 }
 export interface GoalQuestion {
   key: string;
@@ -77,7 +78,11 @@ export function goalQuestions(goalType: GoalType, rules: GoalRuleDefinition[]): 
   const questions = new Map<string, GoalQuestion>([[applicationQuestion.key, applicationQuestion]]);
   for (const rule of rules) {
     const customKey = rule.input_key;
-    if (rule.rule_key === "requires_personal_guarantee" && (!customKey || !/^guarantee_[a-z0-9_]+$/.test(customKey))) continue;
+    if (
+      rule.rule_key === "requires_personal_guarantee" &&
+      (!rule.product_id || customKey !== `guarantee_${rule.product_id.replaceAll("-", "")}`)
+    )
+      continue;
     const definitions = customKey
       ? [
           {
