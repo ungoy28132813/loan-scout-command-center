@@ -39,3 +39,13 @@ Requested scope: personal credit cards; business credit cards (unsecured, secure
 2. Read review notes and check newest applicable dated official evidence; verify exact product/channel and any superseding disclosures.
 3. If representable, stage through existing source-review workflow; owner reviews and approves separately. If not representable, keep non-enforced note.
 4. Never rank based on missing coverage or an unverified archive claim.
+
+## Supplemental research archive (2026-11-29)
+
+The subsequent research uses the owner's expanded date window **2025-07-01 through 2026-11-29 inclusive**; the original report's 2026-only gate above remains historical provenance. This expansion does not confer eligibility or activate rules. These additions reconstruct the prior research conversation; underlying source pages were not freshly reopened at archival time. Reported verification classifications are not independent current certifications.
+
+- [24-lender technology reference](lender-technology-reference.json): structured AUS, decision-engine, LOS and related-technology leads, dates, available source URLs and explicit gaps. Prior reported broader coverage: 23/24, including two corroborated relationships; not 23 verified engines or product rules.
+- [Supplemental underwriting and federal research](supplemental-underwriting-research.md): product-specific criteria leads, issuer relationships, FDIC/NCUA/SEC/OCC/CFPB/SBA/Treasury sources, unresolved evidence.
+- [Implementation handoff](implementation-handoff.md): scoped future work for funding simulations, underwriting/matching and lender intelligence/analytics, with acceptance gates and owner review.
+
+Keep all files reference-only. Reopen the exact primary evidence before using a claim. Do not use the technology roster as an underwriting matrix, preload it into AI prompts, or import it into runtime or seeds. Dollar Bank and Apex-specific decisioning remain unresolved; all lenders still require product-level policy research.
