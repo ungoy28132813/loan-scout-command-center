@@ -1,6 +1,6 @@
 /** Pure SmartCredit geometry. Coordinates and identity remain in browser memory only. */
 import { BUREAUS, type Bureau } from "./types";
-import { parseDate } from "./text";
+import { calendarMonthCutoff, parseDate } from "./text";
 import { bureausIn } from "./detect";
 import { explicitModels } from "./models";
 export interface PosItem {
@@ -288,11 +288,7 @@ function addresses(lines: string[]): string[] {
   if (remainder) out.push(remainder);
   return out;
 }
-function monthCutoff(isoDate: string, months: number): string {
-  const d = new Date(`${isoDate}T00:00:00Z`);
-  d.setUTCMonth(d.getUTCMonth() - months);
-  return d.toISOString().slice(0, 10);
-}
+const monthCutoff = calendarMonthCutoff;
 export function parseCoordinates(pages: PosPage[]): CoordinateReport {
   const rows = toRows(pages);
   const text = rows.map((r) => r.text).join("\n");
