@@ -35,8 +35,13 @@ export function VerifiedMetadataPanel({
               Metadata reviewed: {p.confirmed} / {p.observed}
             </div>
             <div>Observed set ready: {p.allReviewed ? "Yes" : "No"}</div>
-            <div>Printed total: {p.printedTotal ?? "Unknown"}; observed: {p.observed}</div>
-            <div>Printed open: {p.printedOpen ?? "Unknown"}; observed open: {p.observedOpen ?? "Unknown"}</div>
+            <div>
+              Printed total: {p.printedTotal ?? "Unknown"}; observed: {p.observed}
+            </div>
+            <div>
+              Printed open: {p.printedOpen ?? "Unknown"}; observed open:{" "}
+              {p.observedOpen ?? "Unknown"}
+            </div>
             <div>Count reconciliation: {p.countReconciled ? "Agrees" : "Not established"}</div>
             <div>Owned open revolving balance: {p.ownedBalance?.toLocaleString() ?? "Unknown"}</div>
             <div>Owned open revolving limit: {p.ownedLimit?.toLocaleString() ?? "Unknown"}</div>
