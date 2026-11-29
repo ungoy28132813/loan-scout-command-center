@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import type { Me } from "@/lib/use-me";
 import { APP_STATUSES, fmtDate, fmtMoney } from "@/lib/labels";
-import { guidanceItems, hasVerifiedApplicationUrl } from "@/lib/application-pipeline";
+import { guidanceItems, hasVerifiedApplicationUrl, hasCurrentGuidance, matchLinkAllowed } from "@/lib/application-pipeline";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,7 +27,7 @@ type Goal = Pick<Tables<"funding_goals">, "id" | "title" | "goal_type">;
 type Match = Pick<
   Tables<"match_results">,
   "id" | "product_id" | "status" | "suitability_score" | "review_status"
->;
+> & { goal_id: string | null };
 type Document = Pick<Tables<"documents">, "id" | "file_name" | "category">;
 
 const OUTCOME_SOURCES = [
@@ -60,7 +60,7 @@ export function ApplicationsPanel({ clientId, me }: { clientId: string; me: Me }
           .order("created_at"),
         supabase
           .from("match_results")
-          .select("id, product_id, status, suitability_score, review_status")
+          .select("id, product_id, status, suitability_score, review_status, match_runs(goal_id)")
           .eq("client_id", clientId),
         supabase.from("application_outcomes").select("*").eq("client_id", clientId),
         supabase
@@ -78,7 +78,7 @@ export function ApplicationsPanel({ clientId, me }: { clientId: string; me: Me }
         products: products.data ?? [],
         lenders: lenders.data ?? [],
         goals: goals.data ?? [],
-        matches: matches.data ?? [],
+        matches: (matches.data ?? []).map(({ match_runs, ...match }) => ({ ...match, goal_id: match_runs?.goal_id ?? null })),
         outcomes: outcomes.data ?? [],
         documents: documents.data ?? [],
       };
@@ -150,7 +150,7 @@ export function ApplicationsPanel({ clientId, me }: { clientId: string; me: Me }
                 value={label}
                 onChange={(event) => setLabel(event.target.value)}
               />
-              <Select value={goalId} onValueChange={setGoalId}>
+              <Select value={goalId} onValueChange={(id) => { setGoalId(id); setMatchId("none"); }}>
                 <SelectTrigger aria-label="Application goal">
                   <SelectValue />
                 </SelectTrigger>
@@ -163,14 +163,14 @@ export function ApplicationsPanel({ clientId, me }: { clientId: string; me: Me }
                   ))}
                 </SelectContent>
               </Select>
-              <Select value={matchId} onValueChange={setMatchId} disabled={productId === "other"}>
+              <Select value={matchId} onValueChange={setMatchId} disabled={productId === "other" || goalId === "none"}>
                 <SelectTrigger aria-label="Original recommendation">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">No original recommendation linked</SelectItem>
                   {(q.data?.matches ?? [])
-                    .filter((match) => match.product_id === productId)
+                    .filter((match) => matchLinkAllowed(match, productId, goalId))
                     .map((match) => (
                       <SelectItem key={match.id} value={match.id}>
                         {match.status.replace(/_/g, " ")} · suitability{" "}
@@ -257,8 +257,10 @@ function ApplicationCard({
   const [denialModel, setDenialModel] = useState(outcome?.denial_score_model ?? "");
   const [evidence, setEvidence] = useState(outcome?.evidence_document_id ?? "none");
   const [sourceNote, setSourceNote] = useState(outcome?.source_note ?? "");
-  const checklist = guidanceItems(product?.application_checklist);
-  const requiredDocuments = guidanceItems(product?.required_documents);
+  const guidanceCurrent = hasCurrentGuidance(product?.application_guidance_source_url, product?.application_guidance_verified_on);
+  const pullCurrent = hasCurrentGuidance(product?.pull_risk_source_url, product?.pull_risk_verified_on);
+  const checklist = guidanceCurrent ? guidanceItems(product?.application_checklist) : [];
+  const requiredDocuments = guidanceCurrent ? guidanceItems(product?.required_documents) : [];
   const match = matches.find((item) => item.id === application.match_result_id);
 
   const saveApplication = async () => {
@@ -370,10 +372,10 @@ function ApplicationCard({
               </>
             ) : (
               <p className="mt-2 text-xs text-muted-foreground">
-                No verified application destination yet. A lender home page is not substituted.
+                No current verified application destination. Missing, stale or invalid evidence must be rechecked; a home page is not substituted.
               </p>
             )}
-            {product.application_pull_risk && (
+            {product.application_pull_risk && pullCurrent && (
               <p className="mt-3 text-xs">
                 <b>Documented pull risk:</b> {product.application_pull_risk}{" "}
                 <a
@@ -387,6 +389,7 @@ function ApplicationCard({
                 · {product.pull_risk_verified_on}
               </p>
             )}
+            {(!product.application_pull_risk || !pullCurrent) && <p className="mt-3 text-xs text-muted-foreground">Inquiry type is unknown or source is stale. Verify directly before proceeding.</p>}
           </section>
           <section className="rounded border p-3">
             <div className="label-caps text-muted-foreground">Sourced preparation checklist</div>
@@ -398,7 +401,7 @@ function ApplicationCard({
               </ul>
             ) : (
               <p className="mt-2 text-xs text-muted-foreground">
-                No sourced preparation checklist recorded.
+                No current sourced preparation checklist recorded; recheck missing or stale evidence.
               </p>
             )}
             <div className="label-caps mt-3 text-muted-foreground">
@@ -474,7 +477,7 @@ function ApplicationCard({
                   {matches
                     .filter(
                       (item) =>
-                        !application.product_id || item.product_id === application.product_id,
+                        matchLinkAllowed(item, application.product_id ?? "other", goalId),
                     )
                     .map((item) => (
                       <SelectItem key={item.id} value={item.id}>
