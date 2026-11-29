@@ -52,7 +52,7 @@ use the editor.
 ## Codex continuity
 - Before working, read `docs/CODEX_HANDOFF.md`, `docs/BUILD_QUEUE.md`, and `roadmap.md`. The handoff preserves the approved Q1-90 decisions and the partial Section 07 checkpoint.
 - Continue this existing application. Reconcile current code with the recorded queue; do not restart the scaffold or treat partial work as finished.
-- Keep the repository private, preserve the Lovable-managed block above, coordinate writers, and do not deploy production or activate lender policies without explicit owner approval.
+- The owner has elected to keep this repository public. Never commit credentials, private client documents, raw report text, personally identifiable information, or non-synthetic credit fixtures. Preserve the Lovable-managed block above, coordinate writers, and do not deploy production or activate lender policies without explicit owner approval.
 
 - Credit-report readings are automatically received/imported, not trusted as verified until staff acceptance; unreadable reports and missing values stay unknown. Why: client-supplied readings cannot establish independent verification.
 - Matching selects the latest dated snapshot per bureau through the pure report-facts module; missing current fields never inherit historical values and conflicting model aliases stay unknown. Why: merging different report dates can produce falsely favorable eligibility evidence.
@@ -60,3 +60,10 @@ use the editor.
 - Publication assignment checks run on publication transitions, not metadata-only re-review updates; snapshot client ownership and released content remain immutable. Why: fresh uploads must still flag old recommendations after employee access is revoked.
 - Automatic client imports validate ownership/consent/payloads without changing JWT claims; staff verification is required for matching, and low-confidence fields stay Unknown. Why: automatic receipt must not impersonate review or turn client claims into trusted evidence.
 - Local AI uses an owner-paired outbound worker; public/gated data and synthetic benchmarks stay advisory. Why: no report transfer or inferred approval.
+
+## External GitHub development
+- Prefer external coding via GitHub, Codex or local tools to conserve Lovable AI build credits; use a feature branch and reviewed changes for application code, and verify the connected branch and Lovable preview after merge. Do not rewrite published history.
+- Preserve TanStack Start v1, React 19, and the installed Vite 8 toolchain. Keep file-based routes in `src/routes/`; do not introduce Next.js, react-router-dom, or legacy React Router.
+- Database migrations are Lovable-managed under `drizzle/migrations/`; do not manually edit either migration directory. Preserve PostgreSQL RLS, security-definer permissions, and tenant isolation.
+- Keep PDF extraction and OCR browser-local with bundled assets. Never send raw report text or OCR images to third-party endpoints; authorized structured submissions and private document storage retain existing access controls.
+- Before merging application changes, run the locked dependency installation, build, lint, and relevant Vitest/security tests. Use synthetic fixtures only. Report failures and unverified checks explicitly. Verify sync and preview separately from production publishing; do not claim build-credit savings without billing evidence.
