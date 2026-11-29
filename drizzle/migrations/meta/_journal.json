@@ -379,6 +379,13 @@
       "when": 1795961100000,
       "tag": "0053_bureau_population_attestation",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1795961100001,
+      "tag": "0054_prosper_conditional_history",
+      "breakpoints": true
     }
   ]
 }

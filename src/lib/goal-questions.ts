@@ -1,3 +1,4 @@
+import { historyFields, historyPrefix, PROSPER_HISTORY_KEY } from "./prosper-history";
 import type { GoalType } from "@/lib/business-funding";
 
 export type GoalQuestionKind = "number" | "text" | "application" | "yes_no";
@@ -79,6 +80,26 @@ export function goalQuestions(goalType: GoalType, rules: GoalRuleDefinition[]): 
   const questions = new Map<string, GoalQuestion>([[applicationQuestion.key, applicationQuestion]]);
   for (const rule of rules) {
     const customKey = rule.input_key;
+    if (rule.rule_key === PROSPER_HISTORY_KEY) {
+      if (
+        goalType === "personal" &&
+        rule.product_id &&
+        rule.product_name &&
+        customKey === historyPrefix(rule.product_id)
+      ) {
+        for (const [suffix, label, kind] of historyFields) {
+          const key = `${customKey}_${suffix}`;
+          questions.set(key, {
+            key,
+            label: `${rule.product_name}: ${label}`,
+            kind,
+            help: "Use lender-specific records for this goal. Skip if unknown or not applicable.",
+            verificationRequired: true,
+          });
+        }
+      }
+      continue;
+    }
     if (
       rule.rule_key === "requires_personal_guarantee" &&
       (goalType !== "business" ||

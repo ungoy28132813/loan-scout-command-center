@@ -1,3 +1,4 @@
+import { PROSPER_HISTORY_KEY } from "./prosper-history";
 /**
  * Identifies irreducible non-credit goal inputs missing from a match run.
  * Credit-derived metrics (scores, inquiries, utilization, accounts) are never requested here.
@@ -98,6 +99,7 @@ const APPLICATION_MODE_SPEC: InputSpec = {
 function specsForUnknownCondition(condition: Condition): InputSpec[] {
   if (condition.outcome !== "unknown") return [];
   if (condition.observed === "Application type unknown") return [APPLICATION_MODE_SPEC];
+  if (condition.rule_key === PROSPER_HISTORY_KEY) return [];
   if (condition.input_key) {
     const readable = condition.input_key.replaceAll("_", " ");
     return [

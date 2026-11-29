@@ -1,3 +1,9 @@
+import {
+  evaluateProsperHistory,
+  PROSPER_HISTORY_KEY,
+  PROSPER_HISTORY_VERSION,
+} from "./prosper-history";
+
 export type Bureau = "transunion" | "experian" | "equifax";
 export type SourceTier = "verified_primary" | "secondary_source" | "observational";
 export type Outcome = "pass" | "fail" | "unknown";
@@ -68,7 +74,7 @@ export interface MatchEvaluation {
   pricing_assumption: string;
 }
 
-export const ENGINE_VERSION = "2.9.0";
+export const ENGINE_VERSION = "2.10.0";
 export const PRICING_ASSUMPTION =
   "Eligibility conditions do not infer individualized pricing. Marketed APR and amount ranges are product-level information only, not an offer or approval odds.";
 
@@ -606,6 +612,13 @@ function evaluateRuleInternal(r: Rule, facts: Facts, now: Date): Condition {
         );
   }
 
+  if (r.rule_key === PROSPER_HISTORY_KEY) {
+    const result = evaluateProsperHistory(r, facts, stale);
+    const label = "Prosper prior-borrower and existing-loan conditions";
+    const required = "Published individual Note Channel history requirements";
+    const observed = result.outcome === "unknown" ? "Unknown" : "Verified history";
+    return { ...base(r), label, required, observed, ...result };
+  }
   if (r.rule_key === "max_dti_pct") return evaluateDti(r, facts, stale);
   if (r.rule_key === "requires_direct_deposit") return evaluateDirectDeposit(r, facts, stale);
   if (r.rule_key === "allowed_states") return evaluateAllowedStates(r, facts, stale);
@@ -756,7 +769,8 @@ export function evaluateRule(r: Rule, facts: Facts, now = new Date()): Condition
     r.rule_key !== "allowed_states" &&
     !(r.rule_key === "min_annual_income" && r.text_threshold === "exclusive_minimum") &&
     !(r.rule_key === "max_inquiries" && r.text_threshold === "deduplicated") &&
-    !(r.rule_key === "max_utilization_pct" && r.text_threshold === "owned_open_revolving");
+    !(r.rule_key === "max_utilization_pct" && r.text_threshold === "owned_open_revolving") &&
+    !(r.rule_key === PROSPER_HISTORY_KEY && r.text_threshold === PROSPER_HISTORY_VERSION);
   const invalidEffectiveDate =
     r.effective_date != null &&
     (!/^\d{4}-\d{2}-\d{2}$/.test(r.effective_date) ||
