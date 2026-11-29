@@ -198,7 +198,7 @@ describe("supplemental account metadata", () => {
     row.fields["Account Description"] = triple(() => "Individual");
     row.fields["Date Opened"] = triple(() => "06/15/2024");
     row.fields["Date Reported"] = triple(() => "06/01/2026");
-    row.fields["Account Description"].experian = "Terminated";
+    row.fields["Account Description"]!.experian = "Terminated";
     input.sourceLocations = Object.fromEntries(
       ["transunion", "experian", "equifax"].flatMap((b) =>
         ["Account Description", "Date Opened", "Date Reported"].map((label) => [
@@ -226,16 +226,19 @@ describe("supplemental account metadata", () => {
   });
   it("does not infer unrecognized ownership or missing source locations", () => {
     const input = example();
-    input.tradelines[0]!.fields["Account Description"].transunion = "Other";
+    input.tradelines[0]!.fields["Account Description"]!.transunion = "Other";
     delete input.sourceLocations!["accounts/1/transunion/Date Opened"];
-    expect(coordinateToParseResult(input, { pageCount: 2 }).tradelines[0]?.metadata)
-      .toMatchObject({ ownership: null, openedOn: null, reportedOn: "2026-06-01" });
+    expect(coordinateToParseResult(input, { pageCount: 2 }).tradelines[0]?.metadata).toMatchObject({
+      ownership: null,
+      openedOn: null,
+      reportedOn: "2026-06-01",
+    });
   });
   it("rejects conflicting, impossible or future account dates", () => {
     const input = example();
-    input.tradelines[0]!.fields["Date Opened"].transunion = "06/10/2026";
-    input.tradelines[0]!.fields["Date Opened"].experian = "02/30/2026";
-    input.tradelines[0]!.fields["Date Reported"].equifax = "06/20/2026";
+    input.tradelines[0]!.fields["Date Opened"]!.transunion = "06/10/2026";
+    input.tradelines[0]!.fields["Date Opened"]!.experian = "02/30/2026";
+    input.tradelines[0]!.fields["Date Reported"]!.equifax = "06/20/2026";
     const result = coordinateToParseResult(input, { pageCount: 2 });
     expect(result.tradelines[0]?.metadata).toMatchObject({ openedOn: null, reportedOn: null });
     expect(result.tradelines[1]?.metadata?.openedOn).toBeNull();
