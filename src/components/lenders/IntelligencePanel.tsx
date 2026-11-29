@@ -147,7 +147,9 @@ export function IntelligencePanel({
                     <td>{c.activeRules}</td>
                     <td>{c.pendingCandidates}</td>
                     <td>{c.staleRules}</td>
-                    <td>{c.productsWithCurrentRules} / {c.products}</td>
+                    <td>
+                      {c.productsWithCurrentRules} / {c.products}
+                    </td>
                     <td>
                       <StatusBadge
                         value="unknown"
