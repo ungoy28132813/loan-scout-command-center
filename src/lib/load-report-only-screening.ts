@@ -32,7 +32,8 @@ export async function loadReportOnlyScreening(clientId: string) {
   ]);
   if (
     [fields, products, rules].some(
-      (result) => result.error || result.count == null || result.count !== (result.data?.length ?? 0),
+      (result) =>
+        result.error || result.count == null || result.count !== (result.data?.length ?? 0),
     )
   )
     throw new Error(
