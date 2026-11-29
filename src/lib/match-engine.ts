@@ -809,6 +809,8 @@ export function evaluateProduct(
   else if (jointUnsupported)
     summary =
       "Needs Review: joint applicability is not established by the cited rules. No suitability score is assigned.";
+  else if (facts.criticalWarnings.length > 0)
+    summary = "Needs Review: critical evidence warnings must be resolved before a definitive result; shown conditions are diagnostic only.";
   else if (status === "does_not_meet_published")
     summary =
       "At least one verified published requirement is not met and no required evidence is unknown. This is not a lender decision.";
