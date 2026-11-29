@@ -7,13 +7,9 @@ import {
   type ParseResult,
 } from "./types";
 import { integer, money, type CoordinateReport, type Tradeline } from "./coordinates";
-import { last4, maskSensitive } from "./text";
+import { calendarMonthCutoff, last4, maskSensitive } from "./text";
 
-function monthStart(reportDate: string, months: number): string {
-  const d = new Date(`${reportDate}T00:00:00Z`);
-  d.setUTCMonth(d.getUTCMonth() - months);
-  return d.toISOString().slice(0, 10);
-}
+const monthStart = calendarMonthCutoff;
 
 function parsePercent(s: string | null | undefined): number | null {
   if (!s) return null;
@@ -131,8 +127,8 @@ export function coordinateToParseResult(
         key: "utilization_pct",
         value,
         page,
-        confidence: headerOrderIssue ? "low" : "high",
-        needsReview: headerOrderIssue,
+        confidence: headerOrderIssue || summaryConflict ? "low" : "high",
+        needsReview: headerOrderIssue || summaryConflict,
         evidence: `Auto: page ${page}, SmartCredit printed revolving utilization`,
       });
     }
@@ -282,7 +278,7 @@ export function coordinateToParseResult(
   tradelines.forEach((t) => detected.add(t.bureau));
   const bureausDetected = BUREAUS.filter((b) => detected.has(b));
   const reportType: ParseResult["reportType"] =
-    bureausDetected.length >= 2 ? "tri_merge" : (bureausDetected[0] ?? "unknown");
+    bureausDetected.length === 3 ? "tri_merge" : bureausDetected.length === 1 ? (bureausDetected[0] ?? "unknown") : "unknown";
   const anything = scores.length + fields.length + tradelines.length > 0;
   const review =
     scores.some((s) => s.needsReview) ||
