@@ -162,7 +162,7 @@ export async function extractFileForIntake(
     { parseReportText },
     { parseCoordinates },
     { coordinateToParseResult },
-    { compareCoordinateRetry, coordinateReadings, matchingReadings },
+    { auditLocations, compareCoordinateRetry, coordinateReadings, matchingReadings },
   ] = await Promise.all([
     import("./pdf"),
     import("./detect"),
@@ -251,7 +251,7 @@ export async function extractFileForIntake(
           ? {
               audit: {
                 readings: { ...coordinateReadings(coordinate), ...matchingReadings(result) },
-                locations: coordinate.sourceLocations ?? {},
+                locations: auditLocations(coordinate),
               },
             }
           : {}),
