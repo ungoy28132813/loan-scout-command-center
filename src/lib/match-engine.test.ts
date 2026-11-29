@@ -697,3 +697,48 @@ describe("attested owned revolving utilization", () => {
     expect(evaluateRule({ ...r, source_tier: "secondary_source" }, f, now).outcome).toBe("unknown");
   });
 });
+
+describe("rule identity and policy conflict integrity", () => {
+  const facts: Facts = {
+    ...empty,
+    scores: [{ bureau: "transunion", model: "FICO 8", value: 700 }],
+  };
+
+  it("does not rank duplicate rule identities as a potential match", () => {
+    const result = evaluateProduct([rule({}), rule({})], facts, "strict", now);
+    expect(result).toMatchObject({ status: "needs_review", score: null });
+    expect(result.conditions.every((c) => c.outcome === "unknown")).toBe(true);
+  });
+
+  it("requires review for differing current same-scope thresholds", () => {
+    const result = evaluateProduct(
+      [rule({ id: "a", threshold: 600 }), rule({ id: "b", threshold: 650 })],
+      facts,
+      "strict",
+      now,
+    );
+    expect(result).toMatchObject({ status: "needs_review", score: null });
+    expect(result.conditions[0]?.explanation).toContain("Conflicting current requirements");
+  });
+
+  it("keeps malformed discrete thresholds and freshness windows unknown", () => {
+    for (const patch of [
+      { threshold: 600.5 },
+      { stale_after_days: 0 },
+      { stale_after_days: 1.5 },
+      { bureau: "invalid" },
+    ]) {
+      expect(evaluateRule(rule(patch), facts, now).outcome).toBe("unknown");
+    }
+  });
+
+  it("does not turn different models into a same-scope conflict", () => {
+    const result = evaluateProduct(
+      [rule({ id: "a" }), rule({ id: "b", score_model: "FICO 9", threshold: 650 })],
+      facts,
+      "strict",
+      now,
+    );
+    expect(result.conditions.map((c) => c.outcome)).toEqual(["pass", "unknown"]);
+  });
+});
