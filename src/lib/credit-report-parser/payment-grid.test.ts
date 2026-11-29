@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { choosePaymentStatus, hasCompleteObservedHistory } from "./payment-grid";
 import type { MonthCell, PayStatus } from "./coordinates";
 
-const votes = (status: PayStatus | null, count: number) => Array<PayStatus | null>(count).fill(status);
+const votes = (status: PayStatus | null, count: number) =>
+  Array<PayStatus | null>(count).fill(status);
 const cell = (month: string, status: PayStatus | null): MonthCell => ({
   month,
   status,
@@ -21,7 +22,9 @@ describe("payment-grid evidence", () => {
 
   it("keeps conflicting colors and incomplete sample sets Unknown", () => {
     expect(choosePaymentStatus([...votes("OK", 10), ...votes("90", 10)])).toBeNull();
-    expect(choosePaymentStatus([...votes("60", 8), ...votes("30", 7), ...votes(null, 5)])).toBeNull();
+    expect(
+      choosePaymentStatus([...votes("60", 8), ...votes("30", 7), ...votes(null, 5)]),
+    ).toBeNull();
     expect(choosePaymentStatus(votes("OK", 19))).toBeNull();
     expect(choosePaymentStatus(votes(null, 20))).toBeNull();
   });
