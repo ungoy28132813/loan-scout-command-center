@@ -23,6 +23,7 @@ type R = {
   approval_status: string;
   verified_on: string;
   stale_after_days: number;
+  effective_date?: string | null;
 };
 type C = { product_id: string; review_status: string };
 
@@ -49,14 +50,15 @@ export function IntelligencePanel({
   };
   const obs = useQuery({
     queryKey: ["bureau-obs"],
-    queryFn: async () =>
-      (
-        await supabase
-          .from("bureau_pull_observations")
-          .select("*")
-          .order("observed_on", { ascending: false })
-          .limit(200)
-      ).data ?? [],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("bureau_pull_observations")
+        .select("*")
+        .order("observed_on", { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      return data ?? [];
+    },
   });
   const summary = useQuery({
     enabled: isOwner,
@@ -119,8 +121,8 @@ export function IntelligencePanel({
         <CardHeader>
           <CardTitle className="label-caps">Rule coverage by lender</CardTitle>
           <p className="text-sm text-muted-foreground">
-            Lenders without active owner-approved rules are matched only as Needs Review. Pending
-            source items stay inactive until the owner approves them.
+            Counts show products with at least one current approved rule, not complete underwriting
+            coverage. Pending sources remain inactive until owner approval.
           </p>
         </CardHeader>
         <CardContent>
@@ -132,7 +134,8 @@ export function IntelligencePanel({
                   <th>Products</th>
                   <th>Active rules</th>
                   <th>Pending items</th>
-                  <th>Stale</th>
+                  <th>Recheck</th>
+                  <th>Products with current rules</th>
                   <th>Coverage</th>
                 </tr>
               </thead>
@@ -144,15 +147,16 @@ export function IntelligencePanel({
                     <td>{c.activeRules}</td>
                     <td>{c.pendingCandidates}</td>
                     <td>{c.staleRules}</td>
+                    <td>{c.productsWithCurrentRules} / {c.products}</td>
                     <td>
                       <StatusBadge
-                        value={c.status === "has_rules" ? "verified" : "unknown"}
+                        value="unknown"
                         label={
-                          c.status === "has_rules"
-                            ? "Has approved rules"
-                            : c.status === "no_products"
-                              ? "No products documented"
-                              : "Missing approved rules"
+                          c.status === "no_products"
+                            ? "No products documented"
+                            : c.productsWithCurrentRules > 0
+                              ? "Some current rule evidence"
+                              : "No current rule evidence"
                         }
                       />
                     </td>
@@ -249,7 +253,13 @@ export function IntelligencePanel({
           <Button size="sm" onClick={add}>
             Add observation
           </Button>
-          {(obs.data ?? []).length === 0 ? (
+          {obs.isError ? (
+            <p role="alert" className="text-sm text-destructive">
+              Observation data unavailable. Retry before interpreting missing records.
+            </p>
+          ) : obs.isLoading ? (
+            <p className="text-sm text-muted-foreground">Loading observations…</p>
+          ) : (obs.data ?? []).length === 0 ? (
             <p className="text-sm text-muted-foreground">No observations recorded yet.</p>
           ) : (
             <ul className="divide-y text-sm">
@@ -310,7 +320,13 @@ export function IntelligencePanel({
             </p>
           </CardHeader>
           <CardContent>
-            {shown.length === 0 ? (
+            {summary.isError ? (
+              <p role="alert" className="text-sm text-destructive">
+                Verified insights unavailable. No percentages can be established.
+              </p>
+            ) : summary.isLoading ? (
+              <p className="text-sm text-muted-foreground">Loading verified insights…</p>
+            ) : shown.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 No verified observations or outcomes yet. Approval rates stay unavailable until
                 enough verified approvals and denials exist.
