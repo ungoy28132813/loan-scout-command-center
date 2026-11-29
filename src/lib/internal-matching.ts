@@ -1,7 +1,12 @@
 import { supabase } from "@/integrations/supabase/client";
 import { loadFacts } from "@/lib/facts";
 import { scopeProductsToGoal, type GoalType } from "@/lib/business-funding";
-import { ENGINE_VERSION, evaluateCatalogProduct, compareMatchReadiness, type Rule } from "@/lib/match-engine";
+import {
+  ENGINE_VERSION,
+  evaluateCatalogProduct,
+  compareMatchReadiness,
+  type Rule,
+} from "@/lib/match-engine";
 
 /** Creates fresh internal draft runs after validated evidence changes. Never modifies or publishes snapshots. */
 export async function recalculateInternalMatches(
@@ -55,7 +60,11 @@ export async function recalculateInternalMatches(
         "strict",
       ),
     }));
-    evaluations.sort((a, b) => compareMatchReadiness(a.evaluation, b.evaluation) || a.product.id.localeCompare(b.product.id));
+    evaluations.sort(
+      (a, b) =>
+        compareMatchReadiness(a.evaluation, b.evaluation) ||
+        a.product.id.localeCompare(b.product.id),
+    );
     const rows = evaluations.map(({ product, evaluation }, index) => ({
       run_id: run.id,
       client_id: clientId,
