@@ -116,6 +116,7 @@ export async function saveExtraction(
           inquiries_reconciled: r.diagnostics.inquiriesReconciled,
           payment_cells: r.diagnostics.paymentCells,
           payment_cells_classified: r.diagnostics.paymentCellsClassified,
+          geometry_retry: r.diagnostics.geometryRetry ?? "not_needed",
         }
       : null,
   };
@@ -153,6 +154,7 @@ export async function extractFile(
 export async function extractFileForIntake(
   buf: ArrayBuffer,
   onProgress?: ReadProgress,
+  options?: { captureAudit?: boolean },
 ): Promise<IntakeExtraction> {
   const [
     { extractPdfText, samplePaymentGridColors },
@@ -160,12 +162,14 @@ export async function extractFileForIntake(
     { parseReportText },
     { parseCoordinates },
     { coordinateToParseResult },
+    { compareCoordinateRetry, coordinateReadings, matchingReadings },
   ] = await Promise.all([
     import("./pdf"),
     import("./detect"),
     import("./parse"),
     import("./coordinates"),
     import("./smartcredit-adapter"),
+    import("./golden-audit"),
   ]);
   // pdf.js transfers each input to its worker, detaching that buffer.
   const ocrBuffer = buf.slice(0);
@@ -181,6 +185,30 @@ export async function extractFileForIntake(
   if (originalHasTextLayer && needsOcr.length === 0) {
     const coordinate = parseCoordinates(text.positionedPages);
     if (coordinate.recognized) {
+      const preliminary = coordinateToParseResult(coordinate, {
+        pageCount: text.pages.length,
+        truncated: text.truncated,
+      });
+      const initial = evaluateCrossFoot(preliminary, coordinate, text.truncated);
+      let retry: "not_needed" | "agreement" | "conflict" = "not_needed";
+      if (
+        !text.truncated &&
+        (!initial.noStructuralConflicts ||
+          !initial.reportDateValid ||
+          !initial.accountsReconciled ||
+          !initial.balancesReconciled ||
+          !initial.paymentsReconciled ||
+          !initial.inquiriesReconciled ||
+          !initial.scoresReady)
+      ) {
+        // One alternate row grouping only. Never choose a more favorable reading.
+        retry = compareCoordinateRetry(coordinate, parseCoordinates(text.positionedPages, 2.5));
+        coordinate.warnings.push(
+          retry === "conflict"
+            ? "Alternate PDF geometry read conflicts with the primary read; staff review required."
+            : "Alternate PDF geometry read agreed; unresolved primary checks still require review.",
+        );
+      }
       const cells = coordinate.tradelines.flatMap((tradeline) =>
         Object.values(tradeline.paymentHistory2Years).flatMap((history) => history ?? []),
       );
@@ -188,17 +216,46 @@ export async function extractFileForIntake(
         await samplePaymentGridColors(coordinateBuffer, cells);
       } catch {
         for (const cell of cells) cell.status = null;
-        coordinate.warnings.push(
-          "Payment-grid colors could not be sampled; text fields were retained and color-only checks stay Unknown.",
-        );
+        try {
+          // The unused OCR copy is intact on this text-only path.
+          await samplePaymentGridColors(ocrBuffer, cells);
+          coordinate.warnings.push("Payment-grid rendering needed a retry; staff review required.");
+        } catch {
+          for (const cell of cells) cell.status = null;
+          coordinate.warnings.push(
+            "Payment-grid colors could not be sampled; text fields were retained and color-only checks stay Unknown.",
+          );
+        }
       }
       const result = coordinateToParseResult(coordinate, {
         pageCount: text.pages.length,
         truncated: text.truncated,
       });
+      if (retry === "conflict") {
+        for (const item of [...result.scores, ...result.fields]) {
+          item.needsReview = true;
+          item.confidence = "low";
+        }
+        for (const account of result.tradelines) account.needsReview = true;
+        result.status = "partial";
+      }
+      if (result.diagnostics) result.diagnostics.geometryRetry = retry;
       const { suggestedName, nameConflict } = extractSuggestedName(coordinate, text.pages);
       const crossFoot = evaluateCrossFoot(result, coordinate, text.truncated);
-      return { result, suggestedName, nameConflict, crossFoot };
+      return {
+        result,
+        suggestedName,
+        nameConflict,
+        crossFoot,
+        ...(options?.captureAudit
+          ? {
+              audit: {
+                readings: { ...coordinateReadings(coordinate), ...matchingReadings(result) },
+                locations: coordinate.sourceLocations ?? {},
+              },
+            }
+          : {}),
+      };
     }
   }
 
