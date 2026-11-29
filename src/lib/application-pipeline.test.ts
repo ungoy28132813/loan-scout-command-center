@@ -106,13 +106,21 @@ describe("guided application pipeline", () => {
 
 describe("application evidence freshness and scope", () => {
   const now = new Date("2026-11-29T12:00:00Z");
-  const product = { application_url: "https://example.com/apply", application_url_source_url: "https://example.com/terms", application_url_verified_on: "2026-11-01" };
+  const product = {
+    application_url: "https://example.com/apply",
+    application_url_source_url: "https://example.com/terms",
+    application_url_verified_on: "2026-11-01",
+  };
   it("rejects future, rolled-over and stale source dates", () => {
     expect(hasVerifiedApplicationUrl(product, now)).toBe(true);
     for (const date of ["2026-12-01", "2026-09-31", "2026-01-01"])
-      expect(hasVerifiedApplicationUrl({ ...product, application_url_verified_on: date }, now)).toBe(false);
+      expect(
+        hasVerifiedApplicationUrl({ ...product, application_url_verified_on: date }, now),
+      ).toBe(false);
     expect(hasCurrentGuidance("https://example.com/terms", "2026-11-01", now)).toBe(true);
-    expect(hasCurrentGuidance("https://user:pass@example.com/terms", "2026-11-01", now)).toBe(false);
+    expect(hasCurrentGuidance("https://user:pass@example.com/terms", "2026-11-01", now)).toBe(
+      false,
+    );
     expect(hasCurrentGuidance("https://example.com/terms", null, now)).toBe(false);
   });
   it("never links a different goal or unlisted product's match", () => {
