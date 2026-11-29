@@ -405,6 +405,7 @@ export function ReportsPanel({
                   report={report}
                   accounts={q.data.tradelines.filter((t) => t.report_id === report.id)}
                   reviews={q.data.metadataReviews}
+                  fields={q.data.fields.filter((f) => f.report_id === report.id)}
                 />
               </CardContent>
             </Card>

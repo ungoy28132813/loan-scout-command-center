@@ -66,7 +66,7 @@ export interface MatchEvaluation {
   pricing_assumption: string;
 }
 
-export const ENGINE_VERSION = "2.6.0";
+export const ENGINE_VERSION = "2.7.0";
 export const PRICING_ASSUMPTION =
   "Eligibility conditions do not infer individualized pricing. Marketed APR and amount ranges are product-level information only, not an offer or approval odds.";
 
@@ -158,10 +158,14 @@ function numericInput(
 ): { key: string; value: number | null; meta: AnswerProvenance } {
   const key = r.input_key ?? defaultKey;
   const value = facts.answers[key];
+  const meta = provenance(facts, key);
   return {
     key,
-    value: value == null || !Number.isFinite(value) ? null : value,
-    meta: provenance(facts, key),
+    value:
+      meta.status !== "answered" || value == null || !Number.isFinite(value) || value < 0
+        ? null
+        : value,
+    meta,
   };
 }
 
@@ -171,8 +175,9 @@ function textInput(
   defaultKey: string,
 ): { key: string; value: string | null; meta: AnswerProvenance } {
   const key = r.input_key ?? defaultKey;
-  const value = facts.answerTexts?.[key]?.trim() || null;
-  return { key, value, meta: provenance(facts, key) };
+  const meta = provenance(facts, key);
+  const value = meta.status === "answered" ? facts.answerTexts?.[key]?.trim() || null : null;
+  return { key, value, meta };
 }
 
 function verificationUnknown(
@@ -283,7 +288,7 @@ const numericAnswerRules: Record<
 function bureauValue(r: Rule, facts: Facts, field: string): number | null {
   if (!r.bureau) return null;
   const value = facts.bureau[r.bureau as Bureau]?.[field];
-  return value == null || !Number.isFinite(value) ? null : value;
+  return value == null || !Number.isFinite(value) || value < 0 ? null : value;
 }
 
 function evaluateDti(r: Rule, facts: Facts, stale: boolean): Condition {
@@ -302,6 +307,14 @@ function evaluateDti(r: Rule, facts: Facts, stale: boolean): Condition {
   const blocked = verificationUnknown(r, label, required, [debt, income]);
   if (blocked) return blocked;
   const dti = (debt.value / income.value) * 100;
+  if (!Number.isFinite(dti))
+    return unknown(
+      r,
+      label,
+      required,
+      "Unknown",
+      "Debt-to-income arithmetic is outside the supported numeric range.",
+    );
   const observed = `${dti.toFixed(1)}% · ${provenanceLabel(debt.meta)} / ${provenanceLabel(income.meta)}`;
   const explanation =
     "Calculated as goal-specific monthly debt payments ÷ monthly gross income × 100. This definition does not assume a lender's undisclosed calculation.";
@@ -332,7 +345,13 @@ function evaluateDirectDeposit(r: Rule, facts: Facts, stale: boolean): Condition
         : numeric.value === 0
           ? "no"
           : null);
-  if (normalized !== "yes" && normalized !== "no")
+  if (
+    (input.value &&
+      numeric.value != null &&
+      ((input.value.toLowerCase() === "yes" && numeric.value !== 1) ||
+        (input.value.toLowerCase() === "no" && numeric.value !== 0))) ||
+    (normalized !== "yes" && normalized !== "no")
+  )
     return unknown(
       r,
       label,
@@ -501,6 +520,8 @@ function evaluateRuleInternal(r: Rule, facts: Facts, now: Date): Condition {
       !score ||
       score.value == null ||
       !Number.isFinite(score.value) ||
+      !Number.isInteger(score.value) ||
+      score.value <= 0 ||
       matching.some((s) => s.value !== score.value)
     )
       return unknown(
@@ -540,8 +561,16 @@ function evaluateRuleInternal(r: Rule, facts: Facts, now: Date): Condition {
     const months = r.lookback_months ?? 6;
     const label = `Hard inquiries (${months} mo${r.bureau ? `, ${r.bureau}` : ""})`;
     const required = `≤ ${r.threshold}`;
+    if (r.text_threshold === "deduplicated")
+      return unknown(
+        r,
+        label,
+        required,
+        "Unknown",
+        "The lender excludes duplicates. Its exact counting method is not established, so raw inquiry totals cannot satisfy or fail this criterion.",
+      );
     const value = bureauValue(r, facts, `inquiries_${months}mo`);
-    if (value == null)
+    if (value == null || !Number.isInteger(value))
       return unknown(
         r,
         label,
@@ -583,9 +612,11 @@ function evaluateRuleInternal(r: Rule, facts: Facts, now: Date): Condition {
   const numericConfig = numericAnswerRules[r.rule_key];
   if (numericConfig) {
     const { label, comparison, description } = numericConfig;
-    const required = `${comparison === "min" ? "≥" : "≤"} ${formatValue(r.rule_key, r.threshold ?? 0)}`;
+    const exclusive =
+      r.rule_key === "min_annual_income" && r.text_threshold === "exclusive_minimum";
+    const required = `${exclusive ? ">" : comparison === "min" ? "≥" : "≤"} ${formatValue(r.rule_key, r.threshold ?? 0)}`;
     const input = numericInput(r, facts, numericConfig.key);
-    if (input.value == null)
+    if (input.value == null || (r.rule_key === "min_owner_share_pct" && input.value > 100))
       return unknown(
         r,
         label,
@@ -604,7 +635,11 @@ function evaluateRuleInternal(r: Rule, facts: Facts, now: Date): Condition {
         observed,
         "The source is stale; recheck before relying on it.",
       );
-    const passes = comparison === "min" ? input.value >= r.threshold! : input.value <= r.threshold!;
+    const passes = exclusive
+      ? input.value > r.threshold!
+      : comparison === "min"
+        ? input.value >= r.threshold!
+        : input.value <= r.threshold!;
     const explanation = `Compared with the ${description}; provenance is shown separately from the result.`;
     return passes
       ? pass(r, label, required, observed, explanation)
@@ -644,7 +679,7 @@ function evaluateRuleInternal(r: Rule, facts: Facts, now: Date): Condition {
     const label = `${bureauConfig.label}${r.bureau ? ` (${r.bureau})` : ""}`;
     const required = `${bureauConfig.comparison === "min" ? "≥" : "≤"} ${formatValue(r.rule_key, r.threshold ?? 0)}`;
     const value = bureauValue(r, facts, bureauConfig.field);
-    if (value == null)
+    if (value == null || (r.rule_key !== "max_utilization_pct" && !Number.isInteger(value)))
       return unknown(
         r,
         label,
@@ -685,14 +720,19 @@ export function evaluateRule(r: Rule, facts: Facts, now = new Date()): Condition
     !["allowed_states", "requires_direct_deposit"].includes(r.rule_key) &&
     (r.threshold == null || !Number.isFinite(r.threshold) || r.threshold < 0);
   const invalidWindow =
-    r.rule_key === "max_inquiries" &&
+    ["max_inquiries", "max_late_payments"].includes(r.rule_key) &&
     (r.lookback_months == null || ![3, 6, 12, 24].includes(r.lookback_months));
+  const invalidText =
+    r.text_threshold != null &&
+    r.rule_key !== "allowed_states" &&
+    !(r.rule_key === "min_annual_income" && r.text_threshold === "exclusive_minimum") &&
+    !(r.rule_key === "max_inquiries" && r.text_threshold === "deduplicated");
   const invalidEffectiveDate =
     r.effective_date != null &&
     (!/^\d{4}-\d{2}-\d{2}$/.test(r.effective_date) ||
       !Number.isFinite(Date.parse(r.effective_date)) ||
       new Date(r.effective_date).toISOString().slice(0, 10) !== r.effective_date);
-  if (invalidThreshold || invalidWindow || invalidEffectiveDate)
+  if (invalidThreshold || invalidWindow || invalidEffectiveDate || invalidText)
     return {
       ...unknown(
         r,
@@ -764,7 +804,13 @@ export function evaluateProduct(
 
   let status: MatchStatus = "needs_review";
   if (!conditions.length) status = "needs_review";
-  else if (!jointUnsupported && primaryFails > 0 && unknowns === 0 && !stale)
+  else if (
+    !jointUnsupported &&
+    facts.criticalWarnings.length === 0 &&
+    primaryFails > 0 &&
+    unknowns === 0 &&
+    !stale
+  )
     status = "does_not_meet_published";
   else if (
     !jointUnsupported &&
@@ -799,6 +845,9 @@ export function evaluateProduct(
   else if (jointUnsupported)
     summary =
       "Needs Review: joint applicability is not established by the cited rules. No suitability score is assigned.";
+  else if (facts.criticalWarnings.length > 0)
+    summary =
+      "Needs Review: critical evidence warnings must be resolved before a definitive result; shown conditions are diagnostic only.";
   else if (status === "does_not_meet_published")
     summary =
       "At least one verified published requirement is not met and no required evidence is unknown. This is not a lender decision.";

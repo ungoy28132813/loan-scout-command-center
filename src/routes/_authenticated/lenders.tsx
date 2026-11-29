@@ -526,7 +526,9 @@ function RuleRow({
             ? `states ${r.text_threshold ?? "Unknown"}`
             : r.rule_key === "requires_direct_deposit"
               ? "qualifying deposit required"
-              : `threshold ${r.threshold}`}
+              : r.rule_key === "min_annual_income" && r.text_threshold === "exclusive_minimum"
+                ? `strictly greater than ${r.threshold}`
+                : `threshold ${r.threshold}`}
           {r.application_mode !== "any" ? ` · ${r.application_mode} applications only` : ""}
           {r.input_key ? ` · input ${r.input_key}` : ""}
           {r.requires_verified_facts ? " · verified facts required" : ""}

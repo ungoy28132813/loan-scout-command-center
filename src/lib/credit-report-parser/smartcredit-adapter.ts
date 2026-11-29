@@ -114,11 +114,12 @@ export function coordinateToParseResult(
     );
 
   const fields: ExtractedField[] = [];
-  const pushSummaryInt = (rowName: string, key: string) => {
+  const pushSummaryInt = (rowName: string, key: string, requireLocation = false) => {
     const row = rep.summary[rowName];
     if (!row) return;
     for (const b of BUREAUS) {
       const locationKey = sourceKey("summary", b, rowName);
+      if (requireLocation && !locations(locationKey).length) continue;
       const page = evidencePage(locationKey, rep.summaryPages[rowName] ?? 1);
       const value = integer(row[b]);
       if (value == null || value < 0) continue;
@@ -133,6 +134,7 @@ export function coordinateToParseResult(
       });
     }
   };
+  pushSummaryInt("Total Accounts", "total_tradelines", true);
   pushSummaryInt("Open Accounts", "open_tradelines");
   pushSummaryInt("Delinquent", "delinquent_accounts_count");
   pushSummaryInt("Inquiries (2 Years)", "inquiries_24mo");

@@ -3,6 +3,7 @@ import {
   type MetadataReport,
   type MetadataAccount,
   type MetadataReview,
+  type PopulationField,
 } from "@/lib/verified-metadata-analysis";
 export type { MetadataReview } from "@/lib/verified-metadata-analysis";
 
@@ -10,12 +11,14 @@ export function VerifiedMetadataPanel({
   report,
   accounts,
   reviews,
+  fields,
 }: {
   report: MetadataReport;
   accounts: MetadataAccount[];
   reviews: MetadataReview[];
+  fields: PopulationField[];
 }) {
-  const profiles = observedMetadataProfiles(report, accounts, reviews);
+  const profiles = observedMetadataProfiles(report, accounts, reviews, new Date(), fields);
   return (
     <section className="space-y-2 rounded border p-3 text-xs">
       <h3 className="font-medium">Independently reviewed account characteristics</h3>
@@ -32,6 +35,14 @@ export function VerifiedMetadataPanel({
               Metadata reviewed: {p.confirmed} / {p.observed}
             </div>
             <div>Observed set ready: {p.allReviewed ? "Yes" : "No"}</div>
+            <div>
+              Printed total: {p.printedTotal ?? "Unknown"}; observed: {p.observed}
+            </div>
+            <div>
+              Printed open: {p.printedOpen ?? "Unknown"}; observed open:{" "}
+              {p.observedOpen ?? "Unknown"}
+            </div>
+            <div>Count reconciliation: {p.countReconciled ? "Agrees" : "Not established"}</div>
             <div>Owned open revolving balance: {p.ownedBalance?.toLocaleString() ?? "Unknown"}</div>
             <div>Owned open revolving limit: {p.ownedLimit?.toLocaleString() ?? "Unknown"}</div>
             <div>
