@@ -33,6 +33,7 @@ describe("extraction verification boundary cases", () => {
   it("does not label a two-bureau report as a tri-merge", () => {
     const result = parseReportText([{ page: 1, lines: [
       "TransUnion   Experian",
+      "Credit Report Date: 05/31/2026",
       "Credit Score: 700   710",
     ] }]);
     expect(result.bureausDetected).toHaveLength(2);
