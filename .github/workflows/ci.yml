@@ -39,12 +39,12 @@ jobs:
       - name: Build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: bun run build
-      - name: Lint
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: bun run lint
       - name: Run synthetic regression tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: bun run test
+      - name: Lint application code
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bunx eslint . --ignore-pattern 'public/ocr/**'
 
   credentials:
     name: Scan commits and full Git history
