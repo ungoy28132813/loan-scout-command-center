@@ -2,15 +2,21 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { IntakeExtraction } from "@/lib/credit-report-parser/intake";
 import { MAX_BYTES } from "@/lib/credit-report-parser/pdf";
+import {
+  compareReportReadings,
+  type SourceComparison,
+} from "@/lib/credit-report-parser/source-comparison";
 
 export function ConvertedHtmlPreview() {
   const [reading, setReading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<IntakeExtraction | null>(null);
+  const [comparison, setComparison] = useState<SourceComparison | null>(null);
 
   async function read(file?: File) {
     if (!file || reading) return;
     setPreview(null);
+    setComparison(null);
     setError(null);
     if (file.size > MAX_BYTES) {
       setError("HTML must be 25 MB or smaller.");
@@ -25,6 +31,26 @@ export function ConvertedHtmlPreview() {
       setError(
         "Could not read this converted HTML. Use the supported PDF-derived export or original PDF.",
       );
+    } finally {
+      setReading(false);
+    }
+  }
+
+  async function comparePdf(file?: File) {
+    if (!file || !preview || reading) return;
+    setComparison(null);
+    setError(null);
+    if (file.size > MAX_BYTES) {
+      setError("PDF must be 25 MB or smaller.");
+      return;
+    }
+    setReading(true);
+    try {
+      const { extractFileForIntake } = await import("@/lib/credit-report-parser/save");
+      const pdf = await extractFileForIntake(await file.arrayBuffer());
+      setComparison(compareReportReadings(pdf.result, preview.result));
+    } catch {
+      setError("Could not compare this PDF. Review the original report.");
     } finally {
       setReading(false);
     }
@@ -68,7 +94,39 @@ export function ConvertedHtmlPreview() {
           <p>Balances: {preview.crossFoot.balancesReconciled ? "Reconciled" : "Review needed"}</p>
           <p>Inquiries: {preview.crossFoot.inquiriesReconciled ? "Reconciled" : "Review needed"}</p>
           <p>Unverified. Payment-grid colors are not sampled from HTML. Review the original PDF.</p>
-          <Button size="sm" variant="outline" onClick={() => setPreview(null)}>
+          <label className="block">
+            Compare with original PDF (local only)
+            <input
+              type="file"
+              accept="application/pdf,.pdf"
+              disabled={reading}
+              className="block max-w-full text-xs"
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                void comparePdf(file);
+              }}
+            />
+          </label>
+          {comparison && (
+            <div className="rounded-md border p-2" role="status">
+              <p>Matching known readings: {comparison.matched}</p>
+              <p>Conflicting readings: {comparison.conflicts}</p>
+              <p>Unknown in both: {comparison.unknown}</p>
+              <p>Missing or duplicate groups: {comparison.missingOrDuplicate}</p>
+              <p>Agreement is not independent verification or proof of account identity.</p>
+            </div>
+          )}
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={reading}
+            onClick={() => {
+              setPreview(null);
+              setComparison(null);
+              setError(null);
+            }}
+          >
             Clear local preview
           </Button>
         </div>
