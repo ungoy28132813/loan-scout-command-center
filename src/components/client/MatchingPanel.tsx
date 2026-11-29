@@ -560,14 +560,13 @@ export function MatchingPanel({ clientId, me }: { clientId: string; me: Me }) {
                   <span className="flex items-center gap-2">
                     <StatusBadge value={s.status} />
                     {s.needs_rereview && <StatusBadge value="needs_review" label="re-review" />}
-                    {canReview && !s.needs_rereview && (s.status === "draft" || s.status === "scheduled") && (
-                      <Button
-                        size="sm"
-                        onClick={() => publishSnap(clientId, s.id).then(refresh)}
-                      >
-                        Publish now
-                      </Button>
-                    )}
+                    {canReview &&
+                      !s.needs_rereview &&
+                      (s.status === "draft" || s.status === "scheduled") && (
+                        <Button size="sm" onClick={() => publishSnap(clientId, s.id).then(refresh)}>
+                          Publish now
+                        </Button>
+                      )}
                     {canReview && s.status === "published" && (
                       <Button
                         size="sm"
