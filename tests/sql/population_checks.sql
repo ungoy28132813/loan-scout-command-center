@@ -1,0 +1,43 @@
+SELECT set_config('request.jwt.claim.sub','05300000-0000-4000-8000-000000000001',true),set_config('request.jwt.claims','{"sub":"05300000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+SET LOCAL ROLE authenticated;
+DO $$
+DECLARE rid uuid:='05300000-0000-4000-8000-000000000003'; e jsonb; old_hash text; rejected boolean:=false;
+BEGIN
+ e:=audit_population_fixture.bureau_population_evidence(rid,'transunion');
+ IF (e->>'eligible')::boolean IS DISTINCT FROM true OR (e->>'confirmed')::boolean IS DISTINCT FROM false OR e->>'owned_utilization_pct' IS NOT NULL THEN RAISE EXCEPTION 'Pre-attestation calculation incorrectly trusted'; END IF;
+ old_hash:=e->>'fingerprint';
+ PERFORM audit_population_fixture.confirm_bureau_population(rid,'transunion',old_hash);
+ e:=audit_population_fixture.bureau_population_evidence(rid,'transunion');
+ IF (e->>'confirmed')::boolean IS DISTINCT FROM true OR (e->>'owned_utilization_pct')::numeric IS DISTINCT FROM 50 THEN RAISE EXCEPTION 'Confirmed owned utilization incorrect'; END IF;
+ UPDATE audit_population_fixture.tradelines SET balance=600 WHERE account_ref_last4='1111';
+ e:=audit_population_fixture.bureau_population_evidence(rid,'transunion');
+ IF (e->>'confirmed')::boolean IS DISTINCT FROM false OR e->>'owned_utilization_pct' IS NOT NULL THEN RAISE EXCEPTION 'Edited account retained confirmation'; END IF;
+ BEGIN PERFORM audit_population_fixture.confirm_bureau_population(rid,'transunion',old_hash); EXCEPTION WHEN OTHERS THEN rejected:=true; END;
+ IF NOT rejected THEN RAISE EXCEPTION 'Stale fingerprint accepted'; END IF;
+ UPDATE audit_population_fixture.report_fields SET source_page=NULL WHERE field_key='open_tradelines';
+ e:=audit_population_fixture.bureau_population_evidence(rid,'transunion');
+ IF (e->>'eligible')::boolean IS DISTINCT FROM false THEN RAISE EXCEPTION 'Missing summary source allowed'; END IF;
+ UPDATE audit_population_fixture.report_fields SET source_page=1;
+ UPDATE audit_population_fixture.tradelines SET source_page=NULL WHERE account_ref_last4='1111';
+ e:=audit_population_fixture.bureau_population_evidence(rid,'transunion');
+ IF (e->>'eligible')::boolean IS DISTINCT FROM false THEN RAISE EXCEPTION 'Missing account source allowed'; END IF;
+ UPDATE audit_population_fixture.tradelines SET source_page=2;
+ UPDATE audit_population_fixture.report_fields SET value=3 WHERE field_key='total_tradelines';
+ e:=audit_population_fixture.bureau_population_evidence(rid,'transunion');
+ IF (e->>'eligible')::boolean IS DISTINCT FROM false THEN RAISE EXCEPTION 'Unreconciled total allowed'; END IF;
+ UPDATE audit_population_fixture.report_fields SET value=2 WHERE field_key='total_tradelines';
+ UPDATE audit_population_fixture.tradelines SET account_type='other' WHERE account_ref_last4='2222';
+ e:=audit_population_fixture.bureau_population_evidence(rid,'transunion');
+ PERFORM audit_population_fixture.confirm_bureau_population(rid,'transunion',e->>'fingerprint');
+ e:=audit_population_fixture.bureau_population_evidence(rid,'transunion');
+ IF e->>'owned_utilization_pct' IS NOT NULL THEN RAISE EXCEPTION 'Ambiguous open account type allowed utilization'; END IF;
+END $$;
+RESET ROLE;
+SELECT set_config('request.jwt.claim.sub','05300000-0000-4000-8000-000000000099',true),set_config('request.jwt.claims','{"sub":"05300000-0000-4000-8000-000000000099","role":"authenticated"}',true);
+SET LOCAL ROLE authenticated;
+DO $$DECLARE rejected boolean:=false; BEGIN
+ IF audit_population_fixture.bureau_population_evidence('05300000-0000-4000-8000-000000000003','transunion') IS NOT NULL THEN RAISE EXCEPTION 'Unauthorized account evidence read'; END IF;
+ BEGIN PERFORM audit_population_fixture.confirm_bureau_population('05300000-0000-4000-8000-000000000003','transunion','fake'); EXCEPTION WHEN OTHERS THEN rejected:=true; END;
+ IF NOT rejected THEN RAISE EXCEPTION 'Unauthorized confirmation'; END IF;
+END $$;
+RESET ROLE;
