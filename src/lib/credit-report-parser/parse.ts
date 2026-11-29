@@ -13,7 +13,7 @@ import type {
   ParseResult,
 } from "./types";
 
-export const PARSER_VERSION = "ls-parse-1.2.1";
+export const PARSER_VERSION = "ls-parse-1.2.2";
 
 /** Summary rows mapped only when the label states the exact window/meaning. Anything else stays Unknown. */
 const FIELD_ROWS: [RegExp, string][] = [
