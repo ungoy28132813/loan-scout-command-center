@@ -27,10 +27,11 @@ export function selectReportFacts(
   reports: FactReport[],
   fields: FactField[],
   now = new Date(),
-): Pick<Facts, "scores" | "bureau" | "criticalWarnings"> {
+): Pick<Facts, "scores" | "bureau" | "criticalWarnings"> & { selectedReportIds: Partial<Record<Bureau, string[]>> } {
   const scores: Facts["scores"] = [];
   const bureau: Facts["bureau"] = {};
   const warnings = new Set<string>();
+  const selectedReportIds: Partial<Record<Bureau, string[]>> = {};
   if (!reports.length) warnings.add("No credit report on file.");
   const validDate = (date: string | null) => {
     if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
@@ -76,6 +77,7 @@ export function selectReportFacts(
       continue;
     }
     const ids = new Set(current.map((report) => report.id));
+    selectedReportIds[b] = [...ids];
     const rows = fields.filter((field) => ids.has(field.report_id) && field.bureau === b);
     const groups: FactField[][] = [];
     for (const row of rows) {
@@ -126,5 +128,5 @@ export function selectReportFacts(
       }
     }
   }
-  return { scores, bureau, criticalWarnings: [...warnings] };
+  return { scores, bureau, criticalWarnings: [...warnings], selectedReportIds };
 }
