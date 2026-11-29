@@ -1,5 +1,5 @@
 import { BUREAUS, type ParseResult } from "./types";
-import { sourceKey, type CoordinateReport } from "./coordinates";
+import { sourceKey, type CoordinateReport, type SourceSpan } from "./coordinates";
 import { last4 } from "./text";
 
 export type AuditValue = string | number | boolean | null;
@@ -30,8 +30,7 @@ export function coordinateReadings(report: CoordinateReport): AuditReadings {
       for (const cell of account.paymentHistory2Years[bureau] ?? []) {
         const count = (months.get(cell.month) ?? 0) + 1;
         months.set(cell.month, count);
-        readings[sourceKey("accounts", block, bureau, "payment", cell.month, count)] =
-          cell.status;
+        readings[sourceKey("accounts", block, bureau, "payment", cell.month, count)] = cell.status;
       }
     }
   }
@@ -195,4 +194,42 @@ export function summarizeGoldenCorpus(reports: readonly GoldenCounts[]) {
       accuracy !== null &&
       accuracy >= 0.999,
   };
+}
+
+/** Map printed source locations to the same local audit keys used by the label file. */
+export function auditLocations(report: CoordinateReport): Record<string, SourceSpan[]> {
+  const out = { ...report.sourceLocations };
+  for (const bureau of BUREAUS) {
+    const date = out[sourceKey("personal", bureau, "Credit Report Date")];
+    if (date) out[sourceKey("reportDate", bureau)] = date;
+  }
+  for (const [index, account] of report.tradelines.entries()) {
+    const block = index + 1;
+    const heading = out[sourceKey("accounts", block, "heading")];
+    if (heading) {
+      out[sourceKey("accounts", block, "section")] = heading;
+      out[sourceKey("accounts", block, "creditor")] = heading;
+    }
+    for (const bureau of BUREAUS) {
+      const late = out[sourceKey("accounts", block, bureau, "Days Late")];
+      if (late)
+        for (const key of ["d30", "d60", "d90"])
+          out[sourceKey("accounts", block, bureau, "Days Late", key)] = late;
+      const months = new Map<string, number>();
+      for (const cell of account.paymentHistory2Years[bureau] ?? []) {
+        const count = (months.get(cell.month) ?? 0) + 1;
+        months.set(cell.month, count);
+        out[sourceKey("accounts", block, bureau, "payment", cell.month, count)] = [
+          { page: cell.page, x: cell.x, y: cell.y, width: cell.w },
+        ];
+      }
+    }
+  }
+  for (const [index] of report.inquiries.entries()) {
+    const key = sourceKey("inquiries", index + 1);
+    const spans = out[key];
+    if (spans)
+      for (const field of ["bureau", "date", "creditor"]) out[sourceKey(key, field)] = spans;
+  }
+  return out;
 }
