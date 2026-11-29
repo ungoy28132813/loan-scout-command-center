@@ -102,3 +102,13 @@ END $fn$;
 REVOKE ALL ON FUNCTION public.confirm_bureau_population(uuid,text,text) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.confirm_bureau_population(uuid,text,text) TO authenticated;
 COMMENT ON TABLE public.bureau_population_reviews IS 'Independent staff attestation of every reported account and verified summary counts against original PDF. Only matching current fingerprint is valid; equal counts alone are insufficient. No lender approval inferred.';
+
+-- Derived utilization can satisfy only an explicitly scoped, independently reviewed primary rule.
+ALTER TABLE public.lender_rules ADD CONSTRAINT lender_rules_attested_util_scope_chk CHECK (
+ rule_key <> 'max_utilization_pct' OR text_threshold IS DISTINCT FROM 'owned_open_revolving'
+ OR (requires_verified_facts AND bureau IS NOT NULL AND bureau IN ('transunion','experian','equifax') AND source_tier='verified_primary')
+);
+ALTER TABLE public.source_review_candidates ADD CONSTRAINT src_attested_util_scope_chk CHECK (
+ rule_key IS DISTINCT FROM 'max_utilization_pct' OR text_threshold IS DISTINCT FROM 'owned_open_revolving'
+ OR NOT representable OR (requires_verified_facts AND bureau IS NOT NULL AND bureau IN ('transunion','experian','equifax') AND evidence_status='primary_source_pending_owner')
+);
