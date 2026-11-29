@@ -42,11 +42,26 @@ export function GoalQuestionsPanel({
       const rules = staff
         ? await supabase
             .from("lender_rules")
-            .select("rule_key, input_key, requires_verified_facts")
+            .select(
+              "rule_key, input_key, requires_verified_facts, product_id, lender_products(name)",
+            )
             .eq("approval_status", "active")
         : await supabase.rpc("active_goal_question_definitions");
       if (rules.error) throw new Error(rules.error.message);
-      return { answers: answers.data ?? [], rules: rules.data ?? [] };
+      const definitions = (rules.data ?? []).map((rule) => ({
+        ...rule,
+        ...("product_id" in rule && typeof rule.product_id === "string"
+          ? { product_id: rule.product_id }
+          : {}),
+        ...("lender_products" in rule &&
+        rule.lender_products &&
+        typeof rule.lender_products === "object" &&
+        "name" in rule.lender_products &&
+        typeof rule.lender_products.name === "string"
+          ? { product_name: rule.lender_products.name }
+          : {}),
+      }));
+      return { answers: answers.data ?? [], rules: definitions };
     },
   });
   if (!query.data)

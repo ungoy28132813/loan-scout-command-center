@@ -66,7 +66,7 @@ export interface MatchEvaluation {
   pricing_assumption: string;
 }
 
-export const ENGINE_VERSION = "2.5.0";
+export const ENGINE_VERSION = "2.6.0";
 export const PRICING_ASSUMPTION =
   "Eligibility conditions do not infer individualized pricing. Marketed APR and amount ranges are product-level information only, not an offer or approval odds.";
 
@@ -368,6 +368,60 @@ function evaluateDirectDeposit(r: Rule, facts: Facts, stale: boolean): Condition
       );
 }
 
+function evaluateGuarantee(r: Rule, facts: Facts, stale: boolean): Condition {
+  const label = "Personal guarantee readiness";
+  const required = "Product-specific willingness to consider personal liability";
+  if (
+    !r.product_id ||
+    r.input_key !== `guarantee_${r.product_id.replaceAll("-", "")}` ||
+    !r.requires_verified_facts ||
+    r.threshold !== 1
+  )
+    return unknown(
+      r,
+      label,
+      required,
+      "Unknown",
+      "Product-specific guarantee scope is incomplete.",
+    );
+  const input = textInput(r, facts, r.input_key);
+  const value = input.value?.toLowerCase();
+  if (input.meta.status !== "answered" || (value !== "yes" && value !== "no"))
+    return unknown(
+      r,
+      label,
+      required,
+      "Unknown",
+      "Confirm willingness for this specific product; this is not a signed guarantee.",
+    );
+  const blocked = verificationUnknown(r, label, required, [input]);
+  if (blocked) return blocked;
+  if (stale)
+    return unknown(
+      r,
+      label,
+      required,
+      "Unknown",
+      "The guarantee requirement needs a current source.",
+    );
+  const observed = value === "yes" ? "Willing to consider" : "Not willing";
+  return value === "yes"
+    ? unknown(
+        r,
+        label,
+        required,
+        observed,
+        "Staff-confirmed willingness only. The actual signed guarantee and lender eligibility remain unverified.",
+      )
+    : fail(
+        r,
+        label,
+        required,
+        observed,
+        "The applicant is not willing to consider the documented guarantee. Discuss other suitable products.",
+      );
+}
+
 function evaluateAllowedStates(r: Rule, facts: Facts, stale: boolean): Condition {
   const label = "Location / residency";
   const allowed = (r.text_threshold ?? "")
@@ -524,6 +578,7 @@ function evaluateRuleInternal(r: Rule, facts: Facts, now: Date): Condition {
   if (r.rule_key === "max_dti_pct") return evaluateDti(r, facts, stale);
   if (r.rule_key === "requires_direct_deposit") return evaluateDirectDeposit(r, facts, stale);
   if (r.rule_key === "allowed_states") return evaluateAllowedStates(r, facts, stale);
+  if (r.rule_key === "requires_personal_guarantee") return evaluateGuarantee(r, facts, stale);
 
   const numericConfig = numericAnswerRules[r.rule_key];
   if (numericConfig) {
@@ -665,6 +720,8 @@ function improvementForFailure(condition: Condition): string {
       return "Document the actual qualifying product and its opening date; do not assume another banking relationship qualifies.";
     case "min_membership_months":
       return "Confirm actual membership start date and eligibility with the credit union; no membership age is inferred.";
+    case "requires_personal_guarantee":
+      return "Review personal liability with the applicant; do not treat a questionnaire as a legal guarantee.";
     case "requires_direct_deposit":
       return "Have staff verify the actual qualifying deposit history required by the cited product.";
     case "allowed_states":

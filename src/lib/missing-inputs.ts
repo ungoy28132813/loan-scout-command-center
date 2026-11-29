@@ -105,11 +105,16 @@ function specsForUnknownCondition(condition: Condition): InputSpec[] {
         key: condition.input_key,
         label: readable.charAt(0).toUpperCase() + readable.slice(1),
         shortLabel: readable,
-        help: "Product-specific input for this goal.",
+        help:
+          condition.rule_key === "requires_personal_guarantee"
+            ? "Confirm willingness to consider personal liability for this product only. This is not a signed guarantee."
+            : "Product-specific input for this goal.",
         kind:
           condition.rule_key === "allowed_states"
             ? "text"
-            : condition.rule_key === "requires_direct_deposit"
+            : ["requires_direct_deposit", "requires_personal_guarantee"].includes(
+                  condition.rule_key,
+                )
               ? "yes_no"
               : "number",
       },

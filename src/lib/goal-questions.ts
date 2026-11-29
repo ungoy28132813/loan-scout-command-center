@@ -5,6 +5,8 @@ export interface GoalRuleDefinition {
   rule_key: string;
   input_key: string | null;
   requires_verified_facts: boolean;
+  product_id?: string;
+  product_name?: string;
 }
 export interface GoalQuestion {
   key: string;
@@ -77,18 +79,32 @@ export function goalQuestions(goalType: GoalType, rules: GoalRuleDefinition[]): 
   const questions = new Map<string, GoalQuestion>([[applicationQuestion.key, applicationQuestion]]);
   for (const rule of rules) {
     const customKey = rule.input_key;
+    if (
+      rule.rule_key === "requires_personal_guarantee" &&
+      (goalType !== "business" ||
+        !rule.product_id ||
+        !rule.product_name ||
+        customKey !== `guarantee_${rule.product_id.replaceAll("-", "")}`)
+    )
+      continue;
     const definitions = customKey
       ? [
           {
             key: customKey,
-            label: `${humanize(customKey)} (product-specific, for this goal)`,
+            label:
+              rule.rule_key === "requires_personal_guarantee"
+                ? `Personal guarantee readiness: ${rule.product_name}`
+                : `${humanize(customKey)} (product-specific, for this goal)`,
             kind:
               rule.rule_key === "allowed_states"
                 ? ("text" as const)
-                : rule.rule_key === "requires_direct_deposit"
+                : ["requires_direct_deposit", "requires_personal_guarantee"].includes(rule.rule_key)
                   ? ("yes_no" as const)
                   : ("number" as const),
-            help: "Answer only for this goal and the exact product requirement; never copy another business's value.",
+            help:
+              rule.rule_key === "requires_personal_guarantee"
+                ? "Willing to consider personal liability for this specific product? This answer is not legal consent or a signed guarantee."
+                : "Answer only for this goal and the exact product requirement; never copy another business's value.",
           },
         ]
       : (defaultQuestions[rule.rule_key] ?? []);

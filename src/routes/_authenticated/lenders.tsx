@@ -848,6 +848,7 @@ const ANSWER_RULE_KEYS = new Set([
   "min_existing_product_months",
   "min_membership_months",
   "requires_direct_deposit",
+  "requires_personal_guarantee",
   "min_banking_history_months",
   "min_average_monthly_deposits",
   "min_owner_share_pct",
@@ -892,7 +893,8 @@ function ProposeRule({
     );
   const locationRule = f.key === "allowed_states";
   const depositRule = f.key === "requires_direct_deposit";
-  const numericThreshold = !locationRule && !depositRule;
+  const guaranteeRule = f.key === "requires_personal_guarantee";
+  const numericThreshold = !locationRule && !depositRule && !guaranteeRule;
   const submit = async () => {
     if (
       (numericThreshold &&
@@ -922,11 +924,15 @@ function ProposeRule({
       score_model: f.key === "min_score" ? f.model : null,
       lookback_months:
         f.key === "max_inquiries" || f.key === "max_late_payments" ? Number(f.lookback) : null,
-      threshold: locationRule ? 0 : depositRule ? 1 : Number(f.threshold),
+      threshold: locationRule ? 0 : depositRule || guaranteeRule ? 1 : Number(f.threshold),
       text_threshold: locationRule ? f.textThreshold.trim().toUpperCase() : null,
-      input_key: CUSTOM_INPUT_RULE_KEYS.has(f.key) && f.inputKey ? f.inputKey : null,
+      input_key: guaranteeRule
+        ? `guarantee_${productId.replaceAll("-", "")}`
+        : CUSTOM_INPUT_RULE_KEYS.has(f.key) && f.inputKey
+          ? f.inputKey
+          : null,
       application_mode: f.applicationMode,
-      requires_verified_facts: ANSWER_RULE_KEYS.has(f.key) && f.requiresVerified,
+      requires_verified_facts: guaranteeRule || (ANSWER_RULE_KEYS.has(f.key) && f.requiresVerified),
       source_tier: f.tier,
       source_title: f.title.slice(0, 200),
       source_url: f.url.slice(0, 500),
@@ -1006,7 +1012,7 @@ function ProposeRule({
           onChange={(e) => setF({ ...f, textThreshold: e.target.value })}
         />
       )}
-      {CUSTOM_INPUT_RULE_KEYS.has(f.key) && (
+      {CUSTOM_INPUT_RULE_KEYS.has(f.key) && !guaranteeRule && (
         <Input
           placeholder="Optional product-specific input key"
           value={f.inputKey}
@@ -1023,7 +1029,12 @@ function ProposeRule({
           <SelectItem value="joint">Joint applications only</SelectItem>
         </SelectContent>
       </Select>
-      {ANSWER_RULE_KEYS.has(f.key) && (
+      {guaranteeRule && (
+        <p className="text-xs text-muted-foreground">
+          Product-specific, staff-confirmed willingness only. A signed guarantee is not inferred.
+        </p>
+      )}
+      {ANSWER_RULE_KEYS.has(f.key) && !guaranteeRule && (
         <label className="flex items-center gap-2 rounded border bg-background p-2 text-xs">
           <input
             type="checkbox"
