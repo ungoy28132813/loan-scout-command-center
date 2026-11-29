@@ -187,6 +187,7 @@ export async function extractFileForIntake(
       try {
         await samplePaymentGridColors(coordinateBuffer, cells);
       } catch {
+        for (const cell of cells) cell.status = null;
         coordinate.warnings.push(
           "Payment-grid colors could not be sampled; text fields were retained and color-only checks stay Unknown.",
         );
