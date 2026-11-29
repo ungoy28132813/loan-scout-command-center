@@ -138,7 +138,8 @@ export async function samplePaymentGridColors(
   }
   try {
     for (const [pageNumber, pageCells] of byPage) {
-      if (pageNumber > doc.numPages) continue;
+      if (pageNumber < 1 || pageNumber > doc.numPages)
+        throw new Error("Payment-grid page is unavailable.");
       const page = await doc.getPage(pageNumber);
       const viewport = page.getViewport({ scale });
       const canvas = document.createElement("canvas");
@@ -149,7 +150,7 @@ export async function samplePaymentGridColors(
         canvas.width = 0;
         canvas.height = 0;
         page.cleanup();
-        continue;
+        throw new Error("Payment-grid rendering context is unavailable.");
       }
       try {
         await page.render({ canvasContext: ctx, viewport, canvas } as unknown as Parameters<
