@@ -69,25 +69,49 @@ export function evaluateProsperHistory(rule: Rule, facts: Facts, stale: boolean)
   const prior = yesNo("prior");
   const count = number("outstanding_count");
   if (prior === null || count === null || (!prior && count > 0))
-    return unknown("This condition requires staff-verified, consistent prior borrowing and outstanding loan history.");
-  if (count > 1) return fail("Adding a loan would exceed the published two-loan outstanding limit.");
-  if (!prior) return pass("Verified first-time borrower; the prior-borrower conditions do not apply.");
+    return unknown(
+      "This condition requires staff-verified, consistent prior borrowing and outstanding loan history.",
+    );
+  if (count > 1)
+    return fail("Adding a loan would exceed the published two-loan outstanding limit.");
+  if (!prior)
+    return pass("Verified first-time borrower; the prior-borrower conditions do not apply.");
   const chargeoff = yesNo("prior_chargeoff");
   const lateDays = number("late_days_12mo");
   if (chargeoff === true || (lateDays !== null && lateDays > 15))
-    return fail("Verified Prosper-specific loan history does not meet the cited prior-borrower condition.");
+    return fail(
+      "Verified Prosper-specific loan history does not meet the cited prior-borrower condition.",
+    );
   if (chargeoff === null || lateDays === null)
-    return unknown("This condition requires staff-verified Prosper-specific charge-off and delinquency history.");
-  if (count === 0) return pass("Verified prior-borrower history meets these published conditions; no outstanding loan.");
+    return unknown(
+      "This condition requires staff-verified Prosper-specific charge-off and delinquency history.",
+    );
+  if (count === 0)
+    return pass(
+      "Verified prior-borrower history meets these published conditions; no outstanding loan.",
+    );
   const current = yesNo("current");
   const age = number("age_months");
   const principal = number("outstanding_principal", false);
   const request = number("request_amount", false);
   if (current === false || (age !== null && age < 6))
-    return fail("The existing Prosper loan is not current or has been held for less than six months.");
-  if (current === null || age === null || principal === null || principal <= 0 || request === null || request <= 0)
-    return unknown("This condition requires staff-verified current status, loan age, outstanding principal and requested principal.");
+    return fail(
+      "The existing Prosper loan is not current or has been held for less than six months.",
+    );
+  if (
+    current === null ||
+    age === null ||
+    principal === null ||
+    principal <= 0 ||
+    request === null ||
+    request <= 0
+  )
+    return unknown(
+      "This condition requires staff-verified current status, loan age, outstanding principal and requested principal.",
+    );
   if (principal + request > 50000)
     return fail("The existing and requested principal together exceed the cited $50,000 cap.");
-  return pass("Verified existing-loan and prior-borrower conditions meet this cited version. No approval inferred.");
+  return pass(
+    "Verified existing-loan and prior-borrower conditions meet this cited version. No approval inferred.",
+  );
 }
