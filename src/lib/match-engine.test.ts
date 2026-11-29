@@ -622,25 +622,53 @@ describe("production catalog readiness", () => {
     expect(result.conditions[0]?.outcome).toBe("pass");
   });
   it("isolates product IDs, never borrowing another product's rule", () => {
-    const result = evaluateCatalogProduct(product, [rule({ product_id: "other" })], facts, "strict", now);
+    const result = evaluateCatalogProduct(
+      product,
+      [rule({ product_id: "other" })],
+      facts,
+      "strict",
+      now,
+    );
     expect(result).toMatchObject({ status: "needs_review", score: null, conditions: [] });
   });
   it("preserves a documented failure without assigning an overall score", () => {
-    const low = { ...facts, scores: [{ bureau: "transunion" as const, model: "FICO 8", value: 580 }] };
+    const low = {
+      ...facts,
+      scores: [{ bureau: "transunion" as const, model: "FICO 8", value: 580 }],
+    };
     expect(evaluateCatalogProduct(product, [condition], low, "strict", now)).toMatchObject({
-      status: "does_not_meet_published", score: null,
+      status: "does_not_meet_published",
+      score: null,
     });
   });
   it("withholds scores with critical evidence warnings", () => {
-    const result = evaluateProduct([condition], { ...facts, criticalWarnings: ["Missing evidence"] }, "strict", now);
+    const result = evaluateProduct(
+      [condition],
+      { ...facts, criticalWarnings: ["Missing evidence"] },
+      "strict",
+      now,
+    );
     expect(result).toMatchObject({ status: "needs_review", score: null });
   });
   it("ranks known failures behind review candidates and potential matches", () => {
-    const good = evaluateCatalogProduct({ ...product, research_status: "verified" }, [condition], facts, "strict", now);
+    const good = evaluateCatalogProduct(
+      { ...product, research_status: "verified" },
+      [condition],
+      facts,
+      "strict",
+      now,
+    );
     const review = evaluateCatalogProduct(product, [condition], facts, "strict", now);
-    const fail = evaluateProduct([condition], { ...facts, scores: [{ bureau: "transunion" as const, model: "FICO 8", value: 580 }] }, "strict", now);
+    const fail = evaluateProduct(
+      [condition],
+      { ...facts, scores: [{ bureau: "transunion" as const, model: "FICO 8", value: 580 }] },
+      "strict",
+      now,
+    );
     expect([fail, review, good].sort(compareMatchReadiness).map((r) => r.status)).toEqual([
-      "potential_match", "needs_review", "does_not_meet_published",
+      "potential_match",
+      "needs_review",
+      "does_not_meet_published",
     ]);
   });
 });
