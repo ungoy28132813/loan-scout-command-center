@@ -124,3 +124,57 @@ describe("productHistory", () => {
     expect(c?.freshness).toBe("not_applicable");
   });
 });
+
+describe("evidence-safe intelligence", () => {
+  const today = new Date("2026-11-29T00:00:00Z");
+
+  it("requires a valid checked date and positive integer freshness window", () => {
+    for (const date of ["", "invalid", "2026-02-30", "2026-11-30"]) {
+      expect(isRuleStale(date, 180, today)).toBe(true);
+    }
+    for (const days of [0, -1, NaN, Infinity, 1.5]) {
+      expect(isRuleStale("2026-11-29", days, today)).toBe(true);
+    }
+  });
+
+  it("counts distinct products, not rules, and rejects future effective dates", () => {
+    const rule = {
+      product_id: "P1",
+      approval_status: "active",
+      verified_on: "2026-11-28",
+      stale_after_days: 180,
+    };
+    const coverage = ruleCoverage(
+      [{ id: "L1", name: "Synthetic" }],
+      [
+        { id: "P1", lender_id: "L1" },
+        { id: "P2", lender_id: "L1" },
+        { id: "P3", lender_id: "L1" },
+      ],
+      [
+        rule,
+        { ...rule },
+        { ...rule, product_id: "P2", effective_date: "2026-12-01" },
+        { ...rule, product_id: "P3", verified_on: "invalid" },
+      ],
+      [],
+      today,
+    );
+    expect(coverage[0]).toMatchObject({
+      activeRules: 4,
+      staleRules: 2,
+      productsWithCurrentRules: 1,
+      productsWithoutCurrentRules: 2,
+    });
+  });
+
+  it("never renders invalid aggregate percentages or invalid sample counts", () => {
+    for (const value of [NaN, Infinity, -1, 101]) {
+      expect(gatedPct(value, 10)).toMatch(/^Hidden/);
+    }
+    for (const count of [NaN, Infinity, 5.5]) {
+      expect(gatedPct(80, count)).toMatch(/^Hidden/);
+    }
+    expect(gatedPct(80, 4, NaN)).toMatch(/^Hidden/);
+  });
+});
