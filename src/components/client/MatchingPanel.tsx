@@ -13,6 +13,7 @@ import {
   type Condition,
 } from "@/lib/match-engine";
 import { loadFacts } from "@/lib/facts";
+import { ReportOnlyScreeningPanel } from "@/components/client/ReportOnlyScreeningPanel";
 import { loadPendingResearchReview } from "@/lib/pending-research";
 import { productBelongsToGoal, scopeProductsToGoal, type GoalType } from "@/lib/business-funding";
 import { MATCH_STATUS_LABEL, fmtDate, fmtMoney } from "@/lib/labels";
@@ -235,6 +236,7 @@ export function MatchingPanel({ clientId, me }: { clientId: string; me: Me }) {
 
   return (
     <div className="space-y-4">
+      {me.perms.can_run_matching && <ReportOnlyScreeningPanel key={clientId} clientId={clientId} />}
       <Card>
         <CardHeader>
           <CardTitle className="label-caps">Match engine</CardTitle>
