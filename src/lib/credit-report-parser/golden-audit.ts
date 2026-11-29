@@ -197,7 +197,10 @@ export function summarizeGoldenCorpus(reports: readonly GoldenCounts[]) {
 }
 
 /** Map printed source locations to the same local audit keys used by the label file. */
-export function auditLocations(report: CoordinateReport): Record<string, SourceSpan[]> {
+export function auditLocations(
+  report: CoordinateReport,
+  result?: ParseResult,
+): Record<string, SourceSpan[]> {
   const out = { ...report.sourceLocations };
   for (const bureau of BUREAUS) {
     const date = out[sourceKey("personal", bureau, "Credit Report Date")];
@@ -207,7 +210,6 @@ export function auditLocations(report: CoordinateReport): Record<string, SourceS
     const block = index + 1;
     const heading = out[sourceKey("accounts", block, "heading")];
     if (heading) {
-      out[sourceKey("accounts", block, "section")] = heading;
       out[sourceKey("accounts", block, "creditor")] = heading;
     }
     for (const bureau of BUREAUS) {
@@ -230,6 +232,70 @@ export function auditLocations(report: CoordinateReport): Record<string, SourceS
     const spans = out[key];
     if (spans)
       for (const field of ["bureau", "date", "creditor"]) out[sourceKey(key, field)] = spans;
+  }
+  if (result) {
+    const copy = (key: string, sources: string[]) => {
+      const spans = sources.flatMap((source) => out[source] ?? []);
+      if (spans.length) out[key] = spans;
+    };
+    const dates = BUREAUS.map((b) => sourceKey("reportDate", b));
+    copy("result/reportDate", dates);
+    copy("result/reportType", ["headers"]);
+    for (const [index, score] of result.scores.entries()) {
+      const key = sourceKey("result", "scores", index + 1);
+      copy(sourceKey(key, "bureau"), ["headers", sourceKey("scores", score.bureau)]);
+      copy(sourceKey(key, "value"), [sourceKey("scores", score.bureau)]);
+      copy(sourceKey(key, "model"), ["scoreModel"]);
+      copy(sourceKey(key, "scoreDate"), dates);
+    }
+    const summaries: Record<string, string> = {
+      open_tradelines: "Open Accounts",
+      delinquent_accounts_count: "Delinquent",
+      inquiries_24mo: "Inquiries (2 Years)",
+      utilization_pct: "Revolving Utilization",
+    };
+    for (const [index, field] of result.fields.entries()) {
+      const key = sourceKey("result", "fields", index + 1);
+      const summary = summaries[field.key];
+      const sources = summary
+        ? [sourceKey("summary", field.bureau, summary)]
+        : field.key.startsWith("inquiries_")
+          ? [
+              ...dates,
+              sourceKey("summary", field.bureau, "Inquiries (2 Years)"),
+              ...report.inquiries.flatMap((q, n) =>
+                q.bureau === field.bureau ? [sourceKey("inquiries", n + 1)] : [],
+              ),
+            ]
+          : [];
+      for (const part of ["bureau", "key", "value"]) copy(sourceKey(key, part), sources);
+    }
+    for (const [index, account] of result.tradelines.entries()) {
+      const block = Number(account.reconcileKey.match(/^blk:(\\d+)$/)?.[1]) + 1;
+      if (!Number.isFinite(block)) continue;
+      const key = sourceKey("result", "accounts", index + 1);
+      const source = (label: string) => sourceKey("accounts", block, account.bureau, label);
+      const heading = sourceKey("accounts", block, "heading");
+      const section = sourceKey("accounts", block, "section");
+      copy(sourceKey(key, "bureau"), ["headers", source("Account Number")]);
+      copy(sourceKey(key, "creditor"), [heading]);
+      copy(sourceKey(key, "last4"), [source("Account Number")]);
+      copy(sourceKey(key, "accountType"), [section, source("Account Type")]);
+      copy(sourceKey(key, "balance"), [source("Balance Owed")]);
+      copy(sourceKey(key, "creditLimit"), [source("Credit Limit")]);
+      copy(sourceKey(key, "isOpen"), [source("Account Status"), source("Account Rating")]);
+      copy(sourceKey(key, "lateCount"), [source("Days Late")]);
+      copy(sourceKey(key, "isCollection"), [
+        section,
+        source("Payment Status"),
+        source("Account Type"),
+      ]);
+      copy(sourceKey(key, "isChargeoff"), [
+        source("Payment Status"),
+        source("Account Status"),
+        source("Account Rating"),
+      ]);
+    }
   }
   return out;
 }
