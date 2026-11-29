@@ -1,6 +1,8 @@
 /** Pure SmartCredit geometry. Coordinates and identity remain in browser memory only. */
 import { BUREAUS, type Bureau } from "./types";
 import { parseDate } from "./text";
+import { bureausIn } from "./detect";
+import { explicitModels } from "./models";
 export interface PosItem {
   x: number;
   y: number;
@@ -75,7 +77,7 @@ export interface CoordinateReport {
 }
 export const EDGE_BAND = 35;
 export const CHROME_BAND = 58;
-export const COORDINATE_VERSION = "smartcredit-coord-v5";
+export const COORDINATE_VERSION = "smartcredit-coord-v6";
 const DEFAULT_BOUNDS: ColBounds = {
   order: ["transunion", "experian", "equifax"],
   labelEnd: 172,
@@ -364,6 +366,9 @@ export function parseCoordinates(pages: PosPage[]): CoordinateReport {
   let headerOrderWarned = false;
   const personal: Record<string, PerBureau<string[]>> = {};
   const scoreModels = new Set<string>();
+  const modelCoverage = new Set<Bureau>();
+  let globalModel = false;
+  let ambiguousModel = false;
   for (const r of rows) {
     const t = r.text;
     const w = widthOf(r);
@@ -491,10 +496,17 @@ export function parseCoordinates(pages: PosPage[]): CoordinateReport {
     }
     if (mode === "scores") {
       // Only the bounded score section supplies models; no model is assumed by provider.
-      const models = t.match(/Vantage\s?Score\s*(?:®\s*)?([34](?:\.0)?)/i);
-      if (models) scoreModels.add(`VantageScore ${Number(models[1])}.0`);
-      const fico = t.match(/FICO\s*(?:Score\s*)?(8|9|10T|10)\b/i);
-      if (fico) scoreModels.add(`FICO ${fico[1]!.toUpperCase()}`);
+      if (!/simulat|example|may use|lenders? use|different model/i.test(t)) {
+        const models = explicitModels(t);
+        for (const model of models) scoreModels.add(model);
+        if (models.length > 1) ambiguousModel = true;
+        if (models.length === 1) {
+          const named = bureausIn(t);
+          if (named.length === 0) globalModel = true;
+          for (const bureau of named) modelCoverage.add(bureau);
+          if (/\((Equifax|TransUnion|Experian)\)/.test(models[0]!)) ambiguousModel = true;
+        }
+      }
       for (const b of BUREAUS) {
         const value = integer(values[b]);
         if (value !== null && value >= 300 && value <= 850) {
@@ -668,7 +680,16 @@ export function parseCoordinates(pages: PosPage[]): CoordinateReport {
       lastLabel = "";
     }
   }
-  rep.scoreModel = scoreModels.size === 1 ? ([...scoreModels][0] ?? null) : null;
+  rep.scoreModel =
+    scoreModels.size === 1 &&
+    !ambiguousModel &&
+    (globalModel || modelCoverage.size === BUREAUS.length)
+      ? ([...scoreModels][0] ?? null)
+      : null;
+  if (scoreModels.size > 0 && !rep.scoreModel)
+    rep.warnings.push(
+      "Score model disclosures conflict or do not cover all bureaus; review required.",
+    );
   for (const b of BUREAUS) {
     rep.personal.name[b] = clean(personal["Name"]?.[b].join(" "));
     const raw = personal["Credit Report Date"]?.[b].join(" ");
