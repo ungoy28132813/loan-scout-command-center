@@ -38,20 +38,46 @@ const product = { id: "p", product_type: "credit_card", research_status: "verifi
 
 describe("report-only screening", () => {
   it("does not substitute an older verified report for an unverified latest report", () => {
-    expect(() => latestTriMerge([report, { ...report, id: "new", report_date: "2026-11-21", extraction_status: "complete_unverified" }], now)).toThrow("staff verification");
+    expect(() =>
+      latestTriMerge(
+        [
+          report,
+          {
+            ...report,
+            id: "new",
+            report_date: "2026-11-21",
+            extraction_status: "complete_unverified",
+          },
+        ],
+        now,
+      ),
+    ).toThrow("staff verification");
   });
   it("rejects ambiguous or invalid report dates", () => {
     expect(() => latestTriMerge([report, { ...report, id: "other" }], now)).toThrow("Multiple");
-    expect(() => latestTriMerge([{ ...report, report_date: "2026-02-30" }], now)).toThrow("invalid date");
+    expect(() => latestTriMerge([{ ...report, report_date: "2026-02-30" }], now)).toThrow(
+      "invalid date",
+    );
   });
   it("uses only the selected tri-merge and never splices other reports", () => {
-    const facts = triMergeFacts(report, [field, { ...field, report_id: "other", bureau: "experian", value: 800 }], {}, now);
+    const facts = triMergeFacts(
+      report,
+      [field, { ...field, report_id: "other", bureau: "experian", value: 800 }],
+      {},
+      now,
+    );
     expect(facts.scores).toEqual([{ bureau: "transunion", model: "FICO 8", value: 710 }]);
     expect(facts.criticalWarnings).toHaveLength(2);
   });
   it("excludes personal credit lines and keeps non-report answers unknown", () => {
     const facts = triMergeFacts(report, [field], {}, now);
-    const rows = screenReportProducts([product, { ...product, id: "excluded", product_type: "personal_line_of_credit" }], [rule, { ...rule, id: "income", rule_key: "min_annual_income", threshold: 100 }], { ...facts, answers: { annual_income: 99999 }, applicationMode: "individual" }, now, []);
+    const rows = screenReportProducts(
+      [product, { ...product, id: "excluded", product_type: "personal_line_of_credit" }],
+      [rule, { ...rule, id: "income", rule_key: "min_annual_income", threshold: 100 }],
+      { ...facts, answers: { annual_income: 99999 }, applicationMode: "individual" },
+      now,
+      [],
+    );
     expect(rows).toHaveLength(1);
     expect(rows[0]?.conditions.map((condition) => condition.outcome)).toEqual(["pass", "unknown"]);
     expect(rows[0]).not.toHaveProperty("score");
@@ -59,7 +85,13 @@ describe("report-only screening", () => {
   });
   it("does not substitute VantageScore or an inferred individual application", () => {
     const facts = triMergeFacts(report, [{ ...field, score_model: "VantageScore 3.0" }], {}, now);
-    const rows = screenReportProducts([product], [rule, { ...rule, id: "individual", application_mode: "individual" }], facts, now, []);
+    const rows = screenReportProducts(
+      [product],
+      [rule, { ...rule, id: "individual", application_mode: "individual" }],
+      facts,
+      now,
+      [],
+    );
     expect(rows[0]?.unknowns).toBe(2);
   });
 });
