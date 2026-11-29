@@ -66,7 +66,7 @@ export function researchIsStale(sourceCheckedOn: string, now = new Date()): bool
   return (
     Number.isNaN(checked.getTime()) ||
     checked.getTime() > now.getTime() ||
-    checked.toISOString().slice(0,10) !== sourceCheckedOn ||
+    checked.toISOString().slice(0, 10) !== sourceCheckedOn ||
     now.getTime() - checked.getTime() > RESEARCH_STALE_DAYS * 86_400_000
   );
 }
