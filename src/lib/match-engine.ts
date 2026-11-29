@@ -893,7 +893,10 @@ export function evaluateCatalogProduct(
       ? "A documented condition was not met; remaining product research is incomplete. This is not a lender decision."
       : `${evaluation.summary} Product underwriting research is incomplete; no overall suitability score is assigned.`,
     improvement_steps: [
-      ...new Set([...evaluation.improvement_steps, "Verify the remaining product and channel requirements before applying."]),
+      ...new Set([
+        ...evaluation.improvement_steps,
+        "Verify the remaining product and channel requirements before applying.",
+      ]),
     ],
   };
 }
@@ -905,6 +908,5 @@ export function compareMatchReadiness(a: MatchEvaluation, b: MatchEvaluation): n
     needs_review: 1,
     does_not_meet_published: 2,
   };
-  return priority[a.status] - priority[b.status] ||
-    (b.score ?? -1) - (a.score ?? -1);
+  return priority[a.status] - priority[b.status] || (b.score ?? -1) - (a.score ?? -1);
 }
