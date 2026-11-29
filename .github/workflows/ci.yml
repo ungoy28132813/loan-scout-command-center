@@ -70,13 +70,13 @@ jobs:
           report="$(mktemp)"
           output="$(mktemp)"
           trap 'rm -f "$report" "$output"' EXIT
-          if /tmp/gitleaks-8.24.3/gitleaks detect --source . --redact --no-banner --exit-code 2 --report-format json --report-path "$report" >"$output" 2>&1; then
+          if /tmp/gitleaks-8.24.3/gitleaks detect --source . --no-banner --exit-code 2 --report-format json --report-path "$report" >"$output" 2>&1; then
             echo "Full history scan passed."
           else
             code=$?
             if [ "$code" -eq 2 ]; then
               echo "::error::Potential credential detected in reachable Git history. Review privately and rotate any confirmed secret."
-              python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); [print("Rule: " + str(x.get("RuleID", "unknown")) + " | File: " + str(x.get("File", "unknown"))) for x in d]' "$report"
+              python3 -c 'import json,sys; from pathlib import Path; d=json.load(open(sys.argv[1])); pairs=[line.partition("=") for line in Path(".env").read_text().splitlines() if "=" in line]; vals={k:v.strip().strip(chr(34)).strip(chr(39)) for k,_,v in pairs if k in ("SUPABASE_PUBLISHABLE_KEY","VITE_SUPABASE_PUBLISHABLE_KEY")}; [print("Rule:", x.get("RuleID"), "| File:", x.get("File"), "| Matches current publishable key:", x.get("Secret") in vals.values(), "| Key prefix publishable:", str(x.get("Secret","")).startswith("sb_publishable_")) for x in d]' "$report"
             else
               echo "::error::Full history scan failed to run (exit $code)."
             fi
