@@ -27,6 +27,7 @@ export interface AnalysisTradeline {
   creditor: string;
   account_ref_last4: string | null;
   account_type: string | null;
+  is_open: boolean | null;
   balance: number | null;
   credit_limit: number | null;
   needs_review: boolean;
@@ -280,6 +281,7 @@ export interface UtilizationMember {
   balance: number | null;
   limit: number | null;
   currentUtilization: number | null;
+  isOpen: boolean | null;
   needsReview: boolean;
   sourcePage: number | null;
 }
@@ -341,6 +343,8 @@ export function buildUtilizationAccounts(
       const identityGrounded = !key.startsWith("unreconciled:");
       if (!identityGrounded)
         reasons.push("Missing grounded four-digit account ending; excluded from combined totals.");
+      if (members.some((m) => m.is_open !== true))
+        reasons.push("Closed or unknown account status; not eligible for open-account paydown.");
       if (members.some((m) => m.needs_review))
         reasons.push("Unverified balance or account details; informational only.");
       if (members.some((m) => m.balance == null)) reasons.push("Balance is Unknown.");
@@ -374,6 +378,7 @@ export function buildUtilizationAccounts(
           balance: m.balance,
           limit: m.credit_limit,
           currentUtilization: utilization(m.balance, m.credit_limit),
+          isOpen: m.is_open,
           needsReview: m.needs_review,
           sourcePage: m.source_page,
         })),
@@ -467,7 +472,9 @@ export function bureauUtilizationScenario(
   bureau: string,
 ): BureauUtilizationScenario | null {
   // Include unchanged accounts in the denominator; a selected subset is not a bureau profile.
-  const population = accounts.filter((a) => a.members.some((m) => m.bureau === bureau));
+  const population = accounts.filter((a) =>
+    a.members.some((m) => m.bureau === bureau && (m.isOpen !== false || m.needsReview)),
+  );
   if (population.some((a) => !a.combinedEligible)) return null;
   const completeInputs = Object.fromEntries(
     population.map((a) => [
