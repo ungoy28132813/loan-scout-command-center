@@ -35,25 +35,29 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path=public,pg_cat
  ), counts AS (
   SELECT count(*) AS n,count(*) FILTER(WHERE is_open) AS n_open,
    count(DISTINCT lower(regexp_replace(trim(creditor),'\s+',' ','g'))||'|'||account_ref_last4) AS n_distinct,
-   coalesce(bool_and(metadata_reviewed_at IS NOT NULL AND NOT needs_review AND is_open IS NOT NULL
+   coalesce(bool_and((metadata_reviewed_at IS NOT NULL AND NOT needs_review AND is_open IS NOT NULL
     AND source_page BETWEEN 1 AND 80 AND trim(creditor)<>'' AND account_ref_last4 ~ '^\d{4}$'
-    AND account_type IS NOT NULL),false) AS all_reviewed,
+    AND account_type IS NOT NULL) IS TRUE),false) AS all_reviewed,
    coalesce(bool_and(account_type<>'revolving' OR NOT is_open OR
     coalesce(ownership_status IN ('individual','joint','authorized_user','terminated'),false)),false) AS scope_known,
    count(*) FILTER(WHERE account_type='revolving' AND is_open AND ownership_status IN ('individual','joint')) AS owned_n,
-   coalesce(bool_and(balance IS NOT NULL AND credit_limit IS NOT NULL AND balance>=0 AND credit_limit>0)
+   coalesce(bool_and(balance IS NOT NULL AND credit_limit IS NOT NULL AND balance::text NOT IN ('NaN','Infinity','-Infinity') AND credit_limit::text NOT IN ('NaN','Infinity','-Infinity') AND balance>=0 AND credit_limit>0)
     FILTER(WHERE account_type='revolving' AND is_open AND ownership_status IN ('individual','joint')),false) AS owned_known,
    sum(balance) FILTER(WHERE account_type='revolving' AND is_open AND ownership_status IN ('individual','joint')) AS owned_balance,
    sum(credit_limit) FILTER(WHERE account_type='revolving' AND is_open AND ownership_status IN ('individual','joint')) AS owned_limit,
-   coalesce(jsonb_agg(to_jsonb(accounts) ORDER BY id),'[]'::jsonb) AS evidence
+   coalesce(jsonb_agg(to_jsonb(accounts) ORDER BY id),'[]'::jsonb) AS evidence,
+   coalesce(jsonb_agg(jsonb_build_object('id',id,'creditor',creditor,'last4',account_ref_last4,'account_type',account_type,
+    'is_open',is_open,'balance',balance,'credit_limit',credit_limit,'ownership_status',ownership_status,
+    'opened_on',opened_on,'reported_on',reported_on,'source_page',source_page,'ownership_page',ownership_source_page,
+    'opened_page',opened_source_page,'reported_page',reported_source_page) ORDER BY id),'[]'::jsonb) AS review_rows
   FROM accounts
  ), printed AS (
   SELECT count(*) FILTER(WHERE field_key='total_tradelines') AS total_rows,
    count(*) FILTER(WHERE field_key='open_tradelines') AS open_rows,
    max(value) FILTER(WHERE field_key='total_tradelines') AS total_count,
    max(value) FILTER(WHERE field_key='open_tradelines') AS open_count,
-   coalesce(bool_and(status='verified' AND NOT needs_review AND confidence IN ('high','medium')
-    AND source_page BETWEEN 1 AND 80 AND value IS NOT NULL AND value>=0 AND value=trunc(value)),false) AS all_verified,
+   coalesce(bool_and((status='verified' AND NOT needs_review AND confidence IN ('high','medium')
+    AND source_page BETWEEN 1 AND 80 AND value IS NOT NULL AND value::text NOT IN ('NaN','Infinity','-Infinity') AND value>=0 AND value=trunc(value)) IS TRUE),false) AS all_verified,
    coalesce(jsonb_agg(to_jsonb(fields) ORDER BY id),'[]'::jsonb) AS evidence
   FROM fields
  ), snapshot AS (
@@ -61,12 +65,12 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path=public,pg_cat
    (r.extraction_status='verified' AND r.report_date IS NOT NULL AND r.report_date<=CURRENT_DATE
     AND c.n>0 AND c.n=c.n_distinct AND c.all_reviewed AND p.all_verified
     AND p.total_rows=1 AND p.open_rows=1 AND p.total_count=c.n AND p.open_count=c.n_open) IS TRUE AS eligible,
-   encode(sha256(convert_to(jsonb_build_array(r.id,r.client_id,r.document_id,r.report_date,r.report_type,r.extraction_status,c.evidence,p.evidence)::text,'UTF8')),'hex') AS fingerprint
+   encode(sha256(convert_to(jsonb_build_array(r.id,r.client_id,r.document_id,r.report_date,r.report_type,r.extraction_status,r.extracted_at,r.detected_provider,c.evidence,p.evidence)::text,'UTF8')),'hex') AS fingerprint
   FROM report r CROSS JOIN counts c CROSS JOIN printed p
  )
  SELECT jsonb_build_object('report_id',s.id,'bureau',_bureau,'report_date',s.report_date,
   'eligible',s.eligible,'fingerprint',s.fingerprint,'total',s.n,'open',s.n_open,
-  'confirmed',s.eligible AND coalesce(m.fingerprint=s.fingerprint,false),
+  'confirmed',s.eligible AND coalesce(m.fingerprint=s.fingerprint,false),'review_rows',s.review_rows,
   'owned_utilization_pct',CASE WHEN s.eligible AND m.fingerprint=s.fingerprint AND s.scope_known AND s.owned_n>0 AND s.owned_known AND s.owned_limit>0
    THEN 100*s.owned_balance/s.owned_limit ELSE NULL END)
  FROM snapshot s LEFT JOIN public.bureau_population_reviews m ON m.report_id=s.id AND m.bureau=_bureau AND m.client_id=s.client_id
