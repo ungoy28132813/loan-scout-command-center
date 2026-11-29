@@ -377,19 +377,49 @@ function evaluateGuarantee(r: Rule, facts: Facts, stale: boolean): Condition {
     !r.requires_verified_facts ||
     r.threshold !== 1
   )
-    return unknown(r, label, required, "Unknown", "Product-specific guarantee scope is incomplete.");
+    return unknown(
+      r,
+      label,
+      required,
+      "Unknown",
+      "Product-specific guarantee scope is incomplete.",
+    );
   const input = textInput(r, facts, r.input_key);
   const value = input.value?.toLowerCase();
   if (input.meta.status !== "answered" || (value !== "yes" && value !== "no"))
-    return unknown(r, label, required, "Unknown", "Confirm willingness for this specific product; this is not a signed guarantee.");
+    return unknown(
+      r,
+      label,
+      required,
+      "Unknown",
+      "Confirm willingness for this specific product; this is not a signed guarantee.",
+    );
   const blocked = verificationUnknown(r, label, required, [input]);
   if (blocked) return blocked;
   if (stale)
-    return unknown(r, label, required, "Unknown", "The guarantee requirement needs a current source.");
+    return unknown(
+      r,
+      label,
+      required,
+      "Unknown",
+      "The guarantee requirement needs a current source.",
+    );
   const observed = value === "yes" ? "Willing to consider" : "Not willing";
   return value === "yes"
-    ? unknown(r, label, required, observed, "Staff-confirmed willingness only. The actual signed guarantee and lender eligibility remain unverified.")
-    : fail(r, label, required, observed, "The applicant is not willing to consider the documented guarantee. Discuss other suitable products.");
+    ? unknown(
+        r,
+        label,
+        required,
+        observed,
+        "Staff-confirmed willingness only. The actual signed guarantee and lender eligibility remain unverified.",
+      )
+    : fail(
+        r,
+        label,
+        required,
+        observed,
+        "The applicant is not willing to consider the documented guarantee. Discuss other suitable products.",
+      );
 }
 
 function evaluateAllowedStates(r: Rule, facts: Facts, stale: boolean): Condition {
