@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MAX_BYTES } from "@/lib/credit-report-parser/pdf";
+import type { SourceSpan } from "@/lib/credit-report-parser/coordinates";
 import {
   compareGolden,
   parseGoldenLabels,
@@ -15,6 +16,7 @@ interface LocalRun {
   parserVersion: string;
   sourceKeys: number;
   sourceSpans: number;
+  knownWithoutSource: number;
 }
 
 /** Owner-only, entirely local. The selected files and their values are never uploaded or saved. */
@@ -24,6 +26,8 @@ export function SmartCreditGoldenAudit() {
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [runs, setRuns] = useState<LocalRun[]>([]);
+  const [locations, setLocations] = useState<Record<string, SourceSpan[]>>({});
+  const [filter, setFilter] = useState("");
 
   async function run() {
     if (!pdf || !labels || running) return;
@@ -33,6 +37,8 @@ export function SmartCreditGoldenAudit() {
     }
     setRunning(true);
     setError(null);
+    setLocations({});
+    setFilter("");
     try {
       const labelFile = parseGoldenLabels(JSON.parse(await labels.text()) as unknown);
       const buffer = await pdf.arrayBuffer();
@@ -65,11 +71,12 @@ export function SmartCreditGoldenAudit() {
         parserVersion: read.result.parserVersion,
         sourceKeys: Object.keys(audit.locations).length,
         sourceSpans: Object.values(audit.locations).reduce((sum, spans) => sum + spans.length, 0),
+        knownWithoutSource: Object.entries(audit.readings).filter(
+          ([key, value]) => value !== null && !audit.locations[key]?.length,
+        ).length,
       };
-      setRuns((previous) => [
-        ...previous.filter((row) => row.fingerprint !== fingerprint),
-        result,
-      ]);
+      setRuns((previous) => [...previous.filter((row) => row.fingerprint !== fingerprint), result]);
+      setLocations(audit.locations);
       setPdf(null);
       setLabels(null);
     } catch {
@@ -85,7 +92,8 @@ export function SmartCreditGoldenAudit() {
       <p className="text-sm font-medium">SmartCredit PDF accuracy audit (local only)</p>
       <p className="text-xs text-muted-foreground">
         Compare the original PDF with independently transcribed labels bound to its SHA-256 hash.
-        Neither file is uploaded. Only counts and timing remain in this session. This is a sample
+        Neither file is uploaded. Counts, timing and value-free source spans remain in this session.
+        This is a sample
         measurement, not proof of accuracy on future reports.
       </p>
       <label className="block text-xs">
@@ -124,6 +132,8 @@ export function SmartCreditGoldenAudit() {
           disabled={running}
           onClick={() => {
             setRuns([]);
+            setLocations({});
+            setFilter("");
             setPdf(null);
             setLabels(null);
             setError(null);
@@ -153,10 +163,44 @@ export function SmartCreditGoldenAudit() {
           {runs.map((row, index) => (
             <p key={row.fingerprint}>
               Report {index + 1}: {row.parserVersion}, {Math.round(row.elapsedMs)} ms,{" "}
-              {row.sourceKeys} source keys, {row.sourceSpans} span references
+              {row.sourceKeys} source keys, {row.sourceSpans} span references,{" "}
+              {row.knownWithoutSource} known readings without a source span
             </p>
           ))}
         </div>
+      )}
+      {Object.keys(locations).length > 0 && (
+        <details className="space-y-2 text-xs">
+          <summary>Inspect PDF source locations from the last audit</summary>
+          <input
+            aria-label="Filter source field keys"
+            className="w-full rounded-md border bg-background p-2"
+            placeholder="Search a field key, e.g. scores/transunion"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+          />
+          <p>First 25 matching field keys. PDF coordinates are text baselines, not glyph boxes.</p>
+          <div className="max-h-64 space-y-2 overflow-auto">
+            {Object.entries(locations)
+              .filter(([key]) => key.toLowerCase().includes(filter.toLowerCase()))
+              .slice(0, 25)
+              .map(([key, spans]) => (
+                <div key={key} className="break-all">
+                  <p className="font-medium">{key}</p>
+                  <p>
+                    {spans
+                      .slice(0, 10)
+                      .map(
+                        (span) =>
+                          `p${span.page} x${span.x.toFixed(1)} y${span.y.toFixed(1)} w${span.width.toFixed(1)}`,
+                      )
+                      .join("; ")}
+                    {spans.length > 10 ? ` (+${spans.length - 10} spans)` : ""}
+                  </p>
+                </div>
+              ))}
+          </div>
+        </details>
       )}
     </section>
   );
