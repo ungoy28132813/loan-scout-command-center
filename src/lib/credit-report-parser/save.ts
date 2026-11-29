@@ -251,7 +251,7 @@ export async function extractFileForIntake(
           ? {
               audit: {
                 readings: { ...coordinateReadings(coordinate), ...matchingReadings(result) },
-                locations: auditLocations(coordinate),
+                locations: auditLocations(coordinate, result),
               },
             }
           : {}),
