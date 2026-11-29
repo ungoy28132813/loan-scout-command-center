@@ -108,7 +108,7 @@ export function LocalAiWorkspace() {
         <AlertDescription>
           AI advice is unverified. Only public lender text and anonymous verified-outcome totals
           enter this pilot—not credit reports. Nothing changes eligibility, verifies evidence, or
-          publishes automatically.
+          publishes automatically. Quote and number checks do not verify the model’s interpretation.
         </AlertDescription>
       </Alert>
       <section className="space-y-4 border-b pb-6">
@@ -320,7 +320,7 @@ export function LocalAiWorkspace() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Official source · checked {input.data.product.checkedAt}
+                    Source retrieved {input.data.product.checkedAt} (not a policy effective date)
                   </a>
                   <div>{input.data.product.scope}</div>
                   <div>

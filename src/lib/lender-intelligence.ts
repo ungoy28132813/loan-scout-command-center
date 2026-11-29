@@ -8,6 +8,8 @@ export type Coverage = {
   activeRules: number;
   pendingCandidates: number;
   staleRules: number;
+  productsWithCurrentRules: number;
+  productsWithoutCurrentRules: number;
   status: "no_products" | "no_active_rules" | "has_rules";
 };
 
@@ -16,8 +18,16 @@ export function isRuleStale(
   staleAfterDays: number,
   today = new Date(),
 ): boolean {
-  const v = new Date(`${verifiedOn}T00:00:00Z`).getTime();
-  return Number.isFinite(v) && today.getTime() - v > staleAfterDays * 86_400_000;
+  const v = new Date(`${verifiedOn}T00:00:00Z`);
+  const age = today.getTime() - v.getTime();
+  return (
+    !Number.isFinite(age) ||
+    v.toISOString().slice(0, 10) !== verifiedOn ||
+    age < 0 ||
+    !Number.isSafeInteger(staleAfterDays) ||
+    staleAfterDays <= 0 ||
+    age > staleAfterDays * 86_400_000
+  );
 }
 
 export function ruleCoverage(
@@ -28,6 +38,7 @@ export function ruleCoverage(
     approval_status: string;
     verified_on: string;
     stale_after_days: number;
+    effective_date?: string | null;
   }[],
   candidates: { product_id: string; review_status: string }[],
   today = new Date(),
@@ -36,6 +47,8 @@ export function ruleCoverage(
     const pids = new Set(products.filter((p) => p.lender_id === l.id).map((p) => p.id));
     const active = rules.filter((r) => pids.has(r.product_id) && r.approval_status === "active");
     const activeRules = active.length;
+    const current = active.filter((r) => !needsRuleRecheck(r, today));
+    const covered = new Set(current.map((r) => r.product_id)).size;
     return {
       lenderId: l.id,
       lender: l.name,
@@ -44,17 +57,35 @@ export function ruleCoverage(
       pendingCandidates: candidates.filter(
         (c) => pids.has(c.product_id) && c.review_status === "pending",
       ).length,
-      staleRules: active.filter((r) => isRuleStale(r.verified_on, r.stale_after_days, today))
-        .length,
+      staleRules: activeRules - current.length,
+      productsWithCurrentRules: covered,
+      productsWithoutCurrentRules: pids.size - covered,
       status: pids.size === 0 ? "no_products" : activeRules === 0 ? "no_active_rules" : "has_rules",
     };
   });
 }
 
+/** Invalid or future effective dates cannot establish current evidence. */
+function needsRuleRecheck(
+  rule: { verified_on: string; stale_after_days: number; effective_date?: string | null },
+  today: Date,
+): boolean {
+  if (isRuleStale(rule.verified_on, rule.stale_after_days, today)) return true;
+  if (rule.effective_date == null) return false;
+  const effective = new Date(`${rule.effective_date}T00:00:00Z`);
+  return (
+    !Number.isFinite(effective.getTime()) ||
+    effective.toISOString().slice(0, 10) !== rule.effective_date ||
+    effective.getTime() > today.getTime()
+  );
+}
+
 /** Display a percentage only when the verified sample meets the privacy threshold. */
 export function gatedPct(value: number | null, n: number, min = MIN_SAMPLE): string {
-  if (n < Math.max(min, MIN_SAMPLE) || value == null)
-    return `Hidden (fewer than ${Math.max(min, MIN_SAMPLE)} verified)`;
+  const threshold = Number.isSafeInteger(min) ? Math.max(min, MIN_SAMPLE) : MIN_SAMPLE;
+  if (!Number.isSafeInteger(n) || n < threshold) return `Hidden (fewer than ${threshold} verified)`;
+  if (value == null || !Number.isFinite(value) || value < 0 || value > 100)
+    return "Hidden (unverified or invalid aggregate)";
   return `${Math.round(value)}% of ${n} verified`;
 }
 
@@ -112,7 +143,7 @@ export function productHistory(
       url: r.source_url,
       freshness:
         r.approval_status === "active"
-          ? isRuleStale(r.verified_on, r.stale_after_days, today)
+          ? needsRuleRecheck(r, today)
             ? "stale"
             : "fresh"
           : "not_applicable",
