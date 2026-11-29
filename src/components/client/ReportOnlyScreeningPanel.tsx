@@ -136,14 +136,14 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                         : "No current, complete catalog range."}
                     </dd>
                   </div>
-                  {row.product.fundingEvidence.catalogBounds && (
-                    <p className="text-xs text-muted-foreground">
-                      Catalog checked {row.product.fundingEvidence.catalogBounds.catalogVerifiedOn}.
-                      Product-level range only, not an expected limit, suggested request or offer.
-                    </p>
-                  )}
                 </dl>
-
+                {row.product.fundingEvidence.catalogBounds && (
+                  <p className="text-xs text-muted-foreground">
+                    Catalog checked {row.product.fundingEvidence.catalogBounds.catalogVerifiedOn}.
+                    Product-level range only, not an expected limit, suggested request or offer.
+                  </p>
+                )}
+                {row.pending > 0 && (
                   <p className="text-muted-foreground">
                     {row.pending} primary research item(s) await owner review; not evaluated.
                   </p>
