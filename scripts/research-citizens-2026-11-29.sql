@@ -25,3 +25,16 @@ SELECT p.id,e.seed_key,e.criterion,e.scope,false,e.reason,'Citizens Business Cre
 FROM evidence e JOIN public.lenders l ON l.name='Citizens' JOIN public.lender_products p ON p.lender_id=l.id AND p.name=e.product_name
 ON CONFLICT (seed_key) DO NOTHING
 RETURNING seed_key,review_status;
+
+-- SoFi company filing, signed November 5, 2026; qualitative underwriting only.
+INSERT INTO public.source_review_candidates
+(product_id,seed_key,criterion,scope,representable,not_enforced_reason,source_title,source_url,source_locator,verified_on,version_label)
+SELECT p.id,'sofi-2026-q3-underwriting','SoFi personal loan underwriting considers credit report attributes, industry scores, proprietary assessments and repayment capacity from free cash flow.',
+'Personal lending; Q3 2026 company disclosure, not a channel-specific eligibility matrix',false,
+'No exact model, bureau, numeric cutoff or cash-flow formula disclosed; cannot enforce.',
+'SoFi Technologies Q3 2026 Form 10-Q','https://www.sec.gov/Archives/edgar/data/1818874/000181887426000070/sofi-20260930.htm',
+'Management discussion, underwriting process; signed November 5, 2026',DATE '2026-11-29','2026-11-05'
+FROM public.lenders l JOIN public.lender_products p ON p.lender_id=l.id
+WHERE l.name='SoFi' AND p.name='SoFi Personal Loan'
+ON CONFLICT (seed_key) DO NOTHING
+RETURNING seed_key,review_status;
