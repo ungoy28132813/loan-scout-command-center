@@ -275,11 +275,21 @@ export function coordinateToParseResult(
         openedPage: null,
         reportedPage: null,
       };
-      if (!headerOrderIssue && !accountConflict && !dateConflict && !accountCountMismatch.has(b) && !opts.truncated) {
+      if (
+        !headerOrderIssue &&
+        !accountConflict &&
+        !dateConflict &&
+        !accountCountMismatch.has(b) &&
+        !opts.truncated
+      ) {
         const pageFor = (label: string) => {
-          const pages = new Set(locations(sourceKey("accounts", idx + 1, b, label)).map((span) => span.page));
+          const pages = new Set(
+            locations(sourceKey("accounts", idx + 1, b, label)).map((span) => span.page),
+          );
           const page = [...pages][0];
-          return pages.size === 1 && page != null && page >= 1 && page <= opts.pageCount ? page : null;
+          return pages.size === 1 && page != null && page >= 1 && page <= opts.pageCount
+            ? page
+            : null;
         };
         const rawOwnership = tl.fields["Account Description"]?.[b]?.trim().toLowerCase();
         const ownerMap: Record<string, AccountOwnership> = {
@@ -288,7 +298,8 @@ export function coordinateToParseResult(
           "authorized user": "authorized_user",
           terminated: "terminated",
         };
-        const owner = rawOwnership && Object.hasOwn(ownerMap, rawOwnership) ? ownerMap[rawOwnership] : null;
+        const owner =
+          rawOwnership && Object.hasOwn(ownerMap, rawOwnership) ? ownerMap[rawOwnership] : null;
         const ownershipPage = pageFor("Account Description");
         if (owner && ownershipPage) {
           metadata.ownership = owner;
