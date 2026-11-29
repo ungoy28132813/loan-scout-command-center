@@ -249,7 +249,9 @@ describe("supplemental account metadata", () => {
 describe("printed total account population evidence", () => {
   it("records a printed count only with an original PDF source location", () => {
     const input = report();
-    input.sourceLocations = { "summary/transunion/Total Accounts": [{ page: 2, x: 220, y: 100, width: 10 }] };
+    input.sourceLocations = {
+      "summary/transunion/Total Accounts": [{ page: 2, x: 220, y: 100, width: 10 }],
+    };
     const result = coordinateToParseResult(input, { pageCount: 2 });
     const totals = result.fields.filter((f) => f.key === "total_tradelines");
     expect(totals).toHaveLength(1);
