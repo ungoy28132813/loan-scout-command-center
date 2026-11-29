@@ -107,11 +107,7 @@ export function parseReportText(rawPages: PageText[], opts: ParseOptions = {}): 
     warnings.push(
       "Local English-language OCR was used inside this browser. OCR values have low confidence and require staff review; unsupported languages or poor scans may remain unreadable.",
     );
-  if (
-    pages.some(
-      (p) => ocrPages.has(p.page) && p.lines.join("").replace(/\s/g, "").length < 10,
-    )
-  )
+  if (pages.some((p) => ocrPages.has(p.page) && p.lines.join("").replace(/\s/g, "").length < 10))
     warnings.push(
       "Some pages yielded no readable text after local OCR. Re-export the fully loaded report or supply clearer scanned pages; missing accounts cannot be reconstructed.",
     );
