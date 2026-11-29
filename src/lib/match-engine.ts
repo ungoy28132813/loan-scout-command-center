@@ -66,7 +66,7 @@ export interface MatchEvaluation {
   pricing_assumption: string;
 }
 
-export const ENGINE_VERSION = "2.4.0";
+export const ENGINE_VERSION = "2.5.0";
 export const PRICING_ASSUMPTION =
   "Eligibility conditions do not infer individualized pricing. Marketed APR and amount ranges are product-level information only, not an offer or approval odds.";
 
@@ -79,7 +79,15 @@ export const sameScoreModel = (a: string, b: string) => normalizeModel(a) === no
 
 export function isStale(verifiedOn: string, staleAfterDays: number, now = new Date()): boolean {
   const verified = new Date(`${verifiedOn}T00:00:00Z`).getTime();
-  if (Number.isNaN(verified)) return true;
+  if (
+    !Number.isFinite(verified) ||
+    !Number.isFinite(now.getTime()) ||
+    !Number.isFinite(staleAfterDays) ||
+    staleAfterDays < 0 ||
+    verified > now.getTime() ||
+    new Date(verified).toISOString().slice(0, 10) !== verifiedOn
+  )
+    return true;
   return now.getTime() - verified > staleAfterDays * 86_400_000;
 }
 
@@ -283,7 +291,7 @@ function evaluateDti(r: Rule, facts: Facts, stale: boolean): Condition {
   const required = `≤ ${r.threshold}%`;
   const debt = numericInput(r, facts, "monthly_debt_payments");
   const income = numericInput({ ...r, input_key: null }, facts, "monthly_gross_income");
-  if (debt.value == null || income.value == null || income.value <= 0)
+  if (debt.value == null || debt.value < 0 || income.value == null || income.value <= 0)
     return unknown(
       r,
       label,
@@ -407,7 +415,7 @@ function evaluateAllowedStates(r: Rule, facts: Facts, stale: boolean): Condition
       );
 }
 
-export function evaluateRule(r: Rule, facts: Facts, now = new Date()): Condition {
+function evaluateRuleInternal(r: Rule, facts: Facts, now: Date): Condition {
   const stale = isStale(r.verified_on, r.stale_after_days, now);
   if (r.effective_date && new Date(`${r.effective_date}T00:00:00Z`).getTime() > now.getTime())
     return unknown(
@@ -430,10 +438,17 @@ export function evaluateRule(r: Rule, facts: Facts, now = new Date()): Condition
   if (r.rule_key === "min_score") {
     const label = `Credit score (${r.bureau}, ${r.score_model})`;
     const required = `≥ ${r.threshold}`;
-    const score = facts.scores.find(
+    const matching = facts.scores.filter(
       (s) => s.bureau === r.bureau && sameScoreModel(s.model, r.score_model ?? ""),
     );
-    if (!score || score.value == null)
+    const score = matching[0];
+    if (
+      !r.score_model?.trim() ||
+      !score ||
+      score.value == null ||
+      !Number.isFinite(score.value) ||
+      matching.some((s) => s.value !== score.value)
+    )
       return unknown(
         r,
         label,
@@ -609,6 +624,33 @@ export function evaluateRule(r: Rule, facts: Facts, now = new Date()): Condition
   );
 }
 
+export function evaluateRule(r: Rule, facts: Facts, now = new Date()): Condition {
+  const stale = isStale(r.verified_on, r.stale_after_days, now);
+  const invalidThreshold =
+    !["allowed_states", "requires_direct_deposit"].includes(r.rule_key) &&
+    (r.threshold == null || !Number.isFinite(r.threshold) || r.threshold < 0);
+  const invalidWindow =
+    r.rule_key === "max_inquiries" &&
+    (r.lookback_months == null || ![3, 6, 12, 24].includes(r.lookback_months));
+  const invalidEffectiveDate =
+    r.effective_date != null &&
+    (!/^\d{4}-\d{2}-\d{2}$/.test(r.effective_date) ||
+      !Number.isFinite(Date.parse(r.effective_date)) ||
+      new Date(r.effective_date).toISOString().slice(0, 10) !== r.effective_date);
+  if (invalidThreshold || invalidWindow || invalidEffectiveDate)
+    return {
+      ...unknown(
+        r,
+        r.rule_key,
+        "Documented requirement",
+        "Unknown",
+        "Rule configuration is incomplete or invalid; recheck the source.",
+      ),
+      stale,
+    };
+  return { ...evaluateRuleInternal(r, facts, now), stale };
+}
+
 function improvementForFailure(condition: Condition): string {
   switch (condition.rule_key) {
     case "min_score":
@@ -649,6 +691,7 @@ export function evaluateProduct(
   );
   const conditions = applicable.map((r) => evaluateRule(r, facts, now));
   const passes = conditions.filter((c) => c.outcome === "pass").length;
+  const primaryCount = conditions.filter((c) => c.source_tier === "verified_primary").length;
   const primaryFails = conditions.filter(
     (c) => c.source_tier === "verified_primary" && c.outcome === "fail",
   ).length;
@@ -668,6 +711,8 @@ export function evaluateProduct(
     status = "does_not_meet_published";
   else if (
     !jointUnsupported &&
+    primaryCount > 0 &&
+    facts.criticalWarnings.length === 0 &&
     primaryFails === 0 &&
     secondaryFails === 0 &&
     unknowns === 0 &&
@@ -676,7 +721,7 @@ export function evaluateProduct(
     status = "potential_match";
 
   const score =
-    conditions.length && !jointUnsupported ? Math.round((passes / conditions.length) * 100) : null;
+    primaryCount > 0 && !jointUnsupported ? Math.round((passes / conditions.length) * 100) : null;
   const failureSteps = conditions.filter((c) => c.outcome === "fail").map(improvementForFailure);
   const unknownSteps = conditions
     .filter((c) => c.outcome === "unknown")

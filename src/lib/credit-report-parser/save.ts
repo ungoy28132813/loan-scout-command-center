@@ -162,6 +162,7 @@ export async function extractFileForIntake(
     { parseReportText },
     { parseCoordinates },
     { coordinateToParseResult },
+    { buildBureauProfiles },
     { auditLocations, compareCoordinateRetry, coordinateReadings, matchingReadings },
   ] = await Promise.all([
     import("./pdf"),
@@ -169,6 +170,7 @@ export async function extractFileForIntake(
     import("./parse"),
     import("./coordinates"),
     import("./smartcredit-adapter"),
+    import("./credit-profile"),
     import("./golden-audit"),
   ]);
   // pdf.js transfers each input to its worker, detaching that buffer.
@@ -247,6 +249,7 @@ export async function extractFileForIntake(
         suggestedName,
         nameConflict,
         crossFoot,
+        profile: buildBureauProfiles(coordinate, crossFoot),
         ...(options?.captureAudit
           ? {
               audit: {

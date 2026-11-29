@@ -350,6 +350,46 @@ export function QuickReportIntake({ me }: { me: Me }) {
               </div>
             )}
 
+            {intake.profile && (
+              <section className="space-y-2 rounded border p-3 text-xs">
+                <h3 className="font-medium">Bureau characteristics (local, unverified)</h3>
+                <p className="text-muted-foreground">
+                  Individual and joint open revolving accounts only. Reported payments are not
+                  lender DTI obligations. Missing or unreconciled inputs stay Unknown.
+                </p>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {intake.profile.map((p) => (
+                    <div key={p.bureau} className="space-y-1 rounded border p-2">
+                      <strong className="capitalize">{p.bureau}</strong>
+                      <div>Observed account rows: {p.accountCount}</div>
+                      <div>Reconciled: {p.reconciled ? "Yes" : "No"}</div>
+                      <div>Open accounts: {p.openCount ?? "Unknown"}</div>
+                      <div>
+                        Owned revolving limit:{" "}
+                        {p.ownedRevolvingLimit?.toLocaleString() ?? "Unknown"}
+                      </div>
+                      <div>
+                        Owned utilization:{" "}
+                        {p.ownedUtilization == null
+                          ? "Unknown"
+                          : p.ownedUtilization.toFixed(2) + "%"}
+                      </div>
+                      <div>
+                        Reported payments: {p.reportedPayments?.toLocaleString() ?? "Unknown"}
+                      </div>
+                      <div>Oldest account (months): {p.oldestMonths ?? "Unknown"}</div>
+                      <div>Average age (months): {p.averageMonths ?? "Unknown"}</div>
+                      <div>
+                        New accounts (6 / 12 mo): {p.newAccounts6mo ?? "Unknown"} /{" "}
+                        {p.newAccounts12mo ?? "Unknown"}
+                      </div>
+                      <div>Reported inquiries (6 mo): {p.inquiries6mo ?? "Unknown"}</div>
+                      <div>Authorized/terminated: {p.authorizedOrTerminated ?? "Unknown"}</div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
             {intake.crossFoot.missingScoreModels && (
               <p className="text-xs text-muted-foreground">
                 Note: Exact score model (e.g. FICO 8 vs VantageScore 3.0) was not printed on this

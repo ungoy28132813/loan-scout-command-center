@@ -89,12 +89,14 @@ export function amortizingPayment(
     ![amount, annualAprPct, termMonths].every(Number.isFinite) ||
     amount <= 0 ||
     annualAprPct < 0 ||
-    termMonths <= 0
+    termMonths <= 0 ||
+    !Number.isInteger(termMonths)
   )
     return null;
   const monthlyRate = annualAprPct / 100 / 12;
   if (monthlyRate === 0) return roundMoney(amount / termMonths);
-  return roundMoney((amount * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -termMonths)));
+  const payment = (amount * monthlyRate) / -Math.expm1(-termMonths * Math.log1p(monthlyRate));
+  return Number.isFinite(payment) ? roundMoney(payment) : null;
 }
 
 export function marketingComparison(
@@ -138,6 +140,8 @@ export function documentedPaymentRange(
       ...base,
       reason: "Enter a positive hypothetical loan request amount; it is not an expected approval.",
     };
+  if (["below", "above"].includes(marketingComparison(amount, product)))
+    return { ...base, reason: "Request amount is outside the documented marketed range." };
   if (
     (product.published_term_min_months == null && product.published_term_max_months == null) ||
     !product.term_source_url
@@ -154,12 +158,14 @@ export function documentedPaymentRange(
       reason: "The selected term is outside the documented range; payment is not calculated.",
     };
   if (
-    (product.published_apr_min == null && product.published_apr_max == null) ||
+    product.published_apr_min == null ||
+    product.published_apr_max == null ||
     !product.apr_source_url
   )
     return { ...base, reason: "Documented APR or its source is Unknown, so payment is Unknown." };
-  const aprMin = product.published_apr_min ?? product.published_apr_max!;
-  const aprMax = product.published_apr_max ?? product.published_apr_min!;
+  const aprMin = product.published_apr_min;
+  const aprMax = product.published_apr_max;
+  if (aprMin > aprMax) return { ...base, reason: "Documented APR range is inconsistent." };
   const low = amortizingPayment(amount, aprMin, termMonths);
   const high = amortizingPayment(amount, aprMax, termMonths);
   if (low == null || high == null)
@@ -227,6 +233,13 @@ export function calculateTierScenario(
       unknownPaymentProducts.push(label);
       continue;
     }
+    if (!["loan_cash", "credit_limit", "available_credit"].includes(item.product.amount_kind)) {
+      unknownCash = true;
+      unknownRevolving = true;
+      unknownAmountProducts.push(label);
+      unknownPaymentProducts.push(label);
+      continue;
+    }
     anyAmount = true;
     if (item.product.amount_kind === "loan_cash") {
       knownCashSubtotal += amount;
@@ -258,8 +271,10 @@ export function calculateTierScenario(
     if (
       affordability.goalType === "personal" &&
       affordability.monthlyGrossIncome != null &&
+      Number.isFinite(affordability.monthlyGrossIncome) &&
       affordability.monthlyGrossIncome > 0 &&
       affordability.existingMonthlyDebtPayments != null &&
+      Number.isFinite(affordability.existingMonthlyDebtPayments) &&
       affordability.existingMonthlyDebtPayments >= 0
     ) {
       const income = affordability.monthlyGrossIncome;
@@ -274,7 +289,11 @@ export function calculateTierScenario(
         remainingBusinessCashFlowHigh: null,
         affordabilityNote: `Personal goal math only: existing debt plus hypothetical loan payments divided by goal-specific gross income. Source/provenance: ${affordability.provenance}. No lender DTI definition, threshold or approval is inferred.`,
       };
-    } else if (affordability.goalType === "business" && affordability.monthlyNetCashFlow != null) {
+    } else if (
+      affordability.goalType === "business" &&
+      affordability.monthlyNetCashFlow != null &&
+      Number.isFinite(affordability.monthlyNetCashFlow)
+    ) {
       affordabilityMath = {
         existingDti: null,
         scenarioDtiLow: null,
@@ -311,6 +330,10 @@ export function calculateTierScenario(
 
 export function sequencingNote(product: PlannerProduct, evaluation: MatchEvaluation): string {
   const notes: string[] = [];
+  if (evaluation.status !== "potential_match")
+    notes.push(
+      "Resolve failed or unknown documented conditions before considering an application; confirm repayment capacity separately.",
+    );
   if (product.pull_type === "unknown")
     notes.push("Credit-pull type is Unknown; sequencing is uncertain.");
   else if (product.pull_type === "hard")
