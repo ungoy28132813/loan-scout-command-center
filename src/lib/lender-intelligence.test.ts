@@ -48,7 +48,7 @@ describe("lender intelligence", () => {
   });
 });
 
-import { productHistory } from "./lender-intelligence";
+import { conflictingRuleProducts, productHistory } from "./lender-intelligence";
 describe("productHistory", () => {
   const today = new Date("2026-11-20");
   const rules = [
@@ -176,5 +176,63 @@ describe("evidence-safe intelligence", () => {
       expect(gatedPct(80, count)).toMatch(/^Hidden/);
     }
     expect(gatedPct(80, 4, NaN)).toMatch(/^Hidden/);
+  });
+});
+
+describe("exact-scope conflict review", () => {
+  const today = new Date("2026-11-29T00:00:00Z");
+  const base = {
+    product_id: "P1",
+    approval_status: "active",
+    verified_on: "2026-11-28",
+    stale_after_days: 180,
+    rule_key: "min_score",
+    bureau: "transunion",
+    score_model: "FICO 8",
+    threshold: 600,
+  };
+
+  it("flags differing current thresholds, not identical repeated evidence", () => {
+    expect([...conflictingRuleProducts([base, { ...base, threshold: 650 }], today)]).toEqual([
+      "P1",
+    ]);
+    expect(conflictingRuleProducts([base, { ...base }], today).size).toBe(0);
+  });
+
+  it("isolates products, bureau, score model, application mode and time window", () => {
+    const otherScopes = [
+      { product_id: "P2" },
+      { bureau: "experian" },
+      { score_model: "FICO 9" },
+      { application_mode: "joint" },
+      { lookback_months: 6 },
+    ];
+    for (const scope of otherScopes) {
+      expect(
+        conflictingRuleProducts([base, { ...base, ...scope, threshold: 650 }], today).size,
+      ).toBe(0);
+    }
+  });
+
+  it("does not treat pending, expired or future rules as current contradictions", () => {
+    for (const patch of [
+      { approval_status: "proposed" },
+      { verified_on: "2025-11-29" },
+      { effective_date: "2026-12-01" },
+    ]) {
+      expect(
+        conflictingRuleProducts([base, { ...base, ...patch, threshold: 650 }], today).size,
+      ).toBe(0);
+    }
+  });
+
+  it("normalizes state list order without merging distinct state lists", () => {
+    const states = { ...base, rule_key: "allowed_states", threshold: null, text_threshold: "FL,NY" };
+    expect(
+      conflictingRuleProducts([states, { ...states, text_threshold: "NY, FL" }], today).size,
+    ).toBe(0);
+    expect(
+      conflictingRuleProducts([states, { ...states, text_threshold: "FL,CA" }], today).size,
+    ).toBe(1);
   });
 });
