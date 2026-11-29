@@ -52,16 +52,21 @@ export function shiftMonth(month: string, offset: number) {
     .slice(0, 7);
 }
 
-export function hasVerifiedApplicationUrl(product: {
-  application_url: string | null;
-  application_url_source_url: string | null;
-  application_url_verified_on: string | null;
-}, now = new Date()) {
+export function hasVerifiedApplicationUrl(
+  product: {
+    application_url: string | null;
+    application_url_source_url: string | null;
+    application_url_verified_on: string | null;
+  },
+  now = new Date(),
+) {
   if (
     !product.application_url ||
     !product.application_url_source_url ||
-    !product.application_url_verified_on || researchIsStale(product.application_url_verified_on, now) ||
-    !validHttpsUrl(product.application_url) || !validHttpsUrl(product.application_url_source_url)
+    !product.application_url_verified_on ||
+    researchIsStale(product.application_url_verified_on, now) ||
+    !validHttpsUrl(product.application_url) ||
+    !validHttpsUrl(product.application_url_source_url)
   )
     return false;
   try {
@@ -86,10 +91,23 @@ export function guidanceItems(value: unknown): string[] {
     : [];
 }
 
-export function hasCurrentGuidance(source: string | null | undefined, checked: string | null | undefined, now = new Date()): boolean {
+export function hasCurrentGuidance(
+  source: string | null | undefined,
+  checked: string | null | undefined,
+  now = new Date(),
+): boolean {
   return Boolean(source && checked && validHttpsUrl(source) && !researchIsStale(checked, now));
 }
 
-export function matchLinkAllowed(match: { product_id: string; goal_id: string | null }, productId: string, goalId: string): boolean {
-  return productId !== "other" && goalId !== "none" && match.product_id === productId && match.goal_id === goalId;
+export function matchLinkAllowed(
+  match: { product_id: string; goal_id: string | null },
+  productId: string,
+  goalId: string,
+): boolean {
+  return (
+    productId !== "other" &&
+    goalId !== "none" &&
+    match.product_id === productId &&
+    match.goal_id === goalId
+  );
 }
