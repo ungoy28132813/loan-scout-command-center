@@ -83,8 +83,7 @@ function needsRuleRecheck(
 /** Display a percentage only when the verified sample meets the privacy threshold. */
 export function gatedPct(value: number | null, n: number, min = MIN_SAMPLE): string {
   const threshold = Number.isSafeInteger(min) ? Math.max(min, MIN_SAMPLE) : MIN_SAMPLE;
-  if (!Number.isSafeInteger(n) || n < threshold)
-    return `Hidden (fewer than ${threshold} verified)`;
+  if (!Number.isSafeInteger(n) || n < threshold) return `Hidden (fewer than ${threshold} verified)`;
   if (value == null || !Number.isFinite(value) || value < 0 || value > 100)
     return "Hidden (unverified or invalid aggregate)";
   return `${Math.round(value)}% of ${n} verified`;
