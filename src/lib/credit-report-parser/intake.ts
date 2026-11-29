@@ -10,6 +10,7 @@ import {
   type SourceSpan,
   type Tradeline,
 } from "./coordinates";
+import type { BureauProfile } from "./credit-profile";
 import type { AuditReadings } from "./golden-audit";
 import { hasCompleteObservedHistory } from "./payment-grid";
 
@@ -35,6 +36,7 @@ export interface IntakeExtraction {
   suggestedName: string | null;
   nameConflict: boolean;
   crossFoot: CrossFootSummary;
+  profile?: BureauProfile[];
   /** Optional owner-only audit data: never passed to a persistence or submission API. */
   audit?: { readings: AuditReadings; locations: Record<string, SourceSpan[]> };
 }
