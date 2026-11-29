@@ -161,7 +161,10 @@ function numericInput(
   const meta = provenance(facts, key);
   return {
     key,
-    value: meta.status !== "answered" || value == null || !Number.isFinite(value) || value < 0 ? null : value,
+    value:
+      meta.status !== "answered" || value == null || !Number.isFinite(value) || value < 0
+        ? null
+        : value,
     meta,
   };
 }
@@ -304,7 +307,14 @@ function evaluateDti(r: Rule, facts: Facts, stale: boolean): Condition {
   const blocked = verificationUnknown(r, label, required, [debt, income]);
   if (blocked) return blocked;
   const dti = (debt.value / income.value) * 100;
-  if (!Number.isFinite(dti)) return unknown(r, label, required, "Unknown", "Debt-to-income arithmetic is outside the supported numeric range.");
+  if (!Number.isFinite(dti))
+    return unknown(
+      r,
+      label,
+      required,
+      "Unknown",
+      "Debt-to-income arithmetic is outside the supported numeric range.",
+    );
   const observed = `${dti.toFixed(1)}% · ${provenanceLabel(debt.meta)} / ${provenanceLabel(income.meta)}`;
   const explanation =
     "Calculated as goal-specific monthly debt payments ÷ monthly gross income × 100. This definition does not assume a lender's undisclosed calculation.";
@@ -335,7 +345,13 @@ function evaluateDirectDeposit(r: Rule, facts: Facts, stale: boolean): Condition
         : numeric.value === 0
           ? "no"
           : null);
-  if ((input.value && numeric.value != null && ((input.value.toLowerCase() === "yes" && numeric.value !== 1) || (input.value.toLowerCase() === "no" && numeric.value !== 0))) || (normalized !== "yes" && normalized !== "no"))
+  if (
+    (input.value &&
+      numeric.value != null &&
+      ((input.value.toLowerCase() === "yes" && numeric.value !== 1) ||
+        (input.value.toLowerCase() === "no" && numeric.value !== 0))) ||
+    (normalized !== "yes" && normalized !== "no")
+  )
     return unknown(
       r,
       label,
@@ -545,7 +561,14 @@ function evaluateRuleInternal(r: Rule, facts: Facts, now: Date): Condition {
     const months = r.lookback_months ?? 6;
     const label = `Hard inquiries (${months} mo${r.bureau ? `, ${r.bureau}` : ""})`;
     const required = `≤ ${r.threshold}`;
-    if (r.text_threshold === "deduplicated") return unknown(r, label, required, "Unknown", "The lender excludes duplicates. Its exact counting method is not established, so raw inquiry totals cannot satisfy or fail this criterion.");
+    if (r.text_threshold === "deduplicated")
+      return unknown(
+        r,
+        label,
+        required,
+        "Unknown",
+        "The lender excludes duplicates. Its exact counting method is not established, so raw inquiry totals cannot satisfy or fail this criterion.",
+      );
     const value = bureauValue(r, facts, `inquiries_${months}mo`);
     if (value == null || !Number.isInteger(value))
       return unknown(
@@ -589,7 +612,8 @@ function evaluateRuleInternal(r: Rule, facts: Facts, now: Date): Condition {
   const numericConfig = numericAnswerRules[r.rule_key];
   if (numericConfig) {
     const { label, comparison, description } = numericConfig;
-    const exclusive = r.rule_key === "min_annual_income" && r.text_threshold === "exclusive_minimum";
+    const exclusive =
+      r.rule_key === "min_annual_income" && r.text_threshold === "exclusive_minimum";
     const required = `${exclusive ? ">" : comparison === "min" ? "≥" : "≤"} ${formatValue(r.rule_key, r.threshold ?? 0)}`;
     const input = numericInput(r, facts, numericConfig.key);
     if (input.value == null || (r.rule_key === "min_owner_share_pct" && input.value > 100))
@@ -611,7 +635,11 @@ function evaluateRuleInternal(r: Rule, facts: Facts, now: Date): Condition {
         observed,
         "The source is stale; recheck before relying on it.",
       );
-    const passes = exclusive ? input.value > r.threshold! : comparison === "min" ? input.value >= r.threshold! : input.value <= r.threshold!;
+    const passes = exclusive
+      ? input.value > r.threshold!
+      : comparison === "min"
+        ? input.value >= r.threshold!
+        : input.value <= r.threshold!;
     const explanation = `Compared with the ${description}; provenance is shown separately from the result.`;
     return passes
       ? pass(r, label, required, observed, explanation)
@@ -694,7 +722,9 @@ export function evaluateRule(r: Rule, facts: Facts, now = new Date()): Condition
   const invalidWindow =
     ["max_inquiries", "max_late_payments"].includes(r.rule_key) &&
     (r.lookback_months == null || ![3, 6, 12, 24].includes(r.lookback_months));
-  const invalidText = r.text_threshold != null && r.rule_key !== "allowed_states" &&
+  const invalidText =
+    r.text_threshold != null &&
+    r.rule_key !== "allowed_states" &&
     !(r.rule_key === "min_annual_income" && r.text_threshold === "exclusive_minimum") &&
     !(r.rule_key === "max_inquiries" && r.text_threshold === "deduplicated");
   const invalidEffectiveDate =
@@ -774,7 +804,13 @@ export function evaluateProduct(
 
   let status: MatchStatus = "needs_review";
   if (!conditions.length) status = "needs_review";
-  else if (!jointUnsupported && facts.criticalWarnings.length === 0 && primaryFails > 0 && unknowns === 0 && !stale)
+  else if (
+    !jointUnsupported &&
+    facts.criticalWarnings.length === 0 &&
+    primaryFails > 0 &&
+    unknowns === 0 &&
+    !stale
+  )
     status = "does_not_meet_published";
   else if (
     !jointUnsupported &&
@@ -810,7 +846,8 @@ export function evaluateProduct(
     summary =
       "Needs Review: joint applicability is not established by the cited rules. No suitability score is assigned.";
   else if (facts.criticalWarnings.length > 0)
-    summary = "Needs Review: critical evidence warnings must be resolved before a definitive result; shown conditions are diagnostic only.";
+    summary =
+      "Needs Review: critical evidence warnings must be resolved before a definitive result; shown conditions are diagnostic only.";
   else if (status === "does_not_meet_published")
     summary =
       "At least one verified published requirement is not met and no required evidence is unknown. This is not a lender decision.";
