@@ -172,7 +172,11 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
           : evaluateCatalogProduct(
               product,
               (q.data?.rules ?? []) as unknown as Rule[],
-              forHistoryScenario(facts, product.id, Object.values(items.find((item) => item.product.id === product.id)?.amounts ?? {})),
+              forHistoryScenario(
+                facts,
+                product.id,
+                Object.values(items.find((item) => item.product.id === product.id)?.amounts ?? {}),
+              ),
               "strict",
             ),
       ]),
