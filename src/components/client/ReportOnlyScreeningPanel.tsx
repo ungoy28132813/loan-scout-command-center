@@ -36,9 +36,9 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
             <p>
               Report date: {result.reportDate} · {result.rows.length} in-scope catalog products.
               Diagnostic credit conditions only; no approval probability, eligibility conclusion or
-              saved strategy. Refresh after any evidence or policy change.
-              Products with more distinct documented credit areas met appear first; ties do not
-              imply a difference in compatibility. Unknown and unapproved criteria earn no credit.
+              saved strategy. Refresh after any evidence or policy change. Products with more
+              distinct documented credit areas met appear first; ties do not imply a difference in
+              compatibility. Unknown and unapproved criteria earn no credit.
             </p>
             {result.warnings.length > 0 && <p role="alert">{result.warnings.join(" ")}</p>}
             {result.rows.length === 0 && <p>No in-scope products are available in the catalog.</p>}
