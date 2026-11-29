@@ -69,9 +69,7 @@ export function QuickReportIntake({ me }: { me: Me }) {
       );
       setIntake(parsed);
       setClientName(parsed.suggestedName ?? "");
-      setConfirmReconciled(
-        parsed.crossFoot.eligibleForOneClickAccept && me.perms.can_edit_extractions,
-      );
+      setConfirmReconciled(false);
       setRunInstantMatch(me.perms.can_run_matching);
       setReadingState(null);
     } catch (error) {
@@ -218,6 +216,9 @@ export function QuickReportIntake({ me }: { me: Me }) {
         { label: "Balances", ok: intake.crossFoot.balancesReconciled },
         { label: "Payments", ok: intake.crossFoot.paymentsReconciled },
         { label: "Inquiries", ok: intake.crossFoot.inquiriesReconciled },
+        { label: "Score models", ok: intake.crossFoot.scoresReady },
+        { label: "Payment grid", ok: intake.crossFoot.paymentGridChecked },
+        { label: "Review flags", ok: intake.crossFoot.noReviewFlags },
       ]
     : [];
 
@@ -307,10 +308,10 @@ export function QuickReportIntake({ me }: { me: Me }) {
                 </span>
               </div>
               <StatusBadge
-                value={intake.crossFoot.eligibleForOneClickAccept ? "verified" : "needs_review"}
+                value="needs_review"
                 label={
                   intake.crossFoot.eligibleForOneClickAccept
-                    ? "100% cross-foot reconciled"
+                    ? "Reconciled — awaiting staff confirmation"
                     : "Review needed"
                 }
               />
@@ -348,8 +349,8 @@ export function QuickReportIntake({ me }: { me: Me }) {
             {intake.crossFoot.missingScoreModels && (
               <p className="text-xs text-muted-foreground">
                 Note: Exact score model (e.g. FICO 8 vs VantageScore 3.0) was not printed on this
-                report; scores remain Unknown in matching until verified, while reconciled accounts,
-                utilization, and inquiries are evaluated immediately.
+                report; scores remain Unknown in matching until verified. Staff must review the
+                report before any extracted readings are trusted.
               </p>
             )}
 
@@ -407,7 +408,7 @@ export function QuickReportIntake({ me }: { me: Me }) {
                   }
                   onCheckedChange={(v) => setConfirmReconciled(Boolean(v))}
                 />
-                <span>Confirm 100% reconciled report readings for internal matching</span>
+                <span>Confirm reviewed report readings for internal matching</span>
               </label>
               <label className="flex items-center gap-2">
                 <Checkbox
