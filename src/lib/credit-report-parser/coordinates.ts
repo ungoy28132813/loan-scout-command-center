@@ -687,7 +687,9 @@ export function parseCoordinates(pages: PosPage[]): CoordinateReport {
       ? ([...scoreModels][0] ?? null)
       : null;
   if (scoreModels.size > 0 && !rep.scoreModel)
-    rep.warnings.push("Score model disclosures conflict or do not cover all bureaus; review required.");
+    rep.warnings.push(
+      "Score model disclosures conflict or do not cover all bureaus; review required.",
+    );
   for (const b of BUREAUS) {
     rep.personal.name[b] = clean(personal["Name"]?.[b].join(" "));
     const raw = personal["Credit Report Date"]?.[b].join(" ");
