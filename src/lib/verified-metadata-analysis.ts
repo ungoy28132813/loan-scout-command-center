@@ -97,18 +97,37 @@ export function observedMetadataProfiles(
       identities.every(Boolean) &&
       new Set(identities).size === identities.length;
     const readCount = (key: string) => {
-      const matches = fields.filter((f) => f.report_id === report.id && f.bureau === bureau && f.field_key === key);
+      const matches = fields.filter(
+        (f) => f.report_id === report.id && f.bureau === bureau && f.field_key === key,
+      );
       const field = matches[0];
-      return matches.length === 1 && field && field.status === "verified" && !field.needs_review &&
-        field.confidence !== "low" && field.source_page != null && Number.isInteger(field.source_page) &&
-        field.source_page >= 1 && field.source_page <= 80 && field.value != null &&
-        Number.isInteger(field.value) && field.value >= 0 ? field.value : null;
+      return matches.length === 1 &&
+        field &&
+        field.status === "verified" &&
+        !field.needs_review &&
+        field.confidence !== "low" &&
+        field.source_page != null &&
+        Number.isInteger(field.source_page) &&
+        field.source_page >= 1 &&
+        field.source_page <= 80 &&
+        field.value != null &&
+        Number.isInteger(field.value) &&
+        field.value >= 0
+        ? field.value
+        : null;
     };
     const printedTotal = readCount("total_tradelines");
     const printedOpen = readCount("open_tradelines");
-    const observedOpen = rows.every((a) => a.is_open != null) ? rows.filter((a) => a.is_open).length : null;
-    const countReconciled = allReviewed && printedTotal != null && printedOpen != null &&
-      printedTotal === rows.length && printedOpen === observedOpen && printedOpen <= printedTotal;
+    const observedOpen = rows.every((a) => a.is_open != null)
+      ? rows.filter((a) => a.is_open).length
+      : null;
+    const countReconciled =
+      allReviewed &&
+      printedTotal != null &&
+      printedOpen != null &&
+      printedTotal === rows.length &&
+      printedOpen === observedOpen &&
+      printedOpen <= printedTotal;
     const owned = rows.filter(
       (a) =>
         a.is_open === true &&
