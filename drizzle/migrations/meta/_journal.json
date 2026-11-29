@@ -351,6 +351,13 @@
       "when": 1795960860000,
       "tag": "0049_preserve_unverified_account_metadata",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1795960920000,
+      "tag": "0050_independent_tradeline_metadata_review",
+      "breakpoints": true
     }
   ]
 }
