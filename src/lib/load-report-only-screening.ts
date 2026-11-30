@@ -6,10 +6,9 @@ import type { Bureau, Rule } from "./match-engine";
 import { reportFundingEvidence } from "./report-funding-evidence";
 import { reportCreditProfile } from "./report-credit-profile";
 import { attestedCreditCharacteristics } from "./attested-credit-characteristics";
+import { assertStableScreeningEvidence } from "./screening-evidence-consistency";
 
-/** Read-only staff screening. No goals, questionnaire data, draft runs or publication. */
-export async function loadReportOnlyScreening(clientId: string) {
-  const now = new Date();
+async function readScreeningEvidence(clientId: string, now: Date) {
   const reports = await supabase
     .from("credit_reports")
     .select("id, extraction_status, report_date, created_at, report_type", { count: "exact" })
@@ -45,6 +44,7 @@ export async function loadReportOnlyScreening(clientId: string) {
     throw new Error(
       "Report or lender evidence could not be completely loaded; no screening was produced.",
     );
+  const populations: Partial<Record<Bureau, unknown>> = {};
   const attested: Partial<Record<Bureau, number>> = {};
   const characteristics: Partial<Record<Bureau, ReturnType<typeof attestedCreditCharacteristics>>> =
     {};
@@ -54,7 +54,20 @@ export async function loadReportOnlyScreening(clientId: string) {
         _report_id: report.id,
         _bureau: bureau,
       });
-      if (result.error || !report.report_date) return;
+      if (result.error || !report.report_date) {
+        populations[bureau] = null;
+        return;
+      }
+      const snapshot = result.data as {
+        fingerprint?: unknown;
+        confirmed?: unknown;
+        eligible?: unknown;
+      } | null;
+      populations[bureau] = {
+        fingerprint: snapshot?.fingerprint ?? null,
+        confirmed: snapshot?.confirmed ?? null,
+        eligible: snapshot?.eligible ?? null,
+      };
       const value = attestedOwnedValue(result.data, report.id, bureau, report.report_date);
       if (value != null) attested[bureau] = value;
       characteristics[bureau] = attestedCreditCharacteristics(
@@ -66,12 +79,34 @@ export async function loadReportOnlyScreening(clientId: string) {
       );
     }),
   );
-  const facts = triMergeFacts(report, fields.data ?? [], attested, now);
-  const catalog = (products.data ?? []).map((product) => ({
+  return {
+    report,
+    reports: reports.data ?? [],
+    fields: fields.data ?? [],
+    products: products.data ?? [],
+    rules: rules.data ?? [],
+    research,
+    populations: { snapshots: populations, attested, characteristics },
+    attested,
+    characteristics,
+  };
+}
+
+/** Read-only staff screening. Recheck independent reads before presenting recommendations.
+ * This detects observable changes; a transactional server snapshot is still preferable.
+ */
+export async function loadReportOnlyScreening(clientId: string) {
+  const now = new Date();
+  const first = await readScreeningEvidence(clientId, now);
+  const second = await readScreeningEvidence(clientId, now);
+  assertStableScreeningEvidence(first, second);
+  const { report, fields, products, rules, research, attested, characteristics } = second;
+  const facts = triMergeFacts(report, fields, attested, now);
+  const catalog = products.map((product) => ({
     ...product,
     fundingEvidence: reportFundingEvidence(product, now),
   }));
-  const activeRules = (rules.data ?? []) as unknown as Rule[];
+  const activeRules = rules as unknown as Rule[];
   return {
     reportDate: report.report_date,
     warnings: facts.criticalWarnings,
