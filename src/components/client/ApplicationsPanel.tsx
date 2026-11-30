@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import type { Me } from "@/lib/use-me";
 import { APP_STATUSES, fmtDate, fmtMoney } from "@/lib/labels";
+import { outcomeLabelReadiness, validateOutcomeDraft } from "@/lib/prediction-outcome-evidence";
 import {
   guidanceItems,
   hasVerifiedApplicationUrl,
@@ -266,6 +267,7 @@ function ApplicationCard({
   const [goalId, setGoalId] = useState(application.goal_id ?? "none");
   const [matchId, setMatchId] = useState(application.match_result_id ?? "none");
   const [source, setSource] = useState(outcome?.outcome_source ?? "unknown");
+  const [decisionDate, setDecisionDate] = useState(outcome?.outcome_date ?? "");
   const [verification, setVerification] = useState(outcome?.verification_status ?? "unverified");
   const [amount, setAmount] = useState(outcome?.approved_amount?.toString() ?? "");
   const [apr, setApr] = useState(outcome?.approved_apr?.toString() ?? "");
@@ -302,12 +304,26 @@ function ApplicationCard({
     toast.success("Status saved; no notifications or follow-up tasks created");
     onDone();
   };
+  const readiness = outcomeLabelReadiness(application, outcome, new Date());
   const saveOutcome = async () => {
+    const issue = validateOutcomeDraft({
+      savedStatus: application.status,
+      editedStatus: status,
+      verification,
+      source,
+      date: decisionDate,
+      amount,
+      apr,
+      term,
+      now: new Date(),
+    });
+    if (issue) return void toast.error(issue);
     const { error } = await supabase.from("application_outcomes").upsert({
       application_id: application.id,
       client_id: application.client_id,
       outcome_source: source,
       verification_status: verification,
+      outcome_date: decisionDate || null,
       approved_amount: amount ? Number(amount) : null,
       approved_apr: apr ? Number(apr) : null,
       approved_term_months: term ? Number(term) : null,
@@ -521,10 +537,10 @@ function ApplicationCard({
             </Button>
           </section>
           <section className="space-y-2 rounded bg-muted p-3">
-            <div className="label-caps">Optional outcome evidence · Q70 fields undecided</div>
+            <div className="label-caps">Lender outcome evidence</div>
             <p className="text-xs text-muted-foreground">
-              Every amount, APR, term, and denial field is optional. Self-reports remain unverified.
-              Saving evidence does not change status.
+              Amount, APR, term and denial details remain optional. Record the actual lender decision
+              date, not the upload or verification date. Saving evidence does not change status.
             </p>
             <div className="grid gap-2 sm:grid-cols-2">
               <Select value={source} onValueChange={setSource}>
@@ -549,8 +565,14 @@ function ApplicationCard({
                 </SelectContent>
               </Select>
               <Input
+                type="date"
+                aria-label="Actual lender decision date"
+                value={decisionDate}
+                onChange={(event) => setDecisionDate(event.target.value)}
+              />
+              <Input
                 type="number"
-                min="0"
+                min="0.01"
                 aria-label="Optional approved amount"
                 placeholder="Approved amount $ (optional)"
                 value={amount}
@@ -624,6 +646,17 @@ function ApplicationCard({
           You can view application guidance and outcomes, but only staff with application permission
           can edit them.
         </p>
+      )}
+      {outcome && (
+        <div className="rounded border p-2 text-xs">
+          <p className="font-medium">Prediction evidence readiness</p>
+          <p>Decision label: {readiness.labelReady ? "Preliminary checks passed" : "Not ready"}</p>
+          <p>Approved amount: {readiness.amountReady ? "Preliminary checks passed" : "Not ready"}</p>
+          {readiness.reasons.map((reason) => (
+            <p key={reason}>{reason}</p>
+          ))}
+          <p>Not eligible for model training: {readiness.trainingBlocker}</p>
+        </div>
       )}
       {outcome && (
         <div className="text-xs text-muted-foreground">
