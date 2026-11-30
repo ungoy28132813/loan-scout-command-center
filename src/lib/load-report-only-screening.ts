@@ -4,6 +4,7 @@ import { attestedOwnedValue } from "./population-evidence";
 import { latestTriMerge, screenReportProducts, triMergeFacts } from "./report-only-screening";
 import type { Bureau, Rule } from "./match-engine";
 import { reportFundingEvidence } from "./report-funding-evidence";
+import { reportCreditProfile } from "./report-credit-profile";
 
 /** Read-only staff screening. No goals, questionnaire data, draft runs or publication. */
 export async function loadReportOnlyScreening(clientId: string) {
@@ -64,6 +65,7 @@ export async function loadReportOnlyScreening(clientId: string) {
   return {
     reportDate: report.report_date,
     warnings: facts.criticalWarnings,
+    creditProfile: reportCreditProfile(facts),
     rows: screenReportProducts(catalog, activeRules, facts, now, research),
     individualScenario: screenReportProducts(
       catalog,
