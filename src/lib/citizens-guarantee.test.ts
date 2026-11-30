@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { evaluateRule, type Facts, type Rule } from "./match-engine";
 import { goalQuestions } from "./goal-questions";
-import { CITIZENS_GUARANTEE_SOURCE, citizensGuaranteeScopeKey } from "./citizens-guarantee";
+import {
+  CITIZENS_GUARANTEE_SOURCE,
+  CITIZENS_GUARANTEE_VERSION,
+  citizensGuaranteeScopeKey,
+} from "./citizens-guarantee";
 
 const now = new Date("2026-11-30T12:00:00Z");
 const products = ["835d9437-df3a-4fbe-b5ec-59418ec2e8ec", "fc04799e-0668-4b39-b68e-3eae517155b9"];
@@ -15,6 +19,7 @@ function rule(product: string): Rule {
     score_model: null,
     lookback_months: null,
     threshold: 1,
+    text_threshold: CITIZENS_GUARANTEE_VERSION,
     input_key: `guarantee_${product.replaceAll("-", "")}`,
     application_mode: "individual",
     requires_verified_facts: true,
@@ -47,6 +52,9 @@ describe("Citizens guarantee disclosure scope", () => {
       expect(evaluateRule(r, facts(product, "no", "yes"), now).outcome).toBe("fail");
       expect(evaluateRule(r, facts(product, "yes", "yes"), now).outcome).toBe("unknown");
       expect(evaluateRule(r, facts(product, "no", "no"), now).outcome).toBe("unknown");
+      expect(
+        evaluateRule({ ...r, text_threshold: null }, facts(product, "no", "yes"), now).outcome,
+      ).toBe("unknown");
       const f = facts(product, "no", "yes");
       f.answerMeta![citizensGuaranteeScopeKey(product)!] = { ...verified, verified: false };
       expect(evaluateRule(r, f, now).outcome).toBe("unknown");
@@ -71,6 +79,8 @@ describe("Citizens guarantee disclosure scope", () => {
       },
     ]);
     expect(questions.map((q) => q.key)).toContain(citizensGuaranteeScopeKey(products[0]!));
-    expect(questions.find((q) => q.key === citizensGuaranteeScopeKey(products[0]!))?.verificationRequired).toBe(true);
+    expect(
+      questions.find((q) => q.key === citizensGuaranteeScopeKey(products[0]!))?.verificationRequired,
+    ).toBe(true);
   });
 });
