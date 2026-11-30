@@ -440,6 +440,8 @@ export function parseCoordinates(pages: PosPage[], rowTolerance = 3.8): Coordina
     }
     if (/^Inquiries(?:\s+\d+)?$/i.test(t) || /We found \d+ inquiries/i.test(t)) {
       mode = "inquiries";
+      section = "";
+      sectionRow = null;
       tl = null;
       pendingHeading = null;
       pendingInquiry = null;
@@ -456,6 +458,8 @@ export function parseCoordinates(pages: PosPage[], rowTolerance = 3.8): Coordina
       (t === "Public Records" && mode !== "summary")
     ) {
       mode = "none";
+      section = "";
+      sectionRow = null;
       tl = null;
       pendingHeading = null;
       continue;

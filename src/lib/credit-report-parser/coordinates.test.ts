@@ -136,6 +136,45 @@ function syntheticClassic(): PosPage[] {
 }
 
 describe("SmartCredit coordinate reader", () => {
+  it.each(["Public Records", "Creditor Contacts"])(
+    "does not turn a %s table into an account from the preceding section",
+    (boundary) => {
+      const parsed = parseCoordinates([
+        page([
+          item("SmartCredit Classic 3B Report", 40, 790),
+          item("Credit Scores", 40, 740),
+          item("Personal Information", 40, 720),
+          item("Summary", 40, 700),
+          item("Revolving Accounts", 40, 680),
+          item("SYNTHETIC BANK", 40, 660),
+          ...headers(640),
+          ...row(620, [
+            ["Account Number", 40],
+            ["****1234", 220],
+          ]),
+          item(boundary, 40, 600),
+          item("SYNTHETIC COURT", 40, 580),
+          ...headers(560),
+          ...row(540, [
+            ["Account Number", 40],
+            ["****9876", 220],
+          ]),
+          item("Installment Accounts", 40, 500),
+          item("SYNTHETIC LENDER", 40, 480),
+          ...headers(460),
+          ...row(440, [
+            ["Account Number", 40],
+            ["****5678", 220],
+          ]),
+        ]),
+      ]);
+      expect(parsed.recognized).toBe(true);
+      expect(parsed.tradelines).toHaveLength(2);
+      expect(parsed.tradelines[0]?.creditor).toBe("SYNTHETIC BANK");
+      expect(parsed.tradelines[1]?.creditor).toBe("SYNTHETIC LENDER");
+    },
+  );
+
   it("maps scores by printed bureau order rather than fixed positions", () => {
     const parsed = parseCoordinates([
       page([
