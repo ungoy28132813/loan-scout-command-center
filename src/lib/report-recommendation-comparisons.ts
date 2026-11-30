@@ -3,10 +3,7 @@ import type { creditCompatibility } from "./report-only-screening";
 import type { attestedCreditCharacteristics } from "./attested-credit-characteristics";
 
 const bureaus: Bureau[] = ["transunion", "experian", "equifax"];
-const supportedUnscoped = new Set([
-  "min_open_tradelines",
-  "min_months_since_bankruptcy",
-]);
+const supportedUnscoped = new Set(["min_open_tradelines", "min_months_since_bankruptcy"]);
 
 /** Sensitivity analysis, not a substitute for an exact lender bureau. Keep the
  * original rule unknown and never feed these hypothetical results into ranking.
