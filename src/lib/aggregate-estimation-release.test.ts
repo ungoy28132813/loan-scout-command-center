@@ -9,7 +9,7 @@ import {
   reportAggregateScope,
   reportEstimationPresentation,
 } from "./report-estimation-integration";
-import type { AggregateModelRelease } from "./aggregate-estimation-release";
+import { auditAggregateRegistry, type AggregateModelRelease } from "./aggregate-estimation-release";
 import { prepareAggregateModelCandidate } from "./aggregate-model-candidate";
 
 const now = new Date("2026-11-29T12:00:00Z");
@@ -222,5 +222,33 @@ describe("aggregate model candidate preparation", () => {
       reportEstimationPresentation(scope, now, [null as unknown as AggregateModelRelease])
         .approvalProbability,
     ).toBeNull();
+  });
+});
+
+describe("complete aggregate registry audit", () => {
+  it("distinguishes empty, active and expired registries", () => {
+    expect(auditAggregateRegistry([], now)).toEqual({
+      total: 0,
+      active: 0,
+      expired: 0,
+      invalid: 0,
+      conflicts: 0,
+    });
+    expect(auditAggregateRegistry([release], now).active).toBe(1);
+    expect(auditAggregateRegistry([release], new Date("2026-12-30")).expired).toBe(1);
+  });
+
+  it("rejects duplicate scopes, IDs, invalid metadata and invalid funding", () => {
+    expect(auditAggregateRegistry([release, release], now).conflicts).toBe(1);
+    expect(
+      auditAggregateRegistry([release, { ...release, scope: scopeFor(751)! }], now).conflicts,
+    ).toBe(1);
+    expect(auditAggregateRegistry([{ ...release, reviewRef: null }], now).invalid).toBe(1);
+    expect(
+      auditAggregateRegistry(
+        [{ ...release, funding: { ...release.funding!, lower: 10000 } }],
+        now,
+      ).invalid,
+    ).toBe(1);
   });
 });
