@@ -44,9 +44,13 @@ function sameScope(a: EstimationScope, b: EstimationScope) {
 
 function validScope(scope: EstimationScope) {
   return (
-    [scope.productId, scope.policyVersion, scope.channel, scope.cohortVersion, scope.cohortKey].every(
-      (value) => typeof value === "string" && value.trim().length > 0,
-    ) &&
+    [
+      scope.productId,
+      scope.policyVersion,
+      scope.channel,
+      scope.cohortVersion,
+      scope.cohortKey,
+    ].every((value) => typeof value === "string" && value.trim().length > 0) &&
     (scope.amountKind === "credit_limit" || scope.amountKind === "loan_cash")
   );
 }
@@ -179,8 +183,10 @@ export function estimateHistoricalCohort(
   const holdoutRate = rate(holdout);
   const calibrationGap = Math.abs(probability - holdoutRate);
   const brier =
-    holdout.reduce((sum, row) => sum + (probability - Number(row.decision === "approved")) ** 2, 0) /
-    holdout.length;
+    holdout.reduce(
+      (sum, row) => sum + (probability - Number(row.decision === "approved")) ** 2,
+      0,
+    ) / holdout.length;
   if (calibrationGap > maximumCalibrationGap)
     return { ...result, reason: "Historical approval frequency did not hold in the later period." };
 
