@@ -11,7 +11,13 @@ const model = z.enum(["loan_cash", "credit_limit"]);
 const condition = z.tuple([identifier, z.enum(["pass", "unknown"])]);
 const summaryBand = (key: string) =>
   band(
-    key === "utilization_pct" ? 4 : key === "months_since_bankruptcy" ? 10 : key === "bankruptcy_on_file" ? 1 : 5,
+    key === "utilization_pct"
+      ? 4
+      : key === "months_since_bankruptcy"
+        ? 10
+        : key === "bankruptcy_on_file"
+          ? 1
+          : 5,
   );
 const characteristics = z
   .array(band(20))
@@ -44,7 +50,10 @@ const policy = z.tuple([
   z.literal("verified_primary"),
   z.string().url().max(2048),
   z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+  z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable(),
   integer.positive(),
 ]);
 
@@ -135,4 +144,3 @@ export const aggregateReleaseSchema = z
     funding: fundingSchema.nullable(),
   })
   .strict();
-
