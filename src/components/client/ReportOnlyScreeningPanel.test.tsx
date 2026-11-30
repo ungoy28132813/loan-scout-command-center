@@ -95,3 +95,65 @@ it("shows only the evidence shortlist by default and filters all four product fa
   expect(screen.getByText("Not ranked")).toBeTruthy();
   client.clear();
 });
+
+it("reorders modeled cards by approval and median funding without changing evidence ranks", async () => {
+  const row = (id: string, probability: number, median: number) => ({
+    product: {
+      id,
+      product_type: "credit_card",
+      name: id,
+      lenders: { name: "Synthetic lender" },
+      fundingEvidence: { kind: "credit_limit", catalogBounds: null },
+    },
+    compatibility: {
+      group: 0,
+      met: ["Credit score"],
+      partial: [],
+      unknown: [],
+      unmet: [],
+      notDocumented: [],
+    },
+    conditions: [],
+    passes: 1,
+    failures: 0,
+    unknowns: 0,
+    pending: 0,
+    storedResearchCount: 0,
+    estimation: {
+      status: "released_model",
+      approvalProbability: probability,
+      approvalInterval: [0.3, 0.9],
+      estimatedCreditLimit: { lower: median / 2, median, upper: median * 2 },
+      estimatedLoanAmount: null,
+      release: {
+        id: "synthetic-test-only",
+        evaluatedOn: "2026-11-29",
+        trainCount: 100,
+        holdoutCount: 50,
+      },
+    },
+  });
+  const rows = [row("A synthetic card", 0.5, 10000), row("B synthetic card", 0.7, 5000)];
+  load.mockResolvedValue({
+    reportDate: "2026-11-29",
+    warnings: [],
+    rows,
+    individualScenario: rows,
+  });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <ReportOnlyScreeningPanel clientId="synthetic-client" />
+    </QueryClientProvider>,
+  );
+  await screen.findByText("70%");
+  const firstCard = () => screen.getAllByRole("article")[0]?.textContent;
+  expect(firstCard()).toContain("A synthetic card");
+  screen.getByRole("button", { name: "Highest historical approval estimate" }).click();
+  await waitFor(() => expect(firstCard()).toContain("B synthetic card"));
+  expect(firstCard()).toContain("Credit evidence rank 1 (tied)");
+  screen.getByRole("button", { name: "Highest estimated median funding" }).click();
+  await waitFor(() => expect(firstCard()).toContain("A synthetic card"));
+  expect(firstCard()).toContain("$10,000");
+  client.clear();
+});
