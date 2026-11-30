@@ -1,0 +1,139 @@
+import { describe, expect, it } from "vitest";
+import { estimateHistoricalCohort, type HistoricalObservation } from "./historical-cohort-estimator";
+import { evaluateRule, type Facts, type Rule } from "./match-engine";
+import { reportCreditProfile } from "./report-credit-profile";
+import { reportAggregateScope, reportEstimationPresentation } from "./report-estimation-integration";
+import type { AggregateModelRelease } from "./aggregate-estimation-release";
+
+const now = new Date("2026-11-29T12:00:00Z");
+const product = {
+  id: "synthetic-product",
+  channel_scope: "synthetic-channel",
+  amount_kind: "loan_cash",
+};
+const rule: Rule = {
+  id: "synthetic-rule",
+  product_id: product.id,
+  rule_key: "min_score",
+  bureau: "transunion",
+  score_model: "FICO 8",
+  lookback_months: null,
+  threshold: 650,
+  source_tier: "verified_primary",
+  source_title: "Synthetic evidence",
+  source_url: "https://example.com",
+  verified_on: "2026-11-01",
+  stale_after_days: 90,
+};
+function scopeFor(value = 701, policy = rule) {
+  const facts: Facts = {
+    scores: (["transunion", "experian", "equifax"] as const).map((bureau) => ({
+      bureau,
+      model: "FICO 8",
+      value,
+    })),
+    bureau: {},
+    answers: {},
+    criticalWarnings: [],
+    applicationMode: "individual",
+  };
+  const profile = reportCreditProfile(facts).map((row) => ({ ...row, characteristics: null }));
+  return reportAggregateScope(
+    product,
+    [policy],
+    profile,
+    "individual",
+    [evaluateRule(policy, facts, now)],
+    now,
+  );
+}
+const scope = scopeFor()!;
+const observations: HistoricalObservation[] = Array.from({ length: 150 }, (_, index) => {
+  const later = index >= 100;
+  const approved = index % 5 < 3;
+  return {
+    ...scope,
+    observationId: `synthetic-${index}`,
+    applicantKey: `synthetic-applicant-${index}`,
+    snapshotAt: later ? "2026-07-01T00:00:00.000Z" : "2026-01-01T00:00:00.000Z",
+    submittedAt: later ? "2026-07-02T00:00:00.000Z" : "2026-01-02T00:00:00.000Z",
+    decidedAt: later ? "2026-07-03T00:00:00.000Z" : "2026-01-03T00:00:00.000Z",
+    decision: approved ? "approved" : "denied",
+    approvedAmount: approved ? 5000 : null,
+  };
+});
+const fitted = estimateHistoricalCohort(
+  observations,
+  scope,
+  "2026-06-01T00:00:00.000Z",
+  "2026-11-29T00:00:00.000Z",
+);
+// This release exists ONLY inside this synthetic test; it is never in the production registry.
+const release: AggregateModelRelease = {
+  scope,
+  releaseId: "synthetic-test",
+  dataOrigin: "authorized_aggregate",
+  reviewStatus: "released",
+  reviewRef: "synthetic-test-only",
+  evaluatedOn: "2026-11-29",
+  reviewedOn: "2026-11-29",
+  expiresOn: "2026-12-29",
+  trainCount: fitted.trainCount,
+  holdoutCount: fitted.holdoutCount,
+  approval: fitted.approval!,
+  funding: fitted.funding,
+};
+
+describe("aggregate estimation release integration", () => {
+  it("groups nearby scores without retaining the exact individual profile", () => {
+    expect(scopeFor(701)?.cohortKey).toEqual(scopeFor(710)?.cohortKey);
+    expect(scopeFor(751)?.cohortKey).not.toEqual(scope.cohortKey);
+    expect(scope.cohortKey).not.toContain("701");
+    expect(scopeFor(600)).toBeNull();
+    expect(scopeFor(701, { ...rule, verified_on: "2026-01-01" })).toBeNull();
+  });
+
+  it("uses the empty production registry without making up numbers", () => {
+    expect(reportEstimationPresentation(scope, now)).toMatchObject({
+      status: "no_released_model",
+      approvalProbability: null,
+      estimatedLoanAmount: null,
+    });
+  });
+
+  it("connects the statistical result to the live presentation contract", () => {
+    expect(reportEstimationPresentation(scope, now, [release])).toMatchObject({
+      status: "released_model",
+      approvalProbability: 0.6,
+      estimatedLoanAmount: { lower: 5000, median: 5000, upper: 5000 },
+      estimatedCreditLimit: null,
+    });
+  });
+
+  it("does not substitute a model across score bands or policy versions", () => {
+    expect(reportEstimationPresentation(scopeFor(751), now, [release]).status).toBe(
+      "no_released_model",
+    );
+    expect(
+      reportEstimationPresentation(scopeFor(701, { ...rule, threshold: 680 }), now, [release])
+        .status,
+    ).toBe("no_released_model");
+  });
+
+  it("rejects duplicate, expired and internally inconsistent releases", () => {
+    expect(reportEstimationPresentation(scope, now, [release, release]).status).toBe(
+      "release_conflict",
+    );
+    expect(
+      reportEstimationPresentation(scope, new Date("2026-12-30"), [release]).approvalProbability,
+    ).toBeNull();
+    const altered = { ...release, approval: { ...release.approval, brier: 0 } };
+    expect(reportEstimationPresentation(scope, now, [altered]).status).toBe("release_invalid");
+  });
+
+  it("withholds contradictory funding without turning a catalog maximum into an offer", () => {
+    const result = reportEstimationPresentation(scope, now, [release], { min: 1000, max: 3000 });
+    expect(result.approvalProbability).toBe(0.6);
+    expect(result.estimatedLoanAmount).toBeNull();
+  });
+});
