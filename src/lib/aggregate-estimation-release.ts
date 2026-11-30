@@ -1,6 +1,6 @@
 import type { EstimationScope, HistoricalEstimate } from "./historical-cohort-estimator";
 
-export const aggregateCohortVersion = "report-aggregate-bands-v1";
+export const aggregateCohortVersion = "report-aggregate-bands-v2";
 
 type Approval = NonNullable<HistoricalEstimate["approval"]>;
 type Funding = NonNullable<HistoricalEstimate["funding"]>;
