@@ -5,6 +5,8 @@ export const recommendationFamilies = [
   { key: "credit_card", label: "Personal credit cards" },
   { key: "business_credit_card", label: "Business credit cards" },
   { key: "personal_loan", label: "Personal loans" },
+  { key: "personal_line_of_credit", label: "Personal credit lines" },
+  { key: "credit_card_feature", label: "Card features" },
   { key: "business_funding", label: "Business loans and credit lines" },
 ] as const;
 
