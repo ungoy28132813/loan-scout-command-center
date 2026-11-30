@@ -10,7 +10,7 @@ export function StoredProductResearch({
   profile,
 }: {
   productId: string;
-  profile?: ReturnType<typeof reportCreditProfile>;
+  profile?: ReturnType<typeof reportCreditProfile> | undefined;
 }) {
   const query = useQuery({
     queryKey: ["stored-product-research", productId],
@@ -81,7 +81,7 @@ function StoredCreditReference({
   profile,
 }: {
   candidate: Parameters<typeof storedCreditReference>[0];
-  profile?: ReturnType<typeof reportCreditProfile>;
+  profile?: ReturnType<typeof reportCreditProfile> | undefined;
 }) {
   const reference = storedCreditReference(candidate, profile);
   if (!reference) return null;
