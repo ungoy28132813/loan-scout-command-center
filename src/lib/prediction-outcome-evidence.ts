@@ -42,10 +42,7 @@ export function outcomeLabelReadiness(
   if (!application.product_id) reasons.push("Exact catalog product is missing.");
   if (!evidence) reasons.push("No outcome evidence recorded.");
   else {
-    if (
-      evidence.application_id !== application.id ||
-      evidence.client_id !== application.client_id
-    )
+    if (evidence.application_id !== application.id || evidence.client_id !== application.client_id)
       reasons.push("Outcome does not match this application.");
     if (
       evidence.verification_status !== "staff_verified" ||
