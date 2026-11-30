@@ -25,7 +25,7 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
   const [individual, setIndividual] = useState(true);
   const [family, setFamily] = useState<RecommendationFamily>("all");
   const [order, setOrder] = useState<RecommendationOrder>("evidence");
-  const [discovery, setDiscovery] = useState<"auto" | "hidden" | "all" | "research">("auto");
+  const [discovery, setDiscovery] = useState<"auto" | "hidden" | "all" | "research">("all");
   const [researchProduct, setResearchProduct] = useState<string | null>(null);
   const screening = useQuery({
     queryKey: ["report-only-screening", clientId],
@@ -79,12 +79,24 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
         {!screening.isFetching && !screening.isError && result && rows && shortlist && (
           <div className="space-y-3">
             <p>
-              Report date: {result.reportDate} · {rows.length} in-scope catalog products. Diagnostic
+              Report date: {result.reportDate} · {rows.length} catalog products screened. Diagnostic
               credit conditions only; no eligibility conclusion or saved strategy. Estimates, when
               available, describe reviewed historical cohorts. Refresh after any evidence or policy
               change. Evidence ranks use distinct documented credit areas met; unknown and
               unapproved criteria earn no credit.
             </p>
+            <div className="rounded border p-3">
+              <p className="font-semibold">Full-catalog screening coverage</p>
+              <p className="text-xl font-semibold">
+                {rows.length}/{result.catalogCount} products ·{" "}
+                {result.catalogCount ? ((rows.length / result.catalogCount) * 100).toFixed(1) : "0"}%
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {rows.filter((row) => row.manualReviewReason !== null).length} routed to manual
+                review. Coverage measures screening dispositions, not approved underwriting rules,
+                lender eligibility or approval odds.
+              </p>
+            </div>
             <label className="flex items-start gap-2">
               <input
                 type="checkbox"
@@ -522,9 +534,8 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                     {row.compatibility.met.length} distinct credit areas met
                   </summary>
                   <p className="mt-2 text-muted-foreground">
-                    {row.conditions.length === 0
-                      ? "No active primary rules for this exact product."
-                      : "Only the listed conditions were compared. Remaining requirements and research may be incomplete."}
+                    {row.manualReviewReason ??
+                      "Only the listed conditions were compared. Remaining requirements and research may be incomplete."}
                   </p>
                   <dl className="mt-2 space-y-1">
                     <div>
