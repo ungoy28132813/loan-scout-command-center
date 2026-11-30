@@ -7,6 +7,10 @@ import { reportFundingEvidence, storedFundingReference } from "./report-funding-
 import { reportCreditProfile } from "./report-credit-profile";
 import { attestedCreditCharacteristics } from "./attested-credit-characteristics";
 import { assertStableScreeningEvidence } from "./screening-evidence-consistency";
+import {
+  reportEstimationPresentation,
+  reportEstimationScope,
+} from "./report-estimation-integration";
 
 async function readScreeningEvidence(clientId: string, now: Date) {
   const reports = await supabase
@@ -29,7 +33,7 @@ async function readScreeningEvidence(clientId: string, now: Date) {
     supabase
       .from("lender_products")
       .select(
-        "id, name, product_type, research_status, lenders(name), amount_kind, published_min_amount, published_max_amount, official_url, source_verified_on",
+        "id, name, product_type, research_status, lenders(name), amount_kind, published_min_amount, published_max_amount, official_url, source_verified_on, channel_scope, application_url, application_url_verified_on, application_pull_risk, pull_risk_source_url",
         { count: "exact" },
       ),
     supabase.from("lender_rules").select("*", { count: "exact" }).eq("approval_status", "active"),
@@ -108,21 +112,22 @@ export async function loadReportOnlyScreening(clientId: string) {
     storedFundingReference: storedFundingReference(product, now),
   }));
   const activeRules = rules as unknown as Rule[];
+  const creditProfile = reportCreditProfile(facts).map((profile) => ({
+    ...profile,
+    characteristics: characteristics[profile.bureau] ?? null,
+  }));
+  const screen = (scenario: "unknown" | "individual") =>
+    screenReportProducts(catalog, activeRules, facts, now, research, scenario).map((row) => ({
+      ...row,
+      estimation: reportEstimationPresentation(
+        reportEstimationScope(row.product, activeRules, creditProfile, scenario),
+      ),
+    }));
   return {
     reportDate: report.report_date,
     warnings: facts.criticalWarnings,
-    creditProfile: reportCreditProfile(facts).map((profile) => ({
-      ...profile,
-      characteristics: characteristics[profile.bureau] ?? null,
-    })),
-    rows: screenReportProducts(catalog, activeRules, facts, now, research),
-    individualScenario: screenReportProducts(
-      catalog,
-      activeRules,
-      facts,
-      now,
-      research,
-      "individual",
-    ),
+    creditProfile,
+    rows: screen("unknown"),
+    individualScenario: screen("individual"),
   };
 }
