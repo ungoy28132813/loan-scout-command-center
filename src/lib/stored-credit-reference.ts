@@ -67,7 +67,9 @@ export function storedCreditReference(
     threshold <= 1000 &&
     (candidate.score_model ||
       Number(
-        /^FICO score of (\d+) or higher \(FICO version not disclosed\)$/i.exec(candidate.criterion)?.[1],
+        /^FICO score of (\d+) or higher \(FICO version not disclosed\)$/i.exec(
+          candidate.criterion,
+        )?.[1],
       ) === threshold)
   ) {
     const readings = applicable.flatMap((profile) =>
