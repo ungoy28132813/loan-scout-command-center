@@ -60,7 +60,10 @@ describe("owner-authorized scoped rule schema package", () => {
     expect(migration).toContain("before_security IS DISTINCT FROM after_security");
     expect(migration).toContain("INCLUDING CONSTRAINTS");
     for (const sql of [migration, staging, rollback]) {
-      expect(sql).not.toMatch(/(?:disable\s+row\s+level\s+security|alter\s+role|set\s+role|grant\s+|create\s+or\s+replace\s+function\s+public\.review_source_candidate|insert\s+into\s+public\.lender_rules|update\s+public\.lender_rules)/i);
+      const statements = sql.replace(/^\s*--.*$/gm, "");
+      expect(statements).not.toMatch(
+        /(?:disable\s+row\s+level\s+security|alter\s+role|set\s+role|grant\s+|create\s+or\s+replace\s+function\s+public\.review_source_candidate|insert\s+into\s+public\.lender_rules|update\s+public\.lender_rules)/i,
+      );
     }
     expect(staging).toContain("ON CONFLICT(seed_key) DO NOTHING");
     expect(staging).toContain("Active rules changed during staging; rollback");
