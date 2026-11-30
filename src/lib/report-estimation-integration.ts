@@ -162,9 +162,7 @@ export function reportAggregateScope(
     if (
       !row ||
       !rule.score_model ||
-      !conditions.some(
-        (condition) => condition.rule_id === rule.id && condition.outcome === "pass",
-      )
+      !conditions.some((condition) => condition.rule_id === rule.id && condition.outcome === "pass")
     )
       return null;
     const scores = row.scores.filter((score) => sameScoreModel(score.model, rule.score_model!));
