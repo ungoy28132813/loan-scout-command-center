@@ -81,6 +81,96 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                 : "Application type remains unknown. Individual- and joint-only rules are not treated as satisfied."}
             </p>
             {result.warnings.length > 0 && <p role="alert">{result.warnings.join(" ")}</p>}
+            {result.creditProfile && (
+              <details className="rounded border p-3">
+                <summary className="cursor-pointer font-medium">
+                  Credit profile used for these recommendations
+                </summary>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Verified readings from the selected report only. Unknown values remain unknown.
+                  These counts describe report fields, not lender eligibility or approval odds.
+                </p>
+                <div className="mt-2 grid gap-2 lg:grid-cols-3">
+                  {result.creditProfile.map((profile) => (
+                    <div key={profile.bureau} className="rounded border p-2">
+                      <h4 className="font-semibold capitalize">{profile.bureau}</h4>
+                      <p className="text-xs text-muted-foreground">
+                        {profile.verifiedSummaryCount}/{profile.totalSummaryCount} summary fields
+                        available
+                      </p>
+                      <dl className="mt-2 space-y-1 text-xs">
+                        {profile.scores.length === 0 && <p>No verified modeled score.</p>}
+                        {profile.scores.map((score) => (
+                          <div key={score.model} className="flex justify-between gap-2">
+                            <dt>{score.model}</dt>
+                            <dd>{score.value ?? "Unknown"}</dd>
+                          </div>
+                        ))}
+                        {profile.summaries.map((field) => (
+                          <div key={field.key} className="flex justify-between gap-2">
+                            <dt>{field.label}</dt>
+                            <dd>{field.value ?? "Unknown"}</dd>
+                          </div>
+                        ))}
+                        <div className="flex justify-between gap-2">
+                          <dt>Independently attested owned revolving utilization</dt>
+                          <dd>
+                            {profile.attestedOwnedUtilization == null
+                              ? "Unknown"
+                              : `${profile.attestedOwnedUtilization.toFixed(2)}%`}
+                          </dd>
+                        </div>
+                      </dl>
+                      <h5 className="mt-3 font-medium">Attested account characteristics</h5>
+                      <p className="text-xs text-muted-foreground">
+                        Diagnostic only until an exact lender rule or validated prediction uses
+                        these characteristics.
+                      </p>
+                      {profile.characteristics ? (
+                        <dl className="mt-2 space-y-1 text-xs">
+                          {[
+                            ["Account count", profile.characteristics.accountCount],
+                            ["Oldest account (months)", profile.characteristics.oldestMonths],
+                            ["Average account age (months)", profile.characteristics.averageMonths],
+                            ["New accounts (3 mo)", profile.characteristics.newAccounts3mo],
+                            ["New accounts (6 mo)", profile.characteristics.newAccounts6mo],
+                            ["New accounts (12 mo)", profile.characteristics.newAccounts12mo],
+                            ["New accounts (24 mo)", profile.characteristics.newAccounts24mo],
+                            [
+                              "Owned revolving accounts",
+                              profile.characteristics.ownedOpenRevolvingCount,
+                            ],
+                            [
+                              "Total existing owned revolving limits",
+                              profile.characteristics.ownedRevolvingTotalLimit,
+                            ],
+                            [
+                              "Highest existing owned revolving limit",
+                              profile.characteristics.ownedRevolvingHighestLimit,
+                            ],
+                            [
+                              "Average existing owned revolving limit",
+                              profile.characteristics.ownedRevolvingAverageLimit,
+                            ],
+                            [
+                              "Owned revolving balance",
+                              profile.characteristics.ownedRevolvingBalance,
+                            ],
+                          ].map(([label, value]) => (
+                            <div key={label} className="flex justify-between gap-2">
+                              <dt>{label}</dt>
+                              <dd>{value ?? "Unknown"}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      ) : (
+                        <p className="text-xs">Unknown: full bureau population not attested.</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </details>
+            )}
             <fieldset className="flex flex-wrap gap-2">
               <legend className="mb-2 font-medium">Product family</legend>
               {recommendationFamilies.map((item) => (

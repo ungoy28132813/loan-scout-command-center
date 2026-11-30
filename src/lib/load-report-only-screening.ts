@@ -4,6 +4,8 @@ import { attestedOwnedValue } from "./population-evidence";
 import { latestTriMerge, screenReportProducts, triMergeFacts } from "./report-only-screening";
 import type { Bureau, Rule } from "./match-engine";
 import { reportFundingEvidence } from "./report-funding-evidence";
+import { reportCreditProfile } from "./report-credit-profile";
+import { attestedCreditCharacteristics } from "./attested-credit-characteristics";
 
 /** Read-only staff screening. No goals, questionnaire data, draft runs or publication. */
 export async function loadReportOnlyScreening(clientId: string) {
@@ -44,6 +46,8 @@ export async function loadReportOnlyScreening(clientId: string) {
       "Report or lender evidence could not be completely loaded; no screening was produced.",
     );
   const attested: Partial<Record<Bureau, number>> = {};
+  const characteristics: Partial<Record<Bureau, ReturnType<typeof attestedCreditCharacteristics>>> =
+    {};
   await Promise.all(
     (["transunion", "experian", "equifax"] as const).map(async (bureau) => {
       const result = await supabase.rpc("bureau_population_evidence", {
@@ -53,6 +57,13 @@ export async function loadReportOnlyScreening(clientId: string) {
       if (result.error || !report.report_date) return;
       const value = attestedOwnedValue(result.data, report.id, bureau, report.report_date);
       if (value != null) attested[bureau] = value;
+      characteristics[bureau] = attestedCreditCharacteristics(
+        result.data,
+        report.id,
+        bureau,
+        report.report_date,
+        now,
+      );
     }),
   );
   const facts = triMergeFacts(report, fields.data ?? [], attested, now);
@@ -64,6 +75,10 @@ export async function loadReportOnlyScreening(clientId: string) {
   return {
     reportDate: report.report_date,
     warnings: facts.criticalWarnings,
+    creditProfile: reportCreditProfile(facts).map((profile) => ({
+      ...profile,
+      characteristics: characteristics[profile.bureau] ?? null,
+    })),
     rows: screenReportProducts(catalog, activeRules, facts, now, research),
     individualScenario: screenReportProducts(
       catalog,
