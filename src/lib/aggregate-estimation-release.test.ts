@@ -6,6 +6,7 @@ import {
 import { evaluateRule, type Facts, type Rule } from "./match-engine";
 import { reportCreditProfile } from "./report-credit-profile";
 import {
+  assessReportAggregateScope,
   reportAggregateScope,
   reportEstimationPresentation,
 } from "./report-estimation-integration";
@@ -248,5 +249,56 @@ describe("complete aggregate registry audit", () => {
       auditAggregateRegistry([{ ...release, funding: { ...release.funding!, lower: 10000 } }], now)
         .invalid,
     ).toBe(1);
+  });
+});
+
+describe("estimation readiness diagnostics", () => {
+  const facts: Facts = {
+    scores: (["transunion", "experian", "equifax"] as const).map((bureau) => ({
+      bureau,
+      model: "FICO 8",
+      value: 701,
+    })),
+    bureau: {},
+    answers: {},
+    criticalWarnings: [],
+    applicationMode: "individual",
+  };
+  const profile = reportCreditProfile(facts).map((row) => ({ ...row, characteristics: null }));
+  const conditions = [evaluateRule(rule, facts, now)];
+
+  it("returns the same validated scope as the model lookup", () => {
+    expect(
+      assessReportAggregateScope(product, [rule], profile, "individual", conditions, now),
+    ).toEqual({ scope, reason: null });
+  });
+
+  it("distinguishes missing policy, report data and application type", () => {
+    expect(assessReportAggregateScope(product, [], profile, "individual", [], now).reason).toBe(
+      "no_current_primary_rule",
+    );
+    expect(
+      assessReportAggregateScope(product, [rule], profile.slice(1), "individual", conditions, now)
+        .reason,
+    ).toBe("report_scores_incomplete");
+    expect(
+      assessReportAggregateScope(product, [rule], profile, "unknown", conditions, now).reason,
+    ).toBe("application_mode_unknown");
+  });
+
+  it("withholds a stale policy and missing exact score comparison", () => {
+    expect(
+      assessReportAggregateScope(
+        product,
+        [{ ...rule, verified_on: "2026-01-01" }],
+        profile,
+        "individual",
+        conditions,
+        now,
+      ).reason,
+    ).toBe("policy_not_current");
+    expect(assessReportAggregateScope(product, [rule], profile, "individual", [], now).reason).toBe(
+      "exact_score_unavailable",
+    );
   });
 });

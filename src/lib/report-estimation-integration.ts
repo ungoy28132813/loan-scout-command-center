@@ -11,6 +11,8 @@ import {
 } from "./aggregate-estimation-release";
 import { releasedEstimationModels } from "./released-estimation-models";
 import { aggregateReportFeatures } from "./report-aggregate-features";
+import { aggregateScopeSchema } from "./aggregate-artifact-schema";
+import { SCORE_MODELS } from "./labels";
 import type { reportCreditProfile } from "./report-credit-profile";
 import type { attestedCreditCharacteristics } from "./attested-credit-characteristics";
 
@@ -115,18 +117,41 @@ export function evaluateReportEstimation(scope: EstimationScope | null, cohort?:
   };
 }
 
-/** Coarse aggregate grouping for approved statistical releases, not lender cutoffs.
- * Only use an actual, current, exact bureau/model score requirement. Never persist
- * the exact-profile key used by the older offline benchmark.
+export type EstimationScopeReason =
+  | "application_mode_unknown"
+  | "funding_kind_mismatch"
+  | "product_scope_missing"
+  | "report_scores_incomplete"
+  | "no_current_primary_rule"
+  | "policy_not_current"
+  | "condition_unmet"
+  | "exact_score_rule_missing"
+  | "exact_score_unavailable"
+  | "condition_inconsistent"
+  | "scope_invalid";
+
+type ScopeAssessment =
+  { scope: EstimationScope; reason: null } | { scope: null; reason: EstimationScopeReason };
+
+const unavailable = (reason: EstimationScopeReason): ScopeAssessment => ({ scope: null, reason });
+
+/** Diagnose the same scope gates used by model lookup. No policy guessing,
+ * questionnaire inference, or applicant identifiers in the diagnostic output.
  */
-export function reportAggregateScope(
+export function assessReportAggregateScope(
   product: Product,
   rules: readonly Rule[],
   profile: readonly Profile[],
   scenario: "unknown" | "individual",
   conditions: readonly Condition[],
   now: Date,
-): EstimationScope | null {
+): ScopeAssessment {
+  if (scenario !== "individual") return unavailable("application_mode_unknown");
+  if (
+    !product.channel_scope?.trim() ||
+    !["loan_cash", "credit_limit"].includes(product.amount_kind)
+  )
+    return unavailable("product_scope_missing");
   const primary = rules.filter(
     (rule) =>
       rule.product_id === product.id &&
@@ -137,9 +162,9 @@ export function reportAggregateScope(
     /^\d{4}-\d{2}-\d{2}$/.test(value) &&
     Number.isFinite(Date.parse(value)) &&
     new Date(value).toISOString().slice(0, 10) === value;
+  if (!primary.length) return unavailable("no_current_primary_rule");
   if (
     !Number.isFinite(now.getTime()) ||
-    !primary.length ||
     primary.some(
       (rule) =>
         !validDate(rule.verified_on) ||
@@ -150,21 +175,45 @@ export function reportAggregateScope(
         (rule.effective_date != null &&
           (!validDate(rule.effective_date) || Date.parse(rule.effective_date) > now.getTime())),
     ) ||
-    conditions.some((condition) => condition.stale || condition.outcome === "fail")
+    conditions.some((condition) => condition.stale)
   )
-    return null;
-  const scope = reportEstimationScope(product, primary, profile, scenario);
-  if (!scope) return null;
+    return unavailable("policy_not_current");
+  if (conditions.some((condition) => condition.outcome === "fail"))
+    return unavailable("condition_unmet");
+  if (
+    profile.length !== 3 ||
+    new Set(profile.map((row) => row.bureau)).size !== 3 ||
+    profile.some(
+      (row) =>
+        !row.scores.some(
+          (score) =>
+            score.value != null &&
+            Number.isSafeInteger(score.value) &&
+            score.value > 0 &&
+            score.value <= 1000 &&
+            SCORE_MODELS.some((model) => sameScoreModel(model, score.model)),
+        ),
+    )
+  )
+    return unavailable("report_scores_incomplete");
   const scoreRules = primary.filter((rule) => rule.rule_key === "min_score");
-  if (!scoreRules.length) return null;
+  if (
+    !scoreRules.length ||
+    scoreRules.some(
+      (rule) =>
+        !rule.bureau ||
+        !rule.score_model ||
+        !SCORE_MODELS.some((model) => sameScoreModel(model, rule.score_model!)),
+    )
+  )
+    return unavailable("exact_score_rule_missing");
   for (const rule of scoreRules) {
     const row = profile.find((entry) => entry.bureau === rule.bureau);
     if (
       !row ||
-      !rule.score_model ||
       !conditions.some((condition) => condition.rule_id === rule.id && condition.outcome === "pass")
     )
-      return null;
+      return unavailable("exact_score_unavailable");
     const scores = row.scores.filter((score) => sameScoreModel(score.model, rule.score_model!));
     const value = scores[0]?.value;
     if (
@@ -174,11 +223,8 @@ export function reportAggregateScope(
       value > 1000 ||
       scores.some((score) => score.value !== value)
     )
-      return null;
+      return unavailable("exact_score_unavailable");
   }
-
-  // Distinguish unevaluated or unknown approved conditions from satisfied ones.
-  // The policy identity stays exact; no unapproved source note becomes a rule.
   const conditionStates: [string, string][] = [];
   for (const rule of primary) {
     const matched = conditions.filter((condition) => condition.rule_id === rule.id);
@@ -187,15 +233,29 @@ export function reportAggregateScope(
       matched[0]?.source_tier !== "verified_primary" ||
       matched[0].rule_key !== rule.rule_key
     )
-      return null;
+      return unavailable("condition_inconsistent");
     conditionStates.push([rule.id, matched[0].outcome]);
   }
   conditionStates.sort(([a], [b]) => a.localeCompare(b));
-  return {
+  const scope = reportEstimationScope(product, primary, profile, scenario);
+  if (!scope) return unavailable("scope_invalid");
+  const parsed = aggregateScopeSchema.safeParse({
     ...scope,
     cohortVersion: aggregateCohortVersion,
     cohortKey: JSON.stringify([aggregateReportFeatures(profile), conditionStates]),
-  };
+  });
+  return parsed.success ? { scope: parsed.data, reason: null } : unavailable("scope_invalid");
+}
+
+export function reportAggregateScope(
+  product: Product,
+  rules: readonly Rule[],
+  profile: readonly Profile[],
+  scenario: "unknown" | "individual",
+  conditions: readonly Condition[],
+  now: Date,
+): EstimationScope | null {
+  return assessReportAggregateScope(product, rules, profile, scenario, conditions, now).scope;
 }
 
 export function reportEstimationPresentation(

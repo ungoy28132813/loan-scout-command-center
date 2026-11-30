@@ -15,7 +15,8 @@ import {
 } from "./report-recommendation-comparisons";
 import {
   reportEstimationPresentation,
-  reportAggregateScope,
+  assessReportAggregateScope,
+  type EstimationScopeReason,
 } from "./report-estimation-integration";
 
 async function readScreeningEvidence(clientId: string, now: Date) {
@@ -134,24 +135,10 @@ export async function loadReportOnlyScreening(clientId: string) {
     characteristics: reconciled.characteristics[profile.bureau] ?? null,
   }));
   const screen = (scenario: "unknown" | "individual") =>
-    screenReportProducts(catalog, activeRules, facts, now, research, scenario).map((row) => ({
-      ...row,
-      storedResearchCount: researchCounts.get(row.product.id)?.size ?? 0,
-      creditEvidence: creditEvidenceMetrics(row.compatibility),
-      bureauReferences: bureauComparisonReferences(
-        activeRules.filter((rule) => rule.product_id === row.product.id),
-        row.conditions,
-        { ...facts, applicationMode: scenario },
-        now,
-      ),
-      fundingContext: reportFundingContext(
-        row.product.product_type,
-        creditProfile,
-        row.product.fundingEvidence.catalogBounds,
-      ),
-      estimation: reportEstimationPresentation(
+    screenReportProducts(catalog, activeRules, facts, now, research, scenario).map((row) => {
+      const assessment =
         row.product.fundingEvidence.kind === row.product.amount_kind
-          ? reportAggregateScope(
+          ? assessReportAggregateScope(
               row.product,
               activeRules,
               creditProfile,
@@ -159,12 +146,33 @@ export async function loadReportOnlyScreening(clientId: string) {
               row.conditions,
               now,
             )
-          : null,
-        now,
-        undefined,
-        row.product.fundingEvidence.catalogBounds,
-      ),
-    }));
+          : { scope: null, reason: "funding_kind_mismatch" as EstimationScopeReason };
+      return {
+        ...row,
+        storedResearchCount: researchCounts.get(row.product.id)?.size ?? 0,
+        creditEvidence: creditEvidenceMetrics(row.compatibility),
+        bureauReferences: bureauComparisonReferences(
+          activeRules.filter((rule) => rule.product_id === row.product.id),
+          row.conditions,
+          { ...facts, applicationMode: scenario },
+          now,
+        ),
+        fundingContext: reportFundingContext(
+          row.product.product_type,
+          creditProfile,
+          row.product.fundingEvidence.catalogBounds,
+        ),
+        estimation: {
+          ...reportEstimationPresentation(
+            assessment.scope,
+            now,
+            undefined,
+            row.product.fundingEvidence.catalogBounds,
+          ),
+          scopeReason: assessment.reason,
+        },
+      };
+    });
   return {
     reportDate: report.report_date,
     warnings: facts.criticalWarnings,
