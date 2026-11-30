@@ -56,9 +56,9 @@ describe("report recommendation comparisons", () => {
 
   it("excludes stale, conflicting or explicitly scoped rules from sensitivity analysis", () => {
     const condition = evaluateRule(rule, facts, now);
-    expect(
-      bureauComparisonReferences([rule], [{ ...condition, stale: true }], facts, now),
-    ).toEqual([]);
+    expect(bureauComparisonReferences([rule], [{ ...condition, stale: true }], facts, now)).toEqual(
+      [],
+    );
     expect(
       bureauComparisonReferences(
         [rule],
