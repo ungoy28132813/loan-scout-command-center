@@ -131,8 +131,7 @@ export type EstimationScopeReason =
   | "scope_invalid";
 
 type ScopeAssessment =
-  | { scope: EstimationScope; reason: null }
-  | { scope: null; reason: EstimationScopeReason };
+  { scope: EstimationScope; reason: null } | { scope: null; reason: EstimationScopeReason };
 
 const unavailable = (reason: EstimationScopeReason): ScopeAssessment => ({ scope: null, reason });
 
@@ -148,7 +147,10 @@ export function assessReportAggregateScope(
   now: Date,
 ): ScopeAssessment {
   if (scenario !== "individual") return unavailable("application_mode_unknown");
-  if (!product.channel_scope?.trim() || !["loan_cash", "credit_limit"].includes(product.amount_kind))
+  if (
+    !product.channel_scope?.trim() ||
+    !["loan_cash", "credit_limit"].includes(product.amount_kind)
+  )
     return unavailable("product_scope_missing");
   const primary = rules.filter(
     (rule) =>
