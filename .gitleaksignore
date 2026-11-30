@@ -2,3 +2,12 @@
 # Exact findings only: new keys or other locations remain subject to scanning.
 c62ef485b635ebea56792877ed41d15a7ea19115:.env:generic-api-key:2
 c62ef485b635ebea56792877ed41d15a7ea19115:.env:generic-api-key:5
+
+# Exact false positives: deterministic SoFi questionnaire input names (public product UUID + label), not credentials.
+# Confirmed against the merged sofiPrefix implementation and the exact SQL lines; all other findings still scanned.
+191e8774fd15b3377fd2d99a21f86c855d448628:scripts/owner-schema-migrations/20261130-scoped-rule-keys.sql:generic-api-key:14
+191e8774fd15b3377fd2d99a21f86c855d448628:scripts/owner-schema-migrations/20261130-scoped-rule-keys.sql:generic-api-key:15
+191e8774fd15b3377fd2d99a21f86c855d448628:scripts/owner-schema-migrations/20261130-scoped-rule-keys.sql:generic-api-key:16
+191e8774fd15b3377fd2d99a21f86c855d448628:scripts/owner-schema-migrations/20261130-scoped-rule-keys.sql:generic-api-key:22
+191e8774fd15b3377fd2d99a21f86c855d448628:scripts/owner-schema-migrations/20261130-scoped-rule-keys.sql:generic-api-key:23
+191e8774fd15b3377fd2d99a21f86c855d448628:scripts/owner-schema-migrations/20261130-scoped-rule-keys.sql:generic-api-key:24
