@@ -110,10 +110,7 @@ function validApproval(model: AggregateModelRelease, now: Date) {
   return close(a.interval95[0], interval[0]) && close(a.interval95[1], interval[1]);
 }
 
-function validFunding(
-  model: AggregateModelRelease,
-  bounds?: { min: number; max: number } | null,
-) {
+function validFunding(model: AggregateModelRelease, bounds?: { min: number; max: number } | null) {
   const f = model.funding;
   if (
     !f ||
