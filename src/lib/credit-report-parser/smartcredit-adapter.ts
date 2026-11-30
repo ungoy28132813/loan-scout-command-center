@@ -8,8 +8,14 @@ import {
   type ExtractedTradeline,
   type ParseResult,
 } from "./types";
-import { integer, money, sourceKey, type CoordinateReport, type Tradeline } from "./coordinates";
+import { integer, money, sourceKey, type CoordinateReport } from "./coordinates";
 import { calendarMonthCutoff, last4, maskSensitive, parseDate } from "./text";
+
+import {
+  accountPopulationReconciliation,
+  bureauReportsTradeline,
+  reportedAccountState,
+} from "./account-population";
 
 const monthStart = calendarMonthCutoff;
 
@@ -30,18 +36,6 @@ function mapAccountType(section: string, rawType: string | null): string | null 
   if (/installment/i.test(combined)) return "installment";
   if (/collection/i.test(combined)) return "other";
   return rawType ? "other" : null;
-}
-
-function bureauReportsTradeline(tl: Tradeline, b: Bureau): boolean {
-  return Boolean(
-    tl.fields["Account Number"]?.[b] ||
-    tl.fields["Balance Owed"]?.[b] ||
-    tl.fields["High Balance"]?.[b] ||
-    tl.fields["Account Status"]?.[b] ||
-    tl.fields["Account Rating"]?.[b] ||
-    tl.fields["Date Opened"]?.[b] ||
-    tl.fields["Credit Limit"]?.[b],
-  );
 }
 
 /**
@@ -217,16 +211,14 @@ export function coordinateToParseResult(
 
   // Tradelines (each block preserved distinctly; never merged by masked prefix)
   const tradelines: ExtractedTradeline[] = [];
-  const accountCountMismatch = new Set<Bureau>();
-  for (const b of BUREAUS) {
-    const expected = integer(rep.summary["Total Accounts"]?.[b]);
-    if (expected == null) continue;
-    const actual = rep.tradelines.filter((tl) => bureauReportsTradeline(tl, b)).length;
-    if (expected !== actual) accountCountMismatch.add(b);
-  }
+  const accountCountMismatch = new Set(
+    accountPopulationReconciliation(rep)
+      .filter((row) => row.mismatch)
+      .map((row) => row.bureau),
+  );
   if (accountCountMismatch.size)
     warnings.push(
-      "Account blocks do not reconcile with one or more printed Total Accounts rows; affected accounts require review.",
+      "Account blocks do not reconcile with printed total/open/closed counts; affected accounts require review.",
     );
   const paymentCells = rep.tradelines.flatMap((tl) =>
     BUREAUS.flatMap((b) => tl.paymentHistory2Years[b] ?? []),
@@ -249,13 +241,7 @@ export function coordinateToParseResult(
           : null;
       const balance = money(tl.fields["Balance Owed"]?.[b]);
       const creditLimit = money(tl.fields["Credit Limit"]?.[b]);
-      const isOpen = statusTxt
-        ? /\bopen\b/i.test(statusTxt)
-          ? true
-          : /\bclosed\b/i.test(statusTxt)
-            ? false
-            : null
-        : null;
+      const isOpen = reportedAccountState(tl, b);
       const isCollection =
         /^collections?/i.test(tl.section) ||
         /collection/i.test(`${payStatus ?? ""} ${typeTxt ?? ""}`);
@@ -342,7 +328,7 @@ export function coordinateToParseResult(
           accountCountMismatch.has(b) ||
           accountConflict ||
           gridConflicts ||
-          (balance == null && isOpen == null),
+          isOpen == null,
       });
     }
   }
