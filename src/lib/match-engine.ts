@@ -1,3 +1,4 @@
+import { CITIZENS_GUARANTEE_SOURCE, citizensGuaranteeScopeKey } from "./citizens-guarantee";
 import { evaluateSofiRequirement, isSofiRule, validSofiRule } from "./sofi-requirements";
 import { conflictingRuleProducts } from "./lender-intelligence";
 import {
@@ -414,6 +415,28 @@ function evaluateGuarantee(r: Rule, facts: Facts, stale: boolean): Condition {
       "Unknown",
       "Product-specific guarantee scope is incomplete.",
     );
+  const scopeKey = citizensGuaranteeScopeKey(r.product_id);
+  if (scopeKey || r.source_url === CITIZENS_GUARANTEE_SOURCE) {
+    const scopeMeta = scopeKey ? provenance(facts, scopeKey) : null;
+    if (
+      !scopeKey ||
+      r.source_url !== CITIZENS_GUARANTEE_SOURCE ||
+      r.source_tier !== "verified_primary" ||
+      facts.goalType !== "business" ||
+      scopeMeta?.status !== "answered" ||
+      !scopeMeta.verified ||
+      !["staff_entered", "document_backed"].includes(scopeMeta.financial_source) ||
+      facts.answerTexts?.[scopeKey] !== "yes" ||
+      facts.answers[scopeKey] != null
+    )
+      return unknown(
+        r,
+        label,
+        required,
+        "Unknown",
+        "Staff must verify the exact Citizens disclosure applies to this account and credit limit (up to $50,000). No guarantee condition is inferred for another channel.",
+      );
+  }
   const input = textInput(r, facts, r.input_key);
   const value = input.value?.toLowerCase();
   if (input.meta.status !== "answered" || (value !== "yes" && value !== "no"))
