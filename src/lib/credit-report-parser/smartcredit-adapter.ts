@@ -131,7 +131,27 @@ export function coordinateToParseResult(
   pushSummaryInt("Total Accounts", "total_tradelines", true);
   pushSummaryInt("Open Accounts", "open_tradelines");
   pushSummaryInt("Delinquent", "delinquent_accounts_count");
+  pushSummaryInt("Collections", "collections_count", true);
+  pushSummaryInt("Collection Accounts", "collections_count", true);
+  pushSummaryInt("Charge-Offs", "chargeoffs_count", true);
+  pushSummaryInt("Charged-Off Accounts", "chargeoffs_count", true);
   pushSummaryInt("Inquiries (2 Years)", "inquiries_24mo");
+
+  // Aliases can coexist. Keep one reading only when their values agree; a
+  // conflict is flagged rather than resolved by choosing the favorable count.
+  for (const b of BUREAUS) {
+    for (const key of ["collections_count", "chargeoffs_count"]) {
+      const matches = fields.filter((field) => field.bureau === b && field.key === key);
+      if (matches.length < 2) continue;
+      const first = matches[0]!;
+      if (matches.some((field) => field.value !== first.value)) {
+        first.needsReview = true;
+        first.confidence = "low";
+        warnings.push("Repeated adverse-account summary values disagree; review required.");
+      }
+      for (const duplicate of matches.slice(1)) fields.splice(fields.indexOf(duplicate), 1);
+    }
+  }
 
   const utilRow = rep.summary["Revolving Utilization"];
   if (utilRow) {
