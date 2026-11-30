@@ -145,14 +145,16 @@ export async function loadReportOnlyScreening(clientId: string) {
         row.product.fundingEvidence.catalogBounds,
       ),
       estimation: reportEstimationPresentation(
-        reportAggregateScope(
-          row.product,
-          activeRules,
-          creditProfile,
-          scenario,
-          row.conditions,
-          now,
-        ),
+        row.product.fundingEvidence.kind === row.product.amount_kind
+          ? reportAggregateScope(
+              row.product,
+              activeRules,
+              creditProfile,
+              scenario,
+              row.conditions,
+              now,
+            )
+          : null,
         now,
         undefined,
         row.product.fundingEvidence.catalogBounds,
