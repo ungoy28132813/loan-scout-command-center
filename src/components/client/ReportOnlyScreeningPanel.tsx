@@ -112,8 +112,8 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
             {shortlist.total === 0 && <p>No products in this category.</p>}
             {shortlist.shortlist.length === 0 && (
               <p className="rounded border p-3">
-                No evidence-backed credit shortlist for this category. Unranked catalog products
-                are not recommendations or denials.
+                No evidence-backed credit shortlist for this category. Unranked catalog products are
+                not recommendations or denials.
               </p>
             )}
             {shortlist.shortlist.length > 0 && (
