@@ -3,6 +3,7 @@ import { BUREAUS, type Bureau } from "./types";
 import { integer, money, type CoordinateReport } from "./coordinates";
 import { calendarMonthCutoff, parseDate } from "./text";
 import type { CrossFootSummary } from "./intake";
+import { bureauReportsTradeline, reportedAccountState } from "./account-population";
 
 export interface BureauProfile {
   bureau: Bureau;
@@ -26,21 +27,11 @@ export function buildBureauProfiles(
   checks: CrossFootSummary,
 ): BureauProfile[] {
   return BUREAUS.map((bureau) => {
-    const rows = report.tradelines.filter((t) =>
-      [
-        "Account Number",
-        "Balance Owed",
-        "High Balance",
-        "Account Status",
-        "Account Rating",
-        "Date Opened",
-        "Credit Limit",
-      ].some((key) => t.fields[key]?.[bureau]),
-    );
+    const rows = report.tradelines.filter((row) => bureauReportsTradeline(row, bureau));
     const date = report.personal.reportDate[bureau];
-    const states = rows.map((t) => t.fields["Account Status"]?.[bureau]?.toLowerCase());
-    const openCount = states.every((s) => s === "open" || s === "closed")
-      ? states.filter((s) => s === "open").length
+    const states = rows.map((row) => reportedAccountState(row, bureau));
+    const openCount = states.every((state) => state != null)
+      ? states.filter((state) => state === true).length
       : null;
     const reconciled =
       checks.accountsReconciled &&
@@ -54,13 +45,13 @@ export function buildBureauProfiles(
     const owners = rows.map((t) => t.fields["Account Description"]?.[bureau]?.toLowerCase());
     const owned = rows.filter(
       (t, i) =>
-        states[i] === "open" &&
+        states[i] === true &&
         /^(revolving|line of credit)$/i.test(t.section) &&
         (owners[i] === "individual" || owners[i] === "joint"),
     );
     const ownershipKnown = rows.every(
       (t, i) =>
-        states[i] !== "open" ||
+        states[i] !== true ||
         !/^(revolving|line of credit)$/i.test(t.section) ||
         ["individual", "joint", "authorized user", "terminated"].includes(owners[i] ?? ""),
     );
