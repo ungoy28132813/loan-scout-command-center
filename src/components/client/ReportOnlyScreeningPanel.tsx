@@ -250,8 +250,8 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                 <p className="text-xs text-muted-foreground">
                   {ordering.approvalCount} of {shortlist.shortlist.length} shortlisted products have
                   approval estimates; {ordering.fundingCount} have funding estimates. Missing
-                  estimates are not zero. Funding ordering requires a single product type.
-                  Changing display order does not change credit evidence ranks or eligibility.
+                  estimates are not zero. Funding ordering requires a single product type. Changing
+                  display order does not change credit evidence ranks or eligibility.
                 </p>
               </fieldset>
             )}
