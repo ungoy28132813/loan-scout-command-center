@@ -1,16 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { validHttpsUrl } from "@/lib/lender-research";
+import { storedCreditReference } from "@/lib/stored-credit-reference";
+import type { reportCreditProfile } from "@/lib/report-credit-profile";
 
-/** On-demand access to existing product research, never to applicant data. */
-export function StoredProductResearch({ productId }: { productId: string }) {
+/** Fetch only existing public product research; compare report readings in memory. */
+export function StoredProductResearch({
+  productId,
+  profile,
+}: {
+  productId: string;
+  profile?: ReturnType<typeof reportCreditProfile> | undefined;
+}) {
   const query = useQuery({
     queryKey: ["stored-product-research", productId],
     queryFn: async () => {
       const result = await supabase
         .from("source_review_candidates")
         .select(
-          "id, product_id, criterion, scope, source_title, source_url, source_locator, verified_on, effective_date, evidence_status, review_status, representable, not_enforced_reason",
+          "id, product_id, criterion, scope, source_title, source_url, source_locator, verified_on, effective_date, evidence_status, review_status, representable, not_enforced_reason, rule_key, threshold, bureau, score_model, lookback_months",
           { count: "exact" },
         )
         .eq("product_id", productId)
@@ -43,6 +51,7 @@ export function StoredProductResearch({ productId }: { productId: string }) {
             {item.evidence_status.replaceAll("_", " ")}
           </p>
           {item.not_enforced_reason && <p>Not enforced: {item.not_enforced_reason}</p>}
+          <StoredCreditReference candidate={item} profile={profile} />
           <p>
             {item.source_title} · recorded check {item.verified_on}
             {item.effective_date ? ` · effective ${item.effective_date}` : ""}
@@ -64,5 +73,30 @@ export function StoredProductResearch({ productId }: { productId: string }) {
         </div>
       ))}
     </section>
+  );
+}
+
+function StoredCreditReference({
+  candidate,
+  profile,
+}: {
+  candidate: Parameters<typeof storedCreditReference>[0];
+  profile?: ReturnType<typeof reportCreditProfile> | undefined;
+}) {
+  const reference = storedCreditReference(candidate, profile);
+  if (!reference) return null;
+  return (
+    <div className="space-y-1 rounded border p-2">
+      <p className="font-medium">
+        {reference.label}: {reference.threshold}
+      </p>
+      {reference.readings.length === 0 && <p>No comparable modeled score in this report.</p>}
+      {reference.readings.map((reading) => (
+        <p key={`${reading.bureau}-${reading.label}`}>
+          {reading.bureau} · {reading.label}: {reading.value ?? "Unknown"}
+        </p>
+      ))}
+      <p>{reference.limitation} No eligibility or approval conclusion is drawn.</p>
+    </div>
   );
 }

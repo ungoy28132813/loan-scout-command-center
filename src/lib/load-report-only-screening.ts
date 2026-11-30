@@ -42,7 +42,7 @@ async function readScreeningEvidence(clientId: string, now: Date) {
         { count: "exact" },
       ),
     supabase.from("lender_rules").select("*", { count: "exact" }).eq("approval_status", "active"),
-    loadPendingResearchReview(),
+    loadPendingResearchReview(true),
   ]);
   if (
     [fields, products, rules].some(
@@ -116,6 +116,13 @@ export async function loadReportOnlyScreening(clientId: string) {
     fundingEvidence: reportFundingEvidence(product, now),
     storedFundingReference: storedFundingReference(product, now),
   }));
+  const researchCounts = new Map<string, Set<string>>();
+  for (const item of research) {
+    if (!["pending", "kept_as_note"].includes(item.review_status)) continue;
+    const ids = researchCounts.get(item.product_id) ?? new Set<string>();
+    ids.add(item.id);
+    researchCounts.set(item.product_id, ids);
+  }
   const activeRules = rules as unknown as Rule[];
   const creditProfile = reportCreditProfile(facts).map((profile) => ({
     ...profile,
@@ -124,6 +131,7 @@ export async function loadReportOnlyScreening(clientId: string) {
   const screen = (scenario: "unknown" | "individual") =>
     screenReportProducts(catalog, activeRules, facts, now, research, scenario).map((row) => ({
       ...row,
+      storedResearchCount: researchCounts.get(row.product.id)?.size ?? 0,
       creditEvidence: creditEvidenceMetrics(row.compatibility),
       bureauReferences: bureauComparisonReferences(
         activeRules.filter((rule) => rule.product_id === row.product.id),

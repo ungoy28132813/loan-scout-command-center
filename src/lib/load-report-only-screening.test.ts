@@ -56,6 +56,7 @@ describe("report-only evidence recheck integration", () => {
     expect(result.creditProfile[0]?.scores).toEqual([{ model: "FICO 8", value: 700 }]);
     expect(mocks.from).toHaveBeenCalledTimes(8);
     expect(mocks.rpc).toHaveBeenCalledTimes(6);
+    expect(mocks.research).toHaveBeenCalledWith(true);
   });
 
   it("returns live product estimation status and stored lender destination without fabricated numbers", async () => {
@@ -74,7 +75,19 @@ describe("report-only evidence recheck integration", () => {
         },
       ],
     );
+    mocks.research.mockResolvedValue([
+      {
+        id: "synthetic-note",
+        product_id: "synthetic-product",
+        review_status: "kept_as_note",
+        evidence_status: "primary_source_pending_owner",
+        representable: false,
+      },
+    ]);
     const result = await loadReportOnlyScreening("synthetic-client");
+    expect(result.rows[0]?.storedResearchCount).toBe(1);
+    expect(result.rows[0]?.pending).toBe(0);
+    expect(result.rows[0]?.compatibility.met).toEqual([]);
     expect(result.rows[0]?.estimation).toMatchObject({
       status: "scope_unavailable",
       approvalProbability: null,
