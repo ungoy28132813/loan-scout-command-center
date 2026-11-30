@@ -62,7 +62,9 @@ describe("stored funding references", () => {
   });
 
   it("preserves an older catalog range only as reference", () => {
-    expect(storedFundingReference({ ...loan, source_verified_on: "2026-08-01" }, now)).toMatchObject({
+    expect(
+      storedFundingReference({ ...loan, source_verified_on: "2026-08-01" }, now),
+    ).toMatchObject({
       min: 2000,
       max: 40000,
       currentCompleteRange: false,
@@ -80,6 +82,8 @@ describe("stored funding references", () => {
   });
 
   it("does not treat an invalid or future source date as a recorded check", () => {
-    expect(storedFundingReference({ ...loan, source_verified_on: "2026-12-01" }, now)?.checked).toBeNull();
+    expect(
+      storedFundingReference({ ...loan, source_verified_on: "2026-12-01" }, now)?.checked,
+    ).toBeNull();
   });
 });
