@@ -3,6 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { loadReportOnlyScreening } from "@/lib/load-report-only-screening";
+import {
+  recommendationFamilies,
+  recommendationShortlist,
+  type RecommendationFamily,
+} from "@/lib/recommendation-shortlist";
 
 function httpsSource(value: string | null | undefined) {
   try {
@@ -15,6 +20,8 @@ function httpsSource(value: string | null | undefined) {
 
 export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
   const [individual, setIndividual] = useState(true);
+  const [family, setFamily] = useState<RecommendationFamily>("all");
+  const [showCatalog, setShowCatalog] = useState(false);
   const screening = useQuery({
     queryKey: ["report-only-screening", clientId],
     queryFn: () => loadReportOnlyScreening(clientId),
@@ -25,6 +32,7 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
   });
   const result = screening.data;
   const rows = individual ? result?.individualScenario : result?.rows;
+  const shortlist = rows ? recommendationShortlist(rows, family) : null;
   const money = (value: number) =>
     value.toLocaleString("en-US", {
       style: "currency",
@@ -50,7 +58,7 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
             {screening.error instanceof Error ? screening.error.message : "Screening failed."}
           </p>
         )}
-        {!screening.isFetching && !screening.isError && result && rows && (
+        {!screening.isFetching && !screening.isError && result && rows && shortlist && (
           <div className="space-y-3">
             <p>
               Report date: {result.reportDate} · {rows.length} in-scope catalog products. Diagnostic
@@ -73,131 +81,222 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                 : "Application type remains unknown. Individual- and joint-only rules are not treated as satisfied."}
             </p>
             {result.warnings.length > 0 && <p role="alert">{result.warnings.join(" ")}</p>}
-            {rows.length === 0 && <p>No in-scope products are available in the catalog.</p>}
-            {rows.map((row) => (
-              <details key={row.product.id} className="rounded border p-3">
-                <summary className="cursor-pointer">
-                  <b>
-                    {(row.product.lenders as { name: string } | null)?.name ?? "Lender unknown"} ·{" "}
-                    {row.product.name}
-                  </b>{" "}
-                  · {row.product.product_type.replaceAll("_", " ")} ·{" "}
-                  {row.compatibility.group === 3
-                    ? "Documented credit condition not met"
-                    : row.compatibility.group === 0
-                      ? "Documented credit areas met"
-                      : row.compatibility.group === 1
-                        ? "Partial supporting credit evidence"
-                        : "Insufficient evaluated credit evidence"}
-                  {" · "}
-                  {row.compatibility.met.length} distinct credit areas met
-                </summary>
-                <p className="mt-2 text-muted-foreground">
-                  {row.conditions.length === 0
-                    ? "No active primary rules for this exact product."
-                    : "Only the listed conditions were compared. Remaining requirements and research may be incomplete."}
+            <fieldset className="flex flex-wrap gap-2">
+              <legend className="mb-2 font-medium">Product family</legend>
+              {recommendationFamilies.map((item) => (
+                <Button
+                  key={item.key}
+                  type="button"
+                  size="sm"
+                  variant={family === item.key ? "default" : "outline"}
+                  aria-pressed={family === item.key}
+                  onClick={() => setFamily(item.key)}
+                >
+                  {item.label}
+                </Button>
+              ))}
+            </fieldset>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {[
+                ["Credit shortlist", shortlist.shortlist.length],
+                ["Partial evidence", shortlist.review.length],
+                ["Insufficient evidence", shortlist.insufficient.length],
+                ["Condition not met", shortlist.unmet.length],
+              ].map(([label, count]) => (
+                <div key={label} className="rounded border p-2">
+                  <p className="text-xs text-muted-foreground">{label}</p>
+                  <p className="text-xl font-semibold">{count}</p>
+                </div>
+              ))}
+            </div>
+            {shortlist.total === 0 && <p>No products in this category.</p>}
+            {shortlist.shortlist.length === 0 && (
+              <p className="rounded border p-3">
+                No evidence-backed credit shortlist for this category. Unranked catalog products are
+                not recommendations or denials.
+              </p>
+            )}
+            {shortlist.shortlist.length > 0 && (
+              <p className="font-medium">Credit shortlist: conditional comparisons, not offers</p>
+            )}
+            {shortlist.total > shortlist.shortlist.length && (
+              <Button
+                type="button"
+                variant="outline"
+                aria-expanded={showCatalog}
+                onClick={() => setShowCatalog((value) => !value)}
+              >
+                {showCatalog ? "Hide" : "Show"} unranked products (
+                {shortlist.total - shortlist.shortlist.length})
+              </Button>
+            )}
+            {[
+              ...shortlist.shortlist,
+              ...(showCatalog
+                ? [...shortlist.review, ...shortlist.insufficient, ...shortlist.unmet].map(
+                    (row) => ({ row, rank: null, tied: false }),
+                  )
+                : []),
+            ].map(({ row, rank, tied }) => (
+              <article key={row.product.id} className="space-y-2 rounded border p-3">
+                <p className="text-xs font-medium text-muted-foreground">
+                  {rank === null
+                    ? "Not ranked"
+                    : `Credit evidence rank ${rank}${tied ? " (tied)" : ""}`}
                 </p>
-                <dl className="mt-2 space-y-1">
-                  <div>
-                    <dt className="inline font-medium">Met: </dt>
-                    <dd className="inline">{row.compatibility.met.join(", ") || "None"}</dd>
-                  </div>
-                  <div>
-                    <dt className="inline font-medium">Not met: </dt>
-                    <dd className="inline">{row.compatibility.unmet.join(", ") || "None"}</dd>
-                  </div>
-                  <div>
-                    <dt className="inline font-medium">Partial: </dt>
-                    <dd className="inline">{row.compatibility.partial.join(", ") || "None"}</dd>
-                  </div>
-                  <div>
-                    <dt className="inline font-medium">Unknown: </dt>
-                    <dd className="inline">{row.compatibility.unknown.join(", ") || "None"}</dd>
-                  </div>
-                  <div>
-                    <dt className="inline font-medium">No active primary rule in this area: </dt>
-                    <dd className="inline">
-                      {row.compatibility.notDocumented.join(", ") || "None"}
-                    </dd>
-                  </div>
-                </dl>
-                <p className="mt-2 text-muted-foreground">
-                  {row.passes} individual conditions met / {row.failures} not met / {row.unknowns}{" "}
-                  unknown. Non-report conditions are displayed but do not affect credit ranking.
+                <p className="font-semibold">
+                  {(row.product.lenders as { name: string } | null)?.name ?? "Lender unknown"} ·{" "}
+                  {row.product.name}
                 </p>
-                <dl className="mt-2 space-y-1 rounded border p-2">
-                  <div>
-                    <dt className="inline font-medium">Approval probability: </dt>
-                    <dd className="inline">Not available without validated outcome data.</dd>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="rounded bg-muted p-2">
+                    <p className="text-xs text-muted-foreground">Approval odds</p>
+                    <p className="font-semibold">Not available</p>
                   </div>
-                  <div>
-                    <dt className="inline font-medium">
+                  <div className="rounded bg-muted p-2">
+                    <p className="text-xs text-muted-foreground">
                       {row.product.fundingEvidence.kind === "loan_cash"
-                        ? "Personalized loan request: "
-                        : "Expected credit limit: "}
-                    </dt>
-                    <dd className="inline">Not established from this credit report.</dd>
+                        ? "Estimated loan amount"
+                        : "Estimated credit limit"}
+                    </p>
+                    <p className="font-semibold">Not available</p>
                   </div>
-                  <div>
-                    <dt className="inline font-medium">Catalog amount range: </dt>
-                    <dd className="inline">
-                      {row.product.fundingEvidence.catalogBounds
-                        ? `${money(row.product.fundingEvidence.catalogBounds.min)} to ${money(row.product.fundingEvidence.catalogBounds.max)}`
-                        : "No current, complete catalog range."}
-                    </dd>
-                  </div>
-                </dl>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {row.compatibility.met.length} of{" "}
+                  {row.compatibility.met.length +
+                    row.compatibility.partial.length +
+                    row.compatibility.unknown.length +
+                    row.compatibility.unmet.length +
+                    row.compatibility.notDocumented.length}{" "}
+                  tracked credit areas met; this is not an approval percentage.
+                </p>
                 {row.product.fundingEvidence.catalogBounds && (
                   <p className="text-xs text-muted-foreground">
-                    Catalog checked {row.product.fundingEvidence.catalogBounds.catalogVerifiedOn}.
-                    Product-level range only, not an expected limit, suggested request or offer.
-                    {httpsSource(row.product.fundingEvidence.catalogBounds.source) && (
-                      <>
-                        {" "}
-                        <a
-                          className="underline"
-                          href={httpsSource(row.product.fundingEvidence.catalogBounds.source)!}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Catalog source
-                        </a>
-                      </>
-                    )}
+                    Published range: {money(row.product.fundingEvidence.catalogBounds.min)} to{" "}
+                    {money(row.product.fundingEvidence.catalogBounds.max)}. Not an estimated offer.
                   </p>
                 )}
-                {row.pending > 0 && (
-                  <p className="text-muted-foreground">
-                    {row.pending} primary research item(s) await owner review; not evaluated.
+                <details className="rounded border p-2">
+                  <summary className="cursor-pointer">
+                    {row.product.product_type.replaceAll("_", " ")} ·{" "}
+                    {row.compatibility.group === 3
+                      ? "Documented credit condition not met"
+                      : row.compatibility.group === 0
+                        ? "Documented credit areas met"
+                        : row.compatibility.group === 1
+                          ? "Partial supporting credit evidence"
+                          : "Insufficient evaluated credit evidence"}
+                    {" · "}
+                    {row.compatibility.met.length} distinct credit areas met
+                  </summary>
+                  <p className="mt-2 text-muted-foreground">
+                    {row.conditions.length === 0
+                      ? "No active primary rules for this exact product."
+                      : "Only the listed conditions were compared. Remaining requirements and research may be incomplete."}
                   </p>
-                )}
-                {row.conditions.map((condition, index) => (
-                  <div key={`${condition.rule_id}-${index}`} className="mt-2 border-t pt-2">
-                    <b>{condition.label}</b> · {condition.outcome}
-                    <p>
-                      Required: {condition.required} · Observed: {condition.observed}
-                    </p>
-                    <p>{condition.explanation}</p>
+                  <dl className="mt-2 space-y-1">
+                    <div>
+                      <dt className="inline font-medium">Met: </dt>
+                      <dd className="inline">{row.compatibility.met.join(", ") || "None"}</dd>
+                    </div>
+                    <div>
+                      <dt className="inline font-medium">Not met: </dt>
+                      <dd className="inline">{row.compatibility.unmet.join(", ") || "None"}</dd>
+                    </div>
+                    <div>
+                      <dt className="inline font-medium">Partial: </dt>
+                      <dd className="inline">{row.compatibility.partial.join(", ") || "None"}</dd>
+                    </div>
+                    <div>
+                      <dt className="inline font-medium">Unknown: </dt>
+                      <dd className="inline">{row.compatibility.unknown.join(", ") || "None"}</dd>
+                    </div>
+                    <div>
+                      <dt className="inline font-medium">No active primary rule in this area: </dt>
+                      <dd className="inline">
+                        {row.compatibility.notDocumented.join(", ") || "None"}
+                      </dd>
+                    </div>
+                  </dl>
+                  <p className="mt-2 text-muted-foreground">
+                    {row.passes} individual conditions met / {row.failures} not met / {row.unknowns}{" "}
+                    unknown. Non-report conditions are displayed but do not affect credit ranking.
+                  </p>
+                  <dl className="mt-2 space-y-1 rounded border p-2">
+                    <div>
+                      <dt className="inline font-medium">Approval probability: </dt>
+                      <dd className="inline">Not available without validated outcome data.</dd>
+                    </div>
+                    <div>
+                      <dt className="inline font-medium">
+                        {row.product.fundingEvidence.kind === "loan_cash"
+                          ? "Personalized loan request: "
+                          : "Expected credit limit: "}
+                      </dt>
+                      <dd className="inline">Not established from this credit report.</dd>
+                    </div>
+                    <div>
+                      <dt className="inline font-medium">Catalog amount range: </dt>
+                      <dd className="inline">
+                        {row.product.fundingEvidence.catalogBounds
+                          ? `${money(row.product.fundingEvidence.catalogBounds.min)} to ${money(row.product.fundingEvidence.catalogBounds.max)}`
+                          : "No current, complete catalog range."}
+                      </dd>
+                    </div>
+                  </dl>
+                  {row.product.fundingEvidence.catalogBounds && (
                     <p className="text-xs text-muted-foreground">
-                      {condition.source_title} · verified {condition.verified_on}
-                      {httpsSource(condition.source_url) && (
+                      Catalog checked {row.product.fundingEvidence.catalogBounds.catalogVerifiedOn}.
+                      Product-level range only, not an expected limit, suggested request or offer.
+                      {httpsSource(row.product.fundingEvidence.catalogBounds.source) && (
                         <>
                           {" "}
-                          ·{" "}
                           <a
                             className="underline"
-                            href={httpsSource(condition.source_url)!}
+                            href={httpsSource(row.product.fundingEvidence.catalogBounds.source)!}
                             target="_blank"
                             rel="noopener noreferrer"
                           >
-                            Source
+                            Catalog source
                           </a>
                         </>
                       )}
                     </p>
-                  </div>
-                ))}
-              </details>
+                  )}
+                  {row.pending > 0 && (
+                    <p className="text-muted-foreground">
+                      {row.pending} primary research item(s) await owner review; not evaluated.
+                    </p>
+                  )}
+                  {row.conditions.map((condition, index) => (
+                    <div key={`${condition.rule_id}-${index}`} className="mt-2 border-t pt-2">
+                      <b>{condition.label}</b> · {condition.outcome}
+                      <p>
+                        Required: {condition.required} · Observed: {condition.observed}
+                      </p>
+                      <p>{condition.explanation}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {condition.source_title} · verified {condition.verified_on}
+                        {httpsSource(condition.source_url) && (
+                          <>
+                            {" "}
+                            ·{" "}
+                            <a
+                              className="underline"
+                              href={httpsSource(condition.source_url)!}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Source
+                            </a>
+                          </>
+                        )}
+                      </p>
+                    </div>
+                  ))}
+                </details>
+              </article>
             ))}
           </div>
         )}
