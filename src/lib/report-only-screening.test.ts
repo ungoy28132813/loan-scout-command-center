@@ -75,7 +75,7 @@ describe("report-only screening", () => {
     expect(facts.scores).toEqual([{ bureau: "transunion", model: "FICO 8", value: 710 }]);
     expect(facts.criticalWarnings).toHaveLength(2);
   });
-  it("excludes personal credit lines and keeps non-report answers unknown", () => {
+  it("includes personal credit lines and keeps non-report answers unknown", () => {
     const facts = triMergeFacts(report, [field], {}, now);
     const rows = screenReportProducts(
       [product, { ...product, id: "excluded", product_type: "personal_line_of_credit" }],
@@ -84,7 +84,10 @@ describe("report-only screening", () => {
       now,
       [],
     );
-    expect(rows).toHaveLength(1);
+    expect(rows).toHaveLength(2);
+    expect(rows.find((row) => row.product.id === "excluded")?.manualReviewReason).toContain(
+      "No owner-approved primary rules",
+    );
     expect(rows[0]?.conditions.map((condition) => condition.outcome)).toEqual(["pass", "unknown"]);
     expect(rows[0]).not.toHaveProperty("score");
     expect(rows[0]).not.toHaveProperty("status");
@@ -339,5 +342,59 @@ describe("report-only numerical consistency", () => {
       bankruptcy_on_file: 0,
       months_since_bankruptcy: 120,
     });
+  });
+});
+
+describe("complete catalog screening", () => {
+  it("returns one safe disposition for all 63 synthetic catalog entries", () => {
+    const distribution = [
+      ["business_credit_card", 15],
+      ["business_line_of_credit", 13],
+      ["business_loan", 7],
+      ["credit_card", 7],
+      ["credit_card_feature", 1],
+      ["personal_line_of_credit", 5],
+      ["personal_loan", 15],
+    ] as const;
+    const catalog = distribution.flatMap(([type, count]) =>
+      Array.from({ length: count }, (_, i) => ({
+        id: `${type}-${i}`,
+        product_type: type,
+        research_status: "partially_verified",
+      })),
+    );
+    const facts = triMergeFacts(report, [field], {}, now);
+    const scopedRule = { ...rule, product_id: "personal_loan-0" };
+    const rows = screenReportProducts(catalog, [scopedRule], facts, now, [], "individual");
+    expect(rows).toHaveLength(63);
+    expect(new Set(rows.map((row) => row.product.id))).toEqual(
+      new Set(catalog.map((entry) => entry.id)),
+    );
+    expect(rows.filter((row) => row.conditions.length > 0)).toHaveLength(1);
+    expect(rows.filter((row) => row.manualReviewReason !== null)).toHaveLength(63);
+    expect(rows.filter((row) => !row.screeningSupported)).toHaveLength(1);
+    expect(rows.find((row) => row.product.id === "personal_loan-0")?.passes).toBe(1);
+    expect(rows.every((row) => !("score" in row) && !("status" in row))).toBe(true);
+  });
+
+  it("does not evaluate card features or unknown product types even with a rule", () => {
+    const catalog = ["credit_card_feature", "unknown"].map((type) => ({
+      ...product,
+      id: type,
+      product_type: type,
+    }));
+    const facts = triMergeFacts(report, [field], {}, now);
+    const rows = screenReportProducts(
+      catalog,
+      catalog.map((entry) => ({ ...rule, product_id: entry.id })),
+      facts,
+      now,
+      [],
+      "individual",
+    );
+    expect(rows).toHaveLength(2);
+    expect(rows.every((row) => row.conditions.length === 0)).toBe(true);
+    expect(rows.every((row) => row.manualReviewReason !== null)).toBe(true);
+    expect(rows.every((row) => row.compatibility.group === 2)).toBe(true);
   });
 });

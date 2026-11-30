@@ -137,8 +137,9 @@ export async function loadReportOnlyScreening(clientId: string) {
   }));
   const screen = (scenario: "unknown" | "individual") =>
     screenReportProducts(catalog, activeRules, facts, now, research, scenario).map((row) => {
-      const assessment =
-        row.product.fundingEvidence.kind === row.product.amount_kind
+      const assessment = !row.screeningSupported
+        ? { scope: null, reason: "product_scope_missing" as EstimationScopeReason }
+        : row.product.fundingEvidence.kind === row.product.amount_kind
           ? assessReportAggregateScope(
               row.product,
               activeRules,
@@ -162,7 +163,9 @@ export async function loadReportOnlyScreening(clientId: string) {
         storedReferences,
         creditEvidence: creditEvidenceMetrics(row.compatibility),
         bureauReferences: bureauComparisonReferences(
-          activeRules.filter((rule) => rule.product_id === row.product.id),
+          row.screeningSupported
+            ? activeRules.filter((rule) => rule.product_id === row.product.id)
+            : [],
           row.conditions,
           { ...facts, applicationMode: scenario },
           now,
@@ -184,6 +187,7 @@ export async function loadReportOnlyScreening(clientId: string) {
       };
     });
   return {
+    catalogCount: catalog.length,
     reportDate: report.report_date,
     warnings: facts.criticalWarnings,
     creditProfile,

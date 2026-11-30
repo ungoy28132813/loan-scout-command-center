@@ -16,6 +16,7 @@ it("automatically screens on opening and hides an earlier result when refresh fa
   load.mockResolvedValueOnce({
     reportDate: "2026-11-29",
     warnings: [],
+    catalogCount: 0,
     rows: [],
     individualScenario: [],
   });
@@ -34,7 +35,7 @@ it("automatically screens on opening and hides an earlier result when refresh fa
   client.clear();
 });
 
-it("shows only the evidence shortlist by default and filters all four product families", async () => {
+it("shows the complete screening catalog by default and preserves evidence ranking", async () => {
   const row = (id: string, product_type: string, supported: boolean) => ({
     product: {
       id,
@@ -57,6 +58,7 @@ it("shows only the evidence shortlist by default and filters all four product fa
     unknowns: 0,
     pending: 0,
     storedResearchCount: id === "Synthetic unsupported card" ? 1 : 0,
+    manualReviewReason: supported ? null : "No approved primary rules.",
   });
   const rows = [
     row("Synthetic supported card", "credit_card", true),
@@ -66,6 +68,7 @@ it("shows only the evidence shortlist by default and filters all four product fa
   load.mockResolvedValue({
     reportDate: "2026-11-29",
     warnings: [],
+    catalogCount: rows.length,
     rows,
     individualScenario: rows,
   });
@@ -76,10 +79,13 @@ it("shows only the evidence shortlist by default and filters all four product fa
     </QueryClientProvider>,
   );
   expect(await screen.findByText("Credit evidence rank 1")).toBeTruthy();
-  expect(screen.queryByText(/Synthetic unsupported card/)).toBeNull();
-  expect(screen.getByText("Approval odds")).toBeTruthy();
-  expect(screen.getByText("Estimated credit limit")).toBeTruthy();
-  expect(screen.getAllByText("Not available")).toHaveLength(2);
+  expect(screen.getByText(/Synthetic unsupported card/)).toBeTruthy();
+  expect(screen.getByText(/Synthetic unsupported loan/)).toBeTruthy();
+  expect(screen.getByText(/3\/3 products/).textContent).toContain("100.0%");
+  expect(screen.getAllByText("Needs manual review")).toHaveLength(2);
+  expect(screen.getAllByText("Approval odds")).toHaveLength(3);
+  expect(screen.getAllByText("Estimated credit limit")).toHaveLength(3);
+  expect(screen.getAllByText("Not available")).toHaveLength(6);
   expect(
     (
       screen.getByRole("button", {
@@ -122,6 +128,7 @@ it("reorders modeled cards by approval and median funding without changing evide
     unknowns: 0,
     pending: 0,
     storedResearchCount: 0,
+    manualReviewReason: null,
     estimation: {
       status: "released_model",
       approvalProbability: probability,
@@ -140,6 +147,7 @@ it("reorders modeled cards by approval and median funding without changing evide
   load.mockResolvedValue({
     reportDate: "2026-11-29",
     warnings: [],
+    catalogCount: rows.length,
     rows,
     individualScenario: rows,
   });
@@ -162,7 +170,7 @@ it("reorders modeled cards by approval and median funding without changing evide
   client.clear();
 });
 
-it("automatically exposes saved research when no shortlist exists and preserves unranked status", async () => {
+it("shows research and catalog-only entries with no unsupported ranking", async () => {
   const row = (id: string, notes: number) => ({
     product: {
       id,
@@ -189,6 +197,7 @@ it("automatically exposes saved research when no shortlist exists and preserves 
     unknowns: 0,
     pending: 0,
     storedResearchCount: notes,
+    manualReviewReason: "No approved primary rules.",
     storedReferences: notes
       ? [
           {
@@ -206,6 +215,7 @@ it("automatically exposes saved research when no shortlist exists and preserves 
   load.mockResolvedValue({
     reportDate: "2026-11-29",
     warnings: [],
+    catalogCount: rows.length,
     rows,
     individualScenario: rows,
   });
@@ -218,11 +228,11 @@ it("automatically exposes saved research when no shortlist exists and preserves 
   expect(await screen.findByText(/Synthetic research card/)).toBeTruthy();
   expect(screen.getByText("Stored reference: 620")).toBeTruthy();
   expect(screen.getByText(/Reference only; not an approval prediction/)).toBeTruthy();
-  expect(screen.queryByText(/Synthetic catalog-only card/)).toBeNull();
-  expect(screen.getByText("Not ranked")).toBeTruthy();
-  expect(screen.getByText(/Synthetic disclosure; inquiry type unknown/)).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Disclosure source" })).toBeTruthy();
-  screen.getByRole("button", { name: "Hide unranked products with saved research (1)" }).click();
+  expect(screen.getByText(/Synthetic catalog-only card/)).toBeTruthy();
+  expect(screen.getAllByText("Not ranked")).toHaveLength(2);
+  expect(screen.getAllByText(/Synthetic disclosure; inquiry type unknown/)).toHaveLength(2);
+  expect(screen.getAllByRole("link", { name: "Disclosure source" })).toHaveLength(2);
+  screen.getByRole("button", { name: "Hide unranked products (2)" }).click();
   await waitFor(() => expect(screen.queryByText(/Synthetic research card/)).toBeNull());
   screen.getByRole("button", { name: "Show unranked products (2)" }).click();
   expect(await screen.findByText(/Synthetic catalog-only card/)).toBeTruthy();

@@ -15,6 +15,7 @@ const productTypes = new Set([
   "personal_loan",
   "business_loan",
   "business_line_of_credit",
+  "personal_line_of_credit",
 ]);
 
 export function latestTriMerge(reports: FactReport[], now: Date): FactReport {
@@ -163,12 +164,12 @@ export function screenReportProducts<
     researchByProduct.set(candidate.product_id, bucket);
   }
   return products
-    .filter((product) => productTypes.has(product.product_type))
     .map((product) => {
+      const supported = productTypes.has(product.product_type);
       const pendingResearch = researchByProduct.get(product.id) ?? [];
       const evaluation = evaluateCatalogProduct(
         product,
-        rulesByProduct.get(product.id) ?? [],
+        supported ? (rulesByProduct.get(product.id) ?? []) : [],
         reportOnly,
         "strict",
         now,
@@ -184,6 +185,15 @@ export function screenReportProducts<
       const unknowns = conditions.filter((condition) => condition.outcome === "unknown").length;
       const compatibility = creditCompatibility(conditions);
       const pending = new Set(pendingResearch.map((candidate) => candidate.id)).size;
+      // A row is a screening disposition, never an approval. Unknown and unsupported
+      // products stay in the inventory instead of disappearing or gaining a score.
+      const manualReviewReason = !supported
+        ? "This product type needs product-specific manual review; no report rule is applied."
+        : conditions.length === 0
+          ? "No owner-approved primary rules are available for this exact product."
+          : evaluation.status === "needs_review" || unknowns > 0
+            ? "Some required facts or product requirements remain unresolved."
+            : null;
       return {
         product,
         conditions,
@@ -192,6 +202,8 @@ export function screenReportProducts<
         unknowns,
         compatibility,
         pending,
+        manualReviewReason,
+        screeningSupported: supported,
       };
     })
     .sort(
