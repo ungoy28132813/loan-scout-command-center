@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { reportFundingEvidence } from "./report-funding-evidence";
+import { reportFundingEvidence, storedFundingReference } from "./report-funding-evidence";
 
 const now = new Date("2026-11-29T12:00:00Z");
 const loan = {
@@ -47,5 +47,39 @@ describe("report-only funding evidence", () => {
     expect(card.kind).toBe("credit_limit");
     expect(card.suggestedLoanRequest).toBeNull();
     expect(card.estimatedCreditLimit).toBeNull();
+  });
+});
+
+describe("stored funding references", () => {
+  it("retains a one-sided recorded range without pretending it is an offer", () => {
+    const product = { ...loan, published_min_amount: null };
+    expect(storedFundingReference(product, now)).toMatchObject({
+      min: null,
+      max: 40000,
+      currentCompleteRange: false,
+    });
+    expect(reportFundingEvidence(product, now).suggestedLoanRequest).toBeNull();
+  });
+
+  it("preserves an older catalog range only as reference", () => {
+    expect(storedFundingReference({ ...loan, source_verified_on: "2026-08-01" }, now)).toMatchObject({
+      min: 2000,
+      max: 40000,
+      currentCompleteRange: false,
+    });
+  });
+
+  it.each([
+    { published_min_amount: -1 },
+    { published_max_amount: Infinity },
+    { published_max_amount: 1000 },
+    { published_min_amount: null, published_max_amount: null },
+    { amount_kind: "credit_limit" },
+  ])("rejects an invalid or incompatible stored amount: %j", (patch) => {
+    expect(storedFundingReference({ ...loan, ...patch }, now)).toBeNull();
+  });
+
+  it("does not treat an invalid or future source date as a recorded check", () => {
+    expect(storedFundingReference({ ...loan, source_verified_on: "2026-12-01" }, now)?.checked).toBeNull();
   });
 });
