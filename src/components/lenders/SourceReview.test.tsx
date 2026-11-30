@@ -32,7 +32,9 @@ function candidate(id: string, override: Partial<Candidate> = {}): Candidate {
 }
 
 it("activates only explicitly selected eligible rules through the existing owner RPC", async () => {
-  rpc.mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({ error: { message: "Conflict" } });
+  rpc
+    .mockResolvedValueOnce({ error: null })
+    .mockResolvedValueOnce({ error: { message: "Conflict" } });
   const onDone = vi.fn();
   render(
     <SourceReviewQueue
