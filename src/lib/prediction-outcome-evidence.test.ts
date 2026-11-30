@@ -50,11 +50,15 @@ describe("prediction outcome evidence", () => {
   it("distinguishes denial labels from approved amounts", () => {
     const denied = { ...application, status: "denied" };
     expect(outcomeLabelReadiness(denied, evidence, now).labelReady).toBe(false);
-    expect(outcomeLabelReadiness(denied, { ...evidence, approved_amount: null }, now)).toMatchObject({
+    expect(
+      outcomeLabelReadiness(denied, { ...evidence, approved_amount: null }, now),
+    ).toMatchObject({
       labelReady: true,
       amountReady: false,
     });
-    expect(outcomeLabelReadiness(application, { ...evidence, approved_amount: 0 }, now)).toMatchObject({
+    expect(
+      outcomeLabelReadiness(application, { ...evidence, approved_amount: 0 }, now),
+    ).toMatchObject({
       labelReady: true,
       amountReady: false,
     });
