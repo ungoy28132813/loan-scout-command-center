@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { estimateHistoricalCohort, type HistoricalObservation } from "./historical-cohort-estimator";
+import {
+  estimateHistoricalCohort,
+  type HistoricalObservation,
+} from "./historical-cohort-estimator";
 import { evaluateRule, type Facts, type Rule } from "./match-engine";
 import { reportCreditProfile } from "./report-credit-profile";
-import { reportAggregateScope, reportEstimationPresentation } from "./report-estimation-integration";
+import {
+  reportAggregateScope,
+  reportEstimationPresentation,
+} from "./report-estimation-integration";
 import type { AggregateModelRelease } from "./aggregate-estimation-release";
 
 const now = new Date("2026-11-29T12:00:00Z");
