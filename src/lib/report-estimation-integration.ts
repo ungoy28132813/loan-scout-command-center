@@ -10,6 +10,7 @@ import {
   type AggregateModelRelease,
 } from "./aggregate-estimation-release";
 import { releasedEstimationModels } from "./released-estimation-models";
+import { aggregateReportFeatures } from "./report-aggregate-features";
 import type { reportCreditProfile } from "./report-credit-profile";
 import type { attestedCreditCharacteristics } from "./attested-credit-characteristics";
 
@@ -156,7 +157,6 @@ export function reportAggregateScope(
   if (!scope) return null;
   const scoreRules = primary.filter((rule) => rule.rule_key === "min_score");
   if (!scoreRules.length) return null;
-  const groups: string[] = [];
   for (const rule of scoreRules) {
     const row = profile.find((entry) => entry.bureau === rule.bureau);
     if (
@@ -175,30 +175,26 @@ export function reportAggregateScope(
       scores.some((score) => score.value !== value)
     )
       return null;
-    const utilization = row.attestedOwnedUtilization;
-    const inquiries = row.summaries.find((field) => field.key === "inquiries_6mo")?.value;
-    const summary = (key: string) => row.summaries.find((field) => field.key === key)?.value;
-    const derogatory = [
-      summary("collections_count"),
-      summary("chargeoffs_count"),
-      summary("bankruptcy_on_file"),
-      summary("delinquent_accounts_count"),
-    ].map((entry) => (entry == null ? null : Number(entry > 0)));
-    groups.push(
-      JSON.stringify([
-        row.bureau,
-        rule.score_model,
-        Math.floor(value / 50),
-        utilization == null ? null : Math.min(4, Math.floor(utilization / 25)),
-        inquiries == null ? null : Math.min(5, inquiries),
-        derogatory,
-      ]),
-    );
   }
+
+  // Distinguish unevaluated or unknown approved conditions from satisfied ones.
+  // The policy identity stays exact; no unapproved source note becomes a rule.
+  const conditionStates: [string, string][] = [];
+  for (const rule of primary) {
+    const matched = conditions.filter((condition) => condition.rule_id === rule.id);
+    if (
+      matched.length !== 1 ||
+      matched[0]?.source_tier !== "verified_primary" ||
+      matched[0].rule_key !== rule.rule_key
+    )
+      return null;
+    conditionStates.push([rule.id, matched[0].outcome]);
+  }
+  conditionStates.sort(([a], [b]) => a.localeCompare(b));
   return {
     ...scope,
     cohortVersion: aggregateCohortVersion,
-    cohortKey: JSON.stringify([...new Set(groups)].sort()),
+    cohortKey: JSON.stringify([aggregateReportFeatures(profile), conditionStates]),
   };
 }
 
