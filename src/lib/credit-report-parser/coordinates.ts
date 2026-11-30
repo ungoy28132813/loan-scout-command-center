@@ -127,7 +127,7 @@ export function money(s?: string | null): number | null {
 }
 export const integer = (s?: string | null) => {
   const t = clean(s);
-  return t && /^\d+$/.test(t) ? Number(t) : null;
+  return t && /^\d+$/.test(t) && Number.isSafeInteger(Number(t)) ? Number(t) : null;
 };
 const bureauOf = (s: string): Bureau | null => {
   const t = s.replace(/®/g, "").trim().toLowerCase();
@@ -279,6 +279,10 @@ const SUMMARY = new Set([
   "Closed Accounts",
   "Delinquent",
   "Derogatory",
+  "Collections",
+  "Collection Accounts",
+  "Charge-Offs",
+  "Charged-Off Accounts",
   "Balances",
   "Payments",
   "Public Records",
