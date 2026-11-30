@@ -1,3 +1,8 @@
+import {
+  CITIZENS_GUARANTEE_SOURCE,
+  CITIZENS_GUARANTEE_VERSION,
+  citizensGuaranteeScopeKey,
+} from "./citizens-guarantee";
 import { evaluateSofiRequirement, isSofiRule, validSofiRule } from "./sofi-requirements";
 import { conflictingRuleProducts } from "./lender-intelligence";
 import {
@@ -414,6 +419,29 @@ function evaluateGuarantee(r: Rule, facts: Facts, stale: boolean): Condition {
       "Unknown",
       "Product-specific guarantee scope is incomplete.",
     );
+  const scopeKey = citizensGuaranteeScopeKey(r.product_id);
+  if (scopeKey || r.source_url === CITIZENS_GUARANTEE_SOURCE) {
+    const scopeMeta = scopeKey ? provenance(facts, scopeKey) : null;
+    if (
+      !scopeKey ||
+      r.source_url !== CITIZENS_GUARANTEE_SOURCE ||
+      r.text_threshold !== CITIZENS_GUARANTEE_VERSION ||
+      r.source_tier !== "verified_primary" ||
+      facts.goalType !== "business" ||
+      scopeMeta?.status !== "answered" ||
+      !scopeMeta.verified ||
+      !["staff_entered", "document_backed"].includes(scopeMeta.financial_source) ||
+      facts.answerTexts?.[scopeKey] !== "yes" ||
+      facts.answers[scopeKey] != null
+    )
+      return unknown(
+        r,
+        label,
+        required,
+        "Unknown",
+        "Staff must verify the exact Citizens disclosure applies to this account and credit limit (up to $50,000). No guarantee condition is inferred for another channel.",
+      );
+  }
   const input = textInput(r, facts, r.input_key);
   const value = input.value?.toLowerCase();
   if (input.meta.status !== "answered" || (value !== "yes" && value !== "no"))
@@ -803,7 +831,13 @@ export function evaluateRule(r: Rule, facts: Facts, now = new Date()): Condition
     !(r.rule_key === "max_inquiries" && r.text_threshold === "deduplicated") &&
     !(r.rule_key === "max_utilization_pct" && r.text_threshold === "owned_open_revolving") &&
     !(r.rule_key === PROSPER_HISTORY_KEY && r.text_threshold === PROSPER_HISTORY_VERSION) &&
-    !(isSofiRule(r.rule_key) && validSofiRule(r));
+    !(isSofiRule(r.rule_key) && validSofiRule(r)) &&
+    !(
+      r.rule_key === "requires_personal_guarantee" &&
+      r.text_threshold === CITIZENS_GUARANTEE_VERSION &&
+      r.source_url === CITIZENS_GUARANTEE_SOURCE &&
+      citizensGuaranteeScopeKey(r.product_id)
+    );
   const invalidEffectiveDate =
     r.effective_date != null &&
     (!/^\d{4}-\d{2}-\d{2}$/.test(r.effective_date) ||
