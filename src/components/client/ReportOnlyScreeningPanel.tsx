@@ -25,8 +25,7 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
   const [individual, setIndividual] = useState(true);
   const [family, setFamily] = useState<RecommendationFamily>("all");
   const [order, setOrder] = useState<RecommendationOrder>("evidence");
-  const [showCatalog, setShowCatalog] = useState(false);
-  const [researchOnly, setResearchOnly] = useState(false);
+  const [discovery, setDiscovery] = useState<"auto" | "hidden" | "all" | "research">("auto");
   const [researchProduct, setResearchProduct] = useState<string | null>(null);
   const screening = useQuery({
     queryKey: ["report-only-screening", clientId],
@@ -44,6 +43,14 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
     ? [...shortlist.review, ...shortlist.insufficient, ...shortlist.unmet]
     : [];
   const researchLeads = unranked.filter((row) => row.storedResearchCount > 0);
+  const discoveryMode =
+    discovery === "auto"
+      ? shortlist?.shortlist.length === 0 && researchLeads.length > 0
+        ? "research"
+        : "hidden"
+      : discovery;
+  const showCatalog = discoveryMode !== "hidden";
+  const researchOnly = discoveryMode === "research";
   const money = (value: number) =>
     value.toLocaleString("en-US", {
       style: "currency",
@@ -258,8 +265,9 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
             {shortlist.total === 0 && <p>No products in this category.</p>}
             {shortlist.shortlist.length === 0 && (
               <p className="rounded border p-3">
-                No evidence-backed credit shortlist for this category. Unranked catalog products are
-                not recommendations or denials.
+                No evidence-backed credit shortlist for this category. Saved research, where
+                available, is shown separately for exploration. Unranked products are not
+                recommendations or denials.
               </p>
             )}
             {shortlist.shortlist.length > 0 && (
@@ -271,8 +279,7 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                 variant="outline"
                 aria-expanded={showCatalog}
                 onClick={() => {
-                  setResearchOnly(false);
-                  setShowCatalog(!showCatalog || researchOnly);
+                  setDiscovery(showCatalog && !researchOnly ? "hidden" : "all");
                 }}
               >
                 {showCatalog && !researchOnly ? "Hide" : "Show"} unranked products (
@@ -285,11 +292,11 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                 variant="outline"
                 aria-pressed={showCatalog && researchOnly}
                 onClick={() => {
-                  setShowCatalog(true);
-                  setResearchOnly(true);
+                  setDiscovery(researchOnly ? "hidden" : "research");
                 }}
               >
-                Browse unranked products with saved research ({researchLeads.length})
+                {researchOnly ? "Hide" : "Browse"} unranked products with saved research (
+                {researchLeads.length})
               </Button>
             )}
             {[
@@ -331,19 +338,6 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                       {row.product.application_url_verified_on ?? "Unknown"}. Confirm the current
                       terms and credit-pull disclosure before proceeding.
                     </p>
-                    {row.product.application_pull_risk && (
-                      <p>Stored pull disclosure: {row.product.application_pull_risk}</p>
-                    )}
-                    {httpsSource(row.product.pull_risk_source_url) && (
-                      <a
-                        className="underline"
-                        href={httpsSource(row.product.pull_risk_source_url)!}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Disclosure source
-                      </a>
-                    )}
                   </div>
                 ) : (
                   httpsSource(row.product.official_url) && (
@@ -356,6 +350,22 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                       Open official product page (application and pull type not established)
                     </a>
                   )
+                )}
+                {row.product.application_pull_risk && (
+                  <div className="space-y-1 rounded border p-2 text-xs">
+                    <p>Stored pull disclosure: {row.product.application_pull_risk}</p>
+                    <p>Confirm the current application-stage disclosure before proceeding.</p>
+                    {httpsSource(row.product.pull_risk_source_url) && (
+                      <a
+                        className="underline"
+                        href={httpsSource(row.product.pull_risk_source_url)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Disclosure source
+                      </a>
+                    )}
+                  </div>
                 )}
                 <p className="text-xs text-muted-foreground">
                   {row.compatibility.met.length} of{" "}
@@ -531,18 +541,6 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                     unknown. Non-report conditions are displayed but do not affect credit ranking.
                   </p>
                   <dl className="mt-2 space-y-1 rounded border p-2">
-                    <div>
-                      <dt className="inline font-medium">Approval probability: </dt>
-                      <dd className="inline">Not available without validated outcome data.</dd>
-                    </div>
-                    <div>
-                      <dt className="inline font-medium">
-                        {row.product.fundingEvidence.kind === "loan_cash"
-                          ? "Personalized loan request: "
-                          : "Expected credit limit: "}
-                      </dt>
-                      <dd className="inline">Not established from this credit report.</dd>
-                    </div>
                     <div>
                       <dt className="inline font-medium">Catalog amount range: </dt>
                       <dd className="inline">
