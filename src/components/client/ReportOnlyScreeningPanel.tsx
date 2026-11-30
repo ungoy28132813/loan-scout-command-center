@@ -42,6 +42,9 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
   const unranked = shortlist
     ? [...shortlist.review, ...shortlist.insufficient, ...shortlist.unmet]
     : [];
+  const familyRows = [...(shortlist?.shortlist.map(({ row }) => row) ?? []), ...unranked];
+  const activeRuleProducts = familyRows.filter((row) => row.activeRuleCount > 0).length;
+  const researchedProducts = familyRows.filter((row) => row.storedResearchCount > 0).length;
   const researchLeads = unranked.filter((row) => row.storedResearchCount > 0);
   const discoveryMode =
     discovery === "auto"
@@ -221,15 +224,9 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
               ))}
             </div>
             <p className="text-xs text-muted-foreground">
-              Underwriting coverage for this category:{" "}
-              {[...shortlist.shortlist.map(({ row }) => row), ...unranked].filter(
-                (row) => row.activeRuleCount > 0,
-              ).length}{" "}
-              of {shortlist.total} products have active rules;{" "}
-              {[...shortlist.shortlist.map(({ row }) => row), ...unranked].filter(
-                (row) => row.storedResearchCount > 0,
-              ).length}{" "}
-              have saved research. Saved notes do not count as approved rules.
+              Underwriting coverage for this category: {activeRuleProducts} of {shortlist.total}{" "}
+              products have active rules; {researchedProducts} have saved research. Saved notes do
+              not count as approved rules.
             </p>
             {shortlist.shortlist.length > 0 && (
               <fieldset className="space-y-2 rounded border p-3">
