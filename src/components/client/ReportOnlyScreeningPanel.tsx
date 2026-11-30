@@ -18,9 +18,10 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
   const screening = useQuery({
     queryKey: ["report-only-screening", clientId],
     queryFn: () => loadReportOnlyScreening(clientId),
-    enabled: false,
     retry: false,
     gcTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: "always",
   });
   const result = screening.data;
   const rows = individual ? result?.individualScenario : result?.rows;
@@ -42,7 +43,7 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
           established by the report remain unverified.
         </p>
         <Button onClick={() => void screening.refetch()} disabled={screening.isFetching}>
-          {screening.isFetching ? "Screening…" : "Screen latest tri-merge"}
+          {screening.isFetching ? "Screening…" : "Refresh screening"}
         </Button>
         {!screening.isFetching && screening.isError && (
           <p role="alert">

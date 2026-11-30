@@ -31,6 +31,7 @@ import type { AnalysisReport } from "@/lib/credit-analysis";
 import { VerifiedMetadataPanel, type MetadataReview } from "./VerifiedMetadataPanel";
 import { BureauPopulationReview } from "./BureauPopulationReview";
 import { recalculateInternalMatches } from "@/lib/internal-matching";
+import { loadReportOnlyScreening } from "@/lib/load-report-only-screening";
 
 const BUREAUS = ["experian", "equifax", "transunion"] as const;
 const STATUSES = [
@@ -136,6 +137,7 @@ export function ReportsPanel({
     qc.invalidateQueries({ queryKey: ["reports", clientId] });
     qc.invalidateQueries({ queryKey: ["population-evidence"] });
     qc.invalidateQueries({ queryKey: ["client-extraction-submissions", clientId] });
+    qc.invalidateQueries({ queryKey: ["report-only-screening", clientId] });
     onChanged();
   };
   const importSubmission = async (id: string) => {
@@ -157,6 +159,18 @@ export function ReportsPanel({
         "Evidence saved. A teammate with Run matching permission can recalculate internal matches.",
       );
       return;
+    }
+    try {
+      await qc.fetchQuery({
+        queryKey: ["report-only-screening", clientId],
+        queryFn: () => loadReportOnlyScreening(clientId),
+        staleTime: 0,
+      });
+      toast.success("Report-only screening refreshed; nothing was published.");
+    } catch (error) {
+      toast.error(
+        `Evidence saved, but report-only screening needs attention: ${error instanceof Error ? error.message : "unknown error"}`,
+      );
     }
     try {
       const result = await recalculateInternalMatches(clientId);
