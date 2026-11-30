@@ -25,11 +25,11 @@ const field = {
   confidence: "high",
 };
 
-function mockReads(secondFields: unknown[] = [field]) {
+function mockReads(secondFields: unknown[] = [field], products: unknown[] = []) {
   const tables = new Map<string, unknown[][]>([
     ["credit_reports", [[report], [report]]],
     ["report_fields", [[field], secondFields]],
-    ["lender_products", [[], []]],
+    ["lender_products", [products, products]],
     ["lender_rules", [[], []]],
   ]);
   mocks.from.mockImplementation((table: string) => {
@@ -58,7 +58,35 @@ describe("report-only evidence recheck integration", () => {
     expect(mocks.rpc).toHaveBeenCalledTimes(6);
   });
 
-  it("does not return a recommendation after a verified credit field changes", async () => {
+  it("returns live product estimation status and stored lender destination without fabricated numbers", async () => {
+    mockReads(
+      [field],
+      [
+        {
+          id: "synthetic-product",
+          name: "Synthetic product",
+          product_type: "personal_loan",
+          amount_kind: "loan_cash",
+          research_status: "verified",
+          channel_scope: "synthetic-channel",
+          application_url: "https://example.com/apply",
+          application_url_verified_on: "2025-01-01",
+        },
+      ],
+    );
+    const result = await loadReportOnlyScreening("synthetic-client");
+    expect(result.rows[0]?.estimation).toMatchObject({
+      status: "scope_unavailable",
+      approvalProbability: null,
+      estimatedLoanAmount: null,
+      estimatedCreditLimit: null,
+    });
+    expect(result.individualScenario[0]?.product.application_url).toBe(
+      "https://example.com/apply",
+    );
+  });
+
+
     mockReads([{ ...field, value: 710 }]);
     await expect(loadReportOnlyScreening("synthetic-client")).rejects.toThrow("evidence changed");
   });
