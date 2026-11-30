@@ -37,4 +37,10 @@ export default tseslint.config(
     },
   },
   eslintPluginPrettier,
+  {
+    // Supabase regenerates this schema file with its own formatting.
+    // Keep all other lint rules, type checking, and secret scanning enabled.
+    files: ["src/integrations/supabase/types.ts"],
+    rules: { "prettier/prettier": "off" },
+  },
 );

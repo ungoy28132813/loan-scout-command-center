@@ -1,3 +1,4 @@
+import { isSofiRule, SOFI_RULES, sofiFields, sofiPrefix } from "./sofi-requirements";
 import { historyFields, historyPrefix, PROSPER_HISTORY_KEY } from "./prosper-history";
 import type { GoalType } from "@/lib/business-funding";
 
@@ -80,6 +81,29 @@ export function goalQuestions(goalType: GoalType, rules: GoalRuleDefinition[]): 
   const questions = new Map<string, GoalQuestion>([[applicationQuestion.key, applicationQuestion]]);
   for (const rule of rules) {
     const customKey = rule.input_key;
+    if (isSofiRule(rule.rule_key)) {
+      const config = SOFI_RULES[rule.rule_key];
+      if (
+        rule.rule_key !== "sofi_business_checking_history" &&
+        goalType === config.goal &&
+        rule.product_id === config.product &&
+        rule.product_name &&
+        rule.requires_verified_facts &&
+        customKey === sofiPrefix(rule.rule_key)
+      ) {
+        for (const [suffix, label, kind] of sofiFields(rule.rule_key)) {
+          const key = `${customKey}_${suffix}`;
+          questions.set(key, {
+            key,
+            label: `${rule.product_name}: ${label}`,
+            kind,
+            help: "Use verified evidence for this exact product and goal. Skip if unknown.",
+            verificationRequired: true,
+          });
+        }
+      }
+      continue;
+    }
     if (rule.rule_key === PROSPER_HISTORY_KEY) {
       if (
         goalType === "personal" &&
