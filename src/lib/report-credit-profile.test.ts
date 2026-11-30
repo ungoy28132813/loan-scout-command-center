@@ -21,7 +21,9 @@ describe("report credit profile", () => {
     expect(profiles[0]?.scores).toEqual([{ model: "FICO 8", value: 700 }]);
     expect(profiles[1]?.scores).toEqual([{ model: "VantageScore 3.0", value: 680 }]);
     expect(profiles[2]?.scores).toEqual([]);
-    expect(profiles[0]?.summaries.find((field) => field.key === "collections_count")?.value).toBe(0);
+    expect(profiles[0]?.summaries.find((field) => field.key === "collections_count")?.value).toBe(
+      0,
+    );
     expect(profiles[1]?.summaries.find((field) => field.key === "inquiries_6mo")?.value).toBeNull();
     expect(profiles[0]?.verifiedSummaryCount).toBe(3);
     expect(profiles[0]?.attestedOwnedUtilization).toBe(22);
