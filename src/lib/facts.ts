@@ -137,7 +137,8 @@ export async function loadFacts(clientId: string, goalId: string): Promise<Facts
       !GOAL_SCOPED_PERSONAL_KEYS.has(answer.question_key) &&
       !answer.question_key.startsWith("sofi_") &&
       !answer.question_key.startsWith("guarantee_") &&
-      !answer.question_key.startsWith("amex_personal_"),
+      !answer.question_key.startsWith("amex_personal_") &&
+      !answer.question_key.startsWith("prosper_inquiries_"),
   );
   const personal = splitAnswers(personalRows);
   const businessSpecific = splitAnswers(
@@ -145,7 +146,8 @@ export async function loadFacts(clientId: string, goalId: string): Promise<Facts
       (answer) =>
         !answer.question_key.startsWith("sofi_") &&
         !answer.question_key.startsWith("guarantee_") &&
-        !answer.question_key.startsWith("amex_personal_"),
+        !answer.question_key.startsWith("amex_personal_") &&
+        !answer.question_key.startsWith("prosper_inquiries_"),
     ),
   );
   const goalSpecific = splitAnswers((goalAnswers.data ?? []) as AnswerRow[]);
