@@ -612,7 +612,8 @@ function evaluateRuleInternal(r: Rule, facts: Facts, now: Date): Condition {
     const label = `Hard inquiries (${months} mo${r.bureau ? `, ${r.bureau}` : ""})`;
     const required = `≤ ${r.threshold}`;
     if (r.text_threshold === PROSPER_INQUIRY_VERSION) {
-      const scopedLabel = "Prosper-confirmed credit bureau inquiries (6 months, duplicates excluded)";
+      const scopedLabel =
+        "Prosper-confirmed credit bureau inquiries (6 months, duplicates excluded)";
       const count = prosperInquiryCount(r, facts, stale);
       if (count === null)
         return unknown(
