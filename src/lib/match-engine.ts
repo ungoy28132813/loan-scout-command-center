@@ -1,4 +1,10 @@
 import {
+  AMEX_PERSONAL_RULES,
+  evaluateAmexPersonalRequirement,
+  isAmexPersonalRule,
+  validAmexPersonalRule,
+} from "./amex-personal-requirements";
+import {
   CITIZENS_GUARANTEE_SOURCE,
   CITIZENS_GUARANTEE_VERSION,
   citizensGuaranteeScopeKey,
@@ -643,6 +649,16 @@ function evaluateRuleInternal(r: Rule, facts: Facts, now: Date): Condition {
         );
   }
 
+  if (isAmexPersonalRule(r.rule_key)) {
+    const result = evaluateAmexPersonalRequirement(r, facts, stale);
+    return {
+      ...base(r),
+      label: AMEX_PERSONAL_RULES[r.rule_key].label,
+      required: "Published product-specific requirement",
+      observed: result.outcome === "unknown" ? "Unknown" : "Verified goal evidence",
+      ...result,
+    };
+  }
   if (isSofiRule(r.rule_key)) {
     const result = evaluateSofiRequirement(r, facts, stale);
     return {
@@ -832,6 +848,7 @@ export function evaluateRule(r: Rule, facts: Facts, now = new Date()): Condition
     !(r.rule_key === "max_utilization_pct" && r.text_threshold === "owned_open_revolving") &&
     !(r.rule_key === PROSPER_HISTORY_KEY && r.text_threshold === PROSPER_HISTORY_VERSION) &&
     !(isSofiRule(r.rule_key) && validSofiRule(r)) &&
+    !(isAmexPersonalRule(r.rule_key) && validAmexPersonalRule(r)) &&
     !(
       r.rule_key === "requires_personal_guarantee" &&
       r.text_threshold === CITIZENS_GUARANTEE_VERSION &&

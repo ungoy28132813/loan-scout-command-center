@@ -131,7 +131,42 @@ export function SourceReviewQueue({
   isOwner: boolean;
   onDone: () => void;
 }) {
+  const [batchBusy, setBatchBusy] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
   const pending = candidates.filter((c) => c.review_status === "pending");
+  const eligible = pending.filter(
+    (c) =>
+      c.representable &&
+      c.evidence_status === "primary_source_pending_owner" &&
+      !isStale(c.verified_on, c.stale_after_days),
+  );
+  const selectedCandidates = eligible.filter((c) => selected.includes(c.id));
+  const activateSelected = async () => {
+    if (!isOwner || batchBusy || !selectedCandidates.length) return;
+    setBatchBusy(true);
+    let activated = 0;
+    let failed = 0;
+    try {
+      for (const c of selectedCandidates) {
+        try {
+          const { error } = await supabase.rpc("review_source_candidate", {
+            _id: c.id,
+            _decision: "approve_active",
+          });
+          if (error) failed++;
+          else activated++;
+        } catch {
+          failed++;
+        }
+      }
+      if (activated) toast.success(`${activated} rule(s) activated. Re-run matching to apply.`);
+      if (failed) toast.error(`${failed} not activated; refresh and review individually.`);
+    } finally {
+      setSelected([]);
+      setBatchBusy(false);
+      onDone();
+    }
+  };
   if (!pending.length) return null;
   return (
     <Card className="mb-4 border-gold">
@@ -144,12 +179,55 @@ export function SourceReviewQueue({
         </p>
       </CardHeader>
       <CardContent className="space-y-2">
+        {isOwner && eligible.length > 0 && (
+          <div className="space-y-2 rounded border p-3 text-sm">
+            <p className="font-medium">Approve multiple reviewed rules</p>
+            <p className="text-xs text-muted-foreground">
+              Select only criteria you have reviewed. Each rule uses the existing owner-only
+              approval function. Notes and stale sources cannot be selected.
+            </p>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={batchBusy}
+              onClick={() => setSelected(eligible.map((c) => c.id))}
+            >
+              Select all {eligible.length} eligible rules
+            </Button>
+            {eligible.map((c) => (
+              <label key={c.id} className="flex items-start gap-2 text-xs">
+                <input
+                  type="checkbox"
+                  disabled={batchBusy}
+                  checked={selectedCandidates.some((item) => item.id === c.id)}
+                  onChange={(event) =>
+                    setSelected((ids) =>
+                      event.target.checked ? [...ids, c.id] : ids.filter((id) => id !== c.id),
+                    )
+                  }
+                />
+                <span>
+                  {label(c.product_id)}: {c.criterion}
+                </span>
+              </label>
+            ))}
+            <Button
+              size="sm"
+              disabled={batchBusy || selectedCandidates.length === 0}
+              onClick={activateSelected}
+            >
+              {batchBusy
+                ? "Activating..."
+                : `Approve & activate ${selectedCandidates.length} selected rules`}
+            </Button>
+          </div>
+        )}
         {pending.map((c) => (
           <CandidateRow
             key={c.id}
             c={c}
             productLabel={label(c.product_id)}
-            isOwner={isOwner}
+            isOwner={isOwner && !batchBusy}
             onDone={onDone}
           />
         ))}
