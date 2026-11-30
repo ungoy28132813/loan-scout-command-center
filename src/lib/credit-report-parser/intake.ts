@@ -154,7 +154,9 @@ export function evaluateCrossFoot(
   if (coordinate?.recognized) {
     accountsReconciled = accountPopulationReconciliation(coordinate).every((row) => row.reconciled);
     if (!accountsReconciled)
-      reasons.push("Parsed account blocks or statuses did not reconcile with printed account totals.");
+      reasons.push(
+        "Parsed account blocks or statuses did not reconcile with printed account totals.",
+      );
 
     balancesReconciled = sumMoneyMatch(coordinate, "Balances", "Balance Owed");
     if (!balancesReconciled)
