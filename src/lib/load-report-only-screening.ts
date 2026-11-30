@@ -8,6 +8,11 @@ import { reportCreditProfile } from "./report-credit-profile";
 import { attestedCreditCharacteristics } from "./attested-credit-characteristics";
 import { assertStableScreeningEvidence } from "./screening-evidence-consistency";
 import {
+  bureauComparisonReferences,
+  creditEvidenceMetrics,
+  reportFundingContext,
+} from "./report-recommendation-comparisons";
+import {
   reportEstimationPresentation,
   reportEstimationScope,
 } from "./report-estimation-integration";
@@ -119,6 +124,18 @@ export async function loadReportOnlyScreening(clientId: string) {
   const screen = (scenario: "unknown" | "individual") =>
     screenReportProducts(catalog, activeRules, facts, now, research, scenario).map((row) => ({
       ...row,
+      creditEvidence: creditEvidenceMetrics(row.compatibility),
+      bureauReferences: bureauComparisonReferences(
+        activeRules.filter((rule) => rule.product_id === row.product.id),
+        row.conditions,
+        { ...facts, applicationMode: scenario },
+        now,
+      ),
+      fundingContext: reportFundingContext(
+        row.product.product_type,
+        creditProfile,
+        row.product.fundingEvidence.catalogBounds,
+      ),
       estimation: reportEstimationPresentation(
         reportEstimationScope(row.product, activeRules, creditProfile, scenario),
       ),
