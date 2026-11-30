@@ -1,17 +1,50 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 import type { PendingResearchCandidate } from "@/lib/match-engine";
 
-/** Staff-only public research metadata; no applicant data or candidate thresholds. */
+const metadata = "id, product_id, review_status, evidence_status, representable" as const;
+const referenceFields =
+  "id, product_id, review_status, evidence_status, representable, criterion, scope, source_title, source_url, source_locator, verified_on, effective_date, not_enforced_reason, rule_key, threshold, bureau, score_model, lookback_months" as const;
+
+export type StoredResearchCandidate = Pick<
+  Database["public"]["Tables"]["source_review_candidates"]["Row"],
+  | keyof PendingResearchCandidate
+  | "criterion"
+  | "scope"
+  | "source_title"
+  | "source_url"
+  | "source_locator"
+  | "verified_on"
+  | "effective_date"
+  | "not_enforced_reason"
+  | "rule_key"
+  | "threshold"
+  | "bureau"
+  | "score_model"
+  | "lookback_months"
+>;
+
+/** Staff-only public research; no applicant data or reviewer identifiers. */
+export function loadPendingResearchReview(
+  includeReferenceNotes: true,
+): Promise<StoredResearchCandidate[]>;
+export function loadPendingResearchReview(
+  includeReferenceNotes?: false,
+): Promise<PendingResearchCandidate[]>;
 export async function loadPendingResearchReview(
   includeReferenceNotes = false,
 ): Promise<PendingResearchCandidate[]> {
-  const query = supabase
-    .from("source_review_candidates")
-    .select("id, product_id, review_status, evidence_status, representable", { count: "exact" });
   const { data, error, count } = await (includeReferenceNotes
-    ? query.in("review_status", ["pending", "kept_as_note"])
-    : query.eq("review_status", "pending").eq("evidence_status", "primary_source_pending_owner"));
-  if (error || count === null || count !== (data?.length ?? 0))
+    ? supabase
+        .from("source_review_candidates")
+        .select(referenceFields, { count: "exact" })
+        .in("review_status", ["pending", "kept_as_note"])
+    : supabase
+        .from("source_review_candidates")
+        .select(metadata, { count: "exact" })
+        .eq("review_status", "pending")
+        .eq("evidence_status", "primary_source_pending_owner"));
+  if (error || count == null || count !== (data?.length ?? 0))
     throw new Error(
       "Pending lender research could not be completely loaded; retry before matching.",
     );
