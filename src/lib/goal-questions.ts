@@ -1,3 +1,4 @@
+import { citizensGuaranteeScopeKey } from "./citizens-guarantee";
 import { isSofiRule, SOFI_RULES, sofiFields, sofiPrefix } from "./sofi-requirements";
 import { historyFields, historyPrefix, PROSPER_HISTORY_KEY } from "./prosper-history";
 import type { GoalType } from "@/lib/business-funding";
@@ -132,6 +133,18 @@ export function goalQuestions(goalType: GoalType, rules: GoalRuleDefinition[]): 
         customKey !== `guarantee_${rule.product_id.replaceAll("-", "")}`)
     )
       continue;
+    if (rule.rule_key === "requires_personal_guarantee" && rule.requires_verified_facts) {
+      const scopeKey = citizensGuaranteeScopeKey(rule.product_id);
+      if (scopeKey) {
+        questions.set(scopeKey, {
+          key: scopeKey,
+          label: `${rule.product_name}: does the November 2026 Citizens disclosure apply?`,
+          kind: "yes_no",
+          help: "Verify the exact application channel and credit limit of $50,000 or less with lender documentation. A desired limit alone is insufficient. Skip if uncertain.",
+          verificationRequired: true,
+        });
+      }
+    }
     const definitions = customKey
       ? [
           {
