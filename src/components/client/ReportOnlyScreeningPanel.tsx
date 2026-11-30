@@ -271,32 +271,32 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                 )}
                 {!row.product.fundingEvidence.catalogBounds &&
                   row.product.storedFundingReference && (
-                  <div className="rounded border p-2 text-xs">
-                    <p className="font-medium">Stored funding reference (not an offer)</p>
-                    <p>
-                      Minimum:{" "}
-                      {row.product.storedFundingReference.min == null
-                        ? "Unknown"
-                        : money(row.product.storedFundingReference.min)}
-                      {" · Maximum: "}
-                      {row.product.storedFundingReference.max == null
-                        ? "Unknown"
-                        : money(row.product.storedFundingReference.max)}
-                    </p>
-                    <p>
-                      Incomplete or not established as current. Last recorded check:{" "}
-                      {row.product.storedFundingReference.checked ?? "Unknown"}.
-                    </p>
-                    {httpsSource(row.product.storedFundingReference.source) && (
-                      <a
-                        className="underline"
-                        href={httpsSource(row.product.storedFundingReference.source)!}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Stored catalog source
-                      </a>
-                    )}
+                    <div className="rounded border p-2 text-xs">
+                      <p className="font-medium">Stored funding reference (not an offer)</p>
+                      <p>
+                        Minimum:{" "}
+                        {row.product.storedFundingReference.min == null
+                          ? "Unknown"
+                          : money(row.product.storedFundingReference.min)}
+                        {" · Maximum: "}
+                        {row.product.storedFundingReference.max == null
+                          ? "Unknown"
+                          : money(row.product.storedFundingReference.max)}
+                      </p>
+                      <p>
+                        Incomplete or not established as current. Last recorded check:{" "}
+                        {row.product.storedFundingReference.checked ?? "Unknown"}.
+                      </p>
+                      {httpsSource(row.product.storedFundingReference.source) && (
+                        <a
+                          className="underline"
+                          href={httpsSource(row.product.storedFundingReference.source)!}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Stored catalog source
+                        </a>
+                        )}
                   </div>
                 )}
                 <Button
