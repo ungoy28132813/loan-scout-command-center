@@ -539,8 +539,9 @@ function ApplicationCard({
           <section className="space-y-2 rounded bg-muted p-3">
             <div className="label-caps">Lender outcome evidence</div>
             <p className="text-xs text-muted-foreground">
-              Amount, APR, term and denial details remain optional. Record the actual lender decision
-              date, not the upload or verification date. Saving evidence does not change status.
+              Amount, APR, term and denial details remain optional. Record the actual lender
+              decision date, not the upload or verification date. Saving evidence does not change
+              status.
             </p>
             <div className="grid gap-2 sm:grid-cols-2">
               <Select value={source} onValueChange={setSource}>
@@ -651,7 +652,9 @@ function ApplicationCard({
         <div className="rounded border p-2 text-xs">
           <p className="font-medium">Prediction evidence readiness</p>
           <p>Decision label: {readiness.labelReady ? "Preliminary checks passed" : "Not ready"}</p>
-          <p>Approved amount: {readiness.amountReady ? "Preliminary checks passed" : "Not ready"}</p>
+          <p>
+            Approved amount: {readiness.amountReady ? "Preliminary checks passed" : "Not ready"}
+          </p>
           {readiness.reasons.map((reason) => (
             <p key={reason}>{reason}</p>
           ))}
