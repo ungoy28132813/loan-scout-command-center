@@ -36,15 +36,18 @@ export function recommendationShortlist<T extends ScreeningRow>(
         b.compatibility.met.length - a.compatibility.met.length ||
         a.product.id.localeCompare(b.product.id),
     );
+  const counts = new Map<number, number>();
+  for (const row of supported) {
+    const met = row.compatibility.met.length;
+    counts.set(met, (counts.get(met) ?? 0) + 1);
+  }
+  let rank = 0;
+  let previous = -1;
   const shortlist = supported.map((row, index) => {
-    const firstEqual = supported.findIndex(
-      (candidate) => candidate.compatibility.met.length === row.compatibility.met.length,
-    );
-    return { row, rank: firstEqual + 1, tied: supported.some(
-      (candidate, other) =>
-        other !== index &&
-        candidate.compatibility.met.length === row.compatibility.met.length,
-    ) };
+    const met = row.compatibility.met.length;
+    if (met !== previous) rank = index + 1;
+    previous = met;
+    return { row, rank, tied: (counts.get(met) ?? 0) > 1 };
   });
   const review = filtered.filter((row) => row.compatibility.group === 1);
   const insufficient = filtered.filter((row) => row.compatibility.group === 2);
