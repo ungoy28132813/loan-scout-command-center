@@ -243,7 +243,9 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                 <div className="grid grid-cols-2 gap-2">
                   <div className="rounded bg-muted p-2">
                     <p className="text-xs text-muted-foreground">Approval odds</p>
-                    <p className="font-semibold">Not available</p>
+                    <p className="font-semibold">
+                      {row.estimation?.approvalProbability ?? "Not available"}
+                    </p>
                   </div>
                   <div className="rounded bg-muted p-2">
                     <p className="text-xs text-muted-foreground">
@@ -251,9 +253,61 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                         ? "Estimated loan amount"
                         : "Estimated credit limit"}
                     </p>
-                    <p className="font-semibold">Not available</p>
+                    <p className="font-semibold">
+                      {row.estimation?.estimatedLoanAmount ??
+                        row.estimation?.estimatedCreditLimit ??
+                        "Not available"}
+                    </p>
                   </div>
                 </div>
+                {row.estimation && (
+                  <p className="text-xs text-muted-foreground">
+                    {row.estimation.status === "scope_unavailable"
+                      ? "Exact report and product estimation scope is incomplete."
+                      : "Estimation scope prepared; historical source is not connected."}
+                  </p>
+                )}
+                {httpsSource(row.product.application_url) ? (
+                  <div className="space-y-1 rounded border p-2 text-xs">
+                    <a
+                      className="font-medium underline"
+                      href={httpsSource(row.product.application_url)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Open saved lender application / rate-check page
+                    </a>
+                    <p>
+                      Destination last checked:{" "}
+                      {row.product.application_url_verified_on ?? "Unknown"}. Confirm the current
+                      terms and credit-pull disclosure before proceeding.
+                    </p>
+                    {row.product.application_pull_risk && (
+                      <p>Stored pull disclosure: {row.product.application_pull_risk}</p>
+                    )}
+                    {httpsSource(row.product.pull_risk_source_url) && (
+                      <a
+                        className="underline"
+                        href={httpsSource(row.product.pull_risk_source_url)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Disclosure source
+                      </a>
+                    )}
+                  </div>
+                ) : (
+                  httpsSource(row.product.official_url) && (
+                    <a
+                      className="text-xs underline"
+                      href={httpsSource(row.product.official_url)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Open official product page (application and pull type not established)
+                    </a>
+                  )
+                )}
                 <p className="text-xs text-muted-foreground">
                   {row.compatibility.met.length} of{" "}
                   {row.compatibility.met.length +
