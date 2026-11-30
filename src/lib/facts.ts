@@ -133,7 +133,9 @@ export async function loadFacts(clientId: string, goalId: string): Promise<Facts
 
   // Legacy client-global financial answers remain background data only. Rule inputs come from the exact goal.
   const personalRows = (personalAnswers.data ?? []).filter(
-    (answer) => !GOAL_SCOPED_PERSONAL_KEYS.has(answer.question_key) && !answer.question_key.startsWith("sofi_"),
+    (answer) =>
+      !GOAL_SCOPED_PERSONAL_KEYS.has(answer.question_key) &&
+      !answer.question_key.startsWith("sofi_"),
   );
   const personal = splitAnswers(personalRows);
   const businessSpecific = splitAnswers(
