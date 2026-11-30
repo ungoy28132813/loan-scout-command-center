@@ -126,7 +126,9 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
             ].map(({ row, rank, tied }) => (
               <article key={row.product.id} className="space-y-2 rounded border p-3">
                 <p className="text-xs font-medium text-muted-foreground">
-                  {rank === null ? "Not ranked" : `Credit evidence rank ${rank}${tied ? " (tied)" : ""}`}
+                  {rank === null
+                    ? "Not ranked"
+                    : `Credit evidence rank ${rank}${tied ? " (tied)" : ""}`}
                 </p>
                 <p className="font-semibold">
                   {(row.product.lenders as { name: string } | null)?.name ?? "Lender unknown"} ·{" "}
@@ -155,13 +157,15 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                     row.compatibility.notDocumented.length}{" "}
                   tracked credit areas met; this is not an approval percentage.
                 </p>
+                {row.product.fundingEvidence.catalogBounds && (
+                  <p className="text-xs text-muted-foreground">
+                    Published range: {money(row.product.fundingEvidence.catalogBounds.min)} to{" "}
+                    {money(row.product.fundingEvidence.catalogBounds.max)}. Not an estimated offer.
+                  </p>
+                )}
                 <details className="rounded border p-2">
                   <summary className="cursor-pointer">
-                    <b>
-                      {(row.product.lenders as { name: string } | null)?.name ?? "Lender unknown"} ·{" "}
-                      {row.product.name}
-                    </b>{" "}
-                    · {row.product.product_type.replaceAll("_", " ")} ·{" "}
+                    {row.product.product_type.replaceAll("_", " ")} ·{" "}
                     {row.compatibility.group === 3
                       ? "Documented credit condition not met"
                       : row.compatibility.group === 0
