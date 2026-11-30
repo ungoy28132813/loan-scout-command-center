@@ -263,3 +263,81 @@ describe("explicit application scenario", () => {
     expect(rows[0]?.conditions.map((condition) => condition.outcome)).toEqual(["pass", "unknown"]);
   });
 });
+
+describe("report-only numerical consistency", () => {
+  const reading = (key: string, value: number, bureau = "transunion"): FactField => ({
+    ...field,
+    bureau,
+    field_key: key,
+    score_model: null,
+    value,
+  });
+
+  it("withholds contradictory nested inquiry counts without altering another bureau", () => {
+    const facts = triMergeFacts(
+      report,
+      [
+        field,
+        reading("inquiries_3mo", 5),
+        reading("inquiries_6mo", 2),
+        reading("inquiries_24mo", 7),
+        reading("inquiries_6mo", 1, "experian"),
+      ],
+      {},
+      now,
+    );
+    expect(facts.bureau.transunion).toMatchObject({
+      inquiries_3mo: null,
+      inquiries_6mo: null,
+      inquiries_24mo: 7,
+    });
+    expect(facts.bureau.experian?.["inquiries_6mo"]).toBe(1);
+    expect(facts.scores[0]?.value).toBe(710);
+    const result = screenReportProducts(
+      [product],
+      [{ ...rule, rule_key: "max_inquiries", threshold: 4, lookback_months: 6 }],
+      facts,
+      now,
+      [],
+    );
+    expect(result[0]?.conditions[0]?.outcome).toBe("unknown");
+  });
+
+  it("rejects impossible account counts and invalid numbers while preserving valid zero counts", () => {
+    const facts = triMergeFacts(
+      report,
+      [
+        reading("total_tradelines", 3),
+        reading("open_tradelines", 4),
+        reading("chargeoffs_count", 0),
+        reading("collections_count", 1.5),
+        reading("bankruptcy_on_file", 2),
+        reading("utilization_pct", 101.5),
+      ],
+      {},
+      now,
+    );
+    expect(facts.bureau.transunion).toMatchObject({
+      total_tradelines: null,
+      open_tradelines: null,
+      chargeoffs_count: 0,
+      collections_count: null,
+      bankruptcy_on_file: null,
+      utilization_pct: 101.5,
+    });
+    expect(facts.criticalWarnings.join(" ")).toContain("Account counts exceed");
+  });
+
+  it("preserves a historical filing age without assuming a current bankruptcy record", () => {
+    const facts = triMergeFacts(
+      report,
+      [reading("bankruptcy_on_file", 0), reading("months_since_bankruptcy", 120)],
+      {},
+      now,
+    );
+    expect(facts.bureau.transunion).toMatchObject({
+      bankruptcy_on_file: 0,
+      months_since_bankruptcy: 120,
+    });
+  });
+});

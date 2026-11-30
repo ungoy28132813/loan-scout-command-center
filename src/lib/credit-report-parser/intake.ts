@@ -139,7 +139,7 @@ export function evaluateCrossFoot(
   if (unreadable) reasons.push("Report could not be read reliably.");
 
   const structuralWarning = result.warnings.some((w) =>
-    /out of SmartCredit order|Repeated summary values disagree|Repeated account field values disagree|Repeated report dates disagree|Alternate PDF geometry read conflicts|Payment-grid rendering needed a retry|Conflicting score readings|Payment-grid colors conflict|Account blocks do not reconcile/i.test(
+    /out of SmartCredit order|Repeated summary values disagree|Repeated adverse-account summary values disagree|Repeated account field values disagree|Repeated report dates disagree|Alternate PDF geometry read conflicts|Payment-grid rendering needed a retry|Conflicting score readings|Payment-grid colors conflict|Account blocks do not reconcile/i.test(
       w,
     ),
   );
