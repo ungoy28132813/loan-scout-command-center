@@ -121,6 +121,51 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                           </dd>
                         </div>
                       </dl>
+                      <h5 className="mt-3 font-medium">Attested account characteristics</h5>
+                      <p className="text-xs text-muted-foreground">
+                        Diagnostic only until an exact lender rule or validated prediction uses
+                        these characteristics.
+                      </p>
+                      {profile.characteristics ? (
+                        <dl className="mt-2 space-y-1 text-xs">
+                          {[
+                            ["Account count", profile.characteristics.accountCount],
+                            ["Oldest account (months)", profile.characteristics.oldestMonths],
+                            ["Average account age (months)", profile.characteristics.averageMonths],
+                            ["New accounts (3 mo)", profile.characteristics.newAccounts3mo],
+                            ["New accounts (6 mo)", profile.characteristics.newAccounts6mo],
+                            ["New accounts (12 mo)", profile.characteristics.newAccounts12mo],
+                            ["New accounts (24 mo)", profile.characteristics.newAccounts24mo],
+                            [
+                              "Owned revolving accounts",
+                              profile.characteristics.ownedOpenRevolvingCount,
+                            ],
+                            [
+                              "Total existing owned revolving limits",
+                              profile.characteristics.ownedRevolvingTotalLimit,
+                            ],
+                            [
+                              "Highest existing owned revolving limit",
+                              profile.characteristics.ownedRevolvingHighestLimit,
+                            ],
+                            [
+                              "Average existing owned revolving limit",
+                              profile.characteristics.ownedRevolvingAverageLimit,
+                            ],
+                            [
+                              "Owned revolving balance",
+                              profile.characteristics.ownedRevolvingBalance,
+                            ],
+                          ].map(([label, value]) => (
+                            <div key={label} className="flex justify-between gap-2">
+                              <dt>{label}</dt>
+                              <dd>{value ?? "Unknown"}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      ) : (
+                        <p className="text-xs">Unknown: full bureau population not attested.</p>
+                      )}
                     </div>
                   ))}
                 </div>
