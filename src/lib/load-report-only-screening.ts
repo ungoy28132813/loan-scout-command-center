@@ -3,7 +3,7 @@ import { loadPendingResearchReview } from "./pending-research";
 import { attestedOwnedValue } from "./population-evidence";
 import { latestTriMerge, screenReportProducts, triMergeFacts } from "./report-only-screening";
 import type { Bureau, Rule } from "./match-engine";
-import { reportFundingEvidence } from "./report-funding-evidence";
+import { reportFundingEvidence, storedFundingReference } from "./report-funding-evidence";
 import { reportCreditProfile } from "./report-credit-profile";
 import { attestedCreditCharacteristics } from "./attested-credit-characteristics";
 import { assertStableScreeningEvidence } from "./screening-evidence-consistency";
@@ -105,6 +105,7 @@ export async function loadReportOnlyScreening(clientId: string) {
   const catalog = products.map((product) => ({
     ...product,
     fundingEvidence: reportFundingEvidence(product, now),
+    storedFundingReference: storedFundingReference(product, now),
   }));
   const activeRules = rules as unknown as Rule[];
   return {

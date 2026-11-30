@@ -48,3 +48,36 @@ export function reportFundingEvidence(product: CatalogAmountFields, now: Date) {
     suggestedLoanRequest: null,
   };
 }
+
+/** Stored catalog references for exploration, not a new offer or current policy.
+ * A missing endpoint stays unknown. Never substitute another product's amounts.
+ */
+export function storedFundingReference(product: CatalogAmountFields, now: Date) {
+  const evidence = reportFundingEvidence(product, now);
+  if (!evidence.kind || evidence.kind !== product.amount_kind) return null;
+  const positive = (value: number | null) =>
+    value != null && Number.isFinite(value) && value > 0 ? value : null;
+  const min = positive(product.published_min_amount);
+  const max = positive(product.published_max_amount);
+  if (
+    (product.published_min_amount != null && min == null) ||
+    (product.published_max_amount != null && max == null) ||
+    (min == null && max == null) ||
+    (min != null && max != null && min > max)
+  )
+    return null;
+  const checked = product.source_verified_on;
+  const validChecked =
+    checked != null &&
+    /^\d{4}-\d{2}-\d{2}$/.test(checked) &&
+    Number.isFinite(Date.parse(checked)) &&
+    new Date(checked).toISOString().slice(0, 10) === checked &&
+    Date.parse(checked) <= now.getTime();
+  return {
+    min,
+    max,
+    source: product.official_url,
+    checked: validChecked ? checked : null,
+    currentCompleteRange: evidence.catalogBounds != null,
+  };
+}

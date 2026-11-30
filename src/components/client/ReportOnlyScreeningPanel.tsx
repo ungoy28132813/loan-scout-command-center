@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { loadReportOnlyScreening } from "@/lib/load-report-only-screening";
+import { StoredProductResearch } from "./StoredProductResearch";
 import {
   recommendationFamilies,
   recommendationShortlist,
@@ -22,6 +23,7 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
   const [individual, setIndividual] = useState(true);
   const [family, setFamily] = useState<RecommendationFamily>("all");
   const [showCatalog, setShowCatalog] = useState(false);
+  const [researchProduct, setResearchProduct] = useState<string | null>(null);
   const screening = useQuery({
     queryKey: ["report-only-screening", clientId],
     queryFn: () => loadReportOnlyScreening(clientId),
@@ -266,6 +268,51 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                     Published range: {money(row.product.fundingEvidence.catalogBounds.min)} to{" "}
                     {money(row.product.fundingEvidence.catalogBounds.max)}. Not an estimated offer.
                   </p>
+                )}
+                {!row.product.fundingEvidence.catalogBounds &&
+                  row.product.storedFundingReference && (
+                    <div className="rounded border p-2 text-xs">
+                      <p className="font-medium">Stored funding reference (not an offer)</p>
+                      <p>
+                        Minimum:{" "}
+                        {row.product.storedFundingReference.min == null
+                          ? "Unknown"
+                          : money(row.product.storedFundingReference.min)}
+                        {" · Maximum: "}
+                        {row.product.storedFundingReference.max == null
+                          ? "Unknown"
+                          : money(row.product.storedFundingReference.max)}
+                      </p>
+                      <p>
+                        Incomplete or not established as current. Last recorded check:{" "}
+                        {row.product.storedFundingReference.checked ?? "Unknown"}.
+                      </p>
+                      {httpsSource(row.product.storedFundingReference.source) && (
+                        <a
+                          className="underline"
+                          href={httpsSource(row.product.storedFundingReference.source)!}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Stored catalog source
+                        </a>
+                      )}
+                    </div>
+                  )}
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  aria-expanded={researchProduct === row.product.id}
+                  onClick={() =>
+                    setResearchProduct((id) => (id === row.product.id ? null : row.product.id))
+                  }
+                >
+                  {researchProduct === row.product.id ? "Hide" : "View"} stored research
+                  {row.pending > 0 ? ` (${row.pending} pending)` : ""}
+                </Button>
+                {researchProduct === row.product.id && (
+                  <StoredProductResearch key={row.product.id} productId={row.product.id} />
                 )}
                 <details className="rounded border p-2">
                   <summary className="cursor-pointer">
