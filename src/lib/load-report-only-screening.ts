@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
-import { loadPendingResearchReview } from "./pending-research";
+import { loadPendingResearchReview, type StoredResearchCandidate } from "./pending-research";
+import { storedCreditReference } from "./stored-credit-reference";
 import { attestedOwnedValue } from "./population-evidence";
 import { latestTriMerge, screenReportProducts, triMergeFacts } from "./report-only-screening";
 import type { Bureau, Rule } from "./match-engine";
@@ -122,12 +123,12 @@ export async function loadReportOnlyScreening(clientId: string) {
     fundingEvidence: reportFundingEvidence(product, now),
     storedFundingReference: storedFundingReference(product, now),
   }));
-  const researchCounts = new Map<string, Set<string>>();
+  const researchByProduct = new Map<string, Map<string, StoredResearchCandidate>>();
   for (const item of research) {
     if (!["pending", "kept_as_note"].includes(item.review_status)) continue;
-    const ids = researchCounts.get(item.product_id) ?? new Set<string>();
-    ids.add(item.id);
-    researchCounts.set(item.product_id, ids);
+    const items = researchByProduct.get(item.product_id) ?? new Map();
+    items.set(item.id, item);
+    researchByProduct.set(item.product_id, items);
   }
   const activeRules = rules as unknown as Rule[];
   const creditProfile = reportCreditProfile(facts).map((profile) => ({
@@ -147,9 +148,18 @@ export async function loadReportOnlyScreening(clientId: string) {
               now,
             )
           : { scope: null, reason: "funding_kind_mismatch" as EstimationScopeReason };
+      const storedResearch = [...(researchByProduct.get(row.product.id)?.values() ?? [])].sort(
+        (a, b) => a.id.localeCompare(b.id),
+      );
+      const storedReferences = storedResearch.flatMap((candidate) => {
+        const reference = storedCreditReference(candidate, creditProfile);
+        return reference ? [{ id: candidate.id, ...reference }] : [];
+      });
       return {
         ...row,
-        storedResearchCount: researchCounts.get(row.product.id)?.size ?? 0,
+        storedResearchCount: storedResearch.length,
+        storedResearch,
+        storedReferences,
         creditEvidence: creditEvidenceMetrics(row.compatibility),
         bureauReferences: bureauComparisonReferences(
           activeRules.filter((rule) => rule.product_id === row.product.id),

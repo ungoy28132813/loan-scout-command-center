@@ -189,6 +189,18 @@ it("automatically exposes saved research when no shortlist exists and preserves 
     unknowns: 0,
     pending: 0,
     storedResearchCount: notes,
+    storedReferences: notes
+      ? [
+          {
+            id: "synthetic-note",
+            label: "Stored reference",
+            threshold: 620,
+            readings: [],
+            limitation: "Version unknown.",
+          },
+        ]
+      : [],
+    storedResearch: [],
   });
   const rows = [row("Synthetic research card", 1), row("Synthetic catalog-only card", 0)];
   load.mockResolvedValue({
@@ -204,6 +216,8 @@ it("automatically exposes saved research when no shortlist exists and preserves 
     </QueryClientProvider>,
   );
   expect(await screen.findByText(/Synthetic research card/)).toBeTruthy();
+  expect(screen.getByText("Stored reference: 620")).toBeTruthy();
+  expect(screen.getByText(/Reference only; not an approval prediction/)).toBeTruthy();
   expect(screen.queryByText(/Synthetic catalog-only card/)).toBeNull();
   expect(screen.getByText("Not ranked")).toBeTruthy();
   expect(screen.getByText(/Synthetic disclosure; inquiry type unknown/)).toBeTruthy();

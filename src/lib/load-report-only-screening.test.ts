@@ -110,10 +110,23 @@ describe("report-only evidence recheck integration", () => {
         review_status: "kept_as_note",
         evidence_status: "primary_source_pending_owner",
         representable: false,
+        rule_key: "min_score",
+        threshold: 620,
+        criterion: "FICO score of 620 or higher (FICO version not disclosed)",
+        bureau: null,
+        score_model: null,
+        lookback_months: null,
       },
     ]);
     const result = await loadReportOnlyScreening("synthetic-client");
     expect(result.rows[0]?.storedResearchCount).toBe(1);
+    expect(result.rows[0]?.storedReferences).toMatchObject([
+      {
+        id: "synthetic-note",
+        threshold: 620,
+        readings: [{ bureau: "transunion", label: "FICO 8", value: 700 }],
+      },
+    ]);
     expect(result.rows[0]?.pending).toBe(0);
     expect(result.rows[0]?.compatibility.met).toEqual([]);
     expect(result.rows[0]?.estimation).toMatchObject({
