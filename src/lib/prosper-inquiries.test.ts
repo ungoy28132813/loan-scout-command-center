@@ -69,9 +69,7 @@ describe("Prosper Note Channel lender-confirmed inquiries", () => {
     const g = facts(9);
     g.answerMeta![PROSPER_INQUIRY_CONFIRMED]!.verified = false;
     expect(evaluateRule(rule, g, now).outcome).toBe("unknown");
-    expect(evaluateRule(rule, { ...facts(9), answerTexts: {} }, now).outcome).toBe(
-      "unknown",
-    );
+    expect(evaluateRule(rule, { ...facts(9), answerTexts: {} }, now).outcome).toBe("unknown");
     expect(evaluateRule(rule, { ...facts(9), answers: {} }, now).outcome).toBe("unknown");
   });
   it("does not substitute raw counts or extend to other products or scopes", () => {
@@ -100,12 +98,12 @@ describe("Prosper Note Channel lender-confirmed inquiries", () => {
     expect(q.map((x) => x.key)).toEqual(
       expect.arrayContaining([PROSPER_INQUIRY_INPUT, PROSPER_INQUIRY_CONFIRMED]),
     );
-    expect(q.filter((x) => x.key.startsWith("prosper_inquiries_")).every((x) => x.verificationRequired)).toBe(true);
-    expect(goalQuestions("business", [def]).map((x) => x.key)).not.toContain(
-      PROSPER_INQUIRY_INPUT,
-    );
-    expect(goalQuestions("personal", [{ ...def, product_id: "other" }]).map((x) => x.key)).not.toContain(
-      PROSPER_INQUIRY_INPUT,
-    );
+    expect(
+      q.filter((x) => x.key.startsWith("prosper_inquiries_")).every((x) => x.verificationRequired),
+    ).toBe(true);
+    expect(goalQuestions("business", [def]).map((x) => x.key)).not.toContain(PROSPER_INQUIRY_INPUT);
+    expect(
+      goalQuestions("personal", [{ ...def, product_id: "other" }]).map((x) => x.key),
+    ).not.toContain(PROSPER_INQUIRY_INPUT);
   });
 });
