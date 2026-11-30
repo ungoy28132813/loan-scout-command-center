@@ -135,12 +135,14 @@ export async function loadFacts(clientId: string, goalId: string): Promise<Facts
   const personalRows = (personalAnswers.data ?? []).filter(
     (answer) =>
       !GOAL_SCOPED_PERSONAL_KEYS.has(answer.question_key) &&
-      !answer.question_key.startsWith("sofi_") && !answer.question_key.startsWith("guarantee_"),
+      !answer.question_key.startsWith("sofi_") &&
+      !answer.question_key.startsWith("guarantee_"),
   );
   const personal = splitAnswers(personalRows);
   const businessSpecific = splitAnswers(
     ((businessAnswers.data ?? []) as AnswerRow[]).filter(
-      (answer) => !answer.question_key.startsWith("sofi_"),
+      (answer) =>
+        !answer.question_key.startsWith("sofi_") && !answer.question_key.startsWith("guarantee_"),
     ),
   );
   const goalSpecific = splitAnswers((goalAnswers.data ?? []) as AnswerRow[]);
