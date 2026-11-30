@@ -98,14 +98,40 @@ export function ReportsPanel({
         throw new Error("Could not load the current report evidence.");
       // Reject incomplete identities or flags rather than silently dropping rows.
       const tradelines = (t.data ?? []).map((row) => {
-        const { id, report_id, client_id, bureau, creditor, needs_review, is_collection, is_chargeoff, extracted } = row;
+        const {
+          id,
+          report_id,
+          client_id,
+          bureau,
+          creditor,
+          needs_review,
+          is_collection,
+          is_chargeoff,
+          extracted,
+        } = row;
         if (
-          !id || !report_id || client_id !== clientId || !bureau || !creditor ||
-          needs_review == null || is_collection == null || is_chargeoff == null || extracted == null
+          !id ||
+          !report_id ||
+          client_id !== clientId ||
+          !bureau ||
+          !creditor ||
+          needs_review == null ||
+          is_collection == null ||
+          is_chargeoff == null ||
+          extracted == null
         )
           throw new Error("Incomplete tradeline view row; report evidence requires review.");
         return {
-          ...row, id, report_id, client_id, bureau, creditor, needs_review, is_collection, is_chargeoff, extracted,
+          ...row,
+          id,
+          report_id,
+          client_id,
+          bureau,
+          creditor,
+          needs_review,
+          is_collection,
+          is_chargeoff,
+          extracted,
         };
       });
       const metadataReviews = tradelines.flatMap((row) =>
