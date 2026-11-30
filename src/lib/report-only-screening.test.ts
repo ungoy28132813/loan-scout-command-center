@@ -291,7 +291,7 @@ describe("report-only numerical consistency", () => {
       inquiries_6mo: null,
       inquiries_24mo: 7,
     });
-    expect(facts.bureau.experian?.inquiries_6mo).toBe(1);
+    expect(facts.bureau.experian?.["inquiries_6mo"]).toBe(1);
     expect(facts.scores[0]?.value).toBe(710);
     const result = screenReportProducts(
       [product],
