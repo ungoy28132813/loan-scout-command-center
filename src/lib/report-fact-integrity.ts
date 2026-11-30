@@ -52,11 +52,6 @@ export function reconcileReportFacts(facts: Facts): Facts {
     );
     if (contradictory.length)
       invalidate(["total_tradelines", ...contradictory], "Account counts exceed the reported total");
-    if (values.bankruptcy_on_file === 0 && values.months_since_bankruptcy != null)
-      invalidate(
-        ["bankruptcy_on_file", "months_since_bankruptcy"],
-        "Bankruptcy status and reported filing age disagree",
-      );
     bureau[name] = values;
   }
   return { ...facts, bureau, criticalWarnings: [...warnings] };
