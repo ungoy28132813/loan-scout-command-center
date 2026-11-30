@@ -24,6 +24,7 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
   const [individual, setIndividual] = useState(true);
   const [family, setFamily] = useState<RecommendationFamily>("all");
   const [showCatalog, setShowCatalog] = useState(false);
+  const [researchOnly, setResearchOnly] = useState(false);
   const [researchProduct, setResearchProduct] = useState<string | null>(null);
   const screening = useQuery({
     queryKey: ["report-only-screening", clientId],
@@ -36,6 +37,10 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
   const result = screening.data;
   const rows = individual ? result?.individualScenario : result?.rows;
   const shortlist = rows ? recommendationShortlist(rows, family) : null;
+  const unranked = shortlist
+    ? [...shortlist.review, ...shortlist.insufficient, ...shortlist.unmet]
+    : [];
+  const researchLeads = unranked.filter((row) => row.storedResearchCount > 0);
   const money = (value: number) =>
     value.toLocaleString("en-US", {
       style: "currency",
@@ -217,18 +222,36 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                 type="button"
                 variant="outline"
                 aria-expanded={showCatalog}
-                onClick={() => setShowCatalog((value) => !value)}
+                onClick={() => {
+                  setResearchOnly(false);
+                  setShowCatalog(!showCatalog || researchOnly);
+                }}
               >
-                {showCatalog ? "Hide" : "Show"} unranked products (
+                {showCatalog && !researchOnly ? "Hide" : "Show"} unranked products (
                 {shortlist.total - shortlist.shortlist.length})
+              </Button>
+            )}
+            {researchLeads.length > 0 && (
+              <Button
+                type="button"
+                variant="outline"
+                aria-pressed={showCatalog && researchOnly}
+                onClick={() => {
+                  setShowCatalog(true);
+                  setResearchOnly(true);
+                }}
+              >
+                Browse unranked products with saved research ({researchLeads.length})
               </Button>
             )}
             {[
               ...shortlist.shortlist,
               ...(showCatalog
-                ? [...shortlist.review, ...shortlist.insufficient, ...shortlist.unmet].map(
-                    (row) => ({ row, rank: null, tied: false }),
-                  )
+                ? (researchOnly ? researchLeads : unranked).map((row) => ({
+                    row,
+                    rank: null,
+                    tied: false,
+                  }))
                 : []),
             ].map(({ row, rank, tied }) => (
               <article key={row.product.id} className="space-y-2 rounded border p-3">
@@ -404,10 +427,14 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                   }
                 >
                   {researchProduct === row.product.id ? "Hide" : "View"} stored research
-                  {row.pending > 0 ? ` (${row.pending} pending)` : ""}
+                  {row.storedResearchCount > 0 ? ` (${row.storedResearchCount} saved)` : ""}
                 </Button>
                 {researchProduct === row.product.id && (
-                  <StoredProductResearch key={row.product.id} productId={row.product.id} />
+                  <StoredProductResearch
+                    key={row.product.id}
+                    productId={row.product.id}
+                    profile={result.creditProfile}
+                  />
                 )}
                 <details className="rounded border p-2">
                   <summary className="cursor-pointer">
