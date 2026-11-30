@@ -278,8 +278,9 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                       Open saved lender application / rate-check page
                     </a>
                     <p>
-                      Destination last checked: {row.product.application_url_verified_on ?? "Unknown"}.
-                      Confirm the current terms and credit-pull disclosure before proceeding.
+                      Destination last checked:{" "}
+                      {row.product.application_url_verified_on ?? "Unknown"}. Confirm the current
+                      terms and credit-pull disclosure before proceeding.
                     </p>
                     {row.product.application_pull_risk && (
                       <p>Stored pull disclosure: {row.product.application_pull_risk}</p>
