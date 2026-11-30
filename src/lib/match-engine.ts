@@ -1,3 +1,4 @@
+import { evaluateSofiRequirement, isSofiRule, validSofiRule } from "./sofi-requirements";
 import { conflictingRuleProducts } from "./lender-intelligence";
 import {
   evaluateProsperHistory,
@@ -47,6 +48,7 @@ export interface Facts {
   answerTexts?: Record<string, string | null>;
   answerMeta?: Record<string, AnswerProvenance>;
   applicationMode?: ApplicationMode;
+  goalType?: "personal" | "business";
   criticalWarnings: string[];
 }
 
@@ -613,6 +615,16 @@ function evaluateRuleInternal(r: Rule, facts: Facts, now: Date): Condition {
         );
   }
 
+  if (isSofiRule(r.rule_key)) {
+    const result = evaluateSofiRequirement(r, facts, stale);
+    return {
+      ...base(r),
+      label: r.rule_key.replaceAll("_", " "),
+      required: "Published product-specific requirement",
+      observed: result.outcome === "unknown" ? "Unknown" : "Verified goal evidence",
+      ...result,
+    };
+  }
   if (r.rule_key === PROSPER_HISTORY_KEY) {
     const result = evaluateProsperHistory(r, facts, stale);
     const label = "Prosper prior-borrower and existing-loan conditions";
@@ -790,7 +802,8 @@ export function evaluateRule(r: Rule, facts: Facts, now = new Date()): Condition
     !(r.rule_key === "min_annual_income" && r.text_threshold === "exclusive_minimum") &&
     !(r.rule_key === "max_inquiries" && r.text_threshold === "deduplicated") &&
     !(r.rule_key === "max_utilization_pct" && r.text_threshold === "owned_open_revolving") &&
-    !(r.rule_key === PROSPER_HISTORY_KEY && r.text_threshold === PROSPER_HISTORY_VERSION);
+    !(r.rule_key === PROSPER_HISTORY_KEY && r.text_threshold === PROSPER_HISTORY_VERSION) &&
+    !(isSofiRule(r.rule_key) && validSofiRule(r));
   const invalidEffectiveDate =
     r.effective_date != null &&
     (!/^\d{4}-\d{2}-\d{2}$/.test(r.effective_date) ||
