@@ -50,9 +50,12 @@ export function SmartCreditGoldenAudit() {
         setError("The labels do not belong to this exact PDF.");
         return;
       }
-      const { extractFileForIntake } = await import("@/lib/credit-report-parser/save");
+      const { extractFileForIntake } = await import("@/lib/credit-report-parser/extract");
       const start = performance.now();
-      const read = await extractFileForIntake(buffer, undefined, { captureAudit: true });
+      const read = await extractFileForIntake(buffer, undefined, {
+        captureAudit: true,
+        textOnly: true,
+      });
       const elapsedMs = performance.now() - start;
       if (
         !read.audit ||
@@ -152,6 +155,44 @@ export function SmartCreditGoldenAudit() {
       {runs.length > 0 && (
         <div className="space-y-1 rounded-md border p-2 text-xs" role="status">
           <p>Distinct PDFs: {summary.reports}</p>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              const safe = {
+                schemaVersion: 1,
+                scope: "sample-underwriting-field-audit",
+                ...summary,
+                runs: runs.map(
+                  ({
+                    counts,
+                    elapsedMs,
+                    parserVersion,
+                    sourceKeys,
+                    sourceSpans,
+                    knownWithoutSource,
+                  }) => ({
+                    counts,
+                    elapsedMs: Math.round(elapsedMs),
+                    parserVersion,
+                    sourceKeys,
+                    sourceSpans,
+                    knownWithoutSource,
+                  }),
+                ),
+              };
+              const url = URL.createObjectURL(
+                new Blob([JSON.stringify(safe, null, 2)], { type: "application/json" }),
+              );
+              const anchor = document.createElement("a");
+              anchor.href = url;
+              anchor.download = "smartcredit-counts-only.json";
+              anchor.click();
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }}
+          >
+            Export counts-only results
+          </Button>
           <p>Correct known fields: {summary.matchedKnown}</p>
           <p>Explicit unknowns agreeing: {summary.matchedUnknown} (not accuracy credit)</p>
           <p>Incorrect: {summary.mismatches}</p>

@@ -39,6 +39,19 @@ jobs:
       - name: Build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: bun run build
+      - name: Build and smoke-test local PDF audit
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          bunx vite build --config vite.offline-audit.config.ts
+          node scripts/smoke-offline-audit.mjs
+      - name: Package local-only audit code
+        if: ${{ success() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: offline-smartcredit-audit
+          path: dist-offline-audit/
+          if-no-files-found: error
+          retention-days: 14
       - name: Run synthetic regression tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: bun run test
@@ -46,6 +59,7 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           bunx eslint . --ignore-pattern 'public/ocr/**' \
+            --ignore-pattern 'dist-offline-audit/**' \
             --ignore-pattern 'src/integrations/supabase/auth-attacher.ts' \
             --ignore-pattern 'src/integrations/supabase/auth-middleware.ts' \
             --ignore-pattern 'src/integrations/supabase/client.server.ts' \
