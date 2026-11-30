@@ -128,8 +128,10 @@ export function screenReportProducts<
   facts: Facts,
   now: Date,
   research: readonly PendingResearchCandidate[],
+  scenario: "unknown" | "individual" = "unknown",
 ) {
-  // Defense in depth: never allow caller-supplied non-report answers or application mode.
+  // Only an explicitly labeled hypothetical scenario may set application mode.
+  // Never inherit caller-supplied answers or application mode.
   const reportOnly: Facts = {
     scores: facts.scores,
     bureau: facts.bureau,
@@ -137,12 +139,13 @@ export function screenReportProducts<
     answers: {},
     answerTexts: {},
     answerMeta: {},
-    applicationMode: "unknown",
+    applicationMode: scenario,
     criticalWarnings: facts.criticalWarnings,
   };
   const rulesByProduct = new Map<string, Rule[]>();
   for (const rule of rules) {
     if (!rule.product_id || rule.source_tier !== "verified_primary") continue;
+    if (scenario === "individual" && rule.application_mode === "joint") continue;
     const bucket = rulesByProduct.get(rule.product_id) ?? [];
     bucket.push(rule);
     rulesByProduct.set(rule.product_id, bucket);

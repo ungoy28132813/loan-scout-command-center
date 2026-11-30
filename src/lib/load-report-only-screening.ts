@@ -3,6 +3,7 @@ import { loadPendingResearchReview } from "./pending-research";
 import { attestedOwnedValue } from "./population-evidence";
 import { latestTriMerge, screenReportProducts, triMergeFacts } from "./report-only-screening";
 import type { Bureau, Rule } from "./match-engine";
+import { reportFundingEvidence } from "./report-funding-evidence";
 
 /** Read-only staff screening. No goals, questionnaire data, draft runs or publication. */
 export async function loadReportOnlyScreening(clientId: string) {
@@ -26,7 +27,10 @@ export async function loadReportOnlyScreening(clientId: string) {
       .eq("report_id", report.id),
     supabase
       .from("lender_products")
-      .select("id, name, product_type, research_status, lenders(name)", { count: "exact" }),
+      .select(
+        "id, name, product_type, research_status, lenders(name), amount_kind, published_min_amount, published_max_amount, official_url, source_verified_on",
+        { count: "exact" },
+      ),
     supabase.from("lender_rules").select("*", { count: "exact" }).eq("approval_status", "active"),
     loadPendingResearchReview(),
   ]);
@@ -52,15 +56,22 @@ export async function loadReportOnlyScreening(clientId: string) {
     }),
   );
   const facts = triMergeFacts(report, fields.data ?? [], attested, now);
+  const catalog = (products.data ?? []).map((product) => ({
+    ...product,
+    fundingEvidence: reportFundingEvidence(product, now),
+  }));
+  const activeRules = (rules.data ?? []) as unknown as Rule[];
   return {
     reportDate: report.report_date,
     warnings: facts.criticalWarnings,
-    rows: screenReportProducts(
-      products.data ?? [],
-      (rules.data ?? []) as unknown as Rule[],
+    rows: screenReportProducts(catalog, activeRules, facts, now, research),
+    individualScenario: screenReportProducts(
+      catalog,
+      activeRules,
       facts,
       now,
       research,
+      "individual",
     ),
   };
 }

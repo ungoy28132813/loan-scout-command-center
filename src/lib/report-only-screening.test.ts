@@ -227,3 +227,39 @@ describe("documented credit compatibility ranking", () => {
     expect(rows[2]?.compatibility.unmet).toEqual(["Credit score"]);
   });
 });
+
+describe("explicit application scenario", () => {
+  it("evaluates individual-only rules conditionally and excludes joint-only rules", () => {
+    const facts = triMergeFacts(report, [field], {}, now);
+    const individualRule: Rule = { ...rule, application_mode: "individual" };
+    const jointRule: Rule = {
+      ...rule,
+      id: "joint",
+      application_mode: "joint",
+      threshold: 800,
+    };
+    const rules = [individualRule, jointRule];
+    const neutral = screenReportProducts([product], rules, facts, now, []);
+    const conditional = screenReportProducts([product], rules, facts, now, [], "individual");
+    expect(neutral[0]?.compatibility.met).toEqual([]);
+    expect(conditional[0]?.compatibility.met).toEqual(["Credit score"]);
+    expect(conditional[0]?.conditions).toHaveLength(1);
+    expect(conditional[0]?.compatibility.unmet).toEqual([]);
+  });
+
+  it("never supplies income or relationship facts in an individual scenario", () => {
+    const facts = triMergeFacts(report, [field], {}, now);
+    const rows = screenReportProducts(
+      [product],
+      [
+        { ...rule, application_mode: "individual" },
+        { ...rule, id: "income", rule_key: "min_annual_income", threshold: 1 },
+      ],
+      { ...facts, answers: { annual_income: 100000 } },
+      now,
+      [],
+      "individual",
+    );
+    expect(rows[0]?.conditions.map((condition) => condition.outcome)).toEqual(["pass", "unknown"]);
+  });
+});
