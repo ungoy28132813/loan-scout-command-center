@@ -137,7 +137,14 @@ export async function loadReportOnlyScreening(clientId: string) {
         row.product.fundingEvidence.catalogBounds,
       ),
       estimation: reportEstimationPresentation(
-        reportAggregateScope(row.product, activeRules, creditProfile, scenario, row.conditions, now),
+        reportAggregateScope(
+          row.product,
+          activeRules,
+          creditProfile,
+          scenario,
+          row.conditions,
+          now,
+        ),
         now,
         undefined,
         row.product.fundingEvidence.catalogBounds,
