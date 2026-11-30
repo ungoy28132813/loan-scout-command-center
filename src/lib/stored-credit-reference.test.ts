@@ -1,0 +1,74 @@
+import { describe, expect, it } from "vitest";
+import { reportCreditProfile } from "./report-credit-profile";
+import { storedCreditReference } from "./stored-credit-reference";
+
+const profile = reportCreditProfile({
+  scores: [
+    { bureau: "transunion", model: "FICO 8", value: 701 },
+    { bureau: "experian", model: "VantageScore 3.0", value: 750 },
+    { bureau: "equifax", model: "FICO 9", value: 690 },
+  ],
+  bureau: { transunion: { inquiries_6mo: 3 }, equifax: { inquiries_6mo: 0 } },
+  answers: {},
+  criticalWarnings: [],
+});
+const note = {
+  rule_key: "min_score",
+  threshold: "620",
+  bureau: null,
+  score_model: null,
+  lookback_months: null,
+  criterion: "FICO score of 620 or higher (FICO version not disclosed)",
+  review_status: "kept_as_note",
+  evidence_status: "primary_source_pending_owner",
+};
+
+describe("stored credit research references", () => {
+  it("shows actual FICO readings without treating a different score family as a substitute", () => {
+    const result = storedCreditReference(note, profile);
+    expect(result?.threshold).toBe(620);
+    expect(result?.readings).toEqual([
+      { bureau: "transunion", label: "FICO 8", value: 701 },
+      { bureau: "equifax", label: "FICO 9", value: 690 },
+    ]);
+    expect(result?.limitation).toContain("unspecified");
+    expect(result).not.toHaveProperty("outcome");
+  });
+
+  it("respects an exact model and bureau when the saved note supplies them", () => {
+    expect(
+      storedCreditReference({ ...note, bureau: "equifax", score_model: "FICO 8" }, profile)
+        ?.readings,
+    ).toEqual([]);
+  });
+
+  it("does not convert raw inquiry readings into deduplicated counts", () => {
+    const result = storedCreditReference(
+      {
+        ...note,
+        rule_key: "max_inquiries",
+        threshold: "9",
+        lookback_months: 6,
+        criterion: "No more than 9 inquiries after duplicates are removed",
+      },
+      profile,
+    );
+    expect(result?.readings.map((reading) => reading.value)).toEqual([3, null, 0]);
+    expect(result?.limitation).toContain("cannot establish");
+    expect(result).not.toHaveProperty("outcome");
+  });
+
+  it("rejects unsupported, secondary and malformed notes", () => {
+    for (const patch of [
+      { rule_key: "max_dti_pct" },
+      { threshold: "620.5" },
+      { threshold: -1 },
+      { criterion: "Credit score required" },
+      { evidence_status: "secondary_source_pending_owner" },
+      { review_status: "approved_active" },
+    ]) {
+      expect(storedCreditReference({ ...note, ...patch }, profile)).toBeNull();
+    }
+    expect(storedCreditReference(note, undefined)).toBeNull();
+  });
+});
