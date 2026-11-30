@@ -9,6 +9,7 @@ import { extractFileForIntake, saveExtraction } from "@/lib/credit-report-parser
 import type { IntakeExtraction } from "@/lib/credit-report-parser/intake";
 import { PdfReadError } from "@/lib/credit-report-parser/pdf";
 import { recalculateInternalMatches } from "@/lib/internal-matching";
+import { loadReportOnlyScreening } from "@/lib/load-report-only-screening";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -162,6 +163,20 @@ export function QuickReportIntake({ me }: { me: Me }) {
           _report_id: report.id,
         });
         if (accErr) throw new Error(accErr.message);
+        if (me.perms.can_run_matching) {
+          try {
+            await qc.fetchQuery({
+              queryKey: ["report-only-screening", client.id],
+              queryFn: () => loadReportOnlyScreening(client.id),
+              staleTime: 0,
+            });
+            toast.success("Report-only screening is ready for staff review.");
+          } catch (error) {
+            toast.error(
+              `Report accepted, but report-only screening needs attention: ${error instanceof Error ? error.message : "unknown error"}`,
+            );
+          }
+        }
       }
 
       let goalId: string | undefined;
