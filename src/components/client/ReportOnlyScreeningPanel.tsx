@@ -89,9 +89,7 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
               <p className="font-semibold">Full-catalog screening coverage</p>
               <p className="text-xl font-semibold">
                 {rows.length}/{result.catalogCount} products ·{" "}
-                {result.catalogCount
-                  ? ((rows.length / result.catalogCount) * 100).toFixed(1)
-                  : "0"}
+                {result.catalogCount ? ((rows.length / result.catalogCount) * 100).toFixed(1) : "0"}
                 %
               </p>
               <p className="text-xs text-muted-foreground">
@@ -338,7 +336,9 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                   <div className="rounded border p-2 text-xs">
                     <p className="font-semibold">Needs manual review</p>
                     <p>{row.manualReviewReason}</p>
-                    <p>Confirm the exact lender, channel and missing requirements before applying.</p>
+                    <p>
+                      Confirm the exact lender, channel and missing requirements before applying.
+                    </p>
                   </div>
                 )}
                 <ReportEstimationSummary
