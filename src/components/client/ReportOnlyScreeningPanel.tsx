@@ -204,4 +204,3 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
     </Card>
   );
 }
-
