@@ -245,10 +245,8 @@ describe("complete aggregate registry audit", () => {
     ).toBe(1);
     expect(auditAggregateRegistry([{ ...release, reviewRef: null }], now).invalid).toBe(1);
     expect(
-      auditAggregateRegistry(
-        [{ ...release, funding: { ...release.funding!, lower: 10000 } }],
-        now,
-      ).invalid,
+      auditAggregateRegistry([{ ...release, funding: { ...release.funding!, lower: 10000 } }], now)
+        .invalid,
     ).toBe(1);
   });
 });
