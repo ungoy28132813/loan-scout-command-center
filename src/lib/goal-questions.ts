@@ -1,3 +1,9 @@
+import {
+  AMEX_PERSONAL_ID,
+  AMEX_PERSONAL_RULES,
+  amexPersonalInput,
+  isAmexPersonalRule,
+} from "./amex-personal-requirements";
 import { citizensGuaranteeScopeKey } from "./citizens-guarantee";
 import { isSofiRule, SOFI_RULES, sofiFields, sofiPrefix } from "./sofi-requirements";
 import { historyFields, historyPrefix, PROSPER_HISTORY_KEY } from "./prosper-history";
@@ -82,6 +88,24 @@ export function goalQuestions(goalType: GoalType, rules: GoalRuleDefinition[]): 
   const questions = new Map<string, GoalQuestion>([[applicationQuestion.key, applicationQuestion]]);
   for (const rule of rules) {
     const customKey = rule.input_key;
+    if (isAmexPersonalRule(rule.rule_key)) {
+      if (
+        goalType === "personal" &&
+        rule.product_id === AMEX_PERSONAL_ID &&
+        rule.requires_verified_facts &&
+        customKey === amexPersonalInput(rule.rule_key)
+      ) {
+        const config = AMEX_PERSONAL_RULES[rule.rule_key];
+        questions.set(customKey, {
+          key: customKey,
+          label: config.label,
+          kind: config.kind,
+          help: "Use current lender-specific evidence for this exact goal. For exposure, count the proposed new loan and do not assume an existing loan will be repaid.",
+          verificationRequired: true,
+        });
+      }
+      continue;
+    }
     if (isSofiRule(rule.rule_key)) {
       const config = SOFI_RULES[rule.rule_key];
       if (
