@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { coordinateToParseResult } from "./smartcredit-adapter";
 import {
   classifyCellColor,
   money,
@@ -392,4 +393,66 @@ describe("SmartCredit inquiry reconciliation", () => {
       expect(report.inquiryAudit.mismatches).toContain("transunion");
     },
   );
+});
+
+describe("explicit adverse-account summary extraction", () => {
+  it("maps printed collection and charge-off counts, preserving missing bureau values", () => {
+    const input = syntheticClassic();
+    input[0]!.items.push(
+      ...row(440, [
+        ["Collections", 40],
+        ["0", 220],
+        ["2", 350],
+        ["--", 480],
+      ]),
+      ...row(425, [
+        ["Charge-Offs", 40],
+        ["1", 220],
+        ["0", 350],
+        ["0", 480],
+      ]),
+    );
+    const parsed = coordinateToParseResult(parseCoordinates(input), { pageCount: 1 });
+    const counts = parsed.fields
+      .filter((field) => ["collections_count", "chargeoffs_count"].includes(field.key))
+      .map(({ bureau, key, value, page, needsReview }) => ({
+        bureau,
+        key,
+        value,
+        page,
+        needsReview,
+      }));
+    expect(counts).toEqual([
+      { bureau: "transunion", key: "collections_count", value: 0, page: 1, needsReview: false },
+      { bureau: "experian", key: "collections_count", value: 2, page: 1, needsReview: false },
+      { bureau: "transunion", key: "chargeoffs_count", value: 1, page: 1, needsReview: false },
+      { bureau: "experian", key: "chargeoffs_count", value: 0, page: 1, needsReview: false },
+      { bureau: "equifax", key: "chargeoffs_count", value: 0, page: 1, needsReview: false },
+    ]);
+  });
+
+  it("flags conflicting aliases and never treats general derogatory totals as collections", () => {
+    const input = syntheticClassic();
+    input[0]!.items.push(
+      ...row(440, [
+        ["Collections", 40],
+        ["0", 220],
+      ]),
+      ...row(425, [
+        ["Collection Accounts", 40],
+        ["2", 220],
+        ["3", 350],
+      ]),
+    );
+    const result = coordinateToParseResult(parseCoordinates(input), { pageCount: 1 });
+    const fields = result.fields.filter((field) => field.key === "collections_count");
+    expect(fields.filter((field) => field.bureau === "transunion")).toHaveLength(1);
+    expect(fields.find((field) => field.bureau === "transunion")).toMatchObject({
+      needsReview: true,
+      confidence: "low",
+    });
+    expect(fields.find((field) => field.bureau === "experian")?.value).toBe(3);
+    expect(fields.find((field) => field.bureau === "equifax")).toBeUndefined();
+    expect(result.fields.some((field) => field.key === "chargeoffs_count")).toBe(false);
+  });
 });
