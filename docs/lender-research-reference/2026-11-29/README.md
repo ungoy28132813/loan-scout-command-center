@@ -1,0 +1,51 @@
+# 24-lender Deep Research review — 2026-11-29
+
+**REFERENCE ONLY / QUARANTINED / DO NOT IMPORT.** Consult only when a particular lender/product or one of the requested fields needs research. This folder is not an application data source, seed, rule set, system prompt or runtime dependency. Do not load it on report upload or matching. The existing owner-approved rule pathway remains authoritative. Never promote an archive claim without exact product/channel, primary dated evidence, model/bureau where relevant, representability and explicit owner approval. Unknown is not zero, pass, fail or product absence. No private data belongs here.
+
+## Provenance and review
+Source: Deep Research report "Lender Underwriting Criteria — Deep Research", completed 2026-11-29, message 524987f0-f8b7-475c-8ef5-5b3808f3e935. This is a condensed reconstruction of its substantive findings and family-level coverage, not a verbatim copy or complete product catalog. The report supplied 24 lenders x 4 families = 96 family rows; it did not enumerate named products/subtypes and its CSV/JSON were examples with ellipses. No claim of a complete current portfolio or independently verified 96 rows. Its summary contradicts its own guesses, including source reliability. Preserve rejected claims only as review notes, never as rule values.
+
+Requested scope: personal credit cards; business credit cards (unsecured, secured, charge, corporate); personal loans; business loans (unsecured/secured term loans, unsecured/secured/cash-secured LOC). Exclude unrelated products. Item 1 was the criterion/tracking heading, items 2–18 are the 17 tracked fields. See family-coverage.json for all 96 rows with unknown values explicitly recorded; no asserted product existence or absence. Date gate: publication/effective date 2026-01-01 to 2026-11-29 inclusive. A rate date, crawl date, copyright or retrieval date does not date an underwriting condition. A source can be official and still fail the gate.
+
+## Independent web review (retrieved 2026-11-29)
+
+| ID | Lender / scope | Finding and disposition | Source / date / locator |
+|---|---|---|---|
+| R01 | Prosper personal loans, Note Channel only | Report omitted model/bureau and inquiry cap. FICO 08 >=600, TransUnion, <=9 inquiries excluding duplicates over 6 months; no bankruptcy filing in prior 12 months (not discharge); >=2 open trades for individual, >=1 for each co-borrower. Prior borrower exposure is conditional: at most two outstanding, first current and held >=6 months plus aggregate cap and prior-borrower conditions. Do not generalize to generic products or treat report alone as proof of all conditions. Already documented scoped rules in project; no duplicate activation. | Official SEC September 2026 prospectus, Borrowers and Credit Bureau Score, https://www.sec.gov/Archives/edgar/data/1416265/000141626526000038/prospectus-september2026.htm |
+| R02 | American Express Personal Loans | Report incorrectly marked absent. Existing active personal/business loan exposure limited to two combined; confirm offer-specific application channel. | Official terms, Last Modified 2026-10-23, Eligibility, Use and Verification, https://www.americanexpress.com/en-us/banking/personal-loans/terms-and-conditions/ ; retrieved search extract, direct full page fetch returned 400. Re-open before any candidate promotion. |
+| R03 | American Express business LOC | Product omitted; official application requirements give FICO >=660 subject to higher requirements; exact model/version/bureau unspecified. No effective date established. | Official "What's required to apply?", https://www.americanexpress.com/en-us/business/blueprint/business-line-of-credit/ ; discovery only. |
+| R04 | American Express Business Loans | Official FAQ describes pre-approved business loans and no credit-score impact at application, possible reporting after acceptance. Cannot infer hard/soft type from reporting. No effective date established. | Official Application FAQ, https://www.americanexpress.com/us/business-loans/faq-information/ ; discovery only. |
+| R05 | Best Egg personal loans | Reject 600 co-borrower/640 solo attributed to Prosper; calculator says no single universal minimum; historical 640 article falls outside date window. Exact current model/bureau/threshold unknown. | Official https://www.bestegg.com/personal-loan-calculator/ (undated); https://www.bestegg.com/blog/personal-loan-application-requirements/ (old). Discovery only. |
+| R06 | Prosper personal cards | Report incorrectly excluded cards. Official card and application pages identify a Coastal Community Bank issued unsecured card. Verify specific new application channels and current dated criteria separately. | https://www.prosper.com/credit-card and https://help.prosper.com/hc/en-us/articles/4410493361300-Applying-for-a-Prosper-Card ; effective dates not established. Discovery only. |
+| R07 | Best Egg personal cards | Official page describes stopping new applications in June 2024 and servicing existing accounts. Do not treat existing card agreement as new application availability or absence of a historical product. | https://www.bestegg.com/credit-card ; explicit event June 2024, outside requested window; discovery only. |
+| R08 | Happy Money personal loans | Reject approximate 620 attributed to Prosper. Existing handoff has own lender lead https://happymoney.com/getting-approved ; independent dated product/model verification remains needed. | Not reverified; discovery only. |
+| R09 | SoFi personal loans | Reject forum 680, FICO/Vantage guess and TU/EX guess. Generic educational score guidance is not a lender policy. | Original report referenced https://www.reddit.com/r/sofi/comments/1dtl67k/approval_at_640_credit_score/ and https://www.sofi.com/learn/content/credit-score-for-personal-loan/ ; not accepted. |
+| R10 | AmeriCU membership | Original report cited membership page without date; cannot generalize field of membership to product state availability or exclude other membership routes. | https://www.americu.org/become-a-member/ ; original citation, not independently reverified. |
+| R11 | DCU membership | Original report cited undated membership page; resolve legal entity/merger and exact channel before use. | https://www.dcu.org/membership/member-eligibility.html ; original citation, not independently reverified. |
+| R12 | Navy Federal membership / card prequalification | Original report cited undated membership and no-score-impact prequal; not proof of hard pulls for all products. | https://www.navyfederal.org/membership/eligibility.html and https://www.navyfederal.org/loans-cards/credit-cards/prequalification.html ; original citations, not independently reverified. |
+| R13 | NIHFCU cards | Report used Nov 27 2026 rate date as evidence for unrelated membership, geography and pull fields. Reject date transfer. | https://www.nihfcu.org/personal/loans-credit-cards/credit-cards/ ; original citation, not independently reverified. |
+| R14 | My Apex Card | Identity, issuer, product availability and program scope unresolved; reject private-label/bond asset/closure assumptions. | No qualifying source in report. |
+
+## Global review decisions
+- Reject every unsupported hard/soft-pull assertion, "nationwide", "worldwide", regional-state assumption, absence of membership and product-absence assertion. A bank's footprint is not product eligibility.
+- The report used Prosper's own undated personal loan FAQ as evidence for Best Egg and Happy Money; cross-lender borrowing is invalid. Prosper's dated SEC evidence is channel-specific.
+- Do not convert lender marketing, pricing, securitized pool characteristics, educational ranges, or anecdotal approvals into underwriting thresholds.
+- For the requested 17 fields, the family matrix deliberately contains no accepted policy values. R01 and R02 are dated evidence references for targeted future review, not new policies; R02 is based on search extract only. Other sources are discovery/rejected, not date-qualified.
+- Business products require facts a personal tri-merge may not establish; leave unknown. Do not infer membership, state eligibility, applicant business status or score model from a report.
+- Existing approved rules remain unchanged. No migrations, seeds, runtime or source-candidate records are modified.
+
+## When needed
+1. Open this folder only for the lender/product/field being investigated.
+2. Read review notes and check newest applicable dated official evidence; verify exact product/channel and any superseding disclosures.
+3. If representable, stage through existing source-review workflow; owner reviews and approves separately. If not representable, keep non-enforced note.
+4. Never rank based on missing coverage or an unverified archive claim.
+
+## Supplemental research archive (2026-11-29)
+
+The subsequent research uses the owner's expanded date window **2025-07-01 through 2026-11-29 inclusive**; the original report's 2026-only gate above remains historical provenance. This expansion does not confer eligibility or activate rules. These additions reconstruct the prior research conversation; underlying source pages were not freshly reopened at archival time. Reported verification classifications are not independent current certifications.
+
+- [24-lender technology reference](lender-technology-reference.json): structured AUS, decision-engine, LOS and related-technology leads, dates, available source URLs and explicit gaps. Prior reported broader coverage: 23/24, including two corroborated relationships; not 23 verified engines or product rules.
+- [Supplemental underwriting and federal research](supplemental-underwriting-research.md): product-specific criteria leads, issuer relationships, FDIC/NCUA/SEC/OCC/CFPB/SBA/Treasury sources, unresolved evidence.
+- [Implementation handoff](implementation-handoff.md): scoped future work for funding simulations, underwriting/matching and lender intelligence/analytics, with acceptance gates and owner review.
+
+Keep all files reference-only. Reopen the exact primary evidence before using a claim. Do not use the technology roster as an underwriting matrix, preload it into AI prompts, or import it into runtime or seeds. Dollar Bank and Apex-specific decisioning remain unresolved; all lenders still require product-level policy research.

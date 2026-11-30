@@ -1,0 +1,287 @@
+{
+  "schema": "lender-technology-research-reference-v1",
+  "archive_date": "2026-11-29",
+  "research_window": {
+    "start": "2025-07-01",
+    "end": "2026-11-29",
+    "inclusive": true
+  },
+  "provenance": "Condensed reconstruction of the preceding November 29 research conversation, not a fresh source audit. Reported classifications reproduce prior research claims, not independently reverified results. Exact links retained where supplied; missing links are null and must be recovered before promotion.",
+  "disposition": "reference_only_no_runtime_import",
+  "verification_state": "requires_source_reopen",
+  "reported_counts": {
+    "lenders": 24,
+    "decisioning_reported": 6,
+    "relationship_reported": 15,
+    "corroborated_reported": 2,
+    "outstanding": 1,
+    "broader_relationship_coverage": 23,
+    "prior_reported_coverage_pct": 95.83
+  },
+  "rows": [
+    {
+      "lender": "AmeriCU",
+      "technology": "Clutch",
+      "reported_status": "relationship_reported",
+      "reported_date": "2026-08-06",
+      "scope": "Consumer lending implementation",
+      "gap": "Final engine and product-specific deployment unknown",
+      "source_url": null,
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "American Express",
+      "technology": "Proprietary automated risk scoring and decisioning; Lumi/NOVA/Oculus leads",
+      "reported_status": "decisioning_reported",
+      "reported_date": "2026",
+      "scope": "Disclosed credit-card portfolio; internal scorecards and manual review",
+      "gap": "Exact named engine, cutoffs and other product scopes unknown",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1283434/000110465926106578/tm2621521-1_424h.htm",
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "Bank of America",
+      "technology": "nCino",
+      "reported_status": "relationship_reported",
+      "reported_date": "2026-03-31",
+      "scope": "Vendor customer relationship",
+      "gap": "Exact deployment and final decision engine unknown",
+      "source_url": null,
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "Best Egg",
+      "technology": "Experian; LoanPro servicing lead",
+      "reported_status": "relationship_reported",
+      "reported_date": "2026-10-08",
+      "scope": "Risk data, fraud and personalized offers",
+      "gap": "Final decision engine unknown; LoanPro is servicing",
+      "source_url": null,
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "Chase",
+      "technology": "Proprietary automated credit underwriting",
+      "reported_status": "decisioning_reported",
+      "reported_date": "2026",
+      "scope": "Disclosed credit-card portfolio; manual review supplements automated decisions",
+      "gap": "Business-card team is not proof of engine identity or all product scopes",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1658982/000119312526236451/d53666d424b5.htm",
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "Citizens",
+      "technology": "Pagaya; historical Fundation",
+      "reported_status": "relationship_reported",
+      "reported_date": "2026-Q3",
+      "scope": "Personal lending partnership",
+      "gap": "Final decision engine and business lending deployment unknown",
+      "source_url": null,
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "DCU",
+      "technology": "LoansPQ (MeridianLink Consumer); Pega; historical Clutch",
+      "reported_status": "relationship_reported",
+      "reported_date": "2026-01-07; updated 2026-02-12",
+      "scope": "Loan Services recruitment after legal merger; departmental use",
+      "gap": "Final decision engine and specific product deployment not established",
+      "source_url": "https://recruiting.ultipro.com/dig1003/JobBoard/8e592530-e09c-05ec-52d5-b3fff26a2844/OpportunityDetail?opportunityId=7fae0540-690c-4b4c-ae1d-e290bdfd99cf",
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "Dollar Bank",
+      "technology": "ARGO; Numerated; internal commercial loan system; D&B",
+      "reported_status": "outstanding",
+      "reported_date": "2026-10-22 (reported recruitment); ARGO 2021; Numerated 2019",
+      "scope": "Historical retail and business relationships; commercial underwriting process",
+      "gap": "Current dated primary confirmation of named platform; all four product families; website timeout",
+      "source_url": null,
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "Elan Financial Services",
+      "technology": "Fiserv Credit Choice",
+      "reported_status": "relationship_reported",
+      "reported_date": "2026-01",
+      "scope": "Card origination integration",
+      "gap": "Issuer/partner-specific program and final decision engine unknown",
+      "source_url": null,
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "FNBO",
+      "technology": "Proprietary scorecards and machine learning; Provenir Studio lead",
+      "reported_status": "decisioning_reported",
+      "reported_date": "2026",
+      "scope": "Disclosed consumer card portfolio; primarily Experian with some Equifax; automated decisions anticipated >=85%",
+      "gap": "No exclusive bureau or generalization to other products; Provenir deployment unconfirmed",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1396730/000110465926062765/tm2614387d1_424h.htm",
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "Fifth Third",
+      "technology": "Provide; historical Fundation",
+      "reported_status": "relationship_reported",
+      "reported_date": "2026-06-04",
+      "scope": "Small-business digital lending and SBA origination",
+      "gap": "General-purpose product decision engines unknown",
+      "source_url": null,
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "First Citizens",
+      "technology": "nCino",
+      "reported_status": "relationship_reported",
+      "reported_date": "2026-07-09",
+      "scope": "Recruitment references bank LOS",
+      "gap": "Exact deployment and engine unknown",
+      "source_url": null,
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "Happy Money",
+      "technology": "Hive",
+      "reported_status": "decisioning_reported",
+      "reported_date": "2026-03-02; 2026-10-20",
+      "scope": "Personal loan origination and credit decisioning",
+      "gap": "Partner-specific criteria and actual score thresholds require independent evidence",
+      "source_url": null,
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "Huntington",
+      "technology": "Casca",
+      "reported_status": "relationship_reported",
+      "reported_date": "2026-04-29",
+      "scope": "SBA lending technology announcement",
+      "gap": "Implementation status and other products unknown",
+      "source_url": null,
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "KeyBank",
+      "technology": "nCino / Salesforce; Loan IQ, CLS, Hogan, CEDesktop leads",
+      "reported_status": "corroborated_reported",
+      "reported_date": "2026-11",
+      "scope": "Commercial loan requests submitted for underwriting",
+      "gap": "Exact publication date and scope require source recheck",
+      "source_url": "https://keybank.wd5.myworkdayjobs.com/en-US/External_Career_Site/job/Commercial-Analyst_R-42989",
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "M&T",
+      "technology": "RDC.AI; historical nCino",
+      "reported_status": "relationship_reported",
+      "reported_date": "2026-08-19",
+      "scope": "Commercial and business credit monitoring",
+      "gap": "Initial loan approval engine and current nCino origination scope unknown",
+      "source_url": "https://newsroom.mtb.com/2026-08-19-M-T-Bank-and-RDC-AI-Recognized-with-Editors-Choice-Award-at-2026-Banking-Tech-Awards-USA",
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "My Apex Card",
+      "technology": "CorServ Solutions; Pinnacle Financial Partners / Pinnacle Bank",
+      "reported_status": "relationship_reported",
+      "reported_date": "2026-07-24 (app update); 2026-05-27 (vendor announcement)",
+      "scope": "App developer/servicing relationship; vendor-level decisioning capability",
+      "gap": "Apex-specific underwriting configuration, issuer/program, personal and business card criteria unknown; app update does not date policy",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2082866/000208286626000043/a211-orgchartofsubsidiarie.htm",
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "NIH FCU",
+      "technology": "MeridianLink",
+      "reported_status": "relationship_reported",
+      "reported_date": "2026-07-13",
+      "scope": "LOS integration case study",
+      "gap": "Exact decision engine and product scope unknown",
+      "source_url": null,
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "Navy Federal",
+      "technology": "nCino",
+      "reported_status": "relationship_reported",
+      "reported_date": "2026-03-31",
+      "scope": "Vendor customer relationship",
+      "gap": "Card and personal/business loan engines unknown",
+      "source_url": null,
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "Prosper",
+      "technology": "Proprietary underwriting platform / Prosper Rating",
+      "reported_status": "decisioning_reported",
+      "reported_date": "2026-09; 2026-11",
+      "scope": "Note Channel disclosure and SEC filing",
+      "gap": "No generalization to other channels; exact proprietary weights unknown",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1416265/000141626526000038/prospectus-september2026.htm",
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "SoFi",
+      "technology": "Proprietary credit risk models",
+      "reported_status": "decisioning_reported",
+      "reported_date": "2026",
+      "scope": "SEC risk model disclosures",
+      "gap": "Exact models, product mappings and cutoffs unknown",
+      "source_url": null,
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "Truist",
+      "technology": "nCino",
+      "reported_status": "relationship_reported",
+      "reported_date": "2026-03-31",
+      "scope": "Vendor customer relationship",
+      "gap": "Exact product deployment and final engine unknown",
+      "source_url": null,
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "Wells Fargo",
+      "technology": "nCino",
+      "reported_status": "relationship_reported",
+      "reported_date": "2026-03-31",
+      "scope": "Vendor relationship; prior commercial and consumer/business expansion",
+      "gap": "Exact product deployment and final engine unknown",
+      "source_url": null,
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    },
+    {
+      "lender": "Zions",
+      "technology": "nCino",
+      "reported_status": "corroborated_reported",
+      "reported_date": "2026-10-26/27",
+      "scope": "Recruitment evidence of enterprise/commercial lending workflows; original 2025-04-15 selection outside window",
+      "gap": "Date and deployment scope require direct source recheck",
+      "source_url": null,
+      "verification_state": "requires_source_reopen",
+      "eligible_for_rule_activation": false
+    }
+  ]
+}
