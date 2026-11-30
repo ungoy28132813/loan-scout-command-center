@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { loadReportOnlyScreening } from "@/lib/load-report-only-screening";
 import { StoredProductResearch } from "./StoredProductResearch";
+import { ReportEstimationSummary } from "./ReportEstimationSummary";
 import {
   recommendationFamilies,
   recommendationShortlist,
@@ -240,33 +241,10 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                   {(row.product.lenders as { name: string } | null)?.name ?? "Lender unknown"} ·{" "}
                   {row.product.name}
                 </p>
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="rounded bg-muted p-2">
-                    <p className="text-xs text-muted-foreground">Approval odds</p>
-                    <p className="font-semibold">
-                      {row.estimation?.approvalProbability ?? "Not available"}
-                    </p>
-                  </div>
-                  <div className="rounded bg-muted p-2">
-                    <p className="text-xs text-muted-foreground">
-                      {row.product.fundingEvidence.kind === "loan_cash"
-                        ? "Estimated loan amount"
-                        : "Estimated credit limit"}
-                    </p>
-                    <p className="font-semibold">
-                      {row.estimation?.estimatedLoanAmount ??
-                        row.estimation?.estimatedCreditLimit ??
-                        "Not available"}
-                    </p>
-                  </div>
-                </div>
-                {row.estimation && (
-                  <p className="text-xs text-muted-foreground">
-                    {row.estimation.status === "scope_unavailable"
-                      ? "Exact report and product estimation scope is incomplete."
-                      : "Estimation scope prepared; historical source is not connected."}
-                  </p>
-                )}
+                <ReportEstimationSummary
+                  kind={row.product.fundingEvidence.kind}
+                  estimation={row.estimation}
+                />
                 {httpsSource(row.product.application_url) ? (
                   <div className="space-y-1 rounded border p-2 text-xs">
                     <a

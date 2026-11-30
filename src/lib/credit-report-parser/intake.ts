@@ -2,17 +2,12 @@
  * Pure browser-local intake helpers for 1-step PDF onboarding.
  * Suggested identity stays in memory for staff confirmation and is never written to logs or diagnostics.
  */
-import { BUREAUS, type Bureau, type PageText, type ParseResult } from "./types";
-import {
-  integer,
-  money,
-  type CoordinateReport,
-  type SourceSpan,
-  type Tradeline,
-} from "./coordinates";
+import { BUREAUS, type PageText, type ParseResult } from "./types";
+import { money, type CoordinateReport, type SourceSpan } from "./coordinates";
 import type { BureauProfile } from "./credit-profile";
 import type { AuditReadings } from "./golden-audit";
 import { hasCompleteObservedHistory } from "./payment-grid";
+import { accountPopulationReconciliation, bureauReportsTradeline } from "./account-population";
 
 export interface CrossFootSummary {
   eligibleForOneClickAccept: boolean;
@@ -103,18 +98,6 @@ export function extractSuggestedName(
   return { suggestedName: null, nameConflict: false };
 }
 
-function bureauReportsTradeline(tl: Tradeline, b: Bureau): boolean {
-  return Boolean(
-    tl.fields["Account Number"]?.[b] ||
-    tl.fields["Balance Owed"]?.[b] ||
-    tl.fields["High Balance"]?.[b] ||
-    tl.fields["Account Status"]?.[b] ||
-    tl.fields["Account Rating"]?.[b] ||
-    tl.fields["Date Opened"]?.[b] ||
-    tl.fields["Credit Limit"]?.[b],
-  );
-}
-
 function sumMoneyMatch(rep: CoordinateReport, summaryKey: string, fieldKey: string): boolean {
   const row = rep.summary[summaryKey];
   if (!row) return false;
@@ -169,18 +152,11 @@ export function evaluateCrossFoot(
   let inquiriesReconciled = false;
 
   if (coordinate?.recognized) {
-    let checkedAccounts = 0;
-    let allAccountsMatch = true;
-    for (const b of BUREAUS) {
-      const expected = integer(coordinate.summary["Total Accounts"]?.[b]);
-      if (expected == null) continue;
-      checkedAccounts++;
-      const actual = coordinate.tradelines.filter((tl) => bureauReportsTradeline(tl, b)).length;
-      if (expected !== actual) allAccountsMatch = false;
-    }
-    accountsReconciled = checkedAccounts === BUREAUS.length && allAccountsMatch;
+    accountsReconciled = accountPopulationReconciliation(coordinate).every((row) => row.reconciled);
     if (!accountsReconciled)
-      reasons.push("Parsed account blocks did not match the printed Total Accounts summary.");
+      reasons.push(
+        "Parsed account blocks or statuses did not reconcile with printed account totals.",
+      );
 
     balancesReconciled = sumMoneyMatch(coordinate, "Balances", "Balance Owed");
     if (!balancesReconciled)

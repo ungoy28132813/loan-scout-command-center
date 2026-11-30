@@ -14,7 +14,7 @@ import {
 } from "./report-recommendation-comparisons";
 import {
   reportEstimationPresentation,
-  reportEstimationScope,
+  reportAggregateScope,
 } from "./report-estimation-integration";
 
 async function readScreeningEvidence(clientId: string, now: Date) {
@@ -137,7 +137,17 @@ export async function loadReportOnlyScreening(clientId: string) {
         row.product.fundingEvidence.catalogBounds,
       ),
       estimation: reportEstimationPresentation(
-        reportEstimationScope(row.product, activeRules, creditProfile, scenario),
+        reportAggregateScope(
+          row.product,
+          activeRules,
+          creditProfile,
+          scenario,
+          row.conditions,
+          now,
+        ),
+        now,
+        undefined,
+        row.product.fundingEvidence.catalogBounds,
       ),
     }));
   return {
