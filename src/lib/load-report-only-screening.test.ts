@@ -81,12 +81,10 @@ describe("report-only evidence recheck integration", () => {
       estimatedLoanAmount: null,
       estimatedCreditLimit: null,
     });
-    expect(result.individualScenario[0]?.product.application_url).toBe(
-      "https://example.com/apply",
-    );
+    expect(result.individualScenario[0]?.product.application_url).toBe("https://example.com/apply");
   });
 
-
+  it("does not return a recommendation after a verified credit field changes", async () => {
     mockReads([{ ...field, value: 710 }]);
     await expect(loadReportOnlyScreening("synthetic-client")).rejects.toThrow("evidence changed");
   });
