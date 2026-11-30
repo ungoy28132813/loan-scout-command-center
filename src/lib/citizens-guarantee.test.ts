@@ -62,7 +62,15 @@ describe("Citizens guarantee disclosure scope", () => {
         evaluateRule(r, { ...facts(product, "no", "yes"), goalType: "personal" }, now).outcome,
       ).toBe("unknown");
       expect(
-        evaluateRule(r, facts(products.find((id) => id !== product)!, "no", "yes"), now).outcome,
+        evaluateRule(
+          r,
+          facts(
+            products.find((id) => id !== product)!,
+            "no",
+            "yes",
+          ),
+          now,
+        ).outcome,
       ).toBe("unknown");
     });
   }
@@ -80,7 +88,8 @@ describe("Citizens guarantee disclosure scope", () => {
     ]);
     expect(questions.map((q) => q.key)).toContain(citizensGuaranteeScopeKey(products[0]!));
     expect(
-      questions.find((q) => q.key === citizensGuaranteeScopeKey(products[0]!))?.verificationRequired,
+      questions.find((q) => q.key === citizensGuaranteeScopeKey(products[0]!))
+        ?.verificationRequired,
     ).toBe(true);
   });
 });
