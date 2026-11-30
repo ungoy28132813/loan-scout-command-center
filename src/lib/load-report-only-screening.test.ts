@@ -322,3 +322,55 @@ describe("synthetic extraction-to-estimate workflow", () => {
     expect(result.rows.every((entry) => entry.estimation.approvalProbability == null)).toBe(true);
   });
 });
+
+describe("attested population reconciliation in screening", () => {
+  it("withholds inconsistent account counts and funding metrics while preserving other readings", async () => {
+    const fields = [
+      field,
+      { ...field, field_key: "total_tradelines", score_model: null, value: 3 },
+      { ...field, field_key: "open_tradelines", score_model: null, value: 1 },
+      { ...field, bureau: "experian", field_key: "open_tradelines", score_model: null, value: 2 },
+    ];
+    mockReads(fields, [], [], fields);
+    mocks.rpc.mockImplementation(async (_name: string, args: { _bureau: string }) => ({
+      error: null,
+      data:
+        args._bureau === "transunion"
+          ? {
+              report_id: report.id,
+              bureau: "transunion",
+              report_date: report.report_date,
+              eligible: true,
+              confirmed: true,
+              fingerprint: "a".repeat(64),
+              total: 2,
+              open: 2,
+              owned_utilization_pct: 20,
+              review_rows: ["a", "b"].map((id) => ({
+                id,
+                is_open: true,
+                account_type: "revolving",
+                ownership_status: "individual",
+                balance: 200,
+                credit_limit: 1000,
+                opened_on: "2024-01-01",
+                opened_page: 4,
+              })),
+            }
+          : null,
+    }));
+    const result = await loadReportOnlyScreening("synthetic-client");
+    const tu = result.creditProfile.find((row) => row.bureau === "transunion");
+    expect(tu?.scores).toEqual([{ model: "FICO 8", value: 700 }]);
+    expect(tu?.characteristics).toBeNull();
+    expect(tu?.attestedOwnedUtilization).toBeNull();
+    expect(tu?.summaries.find((row) => row.key === "open_tradelines")?.value).toBeNull();
+    expect(tu?.summaries.find((row) => row.key === "total_tradelines")?.value).toBeNull();
+    expect(
+      result.creditProfile
+        .find((row) => row.bureau === "experian")
+        ?.summaries.find((row) => row.key === "open_tradelines")?.value,
+    ).toBe(2);
+    expect(result.warnings.join(" ")).toContain("disagree with the attested population");
+  });
+});
