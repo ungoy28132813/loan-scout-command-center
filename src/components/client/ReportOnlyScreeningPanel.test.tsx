@@ -150,6 +150,7 @@ it("reorders modeled cards by approval and median funding without changing evide
     </QueryClientProvider>,
   );
   await screen.findByText("70%");
+  expect(screen.queryByText("Not available without validated outcome data.")).toBeNull();
   const firstCard = () => screen.getAllByRole("article")[0]?.textContent;
   expect(firstCard()).toContain("A synthetic card");
   screen.getByRole("button", { name: "Highest historical approval estimate" }).click();
@@ -158,5 +159,58 @@ it("reorders modeled cards by approval and median funding without changing evide
   screen.getByRole("button", { name: "Highest estimated median funding" }).click();
   await waitFor(() => expect(firstCard()).toContain("A synthetic card"));
   expect(firstCard()).toContain("$10,000");
+  client.clear();
+});
+
+it("automatically exposes saved research when no shortlist exists and preserves unranked status", async () => {
+  const row = (id: string, notes: number) => ({
+    product: {
+      id,
+      name: id,
+      product_type: "business_credit_card",
+      lenders: { name: "Synthetic lender" },
+      fundingEvidence: { kind: "credit_limit", catalogBounds: null },
+      application_pull_risk: "Synthetic disclosure; inquiry type unknown.",
+      application_url: null,
+      official_url: "https://example.com/card",
+      pull_risk_source_url: "https://example.com/disclosure",
+    },
+    compatibility: {
+      group: 2,
+      met: [],
+      partial: [],
+      unknown: [],
+      unmet: [],
+      notDocumented: ["Credit score"],
+    },
+    conditions: [],
+    passes: 0,
+    failures: 0,
+    unknowns: 0,
+    pending: 0,
+    storedResearchCount: notes,
+  });
+  const rows = [row("Synthetic research card", 1), row("Synthetic catalog-only card", 0)];
+  load.mockResolvedValue({
+    reportDate: "2026-11-29",
+    warnings: [],
+    rows,
+    individualScenario: rows,
+  });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <ReportOnlyScreeningPanel clientId="synthetic-client" />
+    </QueryClientProvider>,
+  );
+  expect(await screen.findByText(/Synthetic research card/)).toBeTruthy();
+  expect(screen.queryByText(/Synthetic catalog-only card/)).toBeNull();
+  expect(screen.getByText("Not ranked")).toBeTruthy();
+  expect(screen.getByText(/Synthetic disclosure; inquiry type unknown/)).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Disclosure source" })).toBeTruthy();
+  screen.getByRole("button", { name: "Hide unranked products with saved research (1)" }).click();
+  await waitFor(() => expect(screen.queryByText(/Synthetic research card/)).toBeNull());
+  screen.getByRole("button", { name: "Show unranked products (2)" }).click();
+  expect(await screen.findByText(/Synthetic catalog-only card/)).toBeTruthy();
   client.clear();
 });
