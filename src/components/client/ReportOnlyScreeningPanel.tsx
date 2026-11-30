@@ -475,6 +475,20 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                       )}
                     </div>
                   )}
+                {row.storedReferences?.map((reference) => (
+                  <div key={reference.id} className="space-y-1 rounded border p-2 text-xs">
+                    <p className="font-medium">
+                      {reference.label}: {reference.threshold}
+                    </p>
+                    {reference.readings.map((reading) => (
+                      <p key={`${reading.bureau}-${reading.label}`}>
+                        {reading.bureau} · {reading.label}: {reading.value ?? "Unknown"}
+                      </p>
+                    ))}
+                    {reference.readings.length === 0 && <p>No comparable reading.</p>}
+                    <p>{reference.limitation} Reference only; not an approval prediction.</p>
+                  </div>
+                ))}
                 <Button
                   type="button"
                   size="sm"
@@ -490,7 +504,7 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                 {researchProduct === row.product.id && (
                   <StoredProductResearch
                     key={row.product.id}
-                    productId={row.product.id}
+                    items={row.storedResearch ?? []}
                     profile={result.creditProfile}
                   />
                 )}
