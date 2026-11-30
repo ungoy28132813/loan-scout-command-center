@@ -317,6 +317,66 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                     row.compatibility.notDocumented.length}{" "}
                   tracked credit areas met; this is not an approval percentage.
                 </p>
+                {row.creditEvidence && (
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div className="rounded border p-2">
+                      <p>Documented credit-area coverage</p>
+                      <p className="font-semibold">
+                        {row.creditEvidence.documentedCoveragePct ?? "Unknown"}%
+                      </p>
+                    </div>
+                    <div className="rounded border p-2">
+                      <p>Resolved credit-area coverage</p>
+                      <p className="font-semibold">
+                        {row.creditEvidence.resolvedCoveragePct ?? "Unknown"}%
+                      </p>
+                    </div>
+                  </div>
+                )}
+                {row.bureauReferences && row.bureauReferences.length > 0 && (
+                  <details className="rounded border p-2 text-xs">
+                    <summary className="cursor-pointer font-medium">
+                      Compare requirements with unspecified bureau
+                    </summary>
+                    <p>
+                      Hypothetical comparisons only. The lender's actual bureau is unknown.
+                      These results do not change the ranking or establish eligibility.
+                    </p>
+                    {row.bureauReferences.map((reference) => (
+                      <div key={reference.ruleId} className="mt-2 border-t pt-2">
+                        <p className="font-medium">{reference.ruleKey.replaceAll("_", " ")}</p>
+                        {reference.comparisons.map((comparison) => (
+                          <p key={comparison.bureau}>
+                            {comparison.bureau}: {comparison.observed} vs {comparison.required} ·{" "}
+                            {comparison.outcome}
+                          </p>
+                        ))}
+                      </div>
+                    ))}
+                  </details>
+                )}
+                {row.fundingContext?.some((entry) => entry.amount != null) && (
+                  <details className="rounded border p-2 text-xs">
+                    <summary className="cursor-pointer font-medium">Report-based amount reference</summary>
+                    <p>
+                      Existing report amounts only, not an expected offer or affordable request.
+                      For personal loans, the revolving balance is a hypothetical full payoff target,
+                      not an assumption about loan purpose. Bureau balances are never added together.
+                    </p>
+                    {row.fundingContext.map((entry) => (
+                      <p key={entry.bureau}>
+                        {entry.bureau} ·{" "}
+                        {entry.reference === "reported_balance"
+                          ? "Reported owned revolving balance"
+                          : "Highest existing owned revolving limit"}
+                        : {entry.amount == null ? "Unknown" : money(entry.amount)} ·{" "}
+                        {entry.comparison === "unknown"
+                          ? "Catalog comparison unavailable"
+                          : entry.comparison.replaceAll("_", " ")}
+                      </p>
+                    ))}
+                  </details>
+                )}
                 {row.product.fundingEvidence.catalogBounds && (
                   <p className="text-xs text-muted-foreground">
                     Published range: {money(row.product.fundingEvidence.catalogBounds.min)} to{" "}
