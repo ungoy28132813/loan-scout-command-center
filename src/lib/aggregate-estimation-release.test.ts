@@ -31,12 +31,12 @@ const rule: Rule = {
   verified_on: "2026-11-01",
   stale_after_days: 90,
 };
-function scopeFor(value = 701, policy = rule) {
+function scopeFor(value = 701, policy = rule, experianValue = value) {
   const facts: Facts = {
     scores: (["transunion", "experian", "equifax"] as const).map((bureau) => ({
       bureau,
       model: "FICO 8",
-      value,
+      value: bureau === "experian" ? experianValue : value,
     })),
     bureau: {},
     answers: {},
@@ -94,6 +94,7 @@ describe("aggregate estimation release integration", () => {
   it("groups nearby scores without retaining the exact individual profile", () => {
     expect(scopeFor(701)?.cohortKey).toEqual(scopeFor(710)?.cohortKey);
     expect(scopeFor(751)?.cohortKey).not.toEqual(scope.cohortKey);
+    expect(scopeFor(701, rule, 751)?.cohortKey).not.toEqual(scope.cohortKey);
     expect(scope.cohortKey).not.toContain("701");
     expect(scopeFor(600)).toBeNull();
     expect(scopeFor(701, { ...rule, verified_on: "2026-01-01" })).toBeNull();
