@@ -1,15 +1,14 @@
 import type { StoredResearchCandidate } from "@/lib/pending-research";
 import { validHttpsUrl } from "@/lib/lender-research";
-import { storedCreditReference } from "@/lib/stored-credit-reference";
-import type { reportCreditProfile } from "@/lib/report-credit-profile";
+import { storedReferenceFreshness } from "@/lib/stored-credit-reference";
 
 /** Display saved research from the same screened snapshot; no independent database read. */
 export function StoredProductResearch({
   items,
-  profile,
+  snapshotDate,
 }: {
   items: readonly StoredResearchCandidate[];
-  profile?: ReturnType<typeof reportCreditProfile> | undefined;
+  snapshotDate: string;
 }) {
   return (
     <section className="space-y-2 rounded border p-2 text-xs">
@@ -28,7 +27,11 @@ export function StoredProductResearch({
             {item.evidence_status.replaceAll("_", " ")}
           </p>
           {item.not_enforced_reason && <p>Not enforced: {item.not_enforced_reason}</p>}
-          <StoredCreditReference candidate={item} profile={profile} />
+          <p>
+            {storedReferenceFreshness(item, new Date(snapshotDate)) === "review_due"
+              ? "Source review due; numerical reference withheld."
+              : "Within recorded review window; not an approved rule."}
+          </p>
           <p>
             {item.source_title} · recorded check {item.verified_on}
             {item.effective_date ? ` · effective ${item.effective_date}` : ""}
@@ -50,30 +53,5 @@ export function StoredProductResearch({
         </div>
       ))}
     </section>
-  );
-}
-
-function StoredCreditReference({
-  candidate,
-  profile,
-}: {
-  candidate: Parameters<typeof storedCreditReference>[0];
-  profile?: ReturnType<typeof reportCreditProfile> | undefined;
-}) {
-  const reference = storedCreditReference(candidate, profile);
-  if (!reference) return null;
-  return (
-    <div className="space-y-1 rounded border p-2">
-      <p className="font-medium">
-        {reference.label}: {reference.threshold}
-      </p>
-      {reference.readings.length === 0 && <p>No comparable modeled score in this report.</p>}
-      {reference.readings.map((reading) => (
-        <p key={`${reading.bureau}-${reading.label}`}>
-          {reading.bureau} · {reading.label}: {reading.value ?? "Unknown"}
-        </p>
-      ))}
-      <p>{reference.limitation} No eligibility or approval conclusion is drawn.</p>
-    </div>
   );
 }
