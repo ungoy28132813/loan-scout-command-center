@@ -38,7 +38,7 @@ export function sofiFields(key: SofiRuleKey): readonly (readonly [string, string
 }
 
 export function validSofiRule(r: Rule): boolean {
-  if (!isSofiRule(r.rule_key)) return false;
+  if (!isSofiRule(r.rule_key) || r.rule_key === "sofi_business_checking_history") return false;
   const config = SOFI_RULES[r.rule_key];
   return r.product_id === config.product && r.input_key === sofiPrefix(r.rule_key) &&
     r.text_threshold === config.version && r.threshold === config.threshold &&
@@ -78,10 +78,12 @@ export function evaluateSofiRequirement(r: Rule, f: Facts, stale: boolean): { ou
       const min = number("minimum_payments");
       const timely = yesNo("all_latest_three_on_time");
       if (count === 0) {
-        if (min !== null || timely !== null) return missing();
+        if (yesNo("complete") !== true || min !== null || timely !== null) return missing();
         return result("pass", "Verified no existing SoFi personal loans: repeat-loan payment requirements are not applicable. No approval inferred.");
       }
-      if (yesNo("complete") !== true || min === null || timely === null || (min < 3 && timely)) return missing();
+      if (yesNo("complete") !== true || min === null || (min < 3 && timely === true)) return missing();
+      if (min < 3) return result("fail", "At least one verified existing loan has fewer than three payments.");
+      if (timely === null) return missing();
       return min >= 3 && timely
         ? result("pass", "Every existing SoFi personal loan has at least three payments made and its latest three on time; staff verified the complete set.")
         : result("fail", "The complete verified existing-loan set does not meet the published three-payment/on-time condition. This is not a lender decision.");
