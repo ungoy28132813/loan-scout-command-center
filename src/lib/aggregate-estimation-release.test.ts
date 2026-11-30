@@ -10,6 +10,7 @@ import {
   reportEstimationPresentation,
 } from "./report-estimation-integration";
 import type { AggregateModelRelease } from "./aggregate-estimation-release";
+import { prepareAggregateModelCandidate } from "./aggregate-model-candidate";
 
 const now = new Date("2026-11-29T12:00:00Z");
 const product = {
@@ -142,5 +143,84 @@ describe("aggregate estimation release integration", () => {
     const result = reportEstimationPresentation(scope, now, [release], { min: 1000, max: 3000 });
     expect(result.approvalProbability).toBe(0.6);
     expect(result.estimatedLoanAmount).toBeNull();
+  });
+});
+
+describe("aggregate model candidate preparation", () => {
+  const input = {
+    scope,
+    observations: observations.map((row) => ({
+      scope,
+      observationId: row.observationId,
+      applicantKey: row.applicantKey,
+      snapshotAt: row.snapshotAt,
+      submittedAt: row.submittedAt,
+      decidedAt: row.decidedAt,
+      decision: row.decision,
+      approvedAmount: row.approvedAmount,
+    })),
+    splitAt: "2026-06-01T00:00:00.000Z",
+    evaluatedAt: "2026-11-29T00:00:00.000Z",
+  };
+
+  it("produces aggregate-only pending review output from a valid synthetic cohort", () => {
+    const result = prepareAggregateModelCandidate(input, now);
+    expect(result).toMatchObject({
+      status: "pending_review",
+      candidate: {
+        reviewStatus: "pending_review",
+        trainCount: 100,
+        holdoutCount: 50,
+        approval: { probability: 0.6 },
+        funding: { median: 5000 },
+      },
+    });
+    const serialized = JSON.stringify(result);
+    expect(serialized).not.toContain("synthetic-applicant-");
+    expect(serialized).not.toContain("observationId");
+    expect(serialized).not.toContain("snapshotAt");
+    expect(serialized).not.toContain("reviewedOn");
+    expect(serialized).not.toContain("authorized_aggregate");
+    expect(
+      reportEstimationPresentation(scope, now, [
+        result.candidate as unknown as AggregateModelRelease,
+      ]).status,
+    ).toBe("release_invalid");
+  });
+
+  it("rejects invalid and non-aggregate keys, extra applicant fields and mixed scopes", () => {
+    for (const altered of [
+      { ...input, scope: { ...scope, cohortKey: "exact-private-profile" } },
+      { ...input, observations: [{ ...input.observations[0], rawReport: "synthetic" }] },
+      {
+        ...input,
+        observations: [
+          { ...input.observations[0], scope: { ...scope, productId: "other-product" } },
+        ],
+      },
+      { ...input, evaluatedAt: "2026-12-01T00:00:00.000Z" },
+    ]) {
+      expect(prepareAggregateModelCandidate(altered, now).status).toBe("invalid_input");
+    }
+    expect(prepareAggregateModelCandidate({ ...input, observations: [] }, now).status).toBe(
+      "withheld",
+    );
+  });
+
+  it("rejects malformed release metadata without throwing or leaking extra fields", () => {
+    for (const altered of [
+      { ...release, reviewRef: null },
+      { ...release, applicantKey: "synthetic-private-field" },
+      { ...release, approval: { ...release.approval, interval95: [0.1] } },
+    ]) {
+      expect(
+        reportEstimationPresentation(scope, now, [altered as unknown as AggregateModelRelease])
+          .approvalProbability,
+      ).toBeNull();
+    }
+    expect(
+      reportEstimationPresentation(scope, now, [null as unknown as AggregateModelRelease])
+        .approvalProbability,
+    ).toBeNull();
   });
 });
