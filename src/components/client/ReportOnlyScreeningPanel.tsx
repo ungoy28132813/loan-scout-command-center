@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { loadReportOnlyScreening } from "@/lib/load-report-only-screening";
 import { StoredProductResearch } from "./StoredProductResearch";
 import { ReportEstimationSummary } from "./ReportEstimationSummary";
+import { recommendationOrdering, type RecommendationOrder } from "@/lib/recommendation-ordering";
 import {
   recommendationFamilies,
   recommendationShortlist,
@@ -23,6 +24,7 @@ function httpsSource(value: string | null | undefined) {
 export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
   const [individual, setIndividual] = useState(true);
   const [family, setFamily] = useState<RecommendationFamily>("all");
+  const [order, setOrder] = useState<RecommendationOrder>("evidence");
   const [showCatalog, setShowCatalog] = useState(false);
   const [researchOnly, setResearchOnly] = useState(false);
   const [researchProduct, setResearchProduct] = useState<string | null>(null);
@@ -37,6 +39,7 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
   const result = screening.data;
   const rows = individual ? result?.individualScenario : result?.rows;
   const shortlist = rows ? recommendationShortlist(rows, family) : null;
+  const ordering = recommendationOrdering(shortlist?.shortlist ?? [], order);
   const unranked = shortlist
     ? [...shortlist.review, ...shortlist.insufficient, ...shortlist.unmet]
     : [];
@@ -70,10 +73,10 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
           <div className="space-y-3">
             <p>
               Report date: {result.reportDate} · {rows.length} in-scope catalog products. Diagnostic
-              credit conditions only; no approval probability, eligibility conclusion or saved
-              strategy. Refresh after any evidence or policy change. Products with more distinct
-              documented credit areas met appear first; ties do not imply a difference in
-              compatibility. Unknown and unapproved criteria earn no credit.
+              credit conditions only; no eligibility conclusion or saved strategy. Estimates, when
+              available, describe reviewed historical cohorts. Refresh after any evidence or policy
+              change. Evidence ranks use distinct documented credit areas met; unknown and
+              unapproved criteria earn no credit.
             </p>
             <label className="flex items-start gap-2">
               <input
@@ -188,7 +191,10 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                   size="sm"
                   variant={family === item.key ? "default" : "outline"}
                   aria-pressed={family === item.key}
-                  onClick={() => setFamily(item.key)}
+                  onClick={() => {
+                    setFamily(item.key);
+                    setOrder("evidence");
+                  }}
                 >
                   {item.label}
                 </Button>
@@ -207,6 +213,48 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                 </div>
               ))}
             </div>
+            {shortlist.shortlist.length > 0 && (
+              <fieldset className="space-y-2 rounded border p-3">
+                <legend className="px-1 font-medium">Recommendation display order</legend>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={ordering.appliedOrder === "evidence" ? "default" : "outline"}
+                    aria-pressed={ordering.appliedOrder === "evidence"}
+                    onClick={() => setOrder("evidence")}
+                  >
+                    Credit compatibility
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={!ordering.canOrderApproval}
+                    variant={ordering.appliedOrder === "approval" ? "default" : "outline"}
+                    aria-pressed={ordering.appliedOrder === "approval"}
+                    onClick={() => setOrder("approval")}
+                  >
+                    Highest historical approval estimate
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={!ordering.canOrderFunding}
+                    variant={ordering.appliedOrder === "funding" ? "default" : "outline"}
+                    aria-pressed={ordering.appliedOrder === "funding"}
+                    onClick={() => setOrder("funding")}
+                  >
+                    Highest estimated median funding
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {ordering.approvalCount} of {shortlist.shortlist.length} shortlisted products have
+                  approval estimates; {ordering.fundingCount} have funding estimates. Missing
+                  estimates are not zero. Funding ordering requires a single product type.
+                  Changing display order does not change credit evidence ranks or eligibility.
+                </p>
+              </fieldset>
+            )}
             {shortlist.total === 0 && <p>No products in this category.</p>}
             {shortlist.shortlist.length === 0 && (
               <p className="rounded border p-3">
@@ -245,7 +293,7 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
               </Button>
             )}
             {[
-              ...shortlist.shortlist,
+              ...ordering.ordered,
               ...(showCatalog
                 ? (researchOnly ? researchLeads : unranked).map((row) => ({
                     row,
