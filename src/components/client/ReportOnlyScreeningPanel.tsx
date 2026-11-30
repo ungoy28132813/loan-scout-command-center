@@ -4,6 +4,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { loadReportOnlyScreening } from "@/lib/load-report-only-screening";
 
+function httpsSource(value: string | null | undefined) {
+  try {
+    const url = new URL(value ?? "");
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
   const [individual, setIndividual] = useState(true);
   const screening = useQuery({
@@ -141,6 +150,19 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                   <p className="text-xs text-muted-foreground">
                     Catalog checked {row.product.fundingEvidence.catalogBounds.catalogVerifiedOn}.
                     Product-level range only, not an expected limit, suggested request or offer.
+                    {httpsSource(row.product.fundingEvidence.catalogBounds.source) && (
+                      <>
+                        {" "}
+                        <a
+                          className="underline"
+                          href={httpsSource(row.product.fundingEvidence.catalogBounds.source)!}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Catalog source
+                        </a>
+                      </>
+                    )}
                   </p>
                 )}
                 {row.pending > 0 && (
@@ -157,6 +179,20 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                     <p>{condition.explanation}</p>
                     <p className="text-xs text-muted-foreground">
                       {condition.source_title} · verified {condition.verified_on}
+                      {httpsSource(condition.source_url) && (
+                        <>
+                          {" "}
+                          ·{" "}
+                          <a
+                            className="underline"
+                            href={httpsSource(condition.source_url)!}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Source
+                          </a>
+                        </>
+                      )}
                     </p>
                   </div>
                 ))}
