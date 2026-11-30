@@ -6,6 +6,7 @@ import type { Bureau, Rule } from "./match-engine";
 import { reportFundingEvidence, storedFundingReference } from "./report-funding-evidence";
 import { reportCreditProfile } from "./report-credit-profile";
 import { attestedCreditCharacteristics } from "./attested-credit-characteristics";
+import { reconcileAttestedPopulation } from "./reconcile-attested-population";
 import { assertStableScreeningEvidence } from "./screening-evidence-consistency";
 import {
   bureauComparisonReferences,
@@ -110,7 +111,11 @@ export async function loadReportOnlyScreening(clientId: string) {
   const second = await readScreeningEvidence(clientId, now);
   assertStableScreeningEvidence(first, second);
   const { report, fields, products, rules, research, attested, characteristics } = second;
-  const facts = triMergeFacts(report, fields, attested, now);
+  const reconciled = reconcileAttestedPopulation(
+    triMergeFacts(report, fields, attested, now),
+    characteristics,
+  );
+  const facts = reconciled.facts;
   const catalog = products.map((product) => ({
     ...product,
     fundingEvidence: reportFundingEvidence(product, now),
@@ -126,7 +131,7 @@ export async function loadReportOnlyScreening(clientId: string) {
   const activeRules = rules as unknown as Rule[];
   const creditProfile = reportCreditProfile(facts).map((profile) => ({
     ...profile,
-    characteristics: characteristics[profile.bureau] ?? null,
+    characteristics: reconciled.characteristics[profile.bureau] ?? null,
   }));
   const screen = (scenario: "unknown" | "individual") =>
     screenReportProducts(catalog, activeRules, facts, now, research, scenario).map((row) => ({
