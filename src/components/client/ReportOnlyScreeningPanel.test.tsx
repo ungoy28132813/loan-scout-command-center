@@ -56,6 +56,7 @@ it("shows only the evidence shortlist by default and filters all four product fa
     failures: 0,
     unknowns: 0,
     pending: 0,
+    storedResearchCount: id === "Synthetic unsupported card" ? 1 : 0,
   });
   const rows = [
     row("Synthetic supported card", "credit_card", true),
@@ -79,6 +80,9 @@ it("shows only the evidence shortlist by default and filters all four product fa
   expect(screen.getByText("Approval odds")).toBeTruthy();
   expect(screen.getByText("Estimated credit limit")).toBeTruthy();
   expect(screen.getAllByText("Not available")).toHaveLength(2);
+  screen.getByRole("button", { name: "Browse unranked products with saved research (1)" }).click();
+  await waitFor(() => expect(screen.getByText(/Synthetic unsupported card/)).toBeTruthy());
+  expect(screen.queryByText(/Synthetic unsupported loan/)).toBeNull();
   screen.getByRole("button", { name: "Show unranked products (2)" }).click();
   await waitFor(() => expect(screen.getByText(/Synthetic unsupported card/)).toBeTruthy());
   screen.getByRole("button", { name: "Personal loans" }).click();
