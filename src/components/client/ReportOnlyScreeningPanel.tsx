@@ -339,8 +339,8 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                       Compare requirements with unspecified bureau
                     </summary>
                     <p>
-                      Hypothetical comparisons only. The lender's actual bureau is unknown.
-                      These results do not change the ranking or establish eligibility.
+                      Hypothetical comparisons only. The lender's actual bureau is unknown. These
+                      results do not change the ranking or establish eligibility.
                     </p>
                     {row.bureauReferences.map((reference) => (
                       <div key={reference.ruleId} className="mt-2 border-t pt-2">
@@ -357,11 +357,14 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                 )}
                 {row.fundingContext?.some((entry) => entry.amount != null) && (
                   <details className="rounded border p-2 text-xs">
-                    <summary className="cursor-pointer font-medium">Report-based amount reference</summary>
+                    <summary className="cursor-pointer font-medium">
+                      Report-based amount reference
+                    </summary>
                     <p>
-                      Existing report amounts only, not an expected offer or affordable request.
-                      For personal loans, the revolving balance is a hypothetical full payoff target,
-                      not an assumption about loan purpose. Bureau balances are never added together.
+                      Existing report amounts only, not an expected offer or affordable request. For
+                      personal loans, the revolving balance is a hypothetical full payoff target,
+                      not an assumption about loan purpose. Bureau balances are never added
+                      together.
                     </p>
                     {row.fundingContext.map((entry) => (
                       <p key={entry.bureau}>
