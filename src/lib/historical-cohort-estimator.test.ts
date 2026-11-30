@@ -114,11 +114,7 @@ describe("historical cohort estimator", () => {
   });
 
   it("withholds funding independently when approved amounts are missing or unstable", () => {
-    const missing = run([
-      ...earlier,
-      { ...later[0]!, approvedAmount: null },
-      ...later.slice(1),
-    ]);
+    const missing = run([...earlier, { ...later[0]!, approvedAmount: null }, ...later.slice(1)]);
     expect(missing.approval?.probability).toBe(0.6);
     expect(missing.funding).toBeNull();
     const shift = run([...earlier, ...period("shift", 50, 30, true, 9000)]);
