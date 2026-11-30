@@ -7,6 +7,7 @@ import {
   type Rule,
 } from "./match-engine";
 import { selectReportFacts, type FactField, type FactReport } from "./report-facts";
+import { reconcileReportFacts } from "./report-fact-integrity";
 
 const productTypes = new Set([
   "credit_card",
@@ -59,7 +60,7 @@ export function triMergeFacts(
     if (!selected.scores.some((score) => score.bureau === bureau && score.value != null))
       warnings.push(`${bureau}: no verified score with an exact model in this report.`);
   }
-  return {
+  return reconcileReportFacts({
     scores: selected.scores,
     bureau: selected.bureau,
     attestedOwnedUtilization,
@@ -68,7 +69,7 @@ export function triMergeFacts(
     answerMeta: {},
     applicationMode: "unknown",
     criticalWarnings: warnings,
-  };
+  });
 }
 
 // Count each distinct report-derived credit area once, regardless of the number
