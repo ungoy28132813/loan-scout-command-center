@@ -45,13 +45,16 @@ export function reconcileReportFacts(facts: Facts): Facts {
     if (inconsistent.size)
       invalidate([...inconsistent], "Inquiry counts disagree across nested lookback windows");
 
-    const total = values.total_tradelines;
+    const total = values["total_tradelines"];
     const accountKeys = ["open_tradelines", "delinquent_accounts_count"];
     const contradictory = accountKeys.filter(
       (key) => total != null && values[key] != null && values[key]! > total,
     );
     if (contradictory.length)
-      invalidate(["total_tradelines", ...contradictory], "Account counts exceed the reported total");
+      invalidate(
+        ["total_tradelines", ...contradictory],
+        "Account counts exceed the reported total",
+      );
     bureau[name] = values;
   }
   return { ...facts, bureau, criticalWarnings: [...warnings] };
