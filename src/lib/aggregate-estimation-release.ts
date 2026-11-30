@@ -159,3 +159,43 @@ export function selectAggregateModel(
   const model: AggregateModelRelease = parsed.data;
   return { status: "released_model" as const, model, funding: validFunding(model, bounds) };
 }
+
+/** Audit the entire static registry, including models not matched by the current
+ * report. Expired releases are counted separately; malformed data or duplicates
+ * must not be shipped. Do not return model keys or applicant-derived data.
+ */
+export function auditAggregateRegistry(releases: readonly unknown[], now: Date) {
+  let invalid = 0;
+  let expired = 0;
+  let active = 0;
+  let conflicts = 0;
+  const ids = new Set<string>();
+  const scopes: EstimationScope[] = [];
+  for (const entry of releases) {
+    const parsed = aggregateReleaseSchema.safeParse(entry);
+    if (!parsed.success) {
+      invalid++;
+      continue;
+    }
+    const model: AggregateModelRelease = parsed.data;
+    if (ids.has(model.releaseId) || scopes.some((scope) => sameScope(scope, model.scope))) {
+      conflicts++;
+    }
+    ids.add(model.releaseId);
+    scopes.push(model.scope);
+    const reviewed = date(model.reviewedOn);
+    if (
+      !Number.isFinite(now.getTime()) ||
+      reviewed > now.getTime() ||
+      !validApproval(model, new Date(reviewed)) ||
+      (model.funding != null && !validFunding(model))
+    ) {
+      invalid++;
+    } else if (now.getTime() >= date(model.expiresOn) + day) {
+      expired++;
+    } else {
+      active++;
+    }
+  }
+  return { total: releases.length, active, expired, invalid, conflicts };
+}
