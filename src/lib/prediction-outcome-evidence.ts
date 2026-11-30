@@ -114,7 +114,7 @@ export function validateOutcomeDraft(input: {
     ["Approved amount", input.amount],
     ["APR", input.apr],
     ["Term", input.term],
-  ]) {
+  ] as const) {
     if (value.trim() === "") continue;
     const number = Number(value);
     if (
