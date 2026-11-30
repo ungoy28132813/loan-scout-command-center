@@ -21,6 +21,7 @@ function httpsSource(value: string | null | undefined) {
 export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
   const [individual, setIndividual] = useState(true);
   const [family, setFamily] = useState<RecommendationFamily>("all");
+  const [showCatalog, setShowCatalog] = useState(false);
   const screening = useQuery({
     queryKey: ["report-only-screening", clientId],
     queryFn: () => loadReportOnlyScreening(clientId),
@@ -112,17 +113,30 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
             {shortlist.shortlist.length === 0 && (
               <p className="rounded border p-3">
                 No evidence-backed credit shortlist for this category. Unranked catalog products
-                below are not recommendations or denials.
+                are not recommendations or denials.
               </p>
             )}
             {shortlist.shortlist.length > 0 && (
               <p className="font-medium">Credit shortlist: conditional comparisons, not offers</p>
             )}
+            {shortlist.total > shortlist.shortlist.length && (
+              <Button
+                type="button"
+                variant="outline"
+                aria-expanded={showCatalog}
+                onClick={() => setShowCatalog((value) => !value)}
+              >
+                {showCatalog ? "Hide" : "Show"} unranked products (
+                {shortlist.total - shortlist.shortlist.length})
+              </Button>
+            )}
             {[
               ...shortlist.shortlist,
-              ...shortlist.review.map((row) => ({ row, rank: null, tied: false })),
-              ...shortlist.insufficient.map((row) => ({ row, rank: null, tied: false })),
-              ...shortlist.unmet.map((row) => ({ row, rank: null, tied: false })),
+              ...(showCatalog
+                ? [...shortlist.review, ...shortlist.insufficient, ...shortlist.unmet].map(
+                    (row) => ({ row, rank: null, tied: false }),
+                  )
+                : []),
             ].map(({ row, rank, tied }) => (
               <article key={row.product.id} className="space-y-2 rounded border p-3">
                 <p className="text-xs font-medium text-muted-foreground">
