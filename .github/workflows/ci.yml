@@ -52,6 +52,9 @@ jobs:
           path: dist-offline-audit/
           if-no-files-found: error
           retention-days: 14
+      - name: Smoke-test aggregate estimation command and registry
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bun run scripts/smoke-estimation-candidate.ts
       - name: Run synthetic regression tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: bun run test
