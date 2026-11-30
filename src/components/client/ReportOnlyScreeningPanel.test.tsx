@@ -33,3 +33,57 @@ it("automatically screens on opening and hides an earlier result when refresh fa
   expect(screen.queryByText(/Report date: 2026-11-29/)).toBeNull();
   client.clear();
 });
+
+it("shows only the evidence shortlist by default and filters all four product families", async () => {
+  const row = (id: string, product_type: string, supported: boolean) => ({
+    product: {
+      id,
+      product_type,
+      name: id,
+      lenders: { name: "Synthetic lender" },
+      fundingEvidence: { kind: "credit_limit", catalogBounds: null },
+    },
+    compatibility: {
+      group: supported ? 0 : 2,
+      met: supported ? ["Credit score"] : [],
+      partial: [],
+      unknown: [],
+      unmet: [],
+      notDocumented: supported ? [] : ["Credit score"],
+    },
+    conditions: [],
+    passes: supported ? 1 : 0,
+    failures: 0,
+    unknowns: 0,
+    pending: 0,
+  });
+  const rows = [
+    row("Synthetic supported card", "credit_card", true),
+    row("Synthetic unsupported card", "credit_card", false),
+    row("Synthetic unsupported loan", "personal_loan", false),
+  ];
+  load.mockResolvedValue({
+    reportDate: "2026-11-29",
+    warnings: [],
+    rows,
+    individualScenario: rows,
+  });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <ReportOnlyScreeningPanel clientId="synthetic-client" />
+    </QueryClientProvider>,
+  );
+  expect(await screen.findByText("Credit evidence rank 1")).toBeTruthy();
+  expect(screen.queryByText(/Synthetic unsupported card/)).toBeNull();
+  expect(screen.getByText("Approval odds")).toBeTruthy();
+  expect(screen.getByText("Estimated credit limit")).toBeTruthy();
+  expect(screen.getAllByText("Not available")).toHaveLength(2);
+  screen.getByRole("button", { name: "Show unranked products (2)" }).click();
+  await waitFor(() => expect(screen.getByText(/Synthetic unsupported card/)).toBeTruthy());
+  screen.getByRole("button", { name: "Personal loans" }).click();
+  await waitFor(() => expect(screen.queryByText(/Synthetic supported card/)).toBeNull());
+  expect(screen.getByText(/Synthetic unsupported loan/)).toBeTruthy();
+  expect(screen.getByText("Not ranked")).toBeTruthy();
+  client.clear();
+});
