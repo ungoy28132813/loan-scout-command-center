@@ -55,17 +55,42 @@ describe("SoFi exact product evidence", () => {
   it("checks complete repeat-loan records and payment boundaries", () => {
     expect(outcome(repeat, { existing_count: 0, complete: "yes" })).toBe("pass");
     expect(outcome(repeat, { existing_count: 0 })).toBe("unknown");
-    expect(outcome(repeat, { existing_count: 2, complete: "yes", minimum_payments: 2 })).toBe("fail");
-    expect(outcome(repeat, { existing_count: 2, complete: "yes", minimum_payments: 3, all_latest_three_on_time: "yes" })).toBe("pass");
-    expect(outcome(repeat, { existing_count: 2, complete: "yes", minimum_payments: 3, all_latest_three_on_time: "no" })).toBe("fail");
-    expect(outcome(repeat, { existing_count: 2, complete: "no", minimum_payments: 3, all_latest_three_on_time: "yes" })).toBe("unknown");
+    expect(outcome(repeat, { existing_count: 2, complete: "yes", minimum_payments: 2 })).toBe(
+      "fail",
+    );
+    expect(
+      outcome(repeat, {
+        existing_count: 2,
+        complete: "yes",
+        minimum_payments: 3,
+        all_latest_three_on_time: "yes",
+      }),
+    ).toBe("pass");
+    expect(
+      outcome(repeat, {
+        existing_count: 2,
+        complete: "yes",
+        minimum_payments: 3,
+        all_latest_three_on_time: "no",
+      }),
+    ).toBe("fail");
+    expect(
+      outcome(repeat, {
+        existing_count: 2,
+        complete: "no",
+        minimum_payments: 3,
+        all_latest_three_on_time: "yes",
+      }),
+    ).toBe("unknown");
   });
   it("never assumes discretionary income insufficient", () => {
     expect(outcome(employment, { employed: "yes" })).toBe("pass");
     expect(outcome(employment, { employed: "no", offer: "yes", start_days: 90 })).toBe("pass");
     expect(outcome(employment, { employed: "no", offer: "yes", start_days: 91 })).toBe("unknown");
     expect(outcome(employment, { employed: "no", offer: "no" })).toBe("unknown");
-    expect(outcome(employment, { employed: "no", offer: "no", other_income_ruled_out: "yes" })).toBe("fail");
+    expect(
+      outcome(employment, { employed: "no", offer: "no", other_income_ruled_out: "yes" }),
+    ).toBe("fail");
   });
   it("requires verified bank evidence and isolates goals, products, and unsupported dates", () => {
     expect(outcome(bank, { present: "yes" })).toBe("pass");
@@ -75,7 +100,9 @@ describe("SoFi exact product evidence", () => {
     const f = facts(bank, { present: "yes" });
     expect(evaluateRule(rule(bank), { ...f, goalType: "personal" }, now).outcome).toBe("unknown");
     expect(evaluateRule({ ...rule(bank), product_id: "other" }, f, now).outcome).toBe("unknown");
-    expect(evaluateRule(rule(bank), { ...f, applicationMode: "joint" }, now).outcome).toBe("unknown");
+    expect(evaluateRule(rule(bank), { ...f, applicationMode: "joint" }, now).outcome).toBe(
+      "unknown",
+    );
     f.answerMeta![`${sofiPrefix(bank)}_present`]!.verified = false;
     expect(evaluateRule(rule(bank), f, now).outcome).toBe("unknown");
   });
@@ -83,7 +110,7 @@ describe("SoFi exact product evidence", () => {
     const r = rule(bank);
     const def = {
       rule_key: bank,
-      product_id: r.product_id,
+      product_id: SOFI_RULES[bank].product,
       input_key: r.input_key ?? null,
       product_name: "Synthetic business product",
       requires_verified_facts: true,
