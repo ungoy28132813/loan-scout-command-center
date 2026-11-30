@@ -30,7 +30,8 @@ const scopeText: Record<EstimationScopeReason, string> = {
   no_current_primary_rule: "No applicable approved primary-source rule is stored.",
   policy_not_current: "The applicable policy evidence is stale, future-dated or invalid.",
   condition_unmet: "At least one documented condition is not met.",
-  exact_score_rule_missing: "The lender's exact score model and bureau requirement are not established.",
+  exact_score_rule_missing:
+    "The lender's exact score model and bureau requirement are not established.",
   exact_score_unavailable: "The report cannot satisfy the documented exact score comparison.",
   condition_inconsistent: "The evaluated conditions do not reconcile with the stored policy.",
   scope_invalid: "The report and policy cannot form a valid aggregate model scope.",
