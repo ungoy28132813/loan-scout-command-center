@@ -296,9 +296,9 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                         >
                           Stored catalog source
                         </a>
-                        )}
-                  </div>
-                )}
+                      )}
+                    </div>
+                  )}
                 <Button
                   type="button"
                   size="sm"
