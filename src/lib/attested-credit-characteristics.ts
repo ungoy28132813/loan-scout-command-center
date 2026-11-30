@@ -23,9 +23,7 @@ interface EvidenceRecord {
 }
 
 const record = (value: unknown): EvidenceRecord | null =>
-  value && typeof value === "object" && !Array.isArray(value)
-    ? (value as EvidenceRecord)
-    : null;
+  value && typeof value === "object" && !Array.isArray(value) ? (value as EvidenceRecord) : null;
 const money = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value) && value >= 0;
 const validDate = (value: unknown): value is string =>
