@@ -1,6 +1,7 @@
 import type { EstimationScope, HistoricalEstimate } from "./historical-cohort-estimator";
 
-export const aggregateCohortVersion = "report-aggregate-bands-v2";
+import { aggregateCohortVersion, aggregateReleaseSchema } from "./aggregate-artifact-schema";
+export { aggregateCohortVersion } from "./aggregate-artifact-schema";
 
 type Approval = NonNullable<HistoricalEstimate["approval"]>;
 type Funding = NonNullable<HistoricalEstimate["funding"]>;
@@ -145,13 +146,16 @@ export function selectAggregateModel(
 ) {
   if (!scope || scope.cohortVersion !== aggregateCohortVersion)
     return { status: "scope_unavailable" as const, model: null, funding: null };
-  const candidates = releases.filter((release) => sameScope(release.scope, scope));
+  const candidates = releases.filter(
+    (release) => release?.scope && sameScope(release.scope, scope),
+  );
   if (!candidates.length)
     return { status: "no_released_model" as const, model: null, funding: null };
   if (candidates.length !== 1)
     return { status: "release_conflict" as const, model: null, funding: null };
-  const model = candidates[0]!;
-  if (!validApproval(model, now))
+  const parsed = aggregateReleaseSchema.safeParse(candidates[0]);
+  if (!parsed.success || !validApproval(parsed.data, now))
     return { status: "release_invalid" as const, model: null, funding: null };
+  const model: AggregateModelRelease = parsed.data;
   return { status: "released_model" as const, model, funding: validFunding(model, bounds) };
 }
