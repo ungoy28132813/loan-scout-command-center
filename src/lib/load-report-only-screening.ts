@@ -46,9 +46,8 @@ export async function loadReportOnlyScreening(clientId: string) {
       "Report or lender evidence could not be completely loaded; no screening was produced.",
     );
   const attested: Partial<Record<Bureau, number>> = {};
-  const characteristics: Partial<
-    Record<Bureau, ReturnType<typeof attestedCreditCharacteristics>>
-  > = {};
+  const characteristics: Partial<Record<Bureau, ReturnType<typeof attestedCreditCharacteristics>>> =
+    {};
   await Promise.all(
     (["transunion", "experian", "equifax"] as const).map(async (bureau) => {
       const result = await supabase.rpc("bureau_population_evidence", {
