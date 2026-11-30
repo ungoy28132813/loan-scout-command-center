@@ -1,4 +1,9 @@
 import {
+  PROSPER_INQUIRY_PRODUCT,
+  PROSPER_INQUIRY_INPUT,
+  PROSPER_INQUIRY_CONFIRMED,
+} from "./prosper-inquiries";
+import {
   AMEX_PERSONAL_ID,
   AMEX_PERSONAL_RULES,
   amexPersonalInput,
@@ -88,6 +93,29 @@ export function goalQuestions(goalType: GoalType, rules: GoalRuleDefinition[]): 
   const questions = new Map<string, GoalQuestion>([[applicationQuestion.key, applicationQuestion]]);
   for (const rule of rules) {
     const customKey = rule.input_key;
+    if (rule.rule_key === "max_inquiries" && customKey === PROSPER_INQUIRY_INPUT) {
+      if (
+        goalType === "personal" &&
+        rule.product_id === PROSPER_INQUIRY_PRODUCT &&
+        rule.requires_verified_facts
+      ) {
+        questions.set(PROSPER_INQUIRY_INPUT, {
+          key: PROSPER_INQUIRY_INPUT,
+          label: "Prosper-confirmed six-month inquiry count, duplicates excluded",
+          kind: "number",
+          help: "Enter only a current count documented by Prosper for the exact Note Channel application. Mark document-backed. Skip rather than counting report inquiries yourself.",
+          verificationRequired: true,
+        });
+        questions.set(PROSPER_INQUIRY_CONFIRMED, {
+          key: PROSPER_INQUIRY_CONFIRMED,
+          label: "Is the count confirmed by Prosper for this exact goal and window?",
+          kind: "yes_no",
+          help: "Staff must verify the lender, channel, six-month period and duplicate exclusion. No applicant estimate.",
+          verificationRequired: true,
+        });
+      }
+      continue;
+    }
     if (isAmexPersonalRule(rule.rule_key)) {
       if (
         goalType === "personal" &&
