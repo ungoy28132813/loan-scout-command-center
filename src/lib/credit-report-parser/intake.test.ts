@@ -197,3 +197,43 @@ describe("conservative retry and evidence acceptance", () => {
     expect(check(input).eligibleForOneClickAccept).toBe(false);
   });
 });
+
+describe("total, open and closed account reconciliation", () => {
+  it("blocks mismatched printed open counts even when total counts agree", () => {
+    const input = syntheticReport();
+    input.summary["Open Accounts"]!.equifax = "0";
+    expect(check(input)).toMatchObject({
+      accountsReconciled: false,
+      eligibleForOneClickAccept: false,
+    });
+    expect(
+      coordinateToParseResult(input, { pageCount: 2 }).tradelines.find(
+        (row) => row.bureau === "equifax",
+      )?.needsReview,
+    ).toBe(true);
+  });
+
+  it("blocks contradictory printed closed counts", () => {
+    const input = syntheticReport();
+    input.summary["Closed Accounts"] = triple(() => "0");
+    input.summary["Closed Accounts"].experian = "1";
+    expect(check(input).accountsReconciled).toBe(false);
+  });
+
+  it.each(["Not Open", "Open/Closed", "Unknown"])(
+    "does not infer account state from %s",
+    (status) => {
+      const input = syntheticReport();
+      input.tradelines[0]!.fields["Account Status"]!.transunion = status;
+      const result = coordinateToParseResult(input, { pageCount: 2 });
+      expect(result.tradelines.find((row) => row.bureau === "transunion")?.isOpen).toBeNull();
+      expect(evaluateCrossFoot(result, input).eligibleForOneClickAccept).toBe(false);
+    },
+  );
+
+  it("blocks conflicting status and rating columns", () => {
+    const input = syntheticReport();
+    input.tradelines[0]!.fields["Account Rating"] = triple(() => "Closed");
+    expect(check(input).accountsReconciled).toBe(false);
+  });
+});
