@@ -2,12 +2,8 @@
  * Pure browser-local intake helpers for 1-step PDF onboarding.
  * Suggested identity stays in memory for staff confirmation and is never written to logs or diagnostics.
  */
-import { BUREAUS, type Bureau, type PageText, type ParseResult } from "./types";
-import {
-  money,
-  type CoordinateReport,
-  type SourceSpan,
-} from "./coordinates";
+import { BUREAUS, type PageText, type ParseResult } from "./types";
+import { money, type CoordinateReport, type SourceSpan } from "./coordinates";
 import type { BureauProfile } from "./credit-profile";
 import type { AuditReadings } from "./golden-audit";
 import { hasCompleteObservedHistory } from "./payment-grid";
