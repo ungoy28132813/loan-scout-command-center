@@ -80,6 +80,10 @@ it("shows only the evidence shortlist by default and filters all four product fa
   expect(screen.getByText("Approval odds")).toBeTruthy();
   expect(screen.getByText("Estimated credit limit")).toBeTruthy();
   expect(screen.getAllByText("Not available")).toHaveLength(2);
+  expect(
+    (screen.getByRole("button", { name: "Highest historical approval estimate" }) as HTMLButtonElement)
+      .disabled,
+  ).toBe(true);
   screen.getByRole("button", { name: "Browse unranked products with saved research (1)" }).click();
   await waitFor(() => expect(screen.getByText(/Synthetic unsupported card/)).toBeTruthy());
   expect(screen.queryByText(/Synthetic unsupported loan/)).toBeNull();
