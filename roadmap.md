@@ -1,5 +1,10 @@
 # Loan Scout build roadmap
 
+## Targeted source-to-rule conversion (2026-11-30)
+- [ ] Implement product-scoped verified SoFi repeat-loan, employment-alternative and business checking inputs through existing owner review and goal answers
+- [ ] Validate database constraints and stage existing primary-source candidates idempotently; keep approvals pending and unresolved Prosper evidence unknown
+- [ ] Fix ReportsPanel nullable identifiers, run synthetic regression/database rollback checks, verify preview, commit and conditionally publish
+
 ## SmartCredit personal-data and font fixes (2026-11-27)
 - [x] Preserve visible word gaps in split names and normalize the embedded-font `ff` ligature
 - [x] Split multi-line previous addresses at ZIP/ZIP+4 boundaries; capture current addresses and printed birth year locally
