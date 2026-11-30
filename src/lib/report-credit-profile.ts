@@ -10,8 +10,7 @@ export function reportCreditProfile(facts: Facts) {
       .filter((score) => score.bureau === bureau)
       .map(({ model, value }) => ({
         model,
-        value:
-          value != null && Number.isSafeInteger(value) && value > 0 ? value : null,
+        value: value != null && Number.isSafeInteger(value) && value > 0 ? value : null,
       }));
     const summaries = REPORT_FIELDS.map(([key, label]) => {
       const value = facts.bureau[bureau]?.[key];
