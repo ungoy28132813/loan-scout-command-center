@@ -67,3 +67,7 @@ use the editor.
 - Database migrations are Lovable-managed under `drizzle/migrations/`; do not manually edit either migration directory. Preserve PostgreSQL RLS, security-definer permissions, and tenant isolation.
 - Keep PDF extraction and OCR browser-local with bundled assets. Never send raw report text or OCR images to third-party endpoints; authorized structured submissions and private document storage retain existing access controls.
 - Before merging application changes, run the locked dependency installation, build, lint, and relevant Vitest/security tests. Use synthetic fixtures only. Report failures and unverified checks explicitly. Verify sync and preview separately from production publishing; do not claim build-credit savings without billing evidence.
+
+## Owner research source window (2026-11-30)
+- For subsequent on-demand research and review of existing evidence, use August 1, 2025 through November 30, 2026 inclusive (publication or effective date), across all 24 lenders and all catalog products. This supersedes older research-window instructions for future work; retain historical archive provenance unchanged.
+- Prefer the latest applicable official policy; retain earlier or superseded versions as history. Retrieval dates do not establish publication dates. Keep product/channel scope, source freshness and authenticated owner approval controls; never infer missing thresholds or use this window as evidence of current eligibility.
