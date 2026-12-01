@@ -184,3 +184,14 @@ jobs:
           review_sql < scripts/owner-schema-migrations/20261201-source-review-transaction-candidate.sql
           review_sql < tests/sql/isolated/source_review_transaction_regression.sql
           echo "Isolated source approval regression passed; owner authorization, current sources and duplicate scope enforced."
+          # Test the actual scoped-key DDL and pending-source staging on a disposable database.
+          docker exec "$name" createdb -U postgres synthetic_coverage
+          coverage_sql() { docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d synthetic_coverage "$@"; }
+          coverage_sql < tests/sql/isolated/amex_request_schema_fixture.sql
+          coverage_sql < tests/sql/isolated/coverage_70_fixture.sql
+          coverage_sql < scripts/owner-schema-migrations/20261201-coverage-70-scoped-key-candidate.sql
+          coverage_sql < scripts/owner-schema-migrations/20261201-source-review-transaction-candidate.sql
+          coverage_sql < scripts/owner-schema-migrations/20261201-coverage-70-source-stage-candidate.sql
+          coverage_sql < scripts/owner-schema-migrations/20261201-coverage-70-source-stage-candidate.sql
+          coverage_sql < tests/sql/isolated/coverage_70_assertions.sql
+          echo "Isolated coverage regression passed; exact source staging and owner approval tested."
