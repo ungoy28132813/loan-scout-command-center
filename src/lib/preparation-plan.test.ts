@@ -3,8 +3,12 @@ import { productPreparationPlan } from "./preparation-plan";
 import { PREPARATION_NOTES } from "./priority-preparation";
 
 const now = new Date("2026-12-01T12:00:00Z");
-const request = PREPARATION_NOTES.find((note) => note.seed === "bestegg-2025-11-state-amount-minima")!;
-const application = PREPARATION_NOTES.find((note) => note.seed === "bestegg-2026-02-prequal-stage")!;
+const request = PREPARATION_NOTES.find(
+  (note) => note.seed === "bestegg-2025-11-state-amount-minima",
+)!;
+const application = PREPARATION_NOTES.find(
+  (note) => note.seed === "bestegg-2026-02-prequal-stage",
+)!;
 const otherProduct = PREPARATION_NOTES.find(
   (note) => note.seed === "fifththird-truly-simple-2026-launch-terms",
 )!;
@@ -45,7 +49,11 @@ describe("product preparation plan", () => {
       [{ effective_date: "2026-12-02" }, "outside_review_window"],
       [{ stale_after_days: 0 }, "outside_review_window"],
     ] as const) {
-      const [entry] = productPreparationPlan(request.product, [{ ...record(request), ...patch }], now);
+      const [entry] = productPreparationPlan(
+        request.product,
+        [{ ...record(request), ...patch }],
+        now,
+      );
       expect(entry).toMatchObject({ status: "review_due", reason });
       expect(entry).not.toHaveProperty("action");
       expect(entry).not.toHaveProperty("limitation");
@@ -63,7 +71,9 @@ describe("product preparation plan", () => {
       { review_status: "rejected" },
       { evidence_status: "secondary_source_pending_owner" },
     ]) {
-      expect(productPreparationPlan(request.product, [{ ...candidate, ...patch }], now)).toEqual([]);
+      expect(productPreparationPlan(request.product, [{ ...candidate, ...patch }], now)).toEqual(
+        [],
+      );
     }
   });
 });
