@@ -72,10 +72,10 @@ BEGIN
     OR (SELECT count(*) FROM public.source_review_candidates WHERE review_status='approved_active')<>2
     OR EXISTS (SELECT 1 FROM public.source_review_candidates c
       WHERE c.review_status='approved_active' AND NOT EXISTS (
-        SELECT 1 FROM public.lender_rules r WHERE r.id=c.resulting_rule_id
-          AND r.product_id=c.product_id AND r.rule_key=c.rule_key AND r.threshold=c.threshold
-          AND r.input_key=c.input_key AND r.text_threshold=c.text_threshold
-          AND r.source_url=c.source_url AND r.source_tier='verified_primary'
+        SELECT 1 FROM public.lender_rules lr WHERE lr.id=c.resulting_rule_id
+          AND lr.product_id=c.product_id AND lr.rule_key=c.rule_key AND lr.threshold=c.threshold
+          AND lr.input_key=c.input_key AND lr.text_threshold=c.text_threshold
+          AND lr.source_url=c.source_url AND lr.source_tier='verified_primary'
       ))
     OR (SELECT count(*) FROM public.source_review_candidates WHERE NOT representable)<>2
   THEN RAISE EXCEPTION 'Synthetic approval linkage or original note invariant failed'; END IF;
