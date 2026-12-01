@@ -98,11 +98,8 @@ describe("guided application pipeline", () => {
     expect(monthlyApplicationMetrics([row], "2026-11", now).total).toBe(0);
     expect(monthlyApplicationMetrics([row], "2026-12", now).total).toBe(1);
     expect(
-      monthlyApplicationMetrics(
-        [{ ...row, statusDate: "2026-12-02T00:00:00Z" }],
-        "2026-12",
-        now,
-      ).total,
+      monthlyApplicationMetrics([{ ...row, statusDate: "2026-12-02T00:00:00Z" }], "2026-12", now)
+        .total,
     ).toBe(0);
   });
 
