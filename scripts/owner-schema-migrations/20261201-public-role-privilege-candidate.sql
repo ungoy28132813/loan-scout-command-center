@@ -51,9 +51,9 @@ BEGIN
       FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_namespace n ON n.oid=c.relnamespace
       WHERE n.nspname='public' AND c.relkind IN ('r','p') AND a.attacl IS NOT NULL),
     'policies', (SELECT jsonb_agg(to_jsonb(p) ORDER BY tablename,policyname) FROM pg_policies p WHERE schemaname='public'),
-    'triggers', (SELECT jsonb_agg(jsonb_build_array(t.tgrelid,t.tgname,t.tgenabled,pg_get_triggerdef(t.oid)) ORDER BY t.tgrelid,t.tgname)
-      FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace
-      WHERE n.nspname='public' AND NOT t.tgisinternal)
+    'triggers', (SELECT jsonb_agg(jsonb_build_array(trig.tgrelid,trig.tgname,trig.tgenabled,pg_get_triggerdef(trig.oid)) ORDER BY trig.tgrelid,trig.tgname)
+      FROM pg_trigger trig JOIN pg_class c ON c.oid=trig.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace
+      WHERE n.nspname='public' AND NOT trig.tgisinternal)
   ) INTO before_state;
   SELECT jsonb_agg(jsonb_build_array(d.defaclrole,d.defaclnamespace,g.grantor,g.grantee,g.privilege_type,g.is_grantable)
     ORDER BY d.defaclrole,d.defaclnamespace,g.grantor,g.grantee,g.privilege_type,g.is_grantable)
@@ -109,9 +109,9 @@ BEGIN
       FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_namespace n ON n.oid=c.relnamespace
       WHERE n.nspname='public' AND c.relkind IN ('r','p') AND a.attacl IS NOT NULL),
     'policies', (SELECT jsonb_agg(to_jsonb(p) ORDER BY tablename,policyname) FROM pg_policies p WHERE schemaname='public'),
-    'triggers', (SELECT jsonb_agg(jsonb_build_array(t.tgrelid,t.tgname,t.tgenabled,pg_get_triggerdef(t.oid)) ORDER BY t.tgrelid,t.tgname)
-      FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace
-      WHERE n.nspname='public' AND NOT t.tgisinternal)
+    'triggers', (SELECT jsonb_agg(jsonb_build_array(trig.tgrelid,trig.tgname,trig.tgenabled,pg_get_triggerdef(trig.oid)) ORDER BY trig.tgrelid,trig.tgname)
+      FROM pg_trigger trig JOIN pg_class c ON c.oid=trig.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace
+      WHERE n.nspname='public' AND NOT trig.tgisinternal)
   ) INTO after_state;
   SELECT jsonb_agg(jsonb_build_array(d.defaclrole,d.defaclnamespace,g.grantor,g.grantee,g.privilege_type,g.is_grantable)
     ORDER BY d.defaclrole,d.defaclnamespace,g.grantor,g.grantee,g.privilege_type,g.is_grantable)
