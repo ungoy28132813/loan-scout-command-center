@@ -1,4 +1,10 @@
 import {
+  REPEAT_POLICY,
+  evaluateRepeatPolicy,
+  isRepeatPolicy,
+  validRepeatPolicy,
+} from "./repeat-policy";
+import {
   PROSPER_INQUIRY_VERSION,
   prosperInquiryCount,
   validProsperInquiryRule,
@@ -93,7 +99,7 @@ export interface MatchEvaluation {
   pricing_assumption: string;
 }
 
-export const ENGINE_VERSION = "2.12.0";
+export const ENGINE_VERSION = "2.13.0";
 export const PRICING_ASSUMPTION =
   "Eligibility conditions do not infer individualized pricing. Marketed APR and amount ranges are product-level information only, not an offer or approval odds.";
 
@@ -676,6 +682,16 @@ function evaluateRuleInternal(r: Rule, facts: Facts, now: Date): Condition {
         );
   }
 
+  if (isRepeatPolicy(r.rule_key)) {
+    const result = evaluateRepeatPolicy(r, facts, stale);
+    return {
+      ...base(r),
+      label: REPEAT_POLICY[r.rule_key].label,
+      required: "Published product-specific condition",
+      observed: result.outcome === "unknown" ? "Unknown" : "Verified goal evidence",
+      ...result,
+    };
+  }
   if (isAmexPersonalRule(r.rule_key)) {
     const result = evaluateAmexPersonalRequirement(r, facts, stale);
     return {
@@ -877,6 +893,7 @@ export function evaluateRule(r: Rule, facts: Facts, now = new Date()): Condition
     !(r.rule_key === PROSPER_HISTORY_KEY && r.text_threshold === PROSPER_HISTORY_VERSION) &&
     !(isSofiRule(r.rule_key) && validSofiRule(r)) &&
     !(isAmexPersonalRule(r.rule_key) && validAmexPersonalRule(r)) &&
+    !validRepeatPolicy(r) &&
     !(
       r.rule_key === "requires_personal_guarantee" &&
       r.text_threshold === CITIZENS_GUARANTEE_VERSION &&

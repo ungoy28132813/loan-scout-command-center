@@ -1,3 +1,4 @@
+import { REPEAT_POLICY, isRepeatPolicy, repeatPolicyFields } from "./repeat-policy";
 import { PROSPER_HISTORY_KEY } from "./prosper-history";
 /**
  * Identifies irreducible non-credit goal inputs missing from a match run.
@@ -100,6 +101,17 @@ function specsForUnknownCondition(condition: Condition): InputSpec[] {
   if (condition.outcome !== "unknown") return [];
   if (condition.observed === "Application type unknown") return [APPLICATION_MODE_SPEC];
   if (condition.rule_key === PROSPER_HISTORY_KEY) return [];
+  if (isRepeatPolicy(condition.rule_key)) {
+    const config = REPEAT_POLICY[condition.rule_key];
+    if (condition.input_key !== config.input) return [];
+    return repeatPolicyFields(condition.rule_key).map(([suffix, label, kind]) => ({
+      key: config.input + "_" + suffix,
+      label,
+      shortLabel: label,
+      kind,
+      help: "Use current staff-verified lender-specific records. Skip unknown or inapplicable inputs.",
+    }));
+  }
   if (condition.input_key) {
     const readable = condition.input_key.replaceAll("_", " ");
     return [
@@ -132,7 +144,9 @@ export function collectMissingGoalInputs(
   for (const item of results) {
     for (const condition of item.conditions) {
       const specs = specsForUnknownCondition(condition);
-      const requiresVerified = condition.explanation.includes("requires staff-verified");
+      const requiresVerified =
+        isRepeatPolicy(condition.rule_key) ||
+        condition.explanation.includes("requires staff-verified");
       for (const spec of specs) {
         const existing = map.get(spec.key);
         if (existing) {
