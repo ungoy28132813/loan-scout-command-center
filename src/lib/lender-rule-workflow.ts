@@ -17,7 +17,7 @@ export const LENDER_RULE_LABEL: Record<LenderRuleType, string> = {
 export const CONDITIONAL_SCOPES: Readonly<Record<string, string>> = {
   "bestegg-2025-11-repeat-loan-combined-balance":
     "Returning Best Egg borrower requesting additional funds",
-  "amex_personal_20261023_repeat":
+  amex_personal_20261023_repeat:
     "Prior Amex personal loan accepted and a new request is contemplated",
   "dcu-2026-01-membership-opening": "Loan opening when membership is not yet established",
   "nihfcu-personal-loan-membership-disbursement":
