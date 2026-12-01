@@ -11,6 +11,11 @@ import {
   isAmexPersonalRule,
 } from "./amex-personal-requirements";
 import { citizensGuaranteeScopeKey } from "./citizens-guarantee";
+import {
+  FIRST_CITIZENS_EXPRESS_ID,
+  SBA_FOR_PROFIT_INPUT,
+  SBA_FOR_PROFIT_KEY,
+} from "./sba-express-program";
 import { isSofiRule, SOFI_RULES, sofiFields, sofiPrefix } from "./sofi-requirements";
 import { historyFields, historyPrefix, PROSPER_HISTORY_KEY } from "./prosper-history";
 import type { GoalType } from "@/lib/business-funding";
@@ -139,6 +144,23 @@ export function goalQuestions(goalType: GoalType, rules: GoalRuleDefinition[]): 
             verificationRequired: true,
           });
         }
+      }
+      continue;
+    }
+    if (rule.rule_key === SBA_FOR_PROFIT_KEY) {
+      if (
+        goalType === "business" &&
+        rule.product_id === FIRST_CITIZENS_EXPRESS_ID &&
+        rule.requires_verified_facts &&
+        customKey === SBA_FOR_PROFIT_INPUT
+      ) {
+        questions.set(customKey, {
+          key: customKey,
+          label: "Is the actual SBA Express borrowing entity a for-profit business?",
+          kind: "yes_no",
+          help: "Verify the applicant entity itself. A for-profit subsidiary can qualify even if its parent is nonprofit.",
+          verificationRequired: true,
+        });
       }
       continue;
     }
