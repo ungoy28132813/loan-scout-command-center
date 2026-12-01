@@ -5,6 +5,7 @@ import {
   type PreparationNote,
 } from "./priority-preparation";
 import { storedReferenceFreshness } from "./stored-credit-reference";
+import { classifyPreparation, type ResearchRuleClass } from "./lender-rule-workflow";
 
 export const PREPARATION_PHASES: readonly PreparationNote["phase"][] = [
   "Program review",
@@ -26,11 +27,15 @@ export type PreparationPlanEntry = {
   source: string;
   version: string | null;
 } & (
-  | { status: "available"; action: string; limitation: string }
-  | { status: "review_due"; reason: "duplicate" | "version_changed" | "outside_review_window" }
+  | ({ status: "available"; action: string; limitation: string } & ResearchRuleClass)
+  | {
+      status: "review_due";
+      ruleType: ResearchRuleClass["ruleType"];
+      reason: "duplicate" | "version_changed" | "outside_review_window";
+    }
 );
 
-/** Advisory guidance for one product and one evidence snapshot; never a ranking or eligibility test. */
+/** Non-enforced workflow checks for one evidence snapshot; never a ranking or eligibility test. */
 export function productPreparationPlan(
   productId: string,
   candidates: readonly Candidate[],
@@ -54,21 +59,24 @@ export function productPreparationPlan(
       source: note.source,
       version: records.length === 1 ? candidate.version_label : null,
     };
+    const ruleClass = classifyPreparation(note);
+    const ruleType = ruleClass.ruleType;
     if (records.length !== 1) {
-      plan.push({ ...base, status: "review_due", reason: "duplicate" });
+      plan.push({ ...base, ruleType, status: "review_due", reason: "duplicate" });
       continue;
     }
     const current = preparationNote(candidate);
     if (!current) {
-      plan.push({ ...base, status: "review_due", reason: "version_changed" });
+      plan.push({ ...base, ruleType, status: "review_due", reason: "version_changed" });
       continue;
     }
     if (storedReferenceFreshness(candidate, now) === "review_due") {
-      plan.push({ ...base, status: "review_due", reason: "outside_review_window" });
+      plan.push({ ...base, ruleType, status: "review_due", reason: "outside_review_window" });
       continue;
     }
     plan.push({
       ...base,
+      ...ruleClass,
       status: "available",
       action: current.action,
       limitation: current.limitation,
