@@ -14,7 +14,10 @@ BEGIN
       END LOOP;
     END LOOP;
   END LOOP;
-  IF NOT has_table_privilege('authenticated','public.synthetic_broad','SELECT,INSERT,UPDATE,DELETE')
+  IF NOT has_table_privilege('authenticated','public.synthetic_broad','SELECT')
+    OR NOT has_table_privilege('authenticated','public.synthetic_broad','INSERT')
+    OR NOT has_table_privilege('authenticated','public.synthetic_broad','UPDATE')
+    OR NOT has_table_privilege('authenticated','public.synthetic_broad','DELETE')
     OR NOT has_column_privilege('authenticated','public.synthetic_restricted','note','UPDATE')
     OR has_column_privilege('authenticated','public.synthetic_restricted','id','UPDATE')
     OR has_table_privilege('anon','public.synthetic_restricted','SELECT')
