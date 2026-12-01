@@ -53,8 +53,8 @@ export async function fetchMe(): Promise<Me | null> {
   const isOwner = primary === "owner" && profile?.active === true;
   const p: Record<string, boolean> = {};
   if (perms)
-    for (const [k, v] of Object.entries(perms)) if (k.startsWith("can_"))
-      p[k] = profile?.active === true && Boolean(v);
+    for (const [k, v] of Object.entries(perms))
+      if (k.startsWith("can_")) p[k] = profile?.active === true && Boolean(v);
   return {
     id: user.id,
     email: user.email ?? "",
