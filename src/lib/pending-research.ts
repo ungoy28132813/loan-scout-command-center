@@ -4,11 +4,14 @@ import type { PendingResearchCandidate } from "@/lib/match-engine";
 
 const metadata = "id, product_id, review_status, evidence_status, representable" as const;
 const referenceFields =
-  "id, product_id, review_status, evidence_status, representable, criterion, scope, source_title, source_url, source_locator, verified_on, effective_date, not_enforced_reason, rule_key, threshold, bureau, score_model, lookback_months" as const;
+  "id, product_id, review_status, evidence_status, representable, seed_key, criterion, scope, source_title, source_url, source_locator, version_label, stale_after_days, verified_on, effective_date, not_enforced_reason, rule_key, threshold, bureau, score_model, lookback_months" as const;
 
 export type StoredResearchCandidate = Pick<
   Database["public"]["Tables"]["source_review_candidates"]["Row"],
   | keyof PendingResearchCandidate
+  | "seed_key"
+  | "version_label"
+  | "stale_after_days"
   | "criterion"
   | "scope"
   | "source_title"
