@@ -2,7 +2,8 @@ export interface PreparationNote {
   seed: string;
   product: string;
   source: string;
-  phase: "Application" | "Funding" | "Program review" | "Request planning";
+  version: string;
+  phase: "Application" | "Funding" | "Program review" | "Request planning" | "Account servicing";
   action: string;
   limitation: string;
 }
@@ -10,6 +11,7 @@ export interface PreparationNote {
 export const PREPARATION_NOTES: readonly PreparationNote[] = [
   {
     seed: "bestegg-2025-11-repeat-loan-combined-balance",
+    version: "2025-11-21",
     product: "bd4f1265-001b-457a-b2e9-03838b7f0965",
     source:
       "https://support.bestegg.com/hc/en-us/articles/30054448901275-How-can-I-add-additional-funds-to-my-current-loan",
@@ -21,6 +23,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "amex_personal_20261023_repeat",
+    version: "Last modified 2026-10-23; effective date not stated",
     product: "29086b08-f3dc-48b9-ba73-d2cf28a8dc9b",
     source: "https://www.americanexpress.com/en-us/banking/personal-loans/terms-and-conditions/",
     phase: "Application",
@@ -30,6 +33,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "dcu-2026-01-membership-opening",
+    version: "2026-01-22",
     product: "cd46ee8c-b403-4ce6-a974-99279b5a385d",
     source:
       "https://www.dcu.org/financial-education-center/budgeting-saving/how-to-budget-for-unexpected-expenses.html",
@@ -41,6 +45,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "nihfcu-personal-loan-membership-disbursement",
+    version: "Policy publication date not established; checked 2026-11-30",
     product: "bb5508c1-ff0f-4edb-ab7c-2d19b9da03d3",
     source: "https://www.nihfcu.org/apply-for-loan/",
     phase: "Funding",
@@ -51,6 +56,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "nihfcu-personal-line-membership-disbursement",
+    version: "Policy publication date not established; checked 2026-11-30",
     product: "859e7ec7-b257-4b95-aec2-826d81461e52",
     source: "https://www.nihfcu.org/apply-for-loan/",
     phase: "Funding",
@@ -60,6 +66,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "firstcitizens-2026-10-sba-program-eligibility",
+    version: "2026-10-01",
     product: "e88ff23b-ab75-4130-ad9c-36a87b327f42",
     source: "https://legacy.sba.gov/document/sop-50-10-lender-development-company-loan-programs",
     phase: "Program review",
@@ -70,6 +77,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "truist-simple-official-revenue-cap",
+    version: "Policy publication date not established; checked 2026-11-30",
     product: "3ab83a50-ba1e-4f56-8cec-18bc12c129ba",
     source: "https://www.truist.com/small-business/loans/simple-business-loan",
     phase: "Request planning",
@@ -80,6 +88,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "nfcu-gobiz-faq-membership-limit",
+    version: "Policy publication date not established; checked 2026-11-30",
     product: "a3489c64-e3f8-4634-9e3c-beb97ac1bd90",
     source: "https://employeeinfo.navyfederal.org/content/nfo/en/home/services/business/faqs.html",
     phase: "Request planning",
@@ -90,6 +99,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "prosper-2026-marketplace-us-bank-account",
+    version: "2026-09-02",
     product: "8f8fa2ae-17c0-42ec-a211-ddfc00f69686",
     source:
       "https://www.sec.gov/Archives/edgar/data/1542574/000141626526000038/prospectus-september2026.htm",
@@ -101,6 +111,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "prosper-2026-note-us-bank-account",
+    version: "2026-09-02",
     product: "bcae0d72-ae30-4bec-8f61-b00d88055915",
     source:
       "https://www.sec.gov/Archives/edgar/data/1542574/000141626526000038/prospectus-september2026.htm",
@@ -112,6 +123,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "prosper-2026-marketplace-restricted-proceeds",
+    version: "2026-09-02",
     product: "8f8fa2ae-17c0-42ec-a211-ddfc00f69686",
     source:
       "https://www.sec.gov/Archives/edgar/data/1542574/000141626526000038/prospectus-september2026.htm",
@@ -122,6 +134,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "huntington-2026-voice-application",
+    version: "2026-11",
     product: "d60d6a80-23a2-453f-b42d-14d5ba30df48",
     source: "https://www.huntington.com/-/media/pdf/VoiceBusinessCreditCardESS.pdf?la=en",
     phase: "Application",
@@ -132,6 +145,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "happymoney-active-delinquency-reference-20261130",
+    version: "Undated policy; checked 2026-11-30",
     product: "e74ec2bc-8d71-43da-997b-9a848c615c38",
     source: "https://happymoney.com/getting-approved",
     phase: "Application",
@@ -141,6 +155,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "keybank-personal-states",
+    version: "Policy date not established; checked 2026-11-30",
     product: "952a4995-75ef-433c-ae4d-99e8e29cd367",
     source: "https://www.key.com/personal/loans-lines/unsecured-personal-loan.html",
     phase: "Application",
@@ -151,6 +166,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "keybank-preferred-line-official-residency",
+    version: "Official page checked 2026-11-30; publication/effective date unknown",
     product: "0512d19e-e6bd-4157-9c09-0a8bce9927b1",
     source: "https://www.key.com/personal/loans-lines/personal-line-of-credit.html",
     phase: "Application",
@@ -161,6 +177,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "chase-bloc-primary-revenue-2026-11",
+    version: "Undated policy; retrieved 2026-11-30",
     product: "b9ebb396-2b8c-41f5-b660-679bc9cc7df0",
     source: "https://www.chase.com/business/support/banking/bloc-faqs",
     phase: "Application",
@@ -171,6 +188,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "chase-term-primary-revenue-2026-11",
+    version: "Undated policy; retrieved 2026-11-30",
     product: "4bb750ae-5a90-49f4-9d16-0b666b263a1e",
     source: "https://www.chase.com/business/banking/loans",
     phase: "Application",
@@ -181,6 +199,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "nfcu-gobiz-membership-card-count-20261130",
+    version: "Undated current disclosure; checked 2026-11-30",
     product: "a3489c64-e3f8-4634-9e3c-beb97ac1bd90",
     source: "https://www.navyfederal.org/services/business/faqs.html",
     phase: "Application",
@@ -191,6 +210,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "americu-quickcash-single-loan",
+    version: "Policy date not established; checked 2026-11-30",
     product: "daf0645a-23c0-40eb-98dd-27ca3be363ae",
     source: "https://www.americu.org/current-rates/",
     phase: "Application",
@@ -201,6 +221,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "amex-bloc-recent-revenue",
+    version: "Policy date not established; checked 2026-11-30",
     product: "216c1d91-903e-4d57-8319-73347a56a9b4",
     source: "https://www.americanexpress.com/en-us/business/business-line-of-credit/",
     phase: "Application",
@@ -211,6 +232,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "bestegg-2026-02-prequal-stage",
+    version: "2026-02-19",
     product: "bd4f1265-001b-457a-b2e9-03838b7f0965",
     source: "https://www.bestegg.com/blog/prequalify-personal-loan/",
     phase: "Application",
@@ -221,6 +243,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "bestegg-2025-11-state-amount-minima",
+    version: "2025-11-18",
     product: "bd4f1265-001b-457a-b2e9-03838b7f0965",
     source:
       "https://support.bestegg.com/hc/en-us/articles/115002658831-How-much-can-I-borrow-Personal-Loans",
@@ -232,6 +255,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "bestegg-2025-12-application-location-conflict",
+    version: "2025-12-04",
     product: "bd4f1265-001b-457a-b2e9-03838b7f0965",
     source:
       "https://support.bestegg.com/hc/en-us/articles/360020629712-What-are-the-requirements-to-apply-for-a-loan",
@@ -243,6 +267,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "firstcitizens-2026-10-sba-express-typical-operation",
+    version: "2026-10-26",
     product: "e88ff23b-ab75-4130-ad9c-36a87b327f42",
     source:
       "https://www.firstcitizens.com/small-business/insights/finance/sba-express-loans-for-growing-businesses",
@@ -254,6 +279,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
   {
     seed: "fifththird-truly-simple-2026-launch-terms",
+    version: "2026-09-01",
     product: "028cd1c2-d1a3-4322-9ce2-33944158fafe",
     source:
       "https://ir.53.com/news/news-details/2026/Fifth-Third-Launches-Truly-Simple-Credit-Card-Helping-Customers-Save-on-Interest-and-Simplify-Their-Finances/default.aspx",
@@ -263,12 +289,283 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
     limitation:
       "September 1, 2026 launch describes an 18-month promotional period, not a guaranteed current offer, limit or approval.",
   },
+  {
+    seed: "americu-signature-membership-preparation-20261130",
+    version: "Undated current page; checked 2026-11-30",
+    product: "38f0882e-e122-4e84-8bef-a5c76c010574",
+    source: "https://www.americu.org/become-a-member/",
+    phase: "Application",
+    action: "Confirm the card-specific application route and membership options with AmeriCU.",
+    limitation:
+      "Undated membership page; do not infer eligibility from personal characteristics or assume card approval.",
+  },
+  {
+    seed: "nfcu-gorewards-prequal-dti",
+    version: "Policy publication date not established; checked 2026-11-30",
+    product: "5472c1e4-8b84-49dd-94e6-2233ba59164e",
+    source: "https://www.navyfederal.org/loans-cards/credit-cards/go-rewards.html",
+    phase: "Application",
+    action:
+      "Confirm the member prequalification route and whether it uses a soft inquiry. Review verified monthly debt and income before a formal application.",
+    limitation: "Undated policy; no published DTI cutoff or guarantee of approval.",
+  },
+  {
+    seed: "chase-freedom-unlimited-repeat-offer-20261130",
+    version: "Undated current offer; checked 2026-11-30",
+    product: "6856d793-59f5-44a1-9c15-631bc512fa46",
+    source: "https://creditcards.chase.com/cash-back-credit-cards/freedom/unlimited",
+    phase: "Application",
+    action:
+      "Check current same-card ownership and the date of any previous same-card new-member bonus with Chase before pursuing the advertised offer.",
+    limitation:
+      "Undated offer-specific terms; do not apply the 24-month offer restriction to other cards or all Chase applications.",
+  },
+  {
+    seed: "elan-unlimited-cash-2026-launch-terms",
+    version: "2026-10-05",
+    product: "6b65e093-59c2-4219-ab1f-dcd6f30eb900",
+    source:
+      "https://www.elanfinancialservices.com/credit-card/news-and-community/unlimited-cash-card.html",
+    phase: "Account servicing",
+    action:
+      "Confirm the partner institution and current rewards agreement; review the open-account and good-standing requirements for earning rewards.",
+    limitation:
+      "October 5, 2026 launch terms concern rewards, not initial eligibility or a credit limit.",
+  },
+  {
+    seed: "bofa-unlimited-cash-prequal-channel-20261130",
+    version: "Undated current page; checked 2026-11-30",
+    product: "6cbc5fc2-22f9-46f0-ab3e-9a2bef261c4f",
+    source: "https://www.bankofamerica.com/credit-cards/products/unlimited-cash-back-credit-card/",
+    phase: "Application",
+    action:
+      "Review the available prequalification route separately from the formal card application and confirm the inquiry type before proceeding.",
+    limitation:
+      "Undated product page; prequalification does not guarantee approval or a particular inquiry type.",
+  },
+  {
+    seed: "fnbo-evergreen-application-credit-history",
+    version: "Policy publication date not established; checked 2026-11-30",
+    product: "ff496a06-d378-4554-965c-7d6f354461eb",
+    source: "https://www.firstbankcard.com/lynx/api/v1/lynx/soct/XK6RTT9FBSJ5Z",
+    phase: "Application",
+    action:
+      "Review the exact card offer and accurate credit history with the issuer, including which card variant is being offered.",
+    limitation: "Undated terms; no disclosed numerical cutoff, bureau, or scoring version.",
+  },
+  {
+    seed: "audit-2026-11-29-keybank-pricing-780",
+    version: "2026-11-27",
+    product: "0512d19e-e6bd-4157-9c09-0a8bce9927b1",
+    source: "https://www.key.com/personal/loans-lines/personal-line-of-credit.html",
+    phase: "Request planning",
+    action:
+      "Ask KeyBank which current pricing tier applies to the requested line and compare the disclosed rate with affordable repayment.",
+    limitation:
+      "November 27, 2026 pricing disclosure; FICO 780 concerns the lowest rate, not a minimum approval score.",
+  },
+  {
+    seed: "fnbo-2026-personal-line-offer-region",
+    version: "2026-11-02",
+    product: "236f6ddf-7522-4154-86a5-2f7ba5feadcc",
+    source: "https://www.fnbo.com/personal-banking/personal-loans",
+    phase: "Application",
+    action:
+      "Confirm residence in the advertised lending area and the exact introductory offer with FNBO before applying.",
+    limitation:
+      "November 2, 2026 pricing and offer disclosure; listed states do not establish universal product eligibility.",
+  },
+  {
+    seed: "americu-2026-personal-line-pricing",
+    version: "2026-11-29",
+    product: "4f83773c-0064-468c-a89e-8281907f9975",
+    source: "https://www.americu.org/current-rates/",
+    phase: "Request planning",
+    action:
+      "Confirm the current line amount, APR and repayment terms with AmeriCU before comparing a request to the advertised maximum.",
+    limitation:
+      "November 29, 2026 rate disclosure; the marketed $5,000 maximum is not a promised limit.",
+  },
+  {
+    seed: "dollar-personal-loc-advance-scope-20261130",
+    version: "Undated current page; checked 2026-11-30",
+    product: "72111d6d-3a97-4ada-8700-fb39307b997a",
+    source: "https://dollar.bank/personal/borrowing/personal-loans",
+    phase: "Request planning",
+    action:
+      "Ask the lender about the revolving line's minimum advance, variable rate and repayment schedule.",
+    limitation:
+      "Undated disclosure; the $50 minimum advance is not a minimum approved credit limit.",
+  },
+  {
+    seed: "nihfcu-2026-personal-line-qualifications",
+    version: "2026-10-30",
+    product: "859e7ec7-b257-4b95-aec2-826d81461e52",
+    source: "https://www.nihfcu.org/personal/loans-credit-cards/consumer-loans/loans-lines/",
+    phase: "Request planning",
+    action:
+      "Confirm the offered APR, payment method and any automatic-debit discount; compare repayment costs without assuming the lowest advertised rate.",
+    limitation:
+      "October 30, 2026 pricing disclosure; no published approval cutoff or full APR range.",
+  },
+  {
+    seed: "amex-graphite-2026-launch-scope",
+    version: "2026-03-25",
+    product: "e8e69801-4126-43ef-a0f5-de1b6bb52eb8",
+    source:
+      "https://www.americanexpress.com/en-us/newsroom/products-services/american-express-unveils-new-graphite-business-cash-unlimited-card/",
+    phase: "Request planning",
+    action:
+      "Confirm current product availability and distinguish spending capacity from a stated credit limit when comparing business funding.",
+    limitation:
+      "March 25, 2026 launch; no disclosed initial credit-limit formula or approval threshold.",
+  },
+  {
+    seed: "keybank-2026-cash-financial-review",
+    version: "2026-11-29",
+    product: "ea402b1e-d9bf-4805-b213-5d21f47c43b4",
+    source:
+      "https://online1.keybank.com/dcm/GetEdasDisclosure?action=special&bn=101&name=KeyBank+Business+CashBack+MasterCard+Cardholder+Agreement.xml&output=html_complete&pa=INST&pd=101&pg=CCA&sp=SBCR",
+    phase: "Account servicing",
+    action:
+      "Prepare to maintain business financial records and respond to financial statement requests under the current card agreement.",
+    limitation:
+      "November 29, 2026 agreement reference; ongoing account obligations are not initial application cutoffs.",
+  },
+  {
+    seed: "keybank-2026-rewards-financial-review",
+    version: "2026-11-25",
+    product: "84152182-9c22-48f1-b630-de32e225d475",
+    source:
+      "https://online1.keybank.com/dcm/GetEdasDisclosure?action=special&bn=101&name=KeyBank+Business+Rewards+MasterCard+CardMember+Agreement&output=html_complete&pa=INST&pd=1601&pg=CCA&sp=SBRR",
+    phase: "Account servicing",
+    action:
+      "Review the current card agreement and plan to maintain business and any applicable guarantor financial statements for requested updates.",
+    limitation:
+      "November 25, 2026 agreement reference; no universal guarantor requirement or minimum score is inferred.",
+  },
+  {
+    seed: "truist-2026-cash-credit-verification",
+    version: "2026-10-01",
+    product: "3de7896c-d471-4c96-8d37-3243babb2cea",
+    source: "https://www.truist.com/small-business/credit-cards/business-cash-rewards/disclosures",
+    phase: "Application",
+    action:
+      "Review the issuer's identity and credit verification terms and prepare any requested organization or representative documents.",
+    limitation:
+      "October 2026 product-specific disclosure; no exact bureau, score model, pull type or universal document list.",
+  },
+  {
+    seed: "truist-2026-premium-credit-verification",
+    version: "2026-10-01",
+    product: "0748079d-f956-4210-9cd9-fc301c21aa5f",
+    source:
+      "https://www.truist.com/small-business/credit-cards/business-premium-rewards/disclosures",
+    phase: "Application",
+    action:
+      "Review the issuer's identity and credit verification terms and prepare any requested organization or representative documents.",
+    limitation:
+      "October 2026 product-specific disclosure; no exact bureau, score model, pull type or universal document list.",
+  },
+  {
+    seed: "truist-2026-travel-credit-verification",
+    version: "2026-10-01",
+    product: "d53a13c5-daea-493f-899f-462138066d22",
+    source:
+      "https://www.truist.com/small-business/credit-cards/business-travel-rewards/disclosures",
+    phase: "Application",
+    action:
+      "Review the issuer's identity and credit verification terms and prepare any requested organization or representative documents.",
+    limitation:
+      "October 2026 product-specific disclosure; no exact bureau, score model, pull type or universal document list.",
+  },
+  {
+    seed: "zions-2026-cash-credit-investigation",
+    version: "2026-05-01",
+    product: "728fc620-9611-4405-9800-91ff6fc098a5",
+    source:
+      "https://www.zionsbank.com/content/dam/zbna/disclosures/localized/zfnb/business/business-credit/business-credit-card-agreementut.pdf",
+    phase: "Account servicing",
+    action:
+      "Review the current agreement and prepare to provide updated financial statements or application information if requested.",
+    limitation:
+      "May 1, 2026 agreement reference; named guarantor provisions do not establish a universal guarantee or initial approval condition.",
+  },
+  {
+    seed: "zions-2026-rate-credit-investigation",
+    version: "2026-05-01",
+    product: "8bb6b4a9-a2ba-4300-a18c-8286649b6c07",
+    source:
+      "https://www.zionsbank.com/content/dam/zbna/disclosures/localized/zfnb/business/business-credit/business-credit-card-agreementut.pdf",
+    phase: "Account servicing",
+    action:
+      "Review the current agreement and prepare to provide updated financial statements or application information if requested.",
+    limitation:
+      "May 1, 2026 agreement reference; named guarantor provisions do not establish a universal guarantee or initial approval condition.",
+  },
+  {
+    seed: "zions-2026-rewards-credit-investigation",
+    version: "2026-05-01",
+    product: "52fb197d-a48b-4266-aa31-a79f9d8e720f",
+    source:
+      "https://www.zionsbank.com/content/dam/zbna/disclosures/localized/zfnb/business/business-credit/business-credit-card-agreementut.pdf",
+    phase: "Account servicing",
+    action:
+      "Review the current agreement and prepare to provide updated financial statements or application information if requested.",
+    limitation:
+      "May 1, 2026 agreement reference; named guarantor provisions do not establish a universal guarantee or initial approval condition.",
+  },
+  {
+    seed: "happymoney-2026-inquiry-and-use",
+    version: "2026-09-16",
+    product: "e74ec2bc-8d71-43da-997b-9a848c615c38",
+    source: "https://happymoney.com/articles/credit-check-in-2026",
+    phase: "Application",
+    action:
+      "Confirm the current soft rate-check and formal signing inquiry stages, and review whether the intended personal or household use is permitted.",
+    limitation:
+      "September 16, 2026 article disclosure; no guaranteed approval or exact hard-pull bureau.",
+  },
+  {
+    seed: "nihfcu-2026-personal-loan-qualifications",
+    version: "2026-10-30",
+    product: "bb5508c1-ff0f-4edb-ab7c-2d19b9da03d3",
+    source: "https://www.nihfcu.org/personal/loans-credit-cards/consumer-loans/loans-lines/",
+    phase: "Request planning",
+    action:
+      "Compare the actual loan quote and repayment cost; confirm any automatic-debit pricing discount before accepting terms.",
+    limitation:
+      "October 30, 2026 pricing disclosure; lowest rates and discounts are not approval criteria.",
+  },
+  {
+    seed: "americu-2026-personal-unsecured-pricing",
+    version: "2026-11-29",
+    product: "de60a76f-80a7-460f-800c-e2e127a0d2a1",
+    source: "https://www.americu.org/current-rates/",
+    phase: "Request planning",
+    action:
+      "Confirm the actual offered amount, term and rate with AmeriCU and assess repayment affordability.",
+    limitation:
+      "November 29, 2026 rate disclosure; marketed amounts up to $50,000 are not applicant-specific estimates.",
+  },
+  {
+    seed: "sofi-2026-q3-underwriting",
+    version: "2026-11-05",
+    product: "88a93b69-7b1b-46bc-862d-0580079fe1f7",
+    source: "https://www.sec.gov/Archives/edgar/data/1818874/000181887426000070/sofi-20260930.htm",
+    phase: "Application",
+    action:
+      "Prepare accurate income, expenses and repayment-capacity information for lender review.",
+    limitation:
+      "November 5, 2026 company disclosure; no public cash-flow formula, numerical cutoff, bureau or exact model is established.",
+  },
 ];
 
 export function preparationNote(candidate: {
   seed_key: string;
   product_id: string;
   source_url: string;
+  version_label: string | null;
   evidence_status: string;
   review_status: string;
   representable: boolean;
@@ -283,7 +580,8 @@ export function preparationNote(candidate: {
     (note) =>
       note.seed === candidate.seed_key &&
       note.product === candidate.product_id &&
-      note.source === candidate.source_url,
+      note.source === candidate.source_url &&
+      note.version === candidate.version_label,
   );
 }
 
