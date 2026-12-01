@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { preparationNote, truistIllustrativeCap } from "@/lib/priority-preparation";
 import { toast } from "sonner";
 import { ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,6 +29,7 @@ export function CandidateRow({
   onDone: () => void;
 }) {
   const [busy, setBusy] = useState(false);
+  const prep = preparationNote(c);
   const decide = async (d: "approve_active" | "keep_note" | "reject") => {
     setBusy(true);
     const { error } = await supabase.rpc("review_source_candidate", { _id: c.id, _decision: d });
@@ -93,6 +95,7 @@ export function CandidateRow({
         {c.evidence_status.replace(/_/g, " ")}
         {isStale(c.verified_on, c.stale_after_days) && <b> · stale; recheck required</b>}
       </div>
+      {prep && <PriorityPreparation note={prep} />}
       {c.source_excerpt && (
         <details className="mt-2">
           <summary className="cursor-pointer text-xs font-medium">Source excerpt</summary>
@@ -233,5 +236,75 @@ export function SourceReviewQueue({
         ))}
       </CardContent>
     </Card>
+  );
+}
+
+function PriorityPreparation({
+  note,
+}: {
+  note: NonNullable<ReturnType<typeof preparationNote>>;
+}) {
+  const [revenue, setRevenue] = useState("");
+  const [months, setMonths] = useState("");
+  const [entity, setEntity] = useState("");
+  const cap =
+    revenue.trim() && months.trim() && ["nonprofit", "other"].includes(entity)
+      ? truistIllustrativeCap(Number(revenue), Number(months), entity === "nonprofit")
+      : null;
+  return (
+    <section className="mt-2 space-y-1 rounded border p-2 text-xs">
+      <p className="font-medium">{note.phase} preparation · advisory only</p>
+      <p>{note.action}</p>
+      <p>{note.limitation}</p>
+      {note.seed === "truist-simple-official-revenue-cap" && (
+        <details className="space-y-2">
+          <summary className="cursor-pointer">Illustrate the published conditional cap</summary>
+          <p>Use hypothetical amounts only. Nothing is saved or used by matching.</p>
+          <label className="block">
+            Monthly gross revenue ($)
+            <input
+              className="ml-2 rounded border p-1"
+              type="number"
+              min="0"
+              value={revenue}
+              onChange={(event) => setRevenue(event.target.value)}
+            />
+          </label>
+          <label className="block">
+            Completed operating months
+            <input
+              className="ml-2 rounded border p-1"
+              type="number"
+              min="0"
+              step="1"
+              value={months}
+              onChange={(event) => setMonths(event.target.value)}
+            />
+          </label>
+          <label className="block">
+            Entity
+            <select
+              className="ml-2 rounded border p-1"
+              value={entity}
+              onChange={(event) => setEntity(event.target.value)}
+            >
+              <option value="">Unknown</option>
+              <option value="nonprofit">Nonprofit</option>
+              <option value="other">Other business</option>
+            </select>
+          </label>
+          <p>
+            Conditional revenue-based cap:{" "}
+            {cap === null
+              ? "Unknown"
+              : cap.toLocaleString("en-US", { style: "currency", currency: "USD" })}
+          </p>
+          <p>
+            Not an offer. Separate product maximums, asset and financial statement reviews and
+            lender underwriting still apply.
+          </p>
+        </details>
+      )}
+    </section>
   );
 }
