@@ -21,7 +21,8 @@ export interface DatedTermLead {
 export const DATED_TERM_LEADS: readonly DatedTermLead[] = [
   {
     productId: "8f8fa2ae-17c0-42ec-a211-ddfc00f69686",
-    sourceUrl: "https://www.prosper.com/blog/prosper-expands-personal-loan-repayment-terms-to-six-years",
+    sourceUrl:
+      "https://www.prosper.com/blog/prosper-expands-personal-loan-repayment-terms-to-six-years",
     title: "Prosper Expands Personal Loan Repayment Terms to Six Years",
     locator: "July 7, 2026 marketplace announcement",
     scope: "General Prosper personal loan marketplace, not the separate Note Channel",
@@ -106,7 +107,8 @@ export function validateResearchMetadata(input: {
     (!input.officialUrl || !isOfficialProductUrl(input.officialUrl, input.sourceUrl))
   )
     return "Official evidence must belong to this product website.";
-  if (researchIsStale(input.checked, now)) return "Source check date is invalid or requires review.";
+  if (researchIsStale(input.checked, now))
+    return "Source check date is invalid or requires review.";
   if (input.effective && researchIsStale(input.effective, now))
     return "Effective date is invalid, future-dated or outside the review window.";
   const pairs = [
