@@ -123,6 +123,7 @@ describe("guided application pipeline", () => {
 
   it("accepts a sourced application destination but rejects a home page or missing provenance", () => {
     const product = {
+      official_url: "https://www.wellsfargo.com/personal-loans/",
       application_url:
         "https://icomplete.wellsfargo.com/oas/status/personal-loans-rate-checker/getting-started/",
       application_url_source_url: "https://www.wellsfargo.com/personal-loans/checklist/",
@@ -153,6 +154,7 @@ describe("guided application pipeline", () => {
 describe("application evidence freshness and scope", () => {
   const now = new Date("2026-11-29T12:00:00Z");
   const product = {
+    official_url: "https://example.com/card",
     application_url: "https://example.com/apply",
     application_url_source_url: "https://example.com/terms",
     application_url_verified_on: "2026-11-01",
@@ -169,6 +171,21 @@ describe("application evidence freshness and scope", () => {
     );
     expect(hasCurrentGuidance("https://example.com/terms", null, now)).toBe(false);
   });
+  it("withholds unverified cross-domain routes and invalid evidence clocks", () => {
+    for (const patch of [
+      { official_url: null },
+      { official_url: "https://other.example" },
+      { application_url: "https://example.com.other.example/apply" },
+      { application_url_source_url: "https://other.example/terms" },
+    ]) {
+      expect(hasVerifiedApplicationUrl({ ...product, ...patch }, now)).toBe(false);
+    }
+    expect(hasVerifiedApplicationUrl(product, new Date("invalid"))).toBe(false);
+    expect(hasCurrentGuidance("https://example.com/terms", "2026-11-01", new Date("invalid"))).toBe(
+      false,
+    );
+  });
+
   it("never links a different goal or unlisted product's match", () => {
     const match = { product_id: "p", goal_id: "g" };
     expect(matchLinkAllowed(match, "p", "g")).toBe(true);
