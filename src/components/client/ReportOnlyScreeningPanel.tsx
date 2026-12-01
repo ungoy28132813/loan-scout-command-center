@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { loadReportOnlyScreening } from "@/lib/load-report-only-screening";
+import { hasVerifiedApplicationUrl } from "@/lib/application-pipeline";
 import { StoredProductResearch } from "./StoredProductResearch";
 import { ReportEstimationSummary } from "./ReportEstimationSummary";
 import { recommendationOrdering, type RecommendationOrder } from "@/lib/recommendation-ordering";
@@ -353,7 +354,7 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                   kind={row.product.fundingEvidence.kind}
                   estimation={row.estimation}
                 />
-                {httpsSource(row.product.application_url) ? (
+                {hasVerifiedApplicationUrl(row.product, new Date(row.researchSnapshotDate)) ? (
                   <div className="space-y-1 rounded border p-2 text-xs">
                     <a
                       className="font-medium underline"
@@ -361,25 +362,38 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      Open saved lender application / rate-check page
+                      Open verified lender application / rate-check page
                     </a>
                     <p>
-                      Destination last checked:{" "}
-                      {row.product.application_url_verified_on ?? "Unknown"}. Confirm the current
-                      terms and credit-pull disclosure before proceeding.
+                      Destination last checked: {row.product.application_url_verified_on} ·{" "}
+                      <a
+                        className="underline"
+                        href={httpsSource(row.product.application_url_source_url)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Destination source
+                      </a>
+                      . Confirm the current terms and inquiry disclosure. Nothing is submitted by
+                      Loan Scout.
                     </p>
                   </div>
                 ) : (
-                  httpsSource(row.product.official_url) && (
-                    <a
-                      className="text-xs underline"
-                      href={httpsSource(row.product.official_url)!}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Open official product page (application and pull type not established)
-                    </a>
-                  )
+                  <div className="space-y-1 text-xs">
+                    {row.product.application_url && (
+                      <p>Saved application destination requires source review before use.</p>
+                    )}
+                    {httpsSource(row.product.official_url) && (
+                      <a
+                        className="underline"
+                        href={httpsSource(row.product.official_url)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Open official product page (application and pull type not established)
+                      </a>
+                    )}
+                  </div>
                 )}
                 {row.product.application_pull_risk && (
                   <div className="space-y-1 rounded border p-2 text-xs">
