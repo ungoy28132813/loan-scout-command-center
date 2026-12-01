@@ -2,7 +2,8 @@ import type { Facts, Outcome, Rule } from "./match-engine";
 
 export const FIRST_CITIZENS_EXPRESS_ID = "e88ff23b-ab75-4130-ad9c-36a87b327f42";
 export const SBA_FOR_PROFIT_KEY = "sba_express_for_profit";
-export const SBA_FOR_PROFIT_INPUT = "sba_for_profit_" + FIRST_CITIZENS_EXPRESS_ID.replaceAll("-", "");
+export const SBA_FOR_PROFIT_INPUT =
+  "sba_for_profit_" + FIRST_CITIZENS_EXPRESS_ID.replaceAll("-", "");
 export const SBA_FOR_PROFIT_VERSION = "sba_13cfr120110a_2026_01";
 export const SBA_FOR_PROFIT_SOURCE =
   "https://www.govinfo.gov/content/pkg/CFR-2026-title13-vol1/xhtml/CFR-2026-title13-vol1-part120-subpartA-subjectgroup-id663.html";
