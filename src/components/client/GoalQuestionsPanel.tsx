@@ -41,11 +41,7 @@ export function GoalQuestionsPanel({
         .select("*", { count: "exact" })
         .eq("client_id", clientId)
         .eq("goal_id", goalId);
-      if (
-        answers.error ||
-        answers.count == null ||
-        answers.count !== (answers.data?.length ?? 0)
-      )
+      if (answers.error || answers.count == null || answers.count !== (answers.data?.length ?? 0))
         throw new Error("Goal answers could not be completely loaded.");
       const rules = staff
         ? await supabase
