@@ -74,12 +74,12 @@ describe("exact repeat borrowing rules", () => {
   it("requires lender-confirmed standing and positive payment history", () => {
     const key = "bestegg_repeat_standing";
     expect(outcome(key, { complete: "yes", existing: 0 })).toBe("pass");
-    expect(
-      outcome(key, { complete: "yes", existing: 1, standing: "yes", history: "yes" }),
-    ).toBe("pass");
-    expect(
-      outcome(key, { complete: "yes", existing: 1, standing: "no", history: "yes" }),
-    ).toBe("fail");
+    expect(outcome(key, { complete: "yes", existing: 1, standing: "yes", history: "yes" })).toBe(
+      "pass",
+    );
+    expect(outcome(key, { complete: "yes", existing: 1, standing: "no", history: "yes" })).toBe(
+      "fail",
+    );
     expect(outcome(key, { complete: "yes", existing: 1, standing: "yes" })).toBe("unknown");
   });
   it("isolates checking-account prerequisite, product, provenance and application mode", () => {
