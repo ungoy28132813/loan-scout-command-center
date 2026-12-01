@@ -36,5 +36,6 @@ describe("lender source retrieval safeguards", () => {
     expect(sourceText("x".repeat(20), 12)).toHaveLength(12);
     expect(researchIsStale("2026-05-01", new Date("2026-11-17T00:00:00Z"))).toBe(true);
     expect(researchIsStale("2026-11-01", new Date("2026-11-17T00:00:00Z"))).toBe(false);
+    expect(researchIsStale("2026-11-01", new Date("invalid"))).toBe(true);
   });
 });
