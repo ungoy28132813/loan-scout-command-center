@@ -247,9 +247,7 @@ it("shows research and catalog-only entries with no unsupported ranking", async 
   expect(screen.getByRole("link", { name: "Destination source" })).toBeTruthy();
   expect(screen.getByText(/Saved application destination requires source review/)).toBeTruthy();
   expect(
-    screen
-      .getByRole("link", { name: /Open official product page/ })
-      .getAttribute("href"),
+    screen.getByRole("link", { name: /Open official product page/ }).getAttribute("href"),
   ).toBe("https://example.com/card");
   expect(
     screen.getAllByRole("link").some((link) => link.getAttribute("href")?.includes("old-apply")),
