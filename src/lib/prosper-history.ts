@@ -1,5 +1,6 @@
 import type { Facts, Outcome, Rule } from "./match-engine";
 import { PROSPER_INQUIRY_PRODUCT } from "./prosper-inquiries";
+import { AMEX_PERSONAL_ID, forAmexRequestScenario } from "./amex-personal-requirements";
 
 export const PROSPER_HISTORY_KEY = "prosper_note_history";
 export const PROSPER_HISTORY_VERSION = "prosper_note_history_v2026_09";
@@ -127,12 +128,15 @@ export function evaluateProsperHistory(rule: Rule, facts: Facts, stale: boolean)
   );
 }
 
-/** Hypothetical alternatives cannot inherit a different verified principal request. */
+/** Hypothetical alternatives cannot inherit a different verified principal request.
+ * Also protects the Amex request-specific condition through the shared planner call.
+ */
 export function forHistoryScenario(
   facts: Facts,
   productId: string,
   amounts: readonly (number | null)[],
 ): Facts {
+  if (productId === AMEX_PERSONAL_ID) return forAmexRequestScenario(facts, productId, amounts);
   const key = historyPrefix(productId) + "_request_amount";
   const present = amounts.filter((amount): amount is number => amount != null);
   const original = facts.answers[key];
