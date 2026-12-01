@@ -3,7 +3,7 @@ import { preparationNote, truistIllustrativeCap } from "@/lib/priority-preparati
 import { toast } from "sonner";
 import { ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { isStale } from "@/lib/match-engine";
+import { storedReferenceFreshness } from "@/lib/stored-credit-reference";
 import type { Tables } from "@/integrations/supabase/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,16 @@ export function CandidateRow({
 }) {
   const [busy, setBusy] = useState(false);
   const prep = preparationNote(c);
+  const reviewDue = storedReferenceFreshness(c, new Date()) === "review_due";
   const decide = async (d: "approve_active" | "keep_note" | "reject") => {
+    if (!isOwner || busy || c.review_status !== "pending") return;
+    if (
+      d === "approve_active" &&
+      (!c.representable ||
+        c.evidence_status !== "primary_source_pending_owner" ||
+        storedReferenceFreshness(c, new Date()) === "review_due")
+    )
+      return;
     setBusy(true);
     const { error } = await supabase.rpc("review_source_candidate", { _id: c.id, _decision: d });
     setBusy(false);
@@ -93,11 +102,9 @@ export function CandidateRow({
         {c.effective_date ? ` · effective ${c.effective_date}` : ""}
         {c.version_label ? ` · version ${c.version_label}` : ""} ·{" "}
         {c.evidence_status.replace(/_/g, " ")}
-        {isStale(c.verified_on, c.stale_after_days) && <b> · stale; recheck required</b>}
+        {reviewDue && <b> · source review due; recheck required</b>}
       </div>
-      {prep && (
-        <PriorityPreparation note={prep} stale={isStale(c.verified_on, c.stale_after_days)} />
-      )}
+      {prep && <PriorityPreparation note={prep} stale={reviewDue} />}
       {c.source_excerpt && (
         <details className="mt-2">
           <summary className="cursor-pointer text-xs font-medium">Source excerpt</summary>
@@ -109,7 +116,11 @@ export function CandidateRow({
       {isOwner && c.review_status === "pending" && (
         <div className="mt-2 flex flex-wrap gap-2">
           {c.representable && (
-            <Button size="sm" disabled={busy} onClick={() => decide("approve_active")}>
+            <Button
+              size="sm"
+              disabled={busy || reviewDue || c.evidence_status !== "primary_source_pending_owner"}
+              onClick={() => decide("approve_active")}
+            >
               Approve & activate rule
             </Button>
           )}
@@ -139,11 +150,12 @@ export function SourceReviewQueue({
   const [batchBusy, setBatchBusy] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const pending = candidates.filter((c) => c.review_status === "pending");
+  const now = new Date();
   const eligible = pending.filter(
     (c) =>
       c.representable &&
       c.evidence_status === "primary_source_pending_owner" &&
-      !isStale(c.verified_on, c.stale_after_days),
+      storedReferenceFreshness(c, now) === "within_review_window",
   );
   const selectedCandidates = eligible.filter((c) => selected.includes(c.id));
   const activateSelected = async () => {
@@ -153,6 +165,10 @@ export function SourceReviewQueue({
     let failed = 0;
     try {
       for (const c of selectedCandidates) {
+        if (storedReferenceFreshness(c, new Date()) === "review_due") {
+          failed++;
+          continue;
+        }
         try {
           const { error } = await supabase.rpc("review_source_candidate", {
             _id: c.id,
