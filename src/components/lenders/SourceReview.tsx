@@ -95,7 +95,9 @@ export function CandidateRow({
         {c.evidence_status.replace(/_/g, " ")}
         {isStale(c.verified_on, c.stale_after_days) && <b> · stale; recheck required</b>}
       </div>
-      {prep && <PriorityPreparation note={prep} />}
+      {prep && (
+        <PriorityPreparation note={prep} stale={isStale(c.verified_on, c.stale_after_days)} />
+      )}
       {c.source_excerpt && (
         <details className="mt-2">
           <summary className="cursor-pointer text-xs font-medium">Source excerpt</summary>
@@ -239,7 +241,13 @@ export function SourceReviewQueue({
   );
 }
 
-function PriorityPreparation({ note }: { note: NonNullable<ReturnType<typeof preparationNote>> }) {
+function PriorityPreparation({
+  note,
+  stale,
+}: {
+  note: NonNullable<ReturnType<typeof preparationNote>>;
+  stale: boolean;
+}) {
   const [revenue, setRevenue] = useState("");
   const [months, setMonths] = useState("");
   const [entity, setEntity] = useState("");
@@ -250,9 +258,13 @@ function PriorityPreparation({ note }: { note: NonNullable<ReturnType<typeof pre
   return (
     <section className="mt-2 space-y-1 rounded border p-2 text-xs">
       <p className="font-medium">{note.phase} preparation · advisory only</p>
-      <p>{note.action}</p>
+      {stale ? (
+        <p>Source is stale; recheck current terms before using this step.</p>
+      ) : (
+        <p>{note.action}</p>
+      )}
       <p>{note.limitation}</p>
-      {note.seed === "truist-simple-official-revenue-cap" && (
+      {!stale && note.seed === "truist-simple-official-revenue-cap" && (
         <details className="space-y-2">
           <summary className="cursor-pointer">Illustrate the published conditional cap</summary>
           <p>Use hypothetical amounts only. Nothing is saved or used by matching.</p>

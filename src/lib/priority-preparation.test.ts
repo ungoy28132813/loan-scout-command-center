@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { PREPARATION_NOTES, preparationNote, truistIllustrativeCap } from "./priority-preparation";
 
-describe("eight preparation priorities", () => {
-  it("matches all eight exact retained source notes without turning them into rules", () => {
-    expect(PREPARATION_NOTES).toHaveLength(8);
-    expect(new Set(PREPARATION_NOTES.map((n) => n.product)).size).toBe(8);
+describe("source-scoped preparation priorities", () => {
+  it("matches all twenty exact retained source notes without turning them into rules", () => {
+    expect(PREPARATION_NOTES).toHaveLength(20);
+    expect(new Set(PREPARATION_NOTES.map((n) => n.seed)).size).toBe(20);
     for (const note of PREPARATION_NOTES) {
       const candidate = {
         seed_key: note.seed,

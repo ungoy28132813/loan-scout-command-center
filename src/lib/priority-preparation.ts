@@ -88,6 +88,127 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
     limitation:
       "Older undated guidance, not confirmed in the current public FAQ. Never use it as a current limit, denial, promised amount or minimum membership age.",
   },
+  {
+    seed: "prosper-2026-marketplace-us-bank-account",
+    product: "8f8fa2ae-17c0-42ec-a211-ddfc00f69686",
+    source:
+      "https://www.sec.gov/Archives/edgar/data/1542574/000141626526000038/prospectus-september2026.htm",
+    phase: "Application",
+    action:
+      "Confirm a U.S. bank account is available for borrower registration and that the designated deposit account can be verified before funding.",
+    limitation:
+      "Marketplace registration and funding only; do not transfer Note Channel score thresholds or collect account numbers.",
+  },
+  {
+    seed: "prosper-2026-note-us-bank-account",
+    product: "bcae0d72-ae30-4bec-8f61-b00d88055915",
+    source:
+      "https://www.sec.gov/Archives/edgar/data/1542574/000141626526000038/prospectus-september2026.htm",
+    phase: "Funding",
+    action:
+      "Confirm the borrower has a U.S. bank account and can establish ownership of the designated deposit account before funding.",
+    limitation:
+      "Separate from Note Channel credit conditions; no account or routing number is collected.",
+  },
+  {
+    seed: "prosper-2026-marketplace-restricted-proceeds",
+    product: "8f8fa2ae-17c0-42ec-a211-ddfc00f69686",
+    source:
+      "https://www.sec.gov/Archives/edgar/data/1542574/000141626526000038/prospectus-september2026.htm",
+    phase: "Application",
+    action:
+      "Review intended use against Prosper's published restrictions on securities, postsecondary education, illegal activity and gambling.",
+    limitation: "Purpose review only; no eligibility or approval result is calculated.",
+  },
+  {
+    seed: "huntington-2026-voice-application",
+    product: "d60d6a80-23a2-453f-b42d-14d5ba30df48",
+    source: "https://www.huntington.com/-/media/pdf/VoiceBusinessCreditCardESS.pdf?la=en",
+    phase: "Application",
+    action:
+      "Have the business owner or authorized officer confirm authority to apply and prepare any financial statements Huntington requests.",
+    limitation:
+      "November 2026 disclosure; credit report authorization is not a specified bureau, pull type or minimum score.",
+  },
+  {
+    seed: "happymoney-active-delinquency-reference-20261130",
+    product: "e74ec2bc-8d71-43da-997b-9a848c615c38",
+    source: "https://happymoney.com/getting-approved",
+    phase: "Application",
+    action:
+      "Review any current delinquencies for accuracy and discuss the lender's recommendation to resolve them before applying.",
+    limitation: "Zero is described as ideal, not a hard cutoff. The publication date is unknown.",
+  },
+  {
+    seed: "keybank-personal-states",
+    product: "952a4995-75ef-433c-ae4d-99e8e29cd367",
+    source: "https://www.key.com/personal/loans-lines/unsecured-personal-loan.html",
+    phase: "Application",
+    action:
+      "Confirm that the current personal-loan offer is available in the applicant's state directly with KeyBank.",
+    limitation:
+      "The retained state list is undated; do not infer availability or denial from a location alone.",
+  },
+  {
+    seed: "keybank-preferred-line-official-residency",
+    product: "0512d19e-e6bd-4157-9c09-0a8bce9927b1",
+    source: "https://www.key.com/personal/loans-lines/personal-line-of-credit.html",
+    phase: "Application",
+    action:
+      "Confirm current state availability and whether the chosen application route requires an existing KeyBank relationship.",
+    limitation:
+      "The eligibility policy date is unknown; an online-channel prerequisite is not a universal branch requirement.",
+  },
+  {
+    seed: "chase-bloc-primary-revenue-2026-11",
+    product: "b9ebb396-2b8c-41f5-b660-679bc9cc7df0",
+    source: "https://www.chase.com/business/support/banking/bloc-faqs",
+    phase: "Application",
+    action:
+      "Prepare the last fiscal year's business revenue and ask Chase which standard or relationship-managed criteria apply.",
+    limitation:
+      "The $100,000 figure is standard-channel guidance with exceptions; the policy date is unknown.",
+  },
+  {
+    seed: "chase-term-primary-revenue-2026-11",
+    product: "4bb750ae-5a90-49f4-9d16-0b666b263a1e",
+    source: "https://www.chase.com/business/banking/loans",
+    phase: "Application",
+    action:
+      "Prepare business revenue records and confirm the exact term-loan program with a Chase banker.",
+    limitation:
+      "The $100,000 standard figure does not establish a universal exclusion; the policy date is unknown.",
+  },
+  {
+    seed: "nfcu-gobiz-membership-card-count-20261130",
+    product: "a3489c64-e3f8-4634-9e3c-beb97ac1bd90",
+    source: "https://www.navyfederal.org/services/business/faqs.html",
+    phase: "Application",
+    action:
+      "Confirm existing GO BIZ cards per business membership and the total count with Navy Federal before requesting another card.",
+    limitation:
+      "The FAQ describes one card per business membership and two total; exact count scope and publication date remain unknown.",
+  },
+  {
+    seed: "americu-quickcash-single-loan",
+    product: "daf0645a-23c0-40eb-98dd-27ca3be363ae",
+    source: "https://www.americu.org/current-rates/",
+    phase: "Application",
+    action:
+      "Confirm whether an existing Quick Cash loan is outstanding and review automatic payments with AmeriCU.",
+    limitation:
+      "The one-loan condition is published; its own policy date is not established by nearby pricing dates.",
+  },
+  {
+    seed: "amex-bloc-recent-revenue",
+    product: "216c1d91-903e-4d57-8319-73347a56a9b4",
+    source: "https://www.americanexpress.com/en-us/business/business-line-of-credit/",
+    phase: "Application",
+    action:
+      "Prepare verified recent monthly business revenue and confirm the averaging period with American Express.",
+    limitation:
+      "The published $3,000 monthly minimum is not an annual revenue or deposit threshold; the policy date and averaging period remain unknown.",
+  },
 ];
 
 export function preparationNote(candidate: {

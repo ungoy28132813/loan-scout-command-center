@@ -1,5 +1,7 @@
 import type { StoredResearchCandidate } from "@/lib/pending-research";
 import { validHttpsUrl } from "@/lib/lender-research";
+import { isStale } from "@/lib/match-engine";
+import { preparationNote } from "@/lib/priority-preparation";
 import { storedCreditReference } from "@/lib/stored-credit-reference";
 import type { reportCreditProfile } from "@/lib/report-credit-profile";
 
@@ -28,9 +30,11 @@ export function StoredProductResearch({
             {item.evidence_status.replaceAll("_", " ")}
           </p>
           {item.not_enforced_reason && <p>Not enforced: {item.not_enforced_reason}</p>}
+          <PreparationStep candidate={item} />
           <StoredCreditReference candidate={item} profile={profile} />
           <p>
             {item.source_title} · recorded check {item.verified_on}
+            {item.version_label ? ` · version ${item.version_label}` : ""}
             {item.effective_date ? ` · effective ${item.effective_date}` : ""}
             {item.source_locator ? ` · ${item.source_locator}` : ""}
             {validHttpsUrl(item.source_url) && (
@@ -50,6 +54,23 @@ export function StoredProductResearch({
         </div>
       ))}
     </section>
+  );
+}
+
+function PreparationStep({ candidate }: { candidate: StoredResearchCandidate }) {
+  const note = preparationNote(candidate);
+  if (!note) return null;
+  const stale = isStale(candidate.verified_on, candidate.stale_after_days);
+  return (
+    <div className="space-y-1 rounded border p-2">
+      <p className="font-medium">{note.phase} preparation · advisory only</p>
+      {stale ? (
+        <p>Source is stale; recheck current terms before using this step.</p>
+      ) : (
+        <p>{note.action}</p>
+      )}
+      <p>{note.limitation}</p>
+    </div>
   );
 }
 
