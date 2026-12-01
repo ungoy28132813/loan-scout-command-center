@@ -88,6 +88,8 @@ describe("report-only evidence recheck integration", () => {
   });
 
   it("returns live product estimation status and stored lender destination without fabricated numbers", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-30T12:00:00Z"));
     mockReads(
       [field],
       [
@@ -112,6 +114,9 @@ describe("report-only evidence recheck integration", () => {
         representable: false,
         rule_key: "min_score",
         threshold: 620,
+        verified_on: "2026-11-16",
+        effective_date: null,
+        stale_after_days: 90,
         criterion: "FICO score of 620 or higher (FICO version not disclosed)",
         bureau: null,
         score_model: null,
@@ -120,6 +125,8 @@ describe("report-only evidence recheck integration", () => {
     ]);
     const result = await loadReportOnlyScreening("synthetic-client");
     expect(result.rows[0]?.storedResearchCount).toBe(1);
+    expect(result.rows[0]?.researchReviewDue).toBe(0);
+    expect(result.rows[0]?.activeRuleCount).toBe(0);
     expect(result.rows[0]?.storedReferences).toMatchObject([
       {
         id: "synthetic-note",
