@@ -39,9 +39,10 @@ function MonthlyApplicationMetrics({
 }: {
   apps: { id: string; client_id: string; status: string; status_date: string }[];
   clients: { id: string; is_demo: boolean }[];
-  outcomes: { application_id: string; verification_status: string }[];
+  outcomes: { application_id: string; verification_status: string; verified_at: string | null }[];
 }) {
-  const currentMonth = new Date().toISOString().slice(0, 7);
+  const now = new Date();
+  const currentMonth = now.toISOString().slice(0, 7);
   const rows = apps.map((app) => ({
     id: app.id,
     status: app.status,
@@ -49,18 +50,21 @@ function MonthlyApplicationMetrics({
     isDemo: clients.find((client) => client.id === app.client_id)?.is_demo ?? true,
     outcomeVerification:
       outcomes.find((outcome) => outcome.application_id === app.id)?.verification_status ?? null,
+    outcomeVerifiedAt:
+      outcomes.find((outcome) => outcome.application_id === app.id)?.verified_at ?? null,
   }));
   const months = [
-    monthlyApplicationMetrics(rows, currentMonth),
-    monthlyApplicationMetrics(rows, shiftMonth(currentMonth, -1)),
+    monthlyApplicationMetrics(rows, currentMonth, now),
+    monthlyApplicationMetrics(rows, shiftMonth(currentMonth, -1), now),
   ];
   return (
     <Card>
       <CardHeader>
         <CardTitle className="label-caps">Monthly application records</CardTitle>
         <p className="text-sm text-muted-foreground">
-          Actual non-demo tracking rows only. Verified counts require staff-checked lender evidence;
-          self-reports and original recommendations are not verified outcomes.
+          Actual non-demo tracking rows, grouped by UTC month. Verified counts require
+          staff-checked lender evidence dated at or after the recorded status date. Self-reports,
+          outdated verification and original recommendations are not verified outcomes.
         </p>
       </CardHeader>
       <CardContent className="grid gap-4 md:grid-cols-2">
@@ -117,7 +121,7 @@ function useStaffData() {
           .eq("review_status", "proposed"),
         supabase.from("published_snapshots").select("id, client_id, status, needs_rereview"),
         supabase.from("applications").select("id, client_id, status, lender_label, status_date"),
-        supabase.from("application_outcomes").select("application_id, verification_status"),
+        supabase.from("application_outcomes").select("application_id, verification_status, verified_at"),
         supabase
           .from("readiness_tasks")
           .select("id, client_id, status, title")
