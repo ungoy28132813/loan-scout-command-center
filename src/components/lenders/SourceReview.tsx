@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { storedReferenceFreshness } from "@/lib/stored-credit-reference";
+import { classifyPreparation, LENDER_RULE_LABEL } from "@/lib/lender-rule-workflow";
 import { validHttpsUrl } from "@/lib/lender-research";
 import {
   sourceActivationBlock,
@@ -320,7 +321,10 @@ function PriorityPreparation({
       : null;
   return (
     <section className="mt-2 space-y-1 rounded border p-2 text-xs">
-      <p className="font-medium">{note.phase} preparation · advisory only</p>
+      <p className="font-medium">
+        {note.phase} · {LENDER_RULE_LABEL[classifyPreparation(note).ruleType]}
+      </p>
+      <p>Non-enforced guidance; no eligibility outcome is produced.</p>
       {stale ? (
         <p>Source is stale; recheck current terms before using this step.</p>
       ) : (
