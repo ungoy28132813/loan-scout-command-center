@@ -1,4 +1,4 @@
-import { researchIsStale, validHttpsUrl } from "./lender-research";
+import { isOfficialProductUrl, researchIsStale, validHttpsUrl } from "./lender-research";
 import { APP_STATUSES } from "@/lib/labels";
 
 export type ApplicationMetricRow = {
@@ -68,6 +68,7 @@ export function shiftMonth(month: string, offset: number) {
 
 export function hasVerifiedApplicationUrl(
   product: {
+    official_url: string | null;
     application_url: string | null;
     application_url_source_url: string | null;
     application_url_verified_on: string | null;
@@ -75,12 +76,15 @@ export function hasVerifiedApplicationUrl(
   now = new Date(),
 ) {
   if (
+    !product.official_url ||
     !product.application_url ||
     !product.application_url_source_url ||
     !product.application_url_verified_on ||
     researchIsStale(product.application_url_verified_on, now) ||
     !validHttpsUrl(product.application_url) ||
-    !validHttpsUrl(product.application_url_source_url)
+    !validHttpsUrl(product.application_url_source_url) ||
+    !isOfficialProductUrl(product.official_url, product.application_url) ||
+    !isOfficialProductUrl(product.official_url, product.application_url_source_url)
   )
     return false;
   try {
