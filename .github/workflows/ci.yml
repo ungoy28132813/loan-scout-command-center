@@ -106,3 +106,54 @@ jobs:
             fi
             exit "$code"
           fi
+
+  isolated-postgres:
+    name: Isolated PostgreSQL privilege regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Run schema-only fixture and exact migration candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          # No production connection, secrets, published ports, or applicant data.
+          name="loan-scout-synthetic-pg"
+          trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
+          docker run -d --name "$name" --network none \
+            -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17
+          for i in $(seq 1 60); do
+            if docker exec "$name" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          docker exec "$name" pg_isready -h 127.0.0.1 -U postgres
+          sql() { docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres "$@"; }
+          sql < tests/sql/isolated/non_dml_privilege_fixture.sql
+          candidate=scripts/owner-schema-migrations/20261201-public-role-privilege-candidate.sql
+          sql < "$candidate"
+          sql < tests/sql/isolated/non_dml_privilege_assertions.sql
+          # Re-run must be idempotent, including the new postgres-created table.
+          sql < "$candidate"
+          # Verify transaction rollback if inherited privileges cannot be removed.
+          sql <<'SQL'
+          GRANT synthetic_inherited TO anon;
+          GRANT TRUNCATE ON public.synthetic_broad TO synthetic_inherited;
+          GRANT TRIGGER ON public.synthetic_audit TO authenticated;
+          SQL
+          if sql < "$candidate"; then
+            echo "::error::Candidate accepted a residual inherited privilege"
+            exit 1
+          fi
+          sql <<'SQL'
+          DO $test$
+          BEGIN
+            IF NOT has_table_privilege('anon','public.synthetic_broad','TRUNCATE')
+              OR NOT has_table_privilege('authenticated','public.synthetic_audit','TRIGGER')
+            THEN RAISE EXCEPTION 'Failed candidate did not roll back atomically'; END IF;
+          END
+          $test$;
+          SQL
+          echo "Isolated ACL regression passed, including rollback and idempotence."
