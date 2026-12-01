@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   preparationNote,
   preparationVersionMismatch,
@@ -8,12 +8,35 @@ import { toast } from "sonner";
 import { ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { storedReferenceFreshness } from "@/lib/stored-credit-reference";
+import { validHttpsUrl } from "@/lib/lender-research";
+import {
+  sourceActivationBlock,
+  sourceDecisionBlock,
+  sourceReviewKey,
+  type SourceDecision,
+} from "@/lib/source-review-integrity";
 import type { Tables } from "@/integrations/supabase/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/StatusBadge";
 
 export type Candidate = Tables<"source_review_candidates">;
+async function decideCurrentSource(c: Candidate, decision: SourceDecision): Promise<void> {
+  const current = await supabase
+    .from("source_review_candidates")
+    .select("*")
+    .eq("id", c.id)
+    .maybeSingle();
+  if (current.error) throw new Error("Source could not be refreshed. Review it again.");
+  const blocked = sourceDecisionBlock(c, current.data, decision);
+  if (blocked) throw new Error(blocked);
+  const { error } = await supabase.rpc("review_source_candidate", {
+    _id: c.id,
+    _decision: decision,
+  });
+  if (error) throw new Error(error.message);
+}
+
 const STATUS_LABEL: Record<string, string> = {
   pending: "awaiting source review",
   approved_active: "owner approved · active rule",
@@ -33,23 +56,23 @@ export function CandidateRow({
   onDone: () => void;
 }) {
   const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
   const prep = preparationNote(c);
   const reviewDue = storedReferenceFreshness(c, new Date()) === "review_due";
-  const decide = async (d: "approve_active" | "keep_note" | "reject") => {
-    if (!isOwner || busy || c.review_status !== "pending") return;
-    if (
-      d === "approve_active" &&
-      (!c.representable ||
-        c.evidence_status !== "primary_source_pending_owner" ||
-        storedReferenceFreshness(c, new Date()) === "review_due")
-    )
-      return;
+  const activationBlock = sourceActivationBlock(c);
+  const decide = async (d: SourceDecision) => {
+    if (!isOwner || inFlight.current || c.review_status !== "pending") return;
+    if (d === "approve_active" && sourceActivationBlock(c)) return;
+    inFlight.current = true;
     setBusy(true);
-    const { error } = await supabase.rpc("review_source_candidate", { _id: c.id, _decision: d });
-    setBusy(false);
-    if (error) toast.error(error.message);
-    else {
-      toast.success(d === "approve_active" ? "Activated — re-run matching to apply" : "Saved");
+    try {
+      await decideCurrentSource(c, d);
+      toast.success(d === "approve_active" ? "Activated; re-run matching to apply" : "Saved");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Source review could not be completed.");
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
       onDone();
     }
   };
@@ -93,15 +116,19 @@ export function CandidateRow({
       )}
       <div className="mt-1 text-xs text-muted-foreground">
         Source:{" "}
-        <a
-          href={c.source_url}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1 underline"
-        >
-          {c.source_title}
-          <ExternalLink className="h-3 w-3" />
-        </a>
+        {validHttpsUrl(c.source_url) ? (
+          <a
+            href={c.source_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 underline"
+          >
+            {c.source_title}
+            <ExternalLink className="h-3 w-3" />
+          </a>
+        ) : (
+          <span>{c.source_title} (invalid source link)</span>
+        )}
         {c.source_locator ? ` · ${c.source_locator}` : ""} · public source checked {c.verified_on}
         {c.effective_date ? ` · effective ${c.effective_date}` : ""}
         {c.version_label ? ` · version ${c.version_label}` : ""} ·{" "}
@@ -120,12 +147,15 @@ export function CandidateRow({
           </div>
         </details>
       )}
+      {isOwner && c.review_status === "pending" && c.representable && activationBlock && (
+        <p className="mt-2 text-xs text-destructive">{activationBlock}</p>
+      )}
       {isOwner && c.review_status === "pending" && (
         <div className="mt-2 flex flex-wrap gap-2">
           {c.representable && (
             <Button
               size="sm"
-              disabled={busy || reviewDue || c.evidence_status !== "primary_source_pending_owner"}
+              disabled={busy || activationBlock !== null}
               onClick={() => decide("approve_active")}
             >
               Approve & activate rule
@@ -155,34 +185,25 @@ export function SourceReviewQueue({
   onDone: () => void;
 }) {
   const [batchBusy, setBatchBusy] = useState(false);
-  const [selected, setSelected] = useState<string[]>([]);
+  const batchInFlight = useRef(false);
+  const [selected, setSelected] = useState<Record<string, string>>({});
   const pending = candidates.filter((c) => c.review_status === "pending");
   const now = new Date();
-  const eligible = pending.filter(
-    (c) =>
-      c.representable &&
-      c.evidence_status === "primary_source_pending_owner" &&
-      storedReferenceFreshness(c, now) === "within_review_window",
-  );
-  const selectedCandidates = eligible.filter((c) => selected.includes(c.id));
+  const eligible = pending.filter((c) => sourceActivationBlock(c, now) === null);
+  const selectedCandidates = eligible.filter((c) => selected[c.id] === sourceReviewKey(c));
+  const changedSelections = Object.keys(selected).length - selectedCandidates.length;
   const activateSelected = async () => {
-    if (!isOwner || batchBusy || !selectedCandidates.length) return;
+    if (!isOwner || batchInFlight.current || !selectedCandidates.length || changedSelections)
+      return;
+    batchInFlight.current = true;
     setBatchBusy(true);
     let activated = 0;
     let failed = 0;
     try {
       for (const c of selectedCandidates) {
-        if (storedReferenceFreshness(c, new Date()) === "review_due") {
-          failed++;
-          continue;
-        }
         try {
-          const { error } = await supabase.rpc("review_source_candidate", {
-            _id: c.id,
-            _decision: "approve_active",
-          });
-          if (error) failed++;
-          else activated++;
+          await decideCurrentSource(c, "approve_active");
+          activated++;
         } catch {
           failed++;
         }
@@ -190,7 +211,8 @@ export function SourceReviewQueue({
       if (activated) toast.success(`${activated} rule(s) activated. Re-run matching to apply.`);
       if (failed) toast.error(`${failed} not activated; refresh and review individually.`);
     } finally {
-      setSelected([]);
+      setSelected({});
+      batchInFlight.current = false;
       setBatchBusy(false);
       onDone();
     }
@@ -218,7 +240,9 @@ export function SourceReviewQueue({
               size="sm"
               variant="outline"
               disabled={batchBusy}
-              onClick={() => setSelected(eligible.map((c) => c.id))}
+              onClick={() =>
+                setSelected(Object.fromEntries(eligible.map((c) => [c.id, sourceReviewKey(c)])))
+              }
             >
               Select all {eligible.length} eligible rules
             </Button>
@@ -229,9 +253,12 @@ export function SourceReviewQueue({
                   disabled={batchBusy}
                   checked={selectedCandidates.some((item) => item.id === c.id)}
                   onChange={(event) =>
-                    setSelected((ids) =>
-                      event.target.checked ? [...ids, c.id] : ids.filter((id) => id !== c.id),
-                    )
+                    setSelected((current) => {
+                      const next = { ...current };
+                      if (event.target.checked) next[c.id] = sourceReviewKey(c);
+                      else delete next[c.id];
+                      return next;
+                    })
                   }
                 />
                 <span>
@@ -239,9 +266,22 @@ export function SourceReviewQueue({
                 </span>
               </label>
             ))}
+            {changedSelections > 0 && (
+              <div className="space-y-1 text-xs text-destructive">
+                <p>Selected evidence changed. Review the current records before selecting again.</p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setSelected({})}
+                  disabled={batchBusy}
+                >
+                  Clear changed selections
+                </Button>
+              </div>
+            )}
             <Button
               size="sm"
-              disabled={batchBusy || selectedCandidates.length === 0}
+              disabled={batchBusy || selectedCandidates.length === 0 || changedSelections > 0}
               onClick={activateSelected}
             >
               {batchBusy
