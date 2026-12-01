@@ -118,8 +118,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
     phase: "Application",
     action:
       "Review intended use against Prosper's published restrictions on securities, postsecondary education, illegal activity and gambling.",
-    limitation:
-      "Purpose review only; no eligibility or approval result is calculated.",
+    limitation: "Purpose review only; no eligibility or approval result is calculated.",
   },
   {
     seed: "huntington-2026-voice-application",
@@ -138,8 +137,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
     phase: "Application",
     action:
       "Review any current delinquencies for accuracy and discuss the lender's recommendation to resolve them before applying.",
-    limitation:
-      "Zero is described as ideal, not a hard cutoff. The publication date is unknown.",
+    limitation: "Zero is described as ideal, not a hard cutoff. The publication date is unknown.",
   },
   {
     seed: "keybank-personal-states",
