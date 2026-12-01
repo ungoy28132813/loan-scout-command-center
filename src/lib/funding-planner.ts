@@ -1,5 +1,7 @@
 import type { MatchEvaluation } from "@/lib/match-engine";
-import { researchIsStale, validHttpsUrl } from "./lender-research";
+import { isOfficialProductUrl, researchIsStale, validHttpsUrl } from "./lender-research";
+import { datedTermLead } from "./dated-term-research";
+import { SOFI_BUSINESS_ID } from "./sofi-requirements";
 
 export const SCENARIO_TIERS = ["conservative", "medium", "expanded"] as const;
 export type ScenarioTier = (typeof SCENARIO_TIERS)[number];
@@ -89,21 +91,21 @@ const roundPercent = (value: number) => Math.round(value * 10) / 10;
 const validAmount = (value: number | null): value is number =>
   value != null && Number.isFinite(value) && value > 0;
 
-/** Standard amortizing-loan arithmetic only. APR and term must come from documented product fields. */
+/** Amortization of a principal at an assumed nominal annual interest rate. */
 export function amortizingPayment(
   amount: number,
-  annualAprPct: number,
+  nominalAnnualRatePct: number,
   termMonths: number,
 ): number | null {
   if (
-    ![amount, annualAprPct, termMonths].every(Number.isFinite) ||
+    ![amount, nominalAnnualRatePct, termMonths].every(Number.isFinite) ||
     amount <= 0 ||
-    annualAprPct < 0 ||
+    nominalAnnualRatePct < 0 ||
     termMonths <= 0 ||
     !Number.isInteger(termMonths)
   )
     return null;
-  const monthlyRate = annualAprPct / 100 / 12;
+  const monthlyRate = nominalAnnualRatePct / 100 / 12;
   if (monthlyRate === 0) return roundMoney(amount / termMonths);
   const payment = (amount * monthlyRate) / -Math.expm1(-termMonths * Math.log1p(monthlyRate));
   return Number.isFinite(payment) ? roundMoney(payment) : null;
@@ -136,6 +138,26 @@ export function marketingComparison(
   return "within";
 }
 
+/** Exact options are usable only when the reviewed term source matches the dated lead. */
+export function reviewedTermOptions(
+  product: PlannerProduct,
+  now = new Date(),
+): readonly number[] | undefined {
+  const lead = datedTermLead(product, now);
+  if (
+    !lead?.options ||
+    lead.sourceUrl !== product.term_source_url ||
+    lead.asOf !== product.term_as_of ||
+    lead.minMonths !== product.published_term_min_months ||
+    lead.maxMonths !== product.published_term_max_months
+  )
+    return undefined;
+  return lead.options;
+}
+
+export const APR_SENSITIVITY_NOTE =
+  "Illustration only: treats marketed APR as the nominal annual interest rate and assumes equal monthly payments with no separate fees. APR can include fees; this is not the lender’s actual payment, rate/term offer, or a guaranteed upper/lower bound.";
+
 export function documentedPaymentRange(
   product: PlannerProduct,
   amount: number | null,
@@ -159,6 +181,12 @@ export function documentedPaymentRange(
       reason:
         "No amortizing payment inferred for a card, credit line, card feature, or unknown amount type.",
     };
+  if (product.id === SOFI_BUSINESS_ID)
+    return {
+      ...base,
+      reason:
+        "Offer-based fixed-fee working capital requires its actual repayment schedule; APR amortization is not applicable.",
+    };
   if (!validAmount(amount))
     return {
       ...base,
@@ -174,8 +202,11 @@ export function documentedPaymentRange(
   if (["below", "above"].includes(marketingComparison(amount, product, now)))
     return { ...base, reason: "Request amount is outside the documented marketed range." };
   if (
-    (product.published_term_min_months == null && product.published_term_max_months == null) ||
-    !currentSource(product.term_source_url, product.term_as_of, now)
+    product.published_term_min_months == null ||
+    product.published_term_max_months == null ||
+    !currentSource(product.term_source_url, product.term_as_of, now) ||
+    !product.official_url ||
+    !isOfficialProductUrl(product.official_url, product.term_source_url!)
   )
     return {
       ...base,
@@ -198,10 +229,15 @@ export function documentedPaymentRange(
       ...base,
       reason: "The selected term is outside the documented range; payment is not calculated.",
     };
+  const options = reviewedTermOptions(product, now);
+  if (options && !options.includes(termMonths))
+    return { ...base, reason: "Selected term is not one of the exact documented options." };
   if (
     product.published_apr_min == null ||
     product.published_apr_max == null ||
-    !currentSource(product.apr_source_url, product.apr_as_of, now)
+    !currentSource(product.apr_source_url, product.apr_as_of, now) ||
+    !product.official_url ||
+    !isOfficialProductUrl(product.official_url, product.apr_source_url!)
   )
     return {
       ...base,
@@ -209,7 +245,14 @@ export function documentedPaymentRange(
     };
   const aprMin = product.published_apr_min;
   const aprMax = product.published_apr_max;
-  if (aprMin > aprMax) return { ...base, reason: "Documented APR range is inconsistent." };
+  if (
+    !Number.isFinite(aprMin) ||
+    !Number.isFinite(aprMax) ||
+    aprMin < 0 ||
+    aprMax > 100 ||
+    aprMin > aprMax
+  )
+    return { ...base, reason: "Documented APR range is inconsistent." };
   const low = amortizingPayment(amount, aprMin, termMonths);
   const high = amortizingPayment(amount, aprMax, termMonths);
   if (low == null || high == null)
@@ -219,7 +262,8 @@ export function documentedPaymentRange(
     low,
     high,
     reason:
-      "Mathematical payment range using the selected hypothetical term and marketed APR endpoints. Rate, term combinations, fees and approval are not guaranteed.",
+      APR_SENSITIVITY_NOTE +
+      (options ? "" : " Exact term availability is not established by endpoints alone."),
     termMonths,
     aprMin,
     aprMax,
@@ -350,7 +394,7 @@ export function calculateTierScenario(
         remainingMonthlyIncomeHigh: roundMoney(income - debt - paymentLow),
         remainingBusinessCashFlowLow: null,
         remainingBusinessCashFlowHigh: null,
-        affordabilityNote: `Personal goal math only: existing debt plus hypothetical loan payments divided by goal-specific gross income. Source/provenance: ${affordability.provenance}. No lender DTI definition, threshold or approval is inferred.`,
+        affordabilityNote: `Personal goal sensitivity only: existing debt plus APR-equivalent illustrative loan payments divided by goal-specific gross income. Source/provenance: ${affordability.provenance}. No lender DTI definition, threshold or approval is inferred.`,
       };
     } else if (
       affordability.goalType === "business" &&
@@ -365,7 +409,7 @@ export function calculateTierScenario(
         remainingMonthlyIncomeHigh: null,
         remainingBusinessCashFlowLow: roundMoney(affordability.monthlyNetCashFlow - paymentHigh),
         remainingBusinessCashFlowHigh: roundMoney(affordability.monthlyNetCashFlow - paymentLow),
-        affordabilityNote: `Selected-business math only: monthly net cash flow less hypothetical new loan payments. Existing debt treatment inside reported cash flow is not inferred. Source/provenance: ${affordability.provenance}. No DSCR or approval threshold is inferred.`,
+        affordabilityNote: `Selected-business sensitivity only: monthly net cash flow less APR-equivalent illustrative new loan payments. Existing debt treatment inside reported cash flow is not inferred. Source/provenance: ${affordability.provenance}. No DSCR or approval threshold is inferred.`,
       };
     }
   }
@@ -386,7 +430,7 @@ export function calculateTierScenario(
     assumptions: [
       "Conservative, medium and expanded are staff-selected request scenarios, not probability bands or expected approvals.",
       "Only loan_cash amounts enter cash totals; card limits, credit lines and available card credit remain separate and are not drawn balances.",
-      "Payments require documented marketed APR and term fields. Unknown APR, terms, balances or payments remain Unknown.",
+      "APR-equivalent payment illustrations require current, complete marketed APR and term fields. Unknown inputs stay Unknown; actual payments require an offer.",
     ],
   };
 }
@@ -492,4 +536,4 @@ export function plannerItemReviewKey(
 }
 
 export const PLANNER_DISCLAIMER =
-  "Hypothetical staff planning only. Scenario amounts are not approvals, expected offers or cash guarantees. Card limits and available credit are not cash. Payment math excludes undocumented fees and does not predict credit scores or lender decisions.";
+  "Hypothetical staff planning only. Scenario amounts are not approvals, expected offers or cash guarantees. Card limits and available credit are not cash. APR-equivalent payment and DTI illustrations assume no separate fees; they are not actual lender quotes or guaranteed ranges and do not predict credit scores or lender decisions.";
