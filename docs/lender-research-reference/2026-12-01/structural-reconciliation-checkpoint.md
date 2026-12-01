@@ -22,6 +22,6 @@ The query checks named constraint presence/validation, not byte-for-byte equival
 
 ## Production release check
 
-PR #88 passed CI, merged, and Lovable reported the same source commit. Production publish was requested. A read-only browser inspection reported an unexpected release marker and commit; that reported SHA could not be found in GitHub. The login page rendered normally, but this observation is insufficient to establish the deployed code revision. Do not infer a development environment solely from the browser's description. Verify the release marker and exact checked-out commit using a trusted HTML response or hosting deployment metadata before claiming production parity.
+PR #88 passed CI, merged, and Lovable reported the same source commit. Production publish was requested. A read-only browser inspection initially reported an unexpected release marker and commit that could not be found in GitHub. A subsequent independent, fresh raw HTML fetch of the public sign-in route returned HTTP 200 and both expected meta tags: release marker `2026-12-01-db-regression-checkpoint-1` and exact build SHA `291235258f3987a7104e8070c276053e1d06e0e1`. Production identity of that build is verified. The first browser observation was inconsistent and is not evidence of a development environment. Authenticated role and workflow testing remains separate.
 
 No real client records, secrets, or production data changes were involved.
