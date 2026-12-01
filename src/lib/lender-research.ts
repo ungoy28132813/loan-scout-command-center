@@ -64,6 +64,7 @@ export function sourceText(html: string, limit = RESEARCH_TEXT_LIMIT): string {
 export function researchIsStale(sourceCheckedOn: string, now = new Date()): boolean {
   const checked = new Date(`${sourceCheckedOn}T00:00:00Z`);
   return (
+    !Number.isFinite(now.getTime()) ||
     Number.isNaN(checked.getTime()) ||
     checked.getTime() > now.getTime() ||
     checked.toISOString().slice(0, 10) !== sourceCheckedOn ||
