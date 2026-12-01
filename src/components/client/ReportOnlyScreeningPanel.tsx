@@ -42,6 +42,9 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
   const unranked = shortlist
     ? [...shortlist.review, ...shortlist.insufficient, ...shortlist.unmet]
     : [];
+  const familyRows = [...(shortlist?.shortlist.map(({ row }) => row) ?? []), ...unranked];
+  const activeRuleProducts = familyRows.filter((row) => row.activeRuleCount > 0).length;
+  const researchedProducts = familyRows.filter((row) => row.storedResearchCount > 0).length;
   const researchLeads = unranked.filter((row) => row.storedResearchCount > 0);
   const discoveryMode =
     discovery === "auto"
@@ -275,6 +278,11 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                 </p>
               </fieldset>
             )}
+            <p className="text-xs text-muted-foreground">
+              Underwriting coverage for this category: {activeRuleProducts} of {shortlist.total}{" "}
+              products have active rules; {researchedProducts} have saved research. Saved notes do
+              not count as approved rules.
+            </p>
             {shortlist.total === 0 && <p>No products in this category.</p>}
             {shortlist.shortlist.length === 0 && (
               <p className="rounded border p-3">
@@ -497,6 +505,11 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                       )}
                     </div>
                   )}
+                {row.researchReviewDue > 0 && (
+                  <p className="text-xs">
+                    {row.researchReviewDue} saved research item(s) require source review.
+                  </p>
+                )}
                 {row.storedReferences?.map((reference) => (
                   <div key={reference.id} className="space-y-1 rounded border p-2 text-xs">
                     <p className="font-medium">
@@ -527,7 +540,7 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                   <StoredProductResearch
                     key={row.product.id}
                     items={row.storedResearch ?? []}
-                    profile={result.creditProfile}
+                    snapshotDate={row.researchSnapshotDate}
                   />
                 )}
                 <details className="rounded border p-2">
