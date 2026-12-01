@@ -115,8 +115,11 @@ it("does not preserve a prior selection after the displayed evidence changes", (
   );
   expect(screen.getByText(/Selected evidence changed/)).toBeTruthy();
   expect(
-    (screen.getByRole("button", { name: "Approve & activate 0 selected rules" }) as HTMLButtonElement)
-      .disabled,
+    (
+      screen.getByRole("button", {
+        name: "Approve & activate 0 selected rules",
+      }) as HTMLButtonElement
+    ).disabled,
   ).toBe(true);
   expect(rpc).not.toHaveBeenCalled();
 });
