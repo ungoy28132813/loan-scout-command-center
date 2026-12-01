@@ -7,6 +7,8 @@ import type { Tables } from "@/integrations/supabase/types";
 import type { Me } from "@/lib/use-me";
 import { loadFacts } from "@/lib/facts";
 import { loadPendingResearchReview } from "@/lib/pending-research";
+import { productPreparationPlan } from "@/lib/preparation-plan";
+import { ProductPreparationPlan } from "@/components/client/StoredProductResearch";
 import { forHistoryScenario } from "@/lib/prosper-history";
 import { assertStableScreeningEvidence } from "@/lib/screening-evidence-consistency";
 import {
@@ -159,7 +161,7 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
             .from("published_snapshots")
             .select("id, status, version, source_scenario_id, created_at", { count: "exact" })
             .eq("client_id", clientId),
-          loadPendingResearchReview(),
+          loadPendingResearchReview(true),
         ]);
       if (
         [goals, businesses, products, rules, scenarios, snapshots].some(
@@ -259,14 +261,19 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
             ? "staff verified"
             : "self-reported/unverified"),
   };
+  const preparationFor = (item: DraftItem, checkedAt = now) =>
+    productPreparationPlan(item.product.id, q.data?.research ?? [], checkedAt);
   const reviewKeyFor = (item: DraftItem, checkedAt = now) =>
-    plannerItemReviewKey(
-      goalId,
-      item,
-      evaluations.get(item.product.id) ?? emptyEvaluation,
-      affordabilityInput,
-      checkedAt,
-    );
+    JSON.stringify([
+      plannerItemReviewKey(
+        goalId,
+        item,
+        evaluations.get(item.product.id) ?? emptyEvaluation,
+        affordabilityInput,
+        checkedAt,
+      ),
+      preparationFor(item, checkedAt),
+    ]);
   const itemReviewCurrent = (item: DraftItem, checkedAt = now) =>
     item.reviewStatus === "approved" &&
     !changedProductIds.has(item.product.id) &&
@@ -736,8 +743,8 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
               <p className="text-muted-foreground">
-                {evaluation.summary} Suitability {evaluation.score ?? "—"} is not approval
-                probability.
+                Enforced requirements: {evaluation.summary} Suitability{" "}
+                {evaluation.score ?? "—"} is not approval probability.
               </p>
               <div className="text-xs text-muted-foreground">
                 Marketed amount: {fmtMoney(item.product.published_min_amount)} –{" "}
@@ -755,6 +762,7 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
                 {item.product.published_term_max_months ?? "?"} months · pull{" "}
                 {currentPlannerPull(item.product, now).replaceAll("_", " ")}
               </div>
+              {!locked && <ProductPreparationPlan entries={preparationFor(item)} />}
               <div className="grid gap-3 lg:grid-cols-3">
                 {SCENARIO_TIERS.map((tier) => {
                   const amount = item.amounts[tier];
