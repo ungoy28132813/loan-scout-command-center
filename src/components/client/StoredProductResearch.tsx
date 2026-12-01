@@ -64,7 +64,11 @@ function PreparationStep({ candidate }: { candidate: StoredResearchCandidate }) 
   return (
     <div className="space-y-1 rounded border p-2">
       <p className="font-medium">{note.phase} preparation · advisory only</p>
-      {stale ? <p>Source is stale; recheck current terms before using this step.</p> : <p>{note.action}</p>}
+      {stale ? (
+        <p>Source is stale; recheck current terms before using this step.</p>
+      ) : (
+        <p>{note.action}</p>
+      )}
       <p>{note.limitation}</p>
     </div>
   );
