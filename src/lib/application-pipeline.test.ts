@@ -10,6 +10,7 @@ import {
 } from "@/lib/application-pipeline";
 
 describe("guided application pipeline", () => {
+  const now = new Date("2026-12-01T12:00:00Z");
   it("preserves exactly the five approved status labels", () => {
     expect(APP_STATUSES).toEqual([
       { value: "not_started", label: "Not Started" },
@@ -29,6 +30,7 @@ describe("guided application pipeline", () => {
           statusDate: "2026-11-10T12:00:00Z",
           isDemo: false,
           outcomeVerification: "staff_verified",
+          outcomeVerifiedAt: "2026-11-10T13:00:00Z",
         },
         {
           id: "b",
@@ -48,6 +50,7 @@ describe("guided application pipeline", () => {
         { id: "e", status: "invented", statusDate: "2026-11-12T12:00:00Z", isDemo: false },
       ],
       "2026-11",
+      now,
     );
     expect(result.total).toBe(2);
     expect(result.counts.approved).toBe(1);
@@ -56,6 +59,48 @@ describe("guided application pipeline", () => {
     expect(result.verifiedTotal).toBe(1);
     expect(result.verifiedCounts.approved).toBe(1);
     expect(result.verifiedCounts.denied).toBe(0);
+  });
+
+  it("withholds missing, invalid, earlier and future verification dates", () => {
+    const base = {
+      id: "synthetic",
+      status: "denied",
+      statusDate: "2026-11-12T12:00:00Z",
+      isDemo: false,
+      outcomeVerification: "staff_verified",
+    };
+    for (const outcomeVerifiedAt of [
+      null,
+      "invalid",
+      "2026-11-11T12:00:00Z",
+      "2026-12-02T12:00:00Z",
+    ]) {
+      const result = monthlyApplicationMetrics([{ ...base, outcomeVerifiedAt }], "2026-11", now);
+      expect(result.total).toBe(1);
+      expect(result.verifiedTotal).toBe(0);
+    }
+    expect(
+      monthlyApplicationMetrics(
+        [{ ...base, outcomeVerifiedAt: "2026-11-12T13:00:00Z" }],
+        "2026-11",
+        now,
+      ).verifiedTotal,
+    ).toBe(1);
+  });
+
+  it("uses UTC month boundaries and excludes future status dates", () => {
+    const row = {
+      id: "synthetic",
+      status: "pending",
+      statusDate: "2026-11-30T23:30:00-05:00",
+      isDemo: false,
+    };
+    expect(monthlyApplicationMetrics([row], "2026-11", now).total).toBe(0);
+    expect(monthlyApplicationMetrics([row], "2026-12", now).total).toBe(1);
+    expect(
+      monthlyApplicationMetrics([{ ...row, statusDate: "2026-12-02T00:00:00Z" }], "2026-12", now)
+        .total,
+    ).toBe(0);
   });
 
   it("keeps client self-reports out of verified outcome metrics", () => {
@@ -70,6 +115,7 @@ describe("guided application pipeline", () => {
         },
       ],
       "2026-11",
+      now,
     );
     expect(result.total).toBe(1);
     expect(result.verifiedTotal).toBe(0);
