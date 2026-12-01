@@ -7,9 +7,9 @@ import {
 } from "./priority-preparation";
 
 describe("source-scoped preparation priorities", () => {
-  it("matches all seventy-two exact retained source notes without turning them into rules", () => {
-    expect(PREPARATION_NOTES).toHaveLength(72);
-    expect(new Set(PREPARATION_NOTES.map((n) => n.seed)).size).toBe(72);
+  it("matches all ninety-eight exact retained source notes without turning them into rules", () => {
+    expect(PREPARATION_NOTES).toHaveLength(98);
+    expect(new Set(PREPARATION_NOTES.map((n) => n.seed)).size).toBe(98);
     expect(new Set(PREPARATION_NOTES.map((n) => n.product)).size).toBe(62);
     for (const note of PREPARATION_NOTES) {
       const candidate = {
