@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { preparationNote, truistIllustrativeCap } from "@/lib/priority-preparation";
+import {
+  preparationNote,
+  preparationVersionMismatch,
+  truistIllustrativeCap,
+} from "@/lib/priority-preparation";
 import { toast } from "sonner";
 import { ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -104,6 +108,9 @@ export function CandidateRow({
         {c.evidence_status.replace(/_/g, " ")}
         {reviewDue && <b> · source review due; recheck required</b>}
       </div>
+      {preparationVersionMismatch(c) && (
+        <p className="mt-2 text-xs">Source version changed; recheck preparation guidance.</p>
+      )}
       {prep && <PriorityPreparation note={prep} stale={reviewDue} />}
       {c.source_excerpt && (
         <details className="mt-2">
