@@ -157,3 +157,21 @@ jobs:
           $test$;
           SQL
           echo "Isolated ACL regression passed, including rollback and idempotence."
+          # New database within the same isolated server; no production connectivity.
+          docker exec "$name" createdb -U postgres synthetic_amex
+          amex_sql() { docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d synthetic_amex "$@"; }
+          amex_sql < tests/sql/isolated/amex_request_schema_fixture.sql
+          amex_sql < scripts/owner-schema-migrations/20261201-amex-request-dry-run.sql
+          amex_sql <<'SQL'
+          DO $test$
+          BEGIN
+            IF EXISTS (SELECT 1 FROM public.lender_rules)
+              OR EXISTS (SELECT 1 FROM public.source_review_candidates)
+              OR EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid IN
+                ('public.lender_rules'::regclass,'public.source_review_candidates'::regclass)
+                AND conname IN ('lender_rules_amex_request_20261201_chk','src_amex_request_20261201_chk'))
+            THEN RAISE EXCEPTION 'Amex dry run changed permanent fixture state'; END IF;
+          END
+          $test$;
+          SQL
+          echo "Isolated Amex constraint regression passed; 37 synthetic assertions and unchanged permanent tables."
