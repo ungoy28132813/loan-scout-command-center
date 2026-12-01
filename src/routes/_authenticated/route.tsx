@@ -4,11 +4,17 @@ import { AppShell } from "@/components/AppShell";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
-  beforeLoad: async () => {
+  beforeLoad: async ({ context }) => {
     const {
       data: { user },
+      error,
     } = await supabase.auth.getUser();
-    if (!user) throw redirect({ to: "/auth" });
+    if (error || !user) {
+      context.queryClient.clear();
+      throw redirect({ to: "/auth" });
+    }
+    const cached = context.queryClient.getQueryData<{ id: string }>(["me"]);
+    if (cached && cached.id !== user.id) context.queryClient.clear();
   },
   component: () => (
     <AppShell>

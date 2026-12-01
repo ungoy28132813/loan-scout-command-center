@@ -1,6 +1,7 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { toast } from "sonner";
 import {
   LayoutDashboard,
   Users,
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/lib/use-me";
+import { canRenderWorkspaceRoute } from "@/lib/auth-session-boundary";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -26,7 +28,10 @@ export function applyTheme(t: "light" | "dark") {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { data: me } = useMe();
+  const account = useMe();
+  const me = account.data;
+  const [signingOut, setSigningOut] = useState(false);
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const qc = useQueryClient();
   const navigate = useNavigate();
   useEffect(() => {
@@ -41,13 +46,22 @@ export function AppShell({ children }: { children: ReactNode }) {
     qc.invalidateQueries({ queryKey: ["me"] });
   };
   const signOut = async () => {
-    await qc.cancelQueries();
-    qc.clear();
-    await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
+    setSigningOut(true);
+    try {
+      await qc.cancelQueries();
+      qc.clear();
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      qc.clear();
+      await navigate({ to: "/auth", replace: true });
+    } catch {
+      toast.error("Sign-out could not be confirmed. Retry before leaving this device.");
+      setSigningOut(false);
+    }
   };
 
-  const staff = me?.primary === "owner" || me?.primary === "employee";
+  const staff = Boolean(me?.active && (me.primary === "owner" || me.primary === "employee"));
+  const owner = me?.active === true && me.primary === "owner";
   const nav = [
     {
       to: "/dashboard",
@@ -57,12 +71,39 @@ export function AppShell({ children }: { children: ReactNode }) {
     },
     { to: "/clients", label: "Clients", icon: Users, show: staff },
     { to: "/lenders", label: "Lenders", icon: Landmark, show: staff },
-    { to: "/local-ai", label: "Local AI", icon: Cpu, show: me?.primary === "owner" },
-    { to: "/team", label: "Team & Access", icon: UserCog, show: me?.primary === "owner" },
-    { to: "/security", label: "Security Center", icon: ShieldCheck, show: me?.primary === "owner" },
+    { to: "/local-ai", label: "Local AI", icon: Cpu, show: owner },
+    { to: "/team", label: "Team & Access", icon: UserCog, show: owner },
+    { to: "/security", label: "Security Center", icon: ShieldCheck, show: owner },
     { to: "/account", label: "My account", icon: KeyRound, show: true },
     { to: "/roadmap", label: "Roadmap", icon: Map, show: staff },
   ].filter((n) => n.show);
+
+  // Do not mount route children while session identity or current access is unresolved.
+  if (signingOut || account.isError || !me)
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 p-6">
+        <p className="text-sm">
+          {signingOut
+            ? "Signing out…"
+            : account.isError
+              ? "Account access could not be verified."
+              : account.isPending
+                ? "Checking account access…"
+                : "Sign in to continue."}
+        </p>
+        {!signingOut && !account.isPending && (
+          <>
+            <Button variant="outline" onClick={() => void account.refetch()}>
+              Retry access check
+            </Button>
+            <Button variant="ghost" onClick={signOut}>
+              Sign out
+            </Button>
+          </>
+        )}
+      </div>
+    );
+  const allowed = canRenderWorkspaceRoute(me, pathname);
 
   const NavList = () => (
     <nav className="flex flex-col gap-1">
@@ -134,7 +175,21 @@ export function AppShell({ children }: { children: ReactNode }) {
             </SheetContent>
           </Sheet>
         </header>
-        <main className="flex-1 p-4 md:p-8">{children}</main>
+        <main className="flex-1 p-4 md:p-8">
+          {allowed ? (
+            children
+          ) : (
+            <div className="space-y-3">
+              <h1 className="text-xl font-semibold">Workspace access unavailable</h1>
+              <p className="text-sm text-muted-foreground">
+                Your current account is not authorized for this workspace.
+              </p>
+              <Button asChild variant="outline">
+                <Link to="/dashboard">Return to dashboard</Link>
+              </Button>
+            </div>
+          )}
+        </main>
       </div>
     </div>
   );

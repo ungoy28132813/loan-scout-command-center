@@ -27,16 +27,21 @@ export interface Me {
 export async function fetchMe(): Promise<Me | null> {
   const {
     data: { user },
+    error,
   } = await supabase.auth.getUser();
-  if (!user) return null;
-  const [{ data: profile }, { data: roles }, { data: perms }, { data: client }] = await Promise.all(
-    [
-      supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
-      supabase.from("user_roles").select("role").eq("user_id", user.id),
-      supabase.from("employee_permissions").select("*").eq("user_id", user.id).maybeSingle(),
-      supabase.from("clients").select("id").eq("user_id", user.id).maybeSingle(),
-    ],
-  );
+  if (error || !user) return null;
+  const [profileResult, rolesResult, permsResult, clientResult] = await Promise.all([
+    supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+    supabase.from("user_roles").select("role").eq("user_id", user.id),
+    supabase.from("employee_permissions").select("*").eq("user_id", user.id).maybeSingle(),
+    supabase.from("clients").select("id").eq("user_id", user.id).maybeSingle(),
+  ]);
+  if ([profileResult, rolesResult, permsResult, clientResult].some((result) => result.error))
+    throw new Error("Current account access could not be verified.");
+  const profile = profileResult.data;
+  const roles = rolesResult.data;
+  const perms = permsResult.data;
+  const client = clientResult.data;
   const r = (roles ?? []).map((x) => x.role as Role);
   const primary: Role | null = r.includes("owner")
     ? "owner"
@@ -45,10 +50,11 @@ export async function fetchMe(): Promise<Me | null> {
       : r.includes("client")
         ? "client"
         : null;
-  const isOwner = primary === "owner";
+  const isOwner = primary === "owner" && profile?.active === true;
   const p: Record<string, boolean> = {};
   if (perms)
-    for (const [k, v] of Object.entries(perms)) if (k.startsWith("can_")) p[k] = Boolean(v);
+    for (const [k, v] of Object.entries(perms))
+      if (k.startsWith("can_")) p[k] = profile?.active === true && Boolean(v);
   return {
     id: user.id,
     email: user.email ?? "",
