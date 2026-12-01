@@ -29,6 +29,8 @@ export interface GoalQuestion {
   help?: string;
   kind: GoalQuestionKind;
   verificationRequired: boolean;
+  documentBackedRequired?: boolean;
+  wholeNumber?: boolean;
 }
 
 const applicationQuestion: GoalQuestion = {
@@ -104,8 +106,10 @@ export function goalQuestions(goalType: GoalType, rules: GoalRuleDefinition[]): 
           key: PROSPER_INQUIRY_INPUT,
           label: "Prosper-confirmed six-month inquiry count, duplicates excluded",
           kind: "number",
-          help: "Enter only a current count documented by Prosper for the exact Note Channel application. Mark document-backed. Skip rather than counting report inquiries yourself.",
+          help: "Enter only a current count documented by Prosper for the exact Note Channel application. Skip rather than counting report inquiries yourself.",
           verificationRequired: true,
+          documentBackedRequired: true,
+          wholeNumber: true,
         });
         questions.set(PROSPER_INQUIRY_CONFIRMED, {
           key: PROSPER_INQUIRY_CONFIRMED,
@@ -182,8 +186,9 @@ export function goalQuestions(goalType: GoalType, rules: GoalRuleDefinition[]): 
     if (rule.rule_key === PROSPER_HISTORY_KEY) {
       if (
         goalType === "personal" &&
-        rule.product_id &&
+        rule.product_id === PROSPER_INQUIRY_PRODUCT &&
         rule.product_name &&
+        rule.requires_verified_facts &&
         customKey === historyPrefix(rule.product_id)
       ) {
         for (const [suffix, label, kind] of historyFields) {

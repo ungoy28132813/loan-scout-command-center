@@ -8,8 +8,9 @@ import {
   PROSPER_HISTORY_VERSION,
 } from "./prosper-history";
 import { goalQuestions } from "./goal-questions";
+import { PROSPER_INQUIRY_PRODUCT } from "./prosper-inquiries";
 
-const productId = "synthetic-product";
+const productId = PROSPER_INQUIRY_PRODUCT;
 const prefix = historyPrefix(productId);
 const rule: Rule = {
   id: "synthetic-rule",
@@ -39,6 +40,7 @@ function facts(values: Record<string, string | number>): Facts {
     answerTexts: {},
     answerMeta: {},
     applicationMode: "individual",
+    goalType: "personal",
     criticalWarnings: [],
   };
   for (const [suffix, value] of Object.entries(values)) {
@@ -94,6 +96,22 @@ describe("Prosper individual Note Channel history", () => {
       "unknown",
     );
     expect(evaluateRule(rule, facts(existing), new Date("2027-10-01")).outcome).toBe("unknown");
+    expect(evaluateRule(rule, { ...facts(existing), goalType: "business" }, now).outcome).toBe(
+      "unknown",
+    );
+    const malformed = facts(existing);
+    malformed.answers[`${prefix}_current`] = 1;
+    expect(evaluateRule(rule, malformed, now).outcome).toBe("unknown");
+    const provenance = facts(existing);
+    provenance.answerMeta![`${prefix}_current`]!.financial_source = "unrecognized";
+    expect(evaluateRule(rule, provenance, now).outcome).toBe("unknown");
+    expect(
+      evaluateRule(
+        { ...rule, product_id: "other", input_key: historyPrefix("other") },
+        facts(existing),
+        now,
+      ).outcome,
+    ).toBe("unknown");
   });
   it("never substitutes a verified request for a different hypothetical scenario amount", () => {
     const f = facts(existing);
@@ -119,5 +137,10 @@ describe("Prosper individual Note Channel history", () => {
       true,
     );
     expect(goalQuestions("business", [definition])).toHaveLength(1);
+    expect(
+      goalQuestions("personal", [
+        { ...definition, product_id: "other", input_key: historyPrefix("other") },
+      ]),
+    ).toHaveLength(1);
   });
 });

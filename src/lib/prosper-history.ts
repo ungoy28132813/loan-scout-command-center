@@ -1,4 +1,5 @@
 import type { Facts, Outcome, Rule } from "./match-engine";
+import { PROSPER_INQUIRY_PRODUCT } from "./prosper-inquiries";
 
 export const PROSPER_HISTORY_KEY = "prosper_note_history";
 export const PROSPER_HISTORY_VERSION = "prosper_note_history_v2026_09";
@@ -33,7 +34,7 @@ const pass = (explanation: string): HistoryResult => ({ outcome: "pass", explana
 export function evaluateProsperHistory(rule: Rule, facts: Facts, stale: boolean): HistoryResult {
   if (
     stale ||
-    !rule.product_id ||
+    rule.product_id !== PROSPER_INQUIRY_PRODUCT ||
     rule.input_key !== historyPrefix(rule.product_id) ||
     rule.rule_key !== PROSPER_HISTORY_KEY ||
     rule.text_threshold !== PROSPER_HISTORY_VERSION ||
@@ -42,6 +43,10 @@ export function evaluateProsperHistory(rule: Rule, facts: Facts, stale: boolean)
     rule.threshold !== 1 ||
     !rule.requires_verified_facts ||
     rule.application_mode !== "individual" ||
+    rule.bureau !== null ||
+    rule.score_model !== null ||
+    rule.lookback_months !== null ||
+    facts.goalType !== "personal" ||
     facts.applicationMode !== "individual"
   )
     return unknown("Exact current individual Note Channel rule scope is required.");
@@ -52,16 +57,16 @@ export function evaluateProsperHistory(rule: Rule, facts: Facts, stale: boolean)
     return (
       meta?.status === "answered" &&
       meta.verified === true &&
-      meta.financial_source !== "self_reported"
+      ["staff_entered", "document_backed"].includes(meta.financial_source)
     );
   };
   const yesNo = (suffix: string) => {
-    if (!verified(suffix)) return null;
-    const value = facts.answerTexts?.[key(suffix)]?.trim().toLowerCase();
+    if (!verified(suffix) || facts.answers[key(suffix)] != null) return null;
+    const value = facts.answerTexts?.[key(suffix)];
     return value === "yes" ? true : value === "no" ? false : null;
   };
   const number = (suffix: string, integer = true) => {
-    if (!verified(suffix)) return null;
+    if (!verified(suffix) || facts.answerTexts?.[key(suffix)] != null) return null;
     const value = facts.answers[key(suffix)];
     return typeof value === "number" &&
       Number.isFinite(value) &&
