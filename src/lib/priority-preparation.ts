@@ -812,7 +812,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
   },
 ];
 
-export function preparationNote(candidate: {
+export interface PreparationCandidate {
   seed_key: string;
   product_id: string;
   source_url: string;
@@ -820,7 +820,10 @@ export function preparationNote(candidate: {
   evidence_status: string;
   review_status: string;
   representable: boolean;
-}): PreparationNote | undefined {
+}
+
+/** Match the stable source identity before checking its exact policy version. */
+export function preparationRegistration(candidate: PreparationCandidate): PreparationNote | undefined {
   if (
     candidate.representable ||
     candidate.evidence_status !== "primary_source_pending_owner" ||
@@ -831,9 +834,18 @@ export function preparationNote(candidate: {
     (note) =>
       note.seed === candidate.seed_key &&
       note.product === candidate.product_id &&
-      note.source === candidate.source_url &&
-      note.version === candidate.version_label,
+      note.source === candidate.source_url,
   );
+}
+
+export function preparationNote(candidate: PreparationCandidate): PreparationNote | undefined {
+  const note = preparationRegistration(candidate);
+  return note?.version === candidate.version_label ? note : undefined;
+}
+
+export function preparationVersionMismatch(candidate: PreparationCandidate): boolean {
+  const note = preparationRegistration(candidate);
+  return note != null && note.version !== candidate.version_label;
 }
 
 /** Published conditional arithmetic only; never an offer, approved amount or eligibility outcome. */
