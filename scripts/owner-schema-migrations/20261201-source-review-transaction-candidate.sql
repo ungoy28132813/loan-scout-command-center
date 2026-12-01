@@ -22,7 +22,7 @@ CREATE OR REPLACE FUNCTION public.review_source_candidate(_id uuid, _decision te
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-declare c public.source_review_candidates; rid uuid;
+declare c public.source_review_candidates; rid uuid; checked_at timestamptz;
 begin
   if public.is_owner(auth.uid()) is distinct from true then raise exception 'Only the owner can review lender sources'; end if;
   select * into c from public.source_review_candidates where id = _id for update;
@@ -31,19 +31,20 @@ begin
   if _decision = 'approve_active' then
     if not c.representable then raise exception 'This criterion cannot be enforced safely by the engine; keep it as a source note'; end if;
     if c.evidence_status <> 'primary_source_pending_owner' then raise exception 'Secondary sources cannot become verified engine rules'; end if;
+    -- Serialize decisions for the same product through this RPC.
+    -- Never silently supersede or duplicate another active condition.
+    perform pg_advisory_xact_lock(hashtextextended('loan-scout-source-review:'||c.product_id::text,0));
     -- Match the UI's UTC review window, evaluated inside the locked decision.
-    if c.verified_on > (now() at time zone 'UTC')::date
+    checked_at := clock_timestamp();
+    if not isfinite(c.verified_on) or c.verified_on > (checked_at at time zone 'UTC')::date
       or c.stale_after_days <= 0
-      or now() > (c.verified_on::timestamp at time zone 'UTC') + make_interval(days => c.stale_after_days)
-      or (c.effective_date is not null and c.effective_date > (now() at time zone 'UTC')::date)
+      or checked_at > (c.verified_on::timestamp at time zone 'UTC') + make_interval(days => c.stale_after_days)
+      or (c.effective_date is not null and (not isfinite(c.effective_date) or c.effective_date > (checked_at at time zone 'UTC')::date))
     then raise exception 'Source review is due or the requirement is not yet effective'; end if;
     if c.rule_key is null or nullif(btrim(c.criterion),'') is null
       or nullif(btrim(c.scope),'') is null or nullif(btrim(c.source_title),'') is null
       or c.source_url !~ '^https://[A-Za-z0-9.-]+(:[0-9]+)?([/?#][^[:space:]]*)?$'
     then raise exception 'Exact rule, criterion, scope and credential-free HTTPS source required'; end if;
-    -- Serialize decisions for the same product through this RPC.
-    -- Never silently supersede or duplicate another active condition.
-    perform pg_advisory_xact_lock(hashtextextended('loan-scout-source-review:'||c.product_id::text,0));
     if exists (
       select 1 from public.lender_rules r where r.product_id=c.product_id
         and r.approval_status='active' and r.rule_key=c.rule_key
