@@ -209,6 +209,60 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
     limitation:
       "The published $3,000 monthly minimum is not an annual revenue or deposit threshold; the policy date and averaging period remain unknown.",
   },
+  {
+    seed: "bestegg-2026-02-prequal-stage",
+    product: "bd4f1265-001b-457a-b2e9-03838b7f0965",
+    source: "https://www.bestegg.com/blog/prequalify-personal-loan/",
+    phase: "Application",
+    action:
+      "Review the soft-inquiry prequalification option first. Confirm the inquiry and verification requirements before proceeding to a formal application.",
+    limitation:
+      "February 19, 2026 guidance; prequalification is not approval and does not guarantee final terms.",
+  },
+  {
+    seed: "bestegg-2025-11-state-amount-minima",
+    product: "bd4f1265-001b-457a-b2e9-03838b7f0965",
+    source:
+      "https://support.bestegg.com/hc/en-us/articles/115002658831-How-much-can-I-borrow-Personal-Loans",
+    phase: "Request planning",
+    action:
+      "Confirm the current state-specific requested amount minimum. The November 18, 2025 guidance lists amounts greater than $6,500 in MA, $5,000 in OH and $3,000 in GA.",
+    limitation:
+      "Requested principal guidance only; confirm current terms rather than treating the dated list as a denial rule.",
+  },
+  {
+    seed: "bestegg-2025-12-application-location-conflict",
+    product: "bd4f1265-001b-457a-b2e9-03838b7f0965",
+    source:
+      "https://support.bestegg.com/hc/en-us/articles/360020629712-What-are-the-requirements-to-apply-for-a-loan",
+    phase: "Application",
+    action:
+      "Confirm residence-based product availability directly with Best Egg before submitting an application, especially in Nebraska.",
+    limitation:
+      "The December 4, 2025 help article and current product page differ on Nebraska; neither list establishes a resolved current rule.",
+  },
+  {
+    seed: "firstcitizens-2026-10-sba-express-typical-operation",
+    product: "e88ff23b-ab75-4130-ad9c-36a87b327f42",
+    source:
+      "https://www.firstcitizens.com/small-business/insights/finance/sba-express-loans-for-growing-businesses",
+    phase: "Program review",
+    action:
+      "Prepare business operating-history records and ask the SBA lender which program requirements and exceptions apply.",
+    limitation:
+      "October 26, 2026 guidance describes one year as typical, not a universal minimum or rejection threshold.",
+  },
+  {
+    seed: "fifththird-truly-simple-2026-launch-terms",
+    product: "028cd1c2-d1a3-4322-9ce2-33944158fafe",
+    source:
+      "https://ir.53.com/news/news-details/2026/Fifth-Third-Launches-Truly-Simple-Credit-Card-Helping-Customers-Save-on-Interest-and-Simplify-Their-Finances/default.aspx",
+    phase: "Request planning",
+    action:
+      "Compare existing debt and planned repayment with the current introductory APR offer and the variable rate after the promotional period.",
+    limitation:
+      "September 1, 2026 launch describes an 18-month promotional period, not a guaranteed current offer, limit or approval.",
+  },
 ];
 
 export function preparationNote(candidate: {
