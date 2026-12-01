@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { evaluateRule, type Facts, type Rule } from "./match-engine";
 import { goalQuestions } from "./goal-questions";
+import { forHistoryScenario } from "./prosper-history";
+import { clientGoalRuleDefinitions } from "./client-goal-rule-definitions";
 import {
   AMEX_PERSONAL_ID,
   AMEX_PERSONAL_RULES,
@@ -87,5 +89,54 @@ describe("Amex exact dated personal loan requirements", () => {
     expect(goalQuestions("personal", [def])).toHaveLength(2);
     expect(goalQuestions("business", [def])).toHaveLength(1);
     expect(goalQuestions("personal", [{ ...def, product_id: "other" }])).toHaveLength(1);
+  });
+});
+
+describe("Amex dated minimum request condition", () => {
+  const key = "amex_personal_min_request";
+  it("checks only the verified requested principal against the inclusive $3,500 minimum", () => {
+    const r = rule(key);
+    expect(evaluateRule(r, facts(key, 3499.99), now)).toMatchObject({
+      outcome: "fail",
+      required: "≥ $3,500",
+    });
+    for (const n of [3500, 3500.01, 10000])
+      expect(evaluateRule(r, facts(key, n), now).outcome).toBe("pass");
+    for (const n of [0, -1, NaN, Infinity])
+      expect(evaluateRule(r, facts(key, n), now).outcome).toBe("unknown");
+    expect(evaluateRule(r, facts(key, "3500"), now).outcome).toBe("unknown");
+    expect(evaluateRule({ ...r, threshold: 1 }, facts(key, 3500), now).outcome).toBe("unknown");
+  });
+
+  it("withholds the condition when hypothetical requests differ from verified actual principal", () => {
+    const r = rule(key);
+    const f = facts(key, 3500);
+    expect(
+      evaluateRule(r, forHistoryScenario(f, AMEX_PERSONAL_ID, [3500, null]), now).outcome,
+    ).toBe("pass");
+    for (const amounts of [[], [10000], [3500, 5000]]) {
+      expect(evaluateRule(r, forHistoryScenario(f, AMEX_PERSONAL_ID, amounts), now).outcome).toBe(
+        "unknown",
+      );
+    }
+    expect(evaluateRule(r, { ...f, goalType: "business" }, now).outcome).toBe("unknown");
+    f.answerMeta![amexPersonalInput(key)]!.verified = false;
+    expect(evaluateRule(r, f, now).outcome).toBe("unknown");
+  });
+
+  it("asks for the precise verified request only when the scoped rule is present", () => {
+    const definition = {
+      rule_key: key,
+      input_key: amexPersonalInput(key),
+      requires_verified_facts: true,
+    };
+    const q = goalQuestions("personal", clientGoalRuleDefinitions([definition]));
+    expect(q[1]).toMatchObject({
+      key: amexPersonalInput(key),
+      kind: "number",
+      verificationRequired: true,
+    });
+    expect(goalQuestions("business", clientGoalRuleDefinitions([definition]))).toHaveLength(1);
+    expect(goalQuestions("personal", [])).toHaveLength(1);
   });
 });
