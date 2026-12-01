@@ -62,9 +62,9 @@ function MonthlyApplicationMetrics({
       <CardHeader>
         <CardTitle className="label-caps">Monthly application records</CardTitle>
         <p className="text-sm text-muted-foreground">
-          Actual non-demo tracking rows, grouped by UTC month. Verified counts require
-          staff-checked lender evidence dated at or after the recorded status date. Self-reports,
-          outdated verification and original recommendations are not verified outcomes.
+          Actual non-demo tracking rows, grouped by UTC month. Verified counts require staff-checked
+          lender evidence dated at or after the recorded status date. Self-reports, outdated
+          verification and original recommendations are not verified outcomes.
         </p>
       </CardHeader>
       <CardContent className="grid gap-4 md:grid-cols-2">
@@ -121,7 +121,9 @@ function useStaffData() {
           .eq("review_status", "proposed"),
         supabase.from("published_snapshots").select("id, client_id, status, needs_rereview"),
         supabase.from("applications").select("id, client_id, status, lender_label, status_date"),
-        supabase.from("application_outcomes").select("application_id, verification_status, verified_at"),
+        supabase
+          .from("application_outcomes")
+          .select("application_id, verification_status, verified_at"),
         supabase
           .from("readiness_tasks")
           .select("id, client_id, status, title")
