@@ -1,4 +1,5 @@
 import type { MatchEvaluation } from "@/lib/match-engine";
+import { researchIsStale, validHttpsUrl } from "./lender-research";
 
 export const SCENARIO_TIERS = ["conservative", "medium", "expanded"] as const;
 export type ScenarioTier = (typeof SCENARIO_TIERS)[number];
@@ -12,6 +13,7 @@ export interface PlannerProduct {
   amount_kind: string;
   published_min_amount: number | null;
   published_max_amount: number | null;
+  source_verified_on: string | null;
   published_apr_min: number | null;
   published_apr_max: number | null;
   apr_source_url: string | null;
@@ -21,6 +23,8 @@ export interface PlannerProduct {
   term_source_url: string | null;
   term_as_of: string | null;
   pull_type: string;
+  pull_risk_source_url: string | null;
+  pull_risk_verified_on: string | null;
   official_url: string | null;
 }
 
@@ -105,12 +109,24 @@ export function amortizingPayment(
   return Number.isFinite(payment) ? roundMoney(payment) : null;
 }
 
+function currentSource(url: string | null, date: string | null, now: Date): boolean {
+  return Boolean(url && date && validHttpsUrl(url) && !researchIsStale(date, now));
+}
+
+export function currentPlannerPull(product: PlannerProduct, now = new Date()): string {
+  return currentSource(product.pull_risk_source_url, product.pull_risk_verified_on, now)
+    ? product.pull_type
+    : "unknown";
+}
+
 export function marketingComparison(
   amount: number | null,
   product: PlannerProduct,
+  now = new Date(),
 ): "unknown" | "within" | "below" | "above" {
   if (
     !validAmount(amount) ||
+    !currentSource(product.official_url, product.source_verified_on, now) ||
     !validRange(product.published_min_amount, product.published_max_amount) ||
     (product.published_min_amount == null && product.published_max_amount == null)
   )
@@ -124,6 +140,7 @@ export function documentedPaymentRange(
   product: PlannerProduct,
   amount: number | null,
   termMonths: number | null,
+  now = new Date(),
 ): PaymentRange {
   const base = {
     low: null,
@@ -149,13 +166,21 @@ export function documentedPaymentRange(
     };
   if (!validRange(product.published_min_amount, product.published_max_amount))
     return { ...base, reason: "Documented amount range is invalid; payment remains Unknown." };
-  if (["below", "above"].includes(marketingComparison(amount, product)))
+  if (
+    (product.published_min_amount != null || product.published_max_amount != null) &&
+    !currentSource(product.official_url, product.source_verified_on, now)
+  )
+    return { ...base, reason: "Marketed amount source requires review; payment remains Unknown." };
+  if (["below", "above"].includes(marketingComparison(amount, product, now)))
     return { ...base, reason: "Request amount is outside the documented marketed range." };
   if (
     (product.published_term_min_months == null && product.published_term_max_months == null) ||
-    !product.term_source_url
+    !currentSource(product.term_source_url, product.term_as_of, now)
   )
-    return { ...base, reason: "Documented term or its source is Unknown, so payment is Unknown." };
+    return {
+      ...base,
+      reason: "Term source is missing or requires review; payment remains Unknown.",
+    };
   if (
     !validRange(product.published_term_min_months, product.published_term_max_months) ||
     [product.published_term_min_months, product.published_term_max_months].some(
@@ -176,9 +201,12 @@ export function documentedPaymentRange(
   if (
     product.published_apr_min == null ||
     product.published_apr_max == null ||
-    !product.apr_source_url
+    !currentSource(product.apr_source_url, product.apr_as_of, now)
   )
-    return { ...base, reason: "Documented APR or its source is Unknown, so payment is Unknown." };
+    return {
+      ...base,
+      reason: "APR source is missing or requires review; payment remains Unknown.",
+    };
   const aprMin = product.published_apr_min;
   const aprMax = product.published_apr_max;
   if (aprMin > aprMax) return { ...base, reason: "Documented APR range is inconsistent." };
@@ -228,6 +256,7 @@ export function calculateTierScenario(
   items: PlannerItemInput[],
   tier: ScenarioTier,
   affordability: AffordabilityInput,
+  now = new Date(),
 ): TierScenario {
   let knownCashSubtotal = 0;
   let knownRevolvingSubtotal = 0;
@@ -277,7 +306,7 @@ export function calculateTierScenario(
     anyAmount = true;
     if (item.product.amount_kind === "loan_cash") {
       knownCashSubtotal += amount;
-      const payment = documentedPaymentRange(item.product, amount, item.termMonths);
+      const payment = documentedPaymentRange(item.product, amount, item.termMonths, now);
       if (payment.low == null || payment.high == null) unknownPaymentProducts.push(label);
       else {
         knownPaymentLowSubtotal += payment.low;
@@ -362,19 +391,23 @@ export function calculateTierScenario(
   };
 }
 
-export function sequencingNote(product: PlannerProduct, evaluation: MatchEvaluation): string {
+export function sequencingNote(
+  product: PlannerProduct,
+  evaluation: MatchEvaluation,
+  now = new Date(),
+): string {
   const notes: string[] = [];
   if (evaluation.status !== "potential_match")
     notes.push(
       "Resolve failed or unknown documented conditions before considering an application; confirm repayment capacity separately.",
     );
-  if (product.pull_type === "unknown")
-    notes.push("Credit-pull type is Unknown; sequencing is uncertain.");
-  else if (product.pull_type === "hard")
+  const pull = currentPlannerPull(product, now);
+  if (pull === "unknown") notes.push("Credit-pull type is Unknown; sequencing is uncertain.");
+  else if (pull === "hard")
     notes.push(
       "A hard pull is documented; staff ordering does not assume a timing advantage or approval outcome.",
     );
-  else if (product.pull_type === "soft_prequal")
+  else if (pull === "soft_prequal")
     notes.push(
       "Soft-pull pre-qualification is documented; later application pulls remain unknown unless separately cited.",
     );
@@ -407,6 +440,55 @@ export function sequencingNote(product: PlannerProduct, evaluation: MatchEvaluat
   if (!notes.length)
     notes.push("No documented sequencing factors are available; staff order is editorial only.");
   return notes.join(" ");
+}
+
+/** Compare the exact evidence used by a draft against the current product catalog. */
+export function plannerProductReviewKey(product: PlannerProduct): string {
+  return JSON.stringify([
+    product.id,
+    product.name,
+    product.lender,
+    product.product_type,
+    product.amount_kind,
+    product.published_min_amount,
+    product.published_max_amount,
+    product.source_verified_on,
+    product.published_apr_min,
+    product.published_apr_max,
+    product.apr_source_url,
+    product.apr_as_of,
+    product.published_term_min_months,
+    product.published_term_max_months,
+    product.term_source_url,
+    product.term_as_of,
+    product.pull_type,
+    product.pull_risk_source_url,
+    product.pull_risk_verified_on,
+    product.official_url,
+  ]);
+}
+
+/** Local-only review fingerprint. Never persist or log it. */
+export function plannerItemReviewKey(
+  goalId: string,
+  item: PlannerItemInput & { assumption: string },
+  evaluation: MatchEvaluation,
+  affordability: AffordabilityInput,
+  now: Date,
+): string {
+  return JSON.stringify([
+    goalId,
+    plannerProductReviewKey(item.product),
+    SCENARIO_TIERS.map((tier) => item.amounts[tier]),
+    item.termMonths,
+    item.assumption,
+    evaluation.status,
+    evaluation.score,
+    evaluation.conditions.slice().sort((a, b) => a.rule_id.localeCompare(b.rule_id)),
+    evaluation.summary,
+    affordability,
+    now.toISOString().slice(0, 10),
+  ]);
 }
 
 export const PLANNER_DISCLAIMER =

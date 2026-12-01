@@ -8,6 +8,7 @@ import type { Me } from "@/lib/use-me";
 import { loadFacts } from "@/lib/facts";
 import { loadPendingResearchReview } from "@/lib/pending-research";
 import { forHistoryScenario } from "@/lib/prosper-history";
+import { assertStableScreeningEvidence } from "@/lib/screening-evidence-consistency";
 import {
   evaluateCatalogProduct,
   type Facts,
@@ -19,8 +20,11 @@ import {
   PLANNER_DISCLAIMER,
   SCENARIO_TIERS,
   calculateTierScenario,
+  currentPlannerPull,
   documentedPaymentRange,
   marketingComparison,
+  plannerItemReviewKey,
+  plannerProductReviewKey,
   sequencingNote,
   type PlannerItemInput,
   type PlannerProduct,
@@ -70,7 +74,11 @@ const emptyEvaluation: MatchEvaluation = {
 type ProductRow = Tables<"lender_products"> & { lenders: { name: string } | null };
 type ScenarioRow = Tables<"funding_strategy_scenarios">;
 type ReviewStatus = "proposed" | "approved" | "rejected";
-type DraftItem = PlannerItemInput & { reviewStatus: ReviewStatus; assumption: string };
+type DraftItem = PlannerItemInput & {
+  reviewStatus: ReviewStatus;
+  assumption: string;
+  reviewKey?: string | undefined;
+};
 type StoredItem = {
   product_id: string;
   position: number;
@@ -90,6 +98,7 @@ function toPlannerProduct(row: ProductRow): PlannerProduct & { research_status: 
     amount_kind: row.amount_kind,
     published_min_amount: row.published_min_amount,
     published_max_amount: row.published_max_amount,
+    source_verified_on: row.source_verified_on,
     published_apr_min: row.published_apr_min,
     published_apr_max: row.published_apr_max,
     apr_source_url: row.apr_source_url,
@@ -99,12 +108,15 @@ function toPlannerProduct(row: ProductRow): PlannerProduct & { research_status: 
     term_source_url: row.term_source_url,
     term_as_of: row.term_as_of,
     pull_type: row.pull_type,
+    pull_risk_source_url: row.pull_risk_source_url,
+    pull_risk_verified_on: row.pull_risk_verified_on,
     official_url: row.official_url,
   };
 }
 
 export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me }) {
   const qc = useQueryClient();
+  const now = new Date();
   const [goalId, setGoalId] = useState("");
   const [productId, setProductId] = useState("none");
   const [items, setItems] = useState<DraftItem[]>([]);
@@ -120,23 +132,41 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
     queryFn: async () => {
       const [goals, businesses, products, rules, scenarios, snapshots, research] =
         await Promise.all([
-          supabase.from("funding_goals").select("*").eq("client_id", clientId).order("created_at"),
-          supabase.from("business_profiles").select("*").eq("client_id", clientId),
-          supabase.from("lender_products").select("*, lenders(name)").order("name"),
-          supabase.from("lender_rules").select("*").eq("approval_status", "active"),
+          supabase
+            .from("funding_goals")
+            .select("*", { count: "exact" })
+            .eq("client_id", clientId)
+            .order("created_at"),
+          supabase
+            .from("business_profiles")
+            .select("*", { count: "exact" })
+            .eq("client_id", clientId),
+          supabase
+            .from("lender_products")
+            .select("*, lenders(name)", { count: "exact" })
+            .order("name"),
+          supabase
+            .from("lender_rules")
+            .select("*", { count: "exact" })
+            .eq("approval_status", "active"),
           supabase
             .from("funding_strategy_scenarios")
-            .select("*")
+            .select("*", { count: "exact" })
             .eq("client_id", clientId)
             .order("updated_at", { ascending: false }),
           supabase
             .from("published_snapshots")
-            .select("id, status, version, source_scenario_id, created_at")
+            .select("id, status, version, source_scenario_id, created_at", { count: "exact" })
             .eq("client_id", clientId),
           loadPendingResearchReview(),
         ]);
-      if ([goals, businesses, products, rules, scenarios, snapshots].some((result) => result.error))
-        throw new Error("Funding planner evidence could not be loaded.");
+      if (
+        [goals, businesses, products, rules, scenarios, snapshots].some(
+          (result) =>
+            result.error || result.count == null || result.count !== (result.data?.length ?? 0),
+        )
+      )
+        throw new Error("Funding planner evidence could not be completely loaded.");
       return {
         goals: goals.data ?? [],
         businesses: businesses.data ?? [],
@@ -199,6 +229,16 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
   const selectedScenario = q.data?.scenarios.find((scenario) => scenario.id === scenarioId);
   const locked = selectedScenario?.status === "approved" || selectedScenario?.status === "archived";
   const includedItems = items.filter((item) => item.reviewStatus !== "rejected");
+  const changedProductIds = new Set(
+    includedItems
+      .filter((item) => {
+        const current = products.find((product) => product.id === item.product.id);
+        return (
+          !current || plannerProductReviewKey(current) !== plannerProductReviewKey(item.product)
+        );
+      })
+      .map((item) => item.product.id),
+  );
   const businessRevenue = factsQuery.data?.answers["monthly_business_revenue"];
   const businessExpenses = factsQuery.data?.answers["monthly_business_expenses"];
   const monthlyNetCashFlow =
@@ -218,8 +258,29 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
             ? "staff verified"
             : "self-reported/unverified"),
   };
+  const reviewKeyFor = (item: DraftItem, checkedAt = now) =>
+    plannerItemReviewKey(
+      goalId,
+      item,
+      evaluations.get(item.product.id) ?? emptyEvaluation,
+      affordabilityInput,
+      checkedAt,
+    );
+  const itemReviewCurrent = (item: DraftItem, checkedAt = now) =>
+    item.reviewStatus === "approved" &&
+    !changedProductIds.has(item.product.id) &&
+    item.reviewKey === reviewKeyFor(item, checkedAt);
+  const evidenceReady = Boolean(
+    selectedGoal &&
+    q.data &&
+    !q.isError &&
+    !q.isFetching &&
+    factsQuery.data &&
+    !factsQuery.isError &&
+    !factsQuery.isFetching,
+  );
   const tierScenarios = SCENARIO_TIERS.map((tier) =>
-    calculateTierScenario(includedItems, tier, affordabilityInput),
+    calculateTierScenario(includedItems, tier, affordabilityInput, now),
   );
   const generatedAffordability = tierScenarios
     .map((scenario) => `${TIER_LABELS[scenario.tier]}: ${scenario.affordabilityNote}`)
@@ -246,8 +307,33 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
   };
   const patchItem = (productKey: string, patch: Partial<DraftItem>) =>
     setItems((current) =>
-      current.map((item) => (item.product.id === productKey ? { ...item, ...patch } : item)),
+      current.map((item) => {
+        if (item.product.id !== productKey) return item;
+        const edited = "amounts" in patch || "termMonths" in patch || "assumption" in patch;
+        return {
+          ...item,
+          ...patch,
+          ...(edited && item.reviewStatus === "approved"
+            ? { reviewStatus: "proposed" as const, reviewKey: undefined }
+            : {}),
+        };
+      }),
     );
+  const refreshProductEvidence = () => {
+    setItems((current) =>
+      current.map((item) => {
+        const fresh = products.find((product) => product.id === item.product.id);
+        if (!fresh || plannerProductReviewKey(fresh) === plannerProductReviewKey(item.product))
+          return item;
+        return {
+          ...item,
+          product: fresh,
+          reviewStatus: item.reviewStatus === "rejected" ? "rejected" : "proposed",
+          reviewKey: undefined,
+        };
+      }),
+    );
+  };
   const move = (index: number, direction: -1 | 1) =>
     setItems((current) => {
       const target = index + direction;
@@ -292,7 +378,7 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
     const payments = Object.fromEntries(
       SCENARIO_TIERS.map((tier) => [
         tier,
-        documentedPaymentRange(item.product, item.amounts[tier], item.termMonths),
+        documentedPaymentRange(item.product, item.amounts[tier], item.termMonths, now),
       ]),
     );
     return {
@@ -304,7 +390,7 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
       published_min: item.product.published_min_amount,
       published_max: item.product.published_max_amount,
       amount_kind: item.product.amount_kind,
-      pull_type: item.product.pull_type,
+      pull_type: currentPlannerPull(item.product, now),
       status: evaluation.status,
       score: evaluation.score,
       sequence: index + 1,
@@ -341,7 +427,7 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
       calculations: Object.fromEntries(
         SCENARIO_TIERS.map((tier) => [
           tier,
-          calculateTierScenario([item], tier, affordabilityInput),
+          calculateTierScenario([item], tier, affordabilityInput, now),
         ]),
       ),
       snapshot: snapshotFor(item, index),
@@ -352,6 +438,8 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
       return (void toast.error("Choose the exact personal or business goal first"), null);
     if (!name.trim()) return (void toast.error("Name this strategy"), null);
     if (!includedItems.length) return (void toast.error("Add at least one included product"), null);
+    if (changedProductIds.size)
+      return (void toast.error("Refresh or remove changed product evidence before saving."), null);
     if (
       items.some((item) =>
         SCENARIO_TIERS.some(
@@ -372,12 +460,41 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
       return (void toast.error("Reload current goal and lender evidence before approving."), null);
     if (approve && !me.perms.can_approve_publish)
       return (void toast.error("You do not have strategy approval permission"), null);
-    if (approve && includedItems.some((item) => item.reviewStatus !== "approved"))
+    if (approve && includedItems.some((item) => !itemReviewCurrent(item, new Date())))
       return (
-        void toast.error("Approve every included item individually before approving the strategy"),
+        void toast.error(
+          "Review every included item against the current evidence before approving",
+        ),
         null
       );
     setBusy(approve ? "approve" : "save");
+    if (approve) {
+      const before = q.data!;
+      const beforeFacts = factsQuery.data;
+      try {
+        const [fresh, freshFacts] = await Promise.all([q.refetch(), factsQuery.refetch()]);
+        if (fresh.isError || freshFacts.isError || !fresh.data || !freshFacts.data)
+          throw new Error("Evidence refresh failed.");
+        const snapshot = (data: typeof before, facts: typeof beforeFacts) => ({
+          reports: [...data.goals, ...data.businesses],
+          fields: [],
+          products: data.products,
+          rules: data.rules,
+          research: data.research,
+          populations: facts,
+        });
+        assertStableScreeningEvidence(
+          snapshot(before, beforeFacts),
+          snapshot(fresh.data, freshFacts.data),
+        );
+        if (includedItems.some((item) => !itemReviewCurrent(item, new Date())))
+          throw new Error("Review timestamp changed.");
+      } catch {
+        setBusy("");
+        toast.error("Goal or lender evidence changed or could not be checked. Review items again.");
+        return null;
+      }
+    }
     const payload = {
       client_id: clientId,
       goal_id: goalId,
@@ -443,7 +560,10 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
               product,
               amounts: item.amounts,
               termMonths: item.term_months,
-              reviewStatus: item.review_status,
+              reviewStatus:
+                scenario.status === "draft" && item.review_status === "approved"
+                  ? "proposed"
+                  : item.review_status,
               assumption: item.assumption,
             }
           : null;
@@ -572,6 +692,19 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
         </CardContent>
       </Card>
 
+      {changedProductIds.size > 0 && !locked && (
+        <Alert variant="destructive">
+          <AlertDescription className="space-y-2">
+            <p>
+              Product evidence changed or is no longer available. Refresh or remove affected items
+              before saving.
+            </p>
+            <Button size="sm" variant="outline" onClick={refreshProductEvidence}>
+              Refresh changed product details
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
       {items.map((item, index) => {
         const evaluation = evaluations.get(item.product.id) ?? emptyEvaluation;
         const sequence = sequencingNote(item.product, evaluation);
@@ -594,6 +727,9 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
                     label={MATCH_STATUS_LABEL[evaluation.status]}
                   />
                   <StatusBadge value={item.reviewStatus} />
+                  {!locked && item.reviewStatus === "approved" && !itemReviewCurrent(item) && (
+                    <span className="text-xs text-destructive">Re-review required</span>
+                  )}
                 </div>
               </div>
             </CardHeader>
@@ -616,13 +752,18 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
                 {item.product.published_apr_max ?? "?"}% · term{" "}
                 {item.product.published_term_min_months ?? "?"}–
                 {item.product.published_term_max_months ?? "?"} months · pull{" "}
-                {item.product.pull_type.replaceAll("_", " ")}
+                {currentPlannerPull(item.product, now).replaceAll("_", " ")}
               </div>
               <div className="grid gap-3 lg:grid-cols-3">
                 {SCENARIO_TIERS.map((tier) => {
                   const amount = item.amounts[tier];
-                  const comparison = marketingComparison(amount, item.product);
-                  const payment = documentedPaymentRange(item.product, amount, item.termMonths);
+                  const comparison = marketingComparison(amount, item.product, now);
+                  const payment = documentedPaymentRange(
+                    item.product,
+                    amount,
+                    item.termMonths,
+                    now,
+                  );
                   return (
                     <div key={tier} className="rounded border p-3">
                       <label className="text-xs font-medium" htmlFor={`${item.product.id}-${tier}`}>
@@ -755,15 +896,19 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
                   {me.perms.can_approve_publish && (
                     <Button
                       size="sm"
-                      variant={item.reviewStatus === "approved" ? "default" : "outline"}
+                      variant={itemReviewCurrent(item) ? "default" : "outline"}
+                      disabled={
+                        !evidenceReady || changedProductIds.has(item.product.id) || Boolean(busy)
+                      }
                       onClick={() =>
                         patchItem(item.product.id, {
-                          reviewStatus: item.reviewStatus === "approved" ? "proposed" : "approved",
+                          reviewStatus: itemReviewCurrent(item) ? "proposed" : "approved",
+                          reviewKey: itemReviewCurrent(item) ? undefined : reviewKeyFor(item),
                         })
                       }
                     >
                       <Check className="mr-1 h-4 w-4" />
-                      {item.reviewStatus === "approved" ? "Item approved" : "Approve item"}
+                      {itemReviewCurrent(item) ? "Item approved" : "Review and approve item"}
                     </Button>
                   )}
                   <Button
