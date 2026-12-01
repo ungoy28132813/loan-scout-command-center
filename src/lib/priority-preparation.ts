@@ -823,7 +823,9 @@ export interface PreparationCandidate {
 }
 
 /** Match the stable source identity before checking its exact policy version. */
-export function preparationRegistration(candidate: PreparationCandidate): PreparationNote | undefined {
+export function preparationRegistration(
+  candidate: PreparationCandidate,
+): PreparationNote | undefined {
   if (
     candidate.representable ||
     candidate.evidence_status !== "primary_source_pending_owner" ||
