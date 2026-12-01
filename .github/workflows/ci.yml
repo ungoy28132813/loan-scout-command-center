@@ -33,6 +33,8 @@ jobs:
       - name: Install locked dependencies
         id: install
         run: bun install --frozen-lockfile
+      - name: Test deterministic release verification (synthetic only)
+        run: node --test scripts/verify-production-build.test.mjs
       - name: Type check
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: bunx tsc --noEmit
