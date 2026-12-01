@@ -1,14 +1,24 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   amortizingPayment,
   calculateTierScenario,
+  currentPlannerPull,
   documentedPaymentRange,
   marketingComparison,
+  plannerItemReviewKey,
+  plannerProductReviewKey,
   sequencingNote,
   type PlannerItemInput,
   type PlannerProduct,
 } from "./funding-planner";
 import type { MatchEvaluation } from "./match-engine";
+
+const now = new Date("2026-12-01T12:00:00Z");
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(now);
+});
+afterEach(() => vi.useRealTimers());
 
 const product = (patch: Partial<PlannerProduct> = {}): PlannerProduct => ({
   id: "loan",
@@ -18,6 +28,7 @@ const product = (patch: Partial<PlannerProduct> = {}): PlannerProduct => ({
   amount_kind: "loan_cash",
   published_min_amount: 1000,
   published_max_amount: 50000,
+  source_verified_on: "2026-11-01",
   published_apr_min: 8,
   published_apr_max: 20,
   apr_source_url: "https://example.com/loan",
@@ -27,6 +38,8 @@ const product = (patch: Partial<PlannerProduct> = {}): PlannerProduct => ({
   term_source_url: "https://example.com/loan",
   term_as_of: "2026-11-01",
   pull_type: "unknown",
+  pull_risk_source_url: "https://example.com/loan",
+  pull_risk_verified_on: "2026-11-01",
   official_url: "https://example.com/loan",
   ...patch,
 });
@@ -249,5 +262,77 @@ describe("funding scenario integrity", () => {
     );
     expect(result.cashTotal).toBeNull();
     expect(result.revolvingLimitTotal).toBeNull();
+  });
+});
+
+describe("planner evidence freshness and review integrity", () => {
+  it("withholds calculations when any cited amount, APR or term source is stale or invalid", () => {
+    for (const patch of [
+      { apr_as_of: "2026-01-01" },
+      { term_as_of: "2026-12-02" },
+      { apr_source_url: "http://example.com/loan" },
+      { term_source_url: "https://user:pass@example.com/loan" },
+      { source_verified_on: null },
+    ]) {
+      expect(documentedPaymentRange(product(patch), 10000, 12).low).toBeNull();
+    }
+    expect(marketingComparison(10000, product({ source_verified_on: "2026-01-01" }))).toBe(
+      "unknown",
+    );
+    expect(
+      calculateTierScenario(
+        [item({ product: product({ apr_as_of: "2026-01-01" }) })],
+        "medium",
+        personal,
+      ).scenarioDtiHigh,
+    ).toBeNull();
+  });
+
+  it("requires a current source before claiming an inquiry type", () => {
+    expect(currentPlannerPull(product({ pull_type: "hard" }))).toBe("hard");
+    const stale = product({ pull_type: "hard", pull_risk_verified_on: "2026-01-01" });
+    expect(currentPlannerPull(stale)).toBe("unknown");
+    expect(sequencingNote(stale, emptyEvaluation)).toContain("Credit-pull type is Unknown");
+  });
+
+  it("binds item review to exact product evidence, amounts, goal and evaluation", () => {
+    const draft = { ...item(), assumption: "Synthetic planning note" };
+    const review = plannerItemReviewKey("goal-a", draft, emptyEvaluation, personal, now);
+    expect(plannerProductReviewKey(product())).toBe(plannerProductReviewKey(product()));
+    expect(plannerProductReviewKey(product({ apr_as_of: "2026-11-02" }))).not.toBe(
+      plannerProductReviewKey(product()),
+    );
+    for (const changed of [
+      { ...draft, amounts: { ...draft.amounts, medium: 11000 } },
+      { ...draft, termMonths: 24 },
+      { ...draft, assumption: "Changed note" },
+      { ...draft, product: product({ published_apr_max: 21 }) },
+    ]) {
+      expect(plannerItemReviewKey("goal-a", changed, emptyEvaluation, personal, now)).not.toBe(
+        review,
+      );
+    }
+    expect(plannerItemReviewKey("goal-b", draft, emptyEvaluation, personal, now)).not.toBe(review);
+    expect(
+      plannerItemReviewKey(
+        "goal-a",
+        draft,
+        { ...emptyEvaluation, summary: "Changed" },
+        personal,
+        now,
+      ),
+    ).not.toBe(review);
+    expect(
+      plannerItemReviewKey(
+        "goal-a",
+        draft,
+        emptyEvaluation,
+        { ...personal, monthlyGrossIncome: 6000 },
+        now,
+      ),
+    ).not.toBe(review);
+    expect(
+      plannerItemReviewKey("goal-a", draft, emptyEvaluation, personal, new Date("2026-12-02")),
+    ).not.toBe(review);
   });
 });
