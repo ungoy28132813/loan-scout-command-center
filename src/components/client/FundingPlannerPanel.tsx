@@ -743,8 +743,8 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
               <p className="text-muted-foreground">
-                Enforced requirements: {evaluation.summary} Suitability{" "}
-                {evaluation.score ?? "—"} is not approval probability.
+                Enforced requirements: {evaluation.summary} Suitability {evaluation.score ?? "—"} is
+                not approval probability.
               </p>
               <div className="text-xs text-muted-foreground">
                 Marketed amount: {fmtMoney(item.product.published_min_amount)} –{" "}
