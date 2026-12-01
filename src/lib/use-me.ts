@@ -30,14 +30,12 @@ export async function fetchMe(): Promise<Me | null> {
     error,
   } = await supabase.auth.getUser();
   if (error || !user) return null;
-  const [profileResult, rolesResult, permsResult, clientResult] = await Promise.all(
-    [
-      supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
-      supabase.from("user_roles").select("role").eq("user_id", user.id),
-      supabase.from("employee_permissions").select("*").eq("user_id", user.id).maybeSingle(),
-      supabase.from("clients").select("id").eq("user_id", user.id).maybeSingle(),
-    ],
-  );
+  const [profileResult, rolesResult, permsResult, clientResult] = await Promise.all([
+    supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+    supabase.from("user_roles").select("role").eq("user_id", user.id),
+    supabase.from("employee_permissions").select("*").eq("user_id", user.id).maybeSingle(),
+    supabase.from("clients").select("id").eq("user_id", user.id).maybeSingle(),
+  ]);
   if ([profileResult, rolesResult, permsResult, clientResult].some((result) => result.error))
     throw new Error("Current account access could not be verified.");
   const profile = profileResult.data;
@@ -55,7 +53,8 @@ export async function fetchMe(): Promise<Me | null> {
   const isOwner = primary === "owner" && profile?.active === true;
   const p: Record<string, boolean> = {};
   if (perms)
-    for (const [k, v] of Object.entries(perms)) if (k.startsWith("can_")) p[k] = profile?.active === true && Boolean(v);
+    for (const [k, v] of Object.entries(perms)) if (k.startsWith("can_"))
+      p[k] = profile?.active === true && Boolean(v);
   return {
     id: user.id,
     email: user.email ?? "",
