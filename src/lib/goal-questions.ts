@@ -154,7 +154,10 @@ export function goalQuestions(goalType: GoalType, rules: GoalRuleDefinition[]): 
           key: customKey,
           label: config.label,
           kind: config.kind,
-          help: "Use current lender-specific evidence for this exact goal. For exposure, count the proposed new loan and do not assume an existing loan will be repaid.",
+          help:
+            rule.rule_key === "amex_personal_min_request"
+              ? "Use the actual principal requested for this exact Amex offer, not a hypothetical funding target or estimated approved amount."
+              : "Use current lender-specific evidence for this exact goal. For exposure, count the proposed new loan and do not assume an existing loan will be repaid.",
           verificationRequired: true,
         });
       }
