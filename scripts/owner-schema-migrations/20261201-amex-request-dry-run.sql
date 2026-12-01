@@ -87,7 +87,15 @@ BEGIN
         RAISE EXCEPTION 'Invalid synthetic condition unexpectedly accepted: % / %',t,m;
       EXCEPTION WHEN check_violation THEN
         GET STACKED DIAGNOSTICS check_name = CONSTRAINT_NAME;
-        IF check_name NOT IN ('lender_rules_amex_request_20261201_chk','src_amex_request_20261201_chk','lender_rules_rule_key_check','src_rule_key_chk') THEN RAISE; END IF;
+        IF check_name NOT IN ('lender_rules_amex_request_20261201_chk','src_amex_request_20261201_chk','lender_rules_rule_key_check','src_rule_key_chk')
+          AND NOT (t='ls_amex_source_test' AND m='threshold = NULL' AND check_name='src_repr_chk')
+          THEN RAISE; END IF;
+        tested := tested+1;
+      WHEN not_null_violation THEN
+        -- Existing NOT NULL constraints can reject the mutation before CHECK evaluation.
+        GET STACKED DIAGNOSTICS check_name = COLUMN_NAME;
+        IF t<>'ls_amex_rule_test' OR m<>'threshold = NULL' OR check_name<>'threshold'
+          THEN RAISE; END IF;
         tested := tested+1;
       END;
     END LOOP;

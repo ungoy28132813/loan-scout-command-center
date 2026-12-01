@@ -16,3 +16,12 @@ c62ef485b635ebea56792877ed41d15a7ea19115:.env:generic-api-key:5
 # Verified against pg_get_constraintdef; no rule-wide or path-wide exclusion.
 80ad9fd99d625246eefab082eeba46b36b2379c6:scripts/owner-schema-migrations/20261201-amex-request-dry-run.sql:generic-api-key:28
 80ad9fd99d625246eefab082eeba46b36b2379c6:scripts/owner-schema-migrations/20261201-amex-request-dry-run.sql:generic-api-key:34
+
+# Exact false positives in schema-only fixture: deterministic SoFi questionnaire field names.
+# Values match existing public product scope definitions; no actual credentials.
+29ba0edeff15ef5474eec7a9c2641775760a6ce3:tests/sql/isolated/amex_request_schema_fixture.sql:generic-api-key:63
+29ba0edeff15ef5474eec7a9c2641775760a6ce3:tests/sql/isolated/amex_request_schema_fixture.sql:generic-api-key:64
+29ba0edeff15ef5474eec7a9c2641775760a6ce3:tests/sql/isolated/amex_request_schema_fixture.sql:generic-api-key:65
+29ba0edeff15ef5474eec7a9c2641775760a6ce3:tests/sql/isolated/amex_request_schema_fixture.sql:generic-api-key:140
+29ba0edeff15ef5474eec7a9c2641775760a6ce3:tests/sql/isolated/amex_request_schema_fixture.sql:generic-api-key:141
+29ba0edeff15ef5474eec7a9c2641775760a6ce3:tests/sql/isolated/amex_request_schema_fixture.sql:generic-api-key:142
