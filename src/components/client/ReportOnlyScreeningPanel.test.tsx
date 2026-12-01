@@ -179,7 +179,9 @@ it("shows research and catalog-only entries with no unsupported ranking", async 
       lenders: { name: "Synthetic lender" },
       fundingEvidence: { kind: "credit_limit", catalogBounds: null },
       application_pull_risk: "Synthetic disclosure; inquiry type unknown.",
-      application_url: null,
+      application_url: notes ? "https://apply.example.com/card" : "https://example.com/old-apply",
+      application_url_source_url: "https://example.com/disclosure",
+      application_url_verified_on: notes ? "2026-11-17" : "2026-01-01",
       official_url: "https://example.com/card",
       pull_risk_source_url: "https://example.com/disclosure",
     },
@@ -237,6 +239,21 @@ it("shows research and catalog-only entries with no unsupported ranking", async 
   expect(screen.getAllByText("Not ranked")).toHaveLength(2);
   expect(screen.getAllByText(/Synthetic disclosure; inquiry type unknown/)).toHaveLength(2);
   expect(screen.getAllByRole("link", { name: "Disclosure source" })).toHaveLength(2);
+  expect(
+    screen
+      .getByRole("link", { name: "Open verified lender application / rate-check page" })
+      .getAttribute("href"),
+  ).toBe("https://apply.example.com/card");
+  expect(screen.getByRole("link", { name: "Destination source" })).toBeTruthy();
+  expect(screen.getByText(/Saved application destination requires source review/)).toBeTruthy();
+  expect(
+    screen
+      .getByRole("link", { name: /Open official product page/ })
+      .getAttribute("href"),
+  ).toBe("https://example.com/card");
+  expect(
+    screen.getAllByRole("link").some((link) => link.getAttribute("href")?.includes("old-apply")),
+  ).toBe(false);
   screen.getByRole("button", { name: "Hide unranked products (2)" }).click();
   await waitFor(() => expect(screen.queryByText(/Synthetic research card/)).toBeNull());
   screen.getByRole("button", { name: "Show unranked products (2)" }).click();
