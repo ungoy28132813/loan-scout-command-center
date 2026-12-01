@@ -540,6 +540,7 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                   <StoredProductResearch
                     key={row.product.id}
                     items={row.storedResearch ?? []}
+                    productId={row.product.id}
                     snapshotDate={row.researchSnapshotDate}
                   />
                 )}
