@@ -559,6 +559,257 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
     limitation:
       "November 5, 2026 company disclosure; no public cash-flow formula, numerical cutoff, bureau or exact model is established.",
   },
+  {
+    seed: "citizens-2026-platinum-offer",
+    version: "November 2026; rates as of November 2",
+    product: "835d9437-df3a-4fbe-b5ec-59418ec2e8ec",
+    source:
+      "https://www.citizensbank.com/dam/73c97d99-dfe5-450c-b59a-b4ec014076b0/business-credit-card-disclosure-original-file.pdf",
+    phase: "Application",
+    action:
+      "Confirm whether the business already has a Citizens Business Mastercard and whether the current offer is available to the business.",
+    limitation:
+      "November 2026 disclosure; new-account offer restrictions are distinct from general card approval and the scoped guarantee rule.",
+  },
+  {
+    seed: "citizens-2026-everyday-offer",
+    version: "November 2026; rates as of November 2",
+    product: "fc04799e-0668-4b39-b68e-3eae517155b9",
+    source:
+      "https://www.citizensbank.com/dam/73c97d99-dfe5-450c-b59a-b4ec014076b0/business-credit-card-disclosure-original-file.pdf",
+    phase: "Application",
+    action:
+      "Confirm existing Citizens business card relationships and the exact current new-account offer with the issuer.",
+    limitation: "November 2026 disclosure; offer terms are not a universal approval restriction.",
+  },
+  {
+    seed: "fnbo-evergreen-business-offer-region-limit-20261130",
+    version: "Undated current offer; checked 2026-11-30",
+    product: "3143314c-a041-4e08-a751-4234720f32d3",
+    source: "https://www.fnbo.com/small-business/credit-cards/evergreen",
+    phase: "Request planning",
+    action:
+      "Confirm regional and application-channel availability and the current advertised credit limit range with FNBO.",
+    limitation: "Undated offer; the published maximum is not a promised applicant-specific limit.",
+  },
+  {
+    seed: "amex-blue-business-cash-current-product-list-20261130",
+    version: "Undated current page; checked 2026-11-30",
+    product: "398cc09d-c632-4344-bfbb-92ca6c115732",
+    source: "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/",
+    phase: "Application",
+    action:
+      "Confirm the current Blue Business Cash offer and application terms directly with American Express.",
+    limitation:
+      "Undated product listing; availability does not establish underwriting eligibility.",
+  },
+  {
+    seed: "bofa-unsecured-line-official-current-ownership",
+    version: "Official page checked 2026-11-30; publication/effective date unknown",
+    product: "d977add7-50f8-4e22-9fea-7f3045f3a867",
+    source: "https://business.bankofamerica.com/en/business-loans/unsecured-line-of-credit",
+    phase: "Application",
+    action:
+      "Prepare documentation of the business's operating history under its current ownership and confirm the exact unsecured line program.",
+    limitation:
+      "Undated policy; current-ownership duration is not generic business age, and cash-secured line terms are separate.",
+  },
+  {
+    seed: "firstcitizens-equityline-application-20261130",
+    version: "Undated current disclosure; checked 2026-11-30",
+    product: "418fb10b-d5a8-45aa-8171-b7d9a5f8a1c7",
+    source:
+      "https://www.firstcitizens.com/small-business/credit-financing/business-financing/business-line-of-credit",
+    phase: "Application",
+    action:
+      "Contact the branch about the Business EquityLine application route and confirm any collateral and short-term funding requirements.",
+    limitation:
+      "Undated product disclosure; do not assume collateral type or qualification for other lines.",
+  },
+  {
+    seed: "firstcitizens-capital-line-application-20261130",
+    version: "Undated current disclosure; checked 2026-11-30",
+    product: "fdc3a9d1-6443-4922-a33b-624f5353a6b2",
+    source:
+      "https://www.firstcitizens.com/small-business/credit-financing/business-financing/business-line-of-credit",
+    phase: "Application",
+    action:
+      "Confirm the branch application route and prepare the business's short-term or seasonal working-capital request.",
+    limitation: "Undated Capital Line disclosure; no minimum revenue or score is established.",
+  },
+  {
+    seed: "firstcitizens-capital-manager-application-20261130",
+    version: "Undated current disclosure; checked 2026-11-30",
+    product: "31cf3e98-8420-4811-ac90-12dfb4bde78b",
+    source:
+      "https://www.firstcitizens.com/small-business/credit-financing/business-financing/business-line-of-credit",
+    phase: "Application",
+    action:
+      "Confirm the Capital Manager branch application and prepare a description of the intended seasonal or operating use.",
+    limitation: "Undated product disclosure; do not transfer another line's criteria.",
+  },
+  {
+    seed: "fnbo-business-loc-advisor-20261130",
+    version: "Undated current disclosure; checked 2026-11-30",
+    product: "902dc96b-1cf4-4271-9963-a78164dbb3e9",
+    source: "https://www.fnbo.com/small-business/loans",
+    phase: "Application",
+    action:
+      "Prepare the working-capital need and discuss the appropriate small business line with an FNBO advisor.",
+    limitation:
+      "Undated page; no numerical underwriting requirements or SBA eligibility are established.",
+  },
+  {
+    seed: "huntington-business-loc-application-20261130",
+    version: "Undated current disclosure; checked 2026-11-30",
+    product: "099ffb21-ed02-4fcd-ba05-b09258607f82",
+    source: "https://www.huntington.com/SmallBusiness/loans/business-line-of-credit",
+    phase: "Application",
+    action:
+      "Confirm the branch-assisted Business Line of Credit application process and the documentation the banker requires.",
+    limitation:
+      "Undated disclosure; branch assistance does not establish approval or a credit threshold.",
+  },
+  {
+    seed: "key-business-loc-scope-20261130",
+    version: "Undated current disclosure; checked 2026-11-30",
+    product: "99a2294a-0e01-4f60-a010-7777d35ffdb2",
+    source:
+      "https://www.key.com/small-business/banking/loans-lines/small-business-lines-credit.html",
+    phase: "Request planning",
+    action:
+      "Ask KeyBank which secured or unsecured line and renewal terms fit the request; confirm any required collateral.",
+    limitation:
+      "Undated marketing range and annual renewal terms are not an approved limit or universal collateral requirement.",
+  },
+  {
+    seed: "mtb-baloc-terms-purpose-20261130",
+    version: "Undated current disclosure; checked 2026-11-30",
+    product: "c663fb90-1023-470c-8060-9d248d3d4f95",
+    source: "https://www.mtb.com/business/business-financing/small-business-lines-of-credit",
+    phase: "Request planning",
+    action:
+      "Confirm that the request and intended use fit the current Business Access Line offer, including any existing M&T credit refinancing restrictions.",
+    limitation:
+      "Undated advertised terms; they do not establish eligibility across all M&T financing programs.",
+  },
+  {
+    seed: "mtb-flexline-terms-purpose-20261130",
+    version: "Undated current disclosure; checked 2026-11-30",
+    product: "bf61c519-2cb0-4360-9999-9f961c38ed6b",
+    source: "https://www.mtb.com/business/business-financing/small-business-lines-of-credit",
+    phase: "Request planning",
+    action:
+      "Confirm the FlexLine channel, business purpose, current request range and any restrictions on refinancing existing credit.",
+    limitation: "Undated offer terms; not a promised limit or a restriction on all M&T products.",
+  },
+  {
+    seed: "truist-small-business-loc-collateral-scope-20261130",
+    version: "Undated current page; checked 2026-11-30",
+    product: "d18aa212-77b3-4a89-8e4e-b677639de8aa",
+    source: "https://www.truist.com/small-business/loans",
+    phase: "Request planning",
+    action:
+      "Confirm the requested amount, repayment terms and whether collateral is needed for the specific small business line.",
+    limitation:
+      "Undated disclosure; published maximums are not offers, and Simple Business Loan revenue arithmetic does not apply.",
+  },
+  {
+    seed: "wf-businessline-guarantee-ownership",
+    version: "Policy date not established; checked 2026-11-30",
+    product: "759d5708-4705-4494-97cb-0b847876e520",
+    source: "https://www.wellsfargo.com/biz/business-credit/lines-of-credit/",
+    phase: "Application",
+    action:
+      "Review the business ownership schedule and ask the lender which owners must guarantee the BusinessLine and whether exceptions apply.",
+    limitation:
+      "Undated policy; no automatic guarantee requirement, exclusion or legal commitment is inferred.",
+  },
+  {
+    seed: "bofa-term-official-current-ownership",
+    version: "Policy publication date not established; checked 2026-11-30",
+    product: "9f1a6690-4a9c-419f-8cc6-24765690f6d0",
+    source: "https://business.bankofamerica.com/en/business-loans/unsecured-loan",
+    phase: "Application",
+    action:
+      "Prepare current-ownership and operating-history documentation for the unsecured Business Advantage Term Loan.",
+    limitation:
+      "Undated policy reference; use the separate active rule only if its scope and verified inputs are satisfied.",
+  },
+  {
+    seed: "fnbo-business-term-advisor-20261130",
+    version: "Undated current disclosure; checked 2026-11-30",
+    product: "5149158b-af88-4f3e-a367-e4b7917d832c",
+    source: "https://www.fnbo.com/small-business/loans",
+    phase: "Application",
+    action:
+      "Prepare the one-time financing purpose, requested amount and intended repayment plan for an FNBO small business advisor.",
+    limitation:
+      "Undated product disclosure; no SBA or commercial eligibility criteria are implied.",
+  },
+  {
+    seed: "mtb-term-financial-profile-20261130",
+    version: "Undated current page; checked 2026-11-30",
+    product: "1743e520-7b00-4d8d-86e2-63242fee8909",
+    source: "https://www.mtb.com/business/business-financing/small-business-term-loans",
+    phase: "Application",
+    action:
+      "Prepare business financial records and the financing purpose; confirm term structure and collateral with the banker.",
+    limitation: "Undated page; collateral is product-dependent, not universal.",
+  },
+  {
+    seed: "sofi-sbl-2026-offer-repayment",
+    version: "Updated last week as displayed 2026-11-30; precise date requires owner verification",
+    product: "a4a67bc0-332e-4272-8688-30298ea040bb",
+    source:
+      "https://support.sofi.com/hc/en-us/articles/everything-you-need-to-know-about-small-business-loans",
+    phase: "Request planning",
+    action:
+      "Confirm an actual working-capital offer, the fixed fee and scheduled ACH repayment obligations before considering a draw.",
+    limitation:
+      "Relative update date is not a precise policy date; no offer, draw availability or repayment terms are guaranteed.",
+  },
+  {
+    seed: "chase-my-loan-offer-specific-conditions",
+    version: "Policy publication date not established; checked 2026-11-30",
+    product: "136335d3-b978-4a6a-ac59-b06fa6c16117",
+    source: "https://www.chase.com/personal/credit-cards/mychaseloan",
+    phase: "Request planning",
+    action:
+      "Check the existing card account for an actual My Chase Loan offer and compare its disclosed repayment terms with alternatives.",
+    limitation: "Undated card-feature terms; not a separate personal loan or a guaranteed offer.",
+  },
+  {
+    seed: "dollar-personal-term-application-20261130",
+    version: "Undated current page; checked 2026-11-30",
+    product: "79929431-b9a8-4ad1-a889-655aa662b17d",
+    source: "https://dollar.bank/personal/borrowing/personal-loans",
+    phase: "Application",
+    action:
+      "Confirm the current online route for the unsecured fixed-rate Personal Term Loan and review the one-time borrowing purpose.",
+    limitation: "Undated page; revolving line and secured loan terms do not transfer.",
+  },
+  {
+    seed: "fnbo-personal-loans-credit-factors-20261130",
+    version: "Undated current page; checked 2026-11-30",
+    product: "29b9620e-d73d-45c6-8a67-ce988b5d2a33",
+    source: "https://www.fnbo.com/personal-banking/personal-loans",
+    phase: "Application",
+    action:
+      "Prepare accurate income and requested amount information and confirm credit and repayment requirements directly with FNBO.",
+    limitation:
+      "Undated policy; no exact score cutoff or personal-line offer geography is established.",
+  },
+  {
+    seed: "truist-personal-application-preparation-20261130",
+    version: "Undated policy; checked 2026-11-30",
+    product: "1a613854-4355-440d-bfa5-4f4da02f90ba",
+    source: "https://www.truist.com/loans",
+    phase: "Application",
+    action:
+      "Confirm unsecured-loan-specific documents and prepare the address, employment and financial history requested by the lender.",
+    limitation: "Undated general guidance; the document list is not a universal underwriting rule.",
+  },
 ];
 
 export function preparationNote(candidate: {
