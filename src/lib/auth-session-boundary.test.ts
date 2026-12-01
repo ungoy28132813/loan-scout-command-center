@@ -34,7 +34,10 @@ describe("workspace route rendering", () => {
   const employee = { ...owner, primary: "employee" } as const;
   const client = { ...owner, primary: "client", clientId: "synthetic-client" } as const;
   it("limits inactive and pending accounts to their dashboard and own account", () => {
-    for (const viewer of [{ ...owner, active: false }, { ...owner, primary: null }]) {
+    for (const viewer of [
+      { ...owner, active: false },
+      { ...owner, primary: null },
+    ]) {
       expect(canRenderWorkspaceRoute(viewer, "/dashboard")).toBe(true);
       expect(canRenderWorkspaceRoute(viewer, "/account")).toBe(true);
       for (const path of ["/clients/", "/lenders", "/team", "/security", "/local-ai"])
