@@ -39,17 +39,7 @@ begin
     then raise exception 'Source review is due or the requirement is not yet effective'; end if;
     if c.rule_key is null or nullif(btrim(c.criterion),'') is null
       or nullif(btrim(c.scope),'') is null or nullif(btrim(c.source_title),'') is null
-      or c.source_url !~ '^https://[A-Za-z0-9.-]+(:[0-9]+)?([/?#][^[:space:]]*)?, rule_key, bureau, score_model, lookback_months, threshold, text_threshold, input_key, application_mode, requires_verified_facts, source_tier, source_title, source_url, verified_on, effective_date, stale_after_days, approval_status, version, proposed_by, approved_by, approved_at)
-    values (c.product_id, c.rule_key, c.bureau, c.score_model, c.lookback_months, coalesce(c.threshold, 0), c.text_threshold, c.input_key, c.application_mode, c.requires_verified_facts, 'verified_primary', c.source_title || coalesce(' — ' || c.source_locator, ''), c.source_url, c.verified_on, c.effective_date, c.stale_after_days, 'active', 1, auth.uid(), auth.uid(), now())
-    returning id into rid;
-    update public.source_review_candidates set review_status = 'approved_active', reviewed_by = auth.uid(), reviewed_at = now(), resulting_rule_id = rid where id = _id;
-  elsif _decision = 'keep_note' then
-    update public.source_review_candidates set review_status = 'kept_as_note', reviewed_by = auth.uid(), reviewed_at = now() where id = _id;
-  elsif _decision = 'reject' then
-    update public.source_review_candidates set review_status = 'rejected', reviewed_by = auth.uid(), reviewed_at = now() where id = _id;
-  else raise exception 'Unknown decision'; end if;
-  return rid;
-end $function$
+      or c.source_url !~ '^https://[A-Za-z0-9.-]+(:[0-9]+)?([/?#][^[:space:]]*)?$'
     then raise exception 'Exact rule, criterion, scope and credential-free HTTPS source required'; end if;
     -- Serialize decisions for the same product through this RPC.
     -- Never silently supersede or duplicate another active condition.
