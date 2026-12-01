@@ -810,6 +810,277 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
       "Confirm unsecured-loan-specific documents and prepare the address, employment and financial history requested by the lender.",
     limitation: "Undated general guidance; the document list is not a universal underwriting rule.",
   },
+  {
+    seed: "amex-bloc-fico660",
+    version: "Policy date not established; checked 2026-11-30",
+    product: "216c1d91-903e-4d57-8319-73347a56a9b4",
+    source: "https://www.americanexpress.com/en-us/business/business-line-of-credit/",
+    phase: "Application",
+    action:
+      "Ask Amex to identify the applicable FICO model, bureau, current minimum and any higher threshold for this business line.",
+    limitation: "Model, bureau and policy date not established; no FICO 8 substitution.",
+  },
+  {
+    seed: "amex-bloc-operating-12m",
+    version: "Policy date not established; checked 2026-11-30",
+    product: "216c1d91-903e-4d57-8319-73347a56a9b4",
+    source: "https://www.americanexpress.com/en-us/business/business-line-of-credit/",
+    phase: "Application",
+    action:
+      "Confirm the business start date and Amex's current operating-history requirement for this exact line.",
+    limitation: "Official current requirement; policy version date not established.",
+  },
+  {
+    seed: "bestegg-2025-11-21-both-loans-balance-scope",
+    version: "2025-11-21",
+    product: "bd4f1265-001b-457a-b2e9-03838b7f0965",
+    source:
+      "https://support.bestegg.com/hc/en-us/articles/115002660251-Can-I-get-another-loan-or-refinance-my-current-loan",
+    phase: "Request planning",
+    action:
+      "Confirm whether both balances include proposed principal before calculating any combined exposure.",
+    limitation:
+      "Confirm balance measurement and treatment of proposed principal with Best Egg; current product wording differs. Do not enforce a proposed-amount formula.",
+  },
+  {
+    seed: "bestegg-personal-state-availability",
+    version: "Policy date not established; checked 2026-11-30",
+    product: "bd4f1265-001b-457a-b2e9-03838b7f0965",
+    source: "https://www.bestegg.com/personal-loans/",
+    phase: "Application",
+    action:
+      "Confirm current state and territory availability directly with Best Egg, including Nebraska.",
+    limitation:
+      "Official current restrictions; exact policy publication date not established. Do not treat inferred state list as approval.",
+  },
+  {
+    seed: "bestegg-second-loan-exposure",
+    version: "Policy date not established; checked 2026-11-30",
+    product: "bd4f1265-001b-457a-b2e9-03838b7f0965",
+    source: "https://www.bestegg.com/personal-loans/",
+    phase: "Request planning",
+    action:
+      "Confirm the lender's definition and timing of existing balances before assessing a second loan.",
+    limitation: "Official page; date and exact exposure evaluator not established.",
+  },
+  {
+    seed: "chase-bloc-business-location-exceptions",
+    version: "Policy publication date not established; checked 2026-11-30",
+    product: "b9ebb396-2b8c-41f5-b660-679bc9cc7df0",
+    source: "https://www.chase.com/business/banking/loans/business-line-of-credit",
+    phase: "Program review",
+    action: "Confirm the business location and whether a relationship-manager exception applies.",
+    limitation: "Exceptions preclude universal hard rule without scoped evaluator.",
+  },
+  {
+    seed: "chase-bloc-primary-account-2026-11",
+    version: "Undated policy; retrieved 2026-11-30",
+    product: "b9ebb396-2b8c-41f5-b660-679bc9cc7df0",
+    source: "https://www.chase.com/business/support/banking/bloc-faqs",
+    phase: "Application",
+    action:
+      "Confirm whether an existing qualifying Chase account is needed or can be opened during the application.",
+    limitation:
+      "No exact account-readiness evaluator or dated policy. Do not infer denial for not already having an account.",
+  },
+  {
+    seed: "chase-bloc-primary-guarantors-2026-11",
+    version: "Undated policy; retrieved 2026-11-30",
+    product: "b9ebb396-2b8c-41f5-b660-679bc9cc7df0",
+    source: "https://www.chase.com/business/support/banking/bloc-faqs",
+    phase: "Application",
+    action:
+      "Confirm the ownership structure, all required guarantors and inquiry disclosures with Chase.",
+    limitation:
+      "Not a universal guarantee or minimum applicant ownership rule; requires exact ownership and all-guarantor evidence. Publication date not established.",
+  },
+  {
+    seed: "chase-bloc-primary-ownership-2026-11",
+    version: "Undated policy; retrieved 2026-11-30",
+    product: "b9ebb396-2b8c-41f5-b660-679bc9cc7df0",
+    source: "https://www.chase.com/business/support/banking/bloc-faqs",
+    phase: "Application",
+    action:
+      "Prepare records of majority ownership and management continuity; verify the current requirement with Chase.",
+    limitation:
+      "Requires exact ownership and management continuity, not general business duration. Publication date not established.",
+  },
+  {
+    seed: "chase-bloc-primary-score-2026-11",
+    version: "Undated policy; retrieved 2026-11-30",
+    product: "b9ebb396-2b8c-41f5-b660-679bc9cc7df0",
+    source: "https://www.chase.com/business/support/banking/bloc-faqs",
+    phase: "Application",
+    action:
+      "Confirm the exact applicable FICO model, bureau and current line-of-credit score requirement.",
+    limitation:
+      "FICO version and exact bureau not specified; credit freeze instructions do not establish scoring bureau. Publication date also unknown.",
+  },
+  {
+    seed: "chase-term-primary-ownership-2026-11",
+    version: "Undated policy; retrieved 2026-11-30",
+    product: "4bb750ae-5a90-49f4-9d16-0b666b263a1e",
+    source: "https://www.chase.com/business/banking/loans",
+    phase: "Application",
+    action:
+      "Prepare records of majority ownership and management continuity for the term-loan application.",
+    limitation:
+      "Requires exact ownership and management continuity; publication date not established.",
+  },
+  {
+    seed: "chase-term-primary-score-2026-11",
+    version: "Undated policy; retrieved 2026-11-30",
+    product: "4bb750ae-5a90-49f4-9d16-0b666b263a1e",
+    source: "https://www.chase.com/business/banking/loans",
+    phase: "Application",
+    action: "Confirm the term-loan score model, bureau and current threshold with Chase.",
+    limitation:
+      "No exact scoring version or bureau; publication date not established. Do not substitute FICO 8 or a different model.",
+  },
+  {
+    seed: "dcu-signature-deposit-discount",
+    version: "Policy date not established; checked 2026-11-30",
+    product: "cd46ee8c-b403-4ce6-a974-99279b5a385d",
+    source: "https://www.dcu.org/borrow/personal-loans/signature-personal-loans.html",
+    phase: "Request planning",
+    action:
+      "Ask DCU which recurring deposits and payment methods qualify for the advertised rate discount.",
+    limitation: "Pricing discount only; no mandatory deposit underwriting rule.",
+  },
+  {
+    seed: "happymoney-2026-checking-account-disclosure",
+    version: "Article dated 2026-09-16; shared disclosure policy date unknown",
+    product: "e74ec2bc-8d71-43da-997b-9a848c615c38",
+    source: "https://happymoney.com/articles/credit-check-in-2026",
+    phase: "Funding",
+    action:
+      "Confirm the current Payoff Loan checking-account prerequisite; do not collect account numbers.",
+    limitation:
+      "Retained prerequisite; shared footer does not independently establish policy effective date or exact Payoff Loan version.",
+  },
+  {
+    seed: "happymoney-income-verification",
+    version: "Policy date not established; checked 2026-11-30",
+    product: "e74ec2bc-8d71-43da-997b-9a848c615c38",
+    source: "https://happymoney.com/getting-approved",
+    phase: "Application",
+    action:
+      "Prepare documentation of a steady individual income source and confirm the lender's accepted evidence.",
+    limitation: "Official current page; no publication date or precise income threshold.",
+  },
+  {
+    seed: "keybank-preferred-line-online-relationship",
+    version: "Official page checked 2026-11-30; publication/effective date unknown",
+    product: "0512d19e-e6bd-4157-9c09-0a8bce9927b1",
+    source: "https://www.key.com/personal/loans-lines/personal-line-of-credit.html",
+    phase: "Application",
+    action:
+      "Confirm the online relationship requirement and whether an alternate application channel is available.",
+    limitation: "Policy date not established; separate online-channel scope needed.",
+  },
+  {
+    seed: "keybank-unsecured-loan-lowest-rate-780",
+    version: "Official page checked 2026-11-30; publication/effective date unknown",
+    product: "952a4995-75ef-433c-ae4d-99e8e29cd367",
+    source: "https://www.key.com/personal/loans-lines/unsecured-personal-loan.html",
+    phase: "Request planning",
+    action:
+      "Ask KeyBank which score model and other conditions apply to the lowest advertised rate.",
+    limitation: "Pricing only; date and exact score version/bureau not established.",
+  },
+  {
+    seed: "mtb-baloc-group-credit-review-20261130",
+    version: "Undated current disclosure; checked 2026-11-30",
+    product: "c663fb90-1023-470c-8060-9d248d3d4f95",
+    source: "https://www.mtb.com/business/business-financing/small-business-lines-of-credit",
+    phase: "Request planning",
+    action:
+      "Ask M&T whether group exposure including the request requires additional documentation or approvals.",
+    limitation: "Additional review is discretionary; not an automatic maximum exposure.",
+  },
+  {
+    seed: "nfcu-gobiz-current-faq-limit-cap-unconfirmed",
+    version: "Publication/effective date unknown; checked 2026-11-30",
+    product: "a3489c64-e3f8-4634-9e3c-beb97ac1bd90",
+    source: "https://www.navyfederal.org/services/business/faqs.html",
+    phase: "Request planning",
+    action: "Confirm whether any membership-age limit cap applies to the actual GO BIZ offer.",
+    limitation:
+      "Omission does not establish rescission or prove a current cap. Confirm any membership-related cap directly with the lender before relying on it.",
+  },
+  {
+    seed: "nfcu-gobiz-faq-guarantee-bureau",
+    version: "Policy publication date not established; checked 2026-11-30",
+    product: "a3489c64-e3f8-4634-9e3c-beb97ac1bd90",
+    source: "https://employeeinfo.navyfederal.org/content/nfo/en/home/services/business/faqs.html",
+    phase: "Application",
+    action:
+      "Confirm the card-specific guarantor requirements and personal credit inquiry disclosure with Navy Federal.",
+    limitation: "Rate date does not date guarantee/bureau policy; score model and cutoffs unknown.",
+  },
+  {
+    seed: "nfcu-gobiz-owner-membership-20261130",
+    version: "Undated current disclosure; checked 2026-11-30",
+    product: "a3489c64-e3f8-4634-9e3c-beb97ac1bd90",
+    source: "https://www.navyfederal.org/services/business/faqs.html",
+    phase: "Program review",
+    action:
+      "Confirm and establish any required individual-owner and business memberships before applying.",
+    limitation:
+      "Do not infer member eligibility from applicant demographics; membership preparation only.",
+  },
+  {
+    seed: "prosper-general-personal-bank-account-20261130",
+    version: "Undated current disclosure; checked 2026-11-30",
+    product: "8f8fa2ae-17c0-42ec-a211-ddfc00f69686",
+    source:
+      "https://help.prosper.com/hc/en-us/articles/210013873-Who-can-borrow-money-through-Prosper",
+    phase: "Funding",
+    action:
+      "Confirm the account-type prerequisite for each applicable borrower without collecting account details.",
+    limitation:
+      "Application prerequisite only; source date unknown. Do not collect account details.",
+  },
+  {
+    seed: "prosper-general-score-reference-20261130",
+    version: "Undated policy; checked 2026-11-30",
+    product: "8f8fa2ae-17c0-42ec-a211-ddfc00f69686",
+    source: "https://www.prosper.com/personal-loans",
+    phase: "Application",
+    action: "Ask Prosper which current scoring model, bureau and marketplace channel apply.",
+    limitation:
+      "No exact score model or bureau stated. Do not reuse Note Channel FICO 08 threshold.",
+  },
+  {
+    seed: "truist-personal-credit-factors-20261130",
+    version: "Undated policy; checked 2026-11-30",
+    product: "1a613854-4355-440d-bfa5-4f4da02f90ba",
+    source: "https://www.truist.com/loans",
+    phase: "Application",
+    action:
+      "Prepare accurate debt and income information; confirm which credit and DTI measures Truist actually uses.",
+    limitation: "No exact threshold or model/bureau stated.",
+  },
+  {
+    seed: "wf-businessline-operating-6m",
+    version: "Policy date not established; checked 2026-11-30",
+    product: "759d5708-4705-4494-97cb-0b847876e520",
+    source: "https://www.wellsfargo.com/biz/business-credit/lines-of-credit/",
+    phase: "Application",
+    action:
+      "Confirm the operating-history requirement and any exception for this BusinessLine application.",
+    limitation: "Official eligibility; exact policy date and exception applicability unconfirmed.",
+  },
+  {
+    seed: "wf-businessline-typical-fico",
+    version: "Policy date not established; checked 2026-11-30",
+    product: "759d5708-4705-4494-97cb-0b847876e520",
+    source: "https://www.wellsfargo.com/biz/business-credit/lines-of-credit/",
+    phase: "Application",
+    action:
+      "Confirm the guarantor's applicable score model and current requirement rather than treating a typical profile as a cutoff.",
+    limitation: "Typical profile only; exact model, bureau and policy date not established.",
+  },
 ];
 
 export interface PreparationCandidate {
