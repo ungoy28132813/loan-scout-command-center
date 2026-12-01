@@ -21,7 +21,7 @@ jobs:
       - name: Enumerate branch, tag and pull request heads
         shell: bash
         run: |
-          git fetch --no-recurse-submodules origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*' '+refs/pull/*/head:refs/audit/pull/*'
+          git fetch --no-recurse-submodules origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*' '+refs/pull/*/head:refs/audit/pull/*' '+refs/pull/*/merge:refs/audit/merge/*'
           git fsck --full --no-reflogs >/dev/null 2>&1
       - name: Inventory reachable object contents without executing historical code
         shell: bash
@@ -31,18 +31,18 @@ jobs:
           def git(*args):
               return subprocess.check_output(['git', *args])
           baseline = '58fad460cfc9e49e99dca979470c7203e855aaf6'
-          refs = git('for-each-ref', '--format=%(refname)', 'refs/remotes/origin', 'refs/tags', 'refs/audit/pull').decode().splitlines()
+          refs = git('for-each-ref', '--format=%(refname)', 'refs/remotes/origin', 'refs/tags', 'refs/audit/pull', 'refs/audit/merge').decode().splitlines()
           objects = {}
           for row in git('rev-list','--objects','--all').decode('utf-8',errors='replace').splitlines():
               oid, _, path = row.partition(' ')
               objects[oid] = path
-          current = set(re.findall(rb'\b[0-9a-f]{40}\b', git('ls-tree','-r',baseline).split(b'\x00')[0]))
           current = {row.split()[2].decode() for row in git('ls-tree','-r','-z',baseline).split(b'\x00') if row}
           proc = subprocess.Popen(['git','cat-file','--batch'],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
           counts = collections.Counter()
           candidates = []
           source_files = []
           binary = []
+          policy_history = []
           total_bytes = 0
           names = re.compile(rb'(?i)\b(?:prosper|sofi|americu|american express|bank of america|best egg|chase|citizens|dcu|dollar bank|elan|fnbo|fifth third|first citizens|happy money|huntington|keybank|m&t|apex|nihfcu|navy federal|truist|wells fargo|zions)\b')
           policy = re.compile(rb'(?i)\b(?:underwriting|eligibility|guarantor|membership|minimum|maximum|credit score|FICO|annual revenue|inquiries|loan criteria)\b')
@@ -72,6 +72,8 @@ jobs:
               if not (names.search(raw) and policy.search(raw)):
                   continue
               counts['lender_policy_text']+=1
+              if oid not in current:
+                  policy_history.append({'oid':oid,'path':path,'has_url':bool(primary.search(raw))})
               if primary.search(raw):
                   counts['lender_policy_text_with_url']+=1
               # Output only source-file locations, never blob content, credentials, or report values.
@@ -83,10 +85,12 @@ jobs:
                       candidates.append(item)
           proc.stdin.close()
           if proc.wait()!=0: raise RuntimeError('cat-file failed')
-          summary={'branch_refs':sum(r.startswith('refs/remotes/origin/') and not r.endswith('/HEAD') for r in refs),'tag_refs':sum(r.startswith('refs/tags/') for r in refs),'pull_head_refs':sum(r.startswith('refs/audit/pull/') for r in refs),'reachable_objects':len(objects),'objects_by_type':dict(counts),'bytes_read':total_bytes,'historical_source_candidate_blobs':len(candidates),'source_candidate_blobs':len(source_files),'binary_document_candidates':len(binary)}
+          summary={'branch_refs':sum(r.startswith('refs/remotes/origin/') and not r.endswith('/HEAD') for r in refs),'tag_refs':sum(r.startswith('refs/tags/') for r in refs),'pull_head_refs':sum(r.startswith('refs/audit/pull/') for r in refs),'pull_merge_refs':sum(r.startswith('refs/audit/merge/') for r in refs),'historical_policy_text_blobs':len(policy_history),'reachable_objects':len(objects),'objects_by_type':dict(counts),'bytes_read':total_bytes,'historical_source_candidate_blobs':len(candidates),'source_candidate_blobs':len(source_files),'binary_document_candidates':len(binary)}
           print('RESEARCH_INVENTORY '+json.dumps(summary,sort_keys=True))
           for item in sorted(candidates,key=lambda a:(a['path'],a['oid'])):
               print('HISTORICAL_SOURCE '+json.dumps(item,ensure_ascii=True))
+          for item in sorted(policy_history,key=lambda a:(a['path'],a['oid'])):
+              print('HISTORICAL_POLICY_TEXT '+json.dumps(item,ensure_ascii=True))
           for item in binary:
               print('BINARY_DOCUMENT '+json.dumps(item,ensure_ascii=True))
           PY
