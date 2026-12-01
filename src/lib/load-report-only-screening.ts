@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { loadPendingResearchReview, type StoredResearchCandidate } from "./pending-research";
-import { storedCreditReference } from "./stored-credit-reference";
+import { storedCreditReference, storedReferenceFreshness } from "./stored-credit-reference";
 import { attestedOwnedValue } from "./population-evidence";
 import { latestTriMerge, screenReportProducts, triMergeFacts } from "./report-only-screening";
 import type { Bureau, Rule } from "./match-engine";
@@ -152,13 +152,19 @@ export async function loadReportOnlyScreening(clientId: string) {
       const storedResearch = [...(researchByProduct.get(row.product.id)?.values() ?? [])].sort(
         (a, b) => a.id.localeCompare(b.id),
       );
+      const researchReviewDue = storedResearch.filter(
+        (candidate) => storedReferenceFreshness(candidate, now) === "review_due",
+      ).length;
       const storedReferences = storedResearch.flatMap((candidate) => {
-        const reference = storedCreditReference(candidate, creditProfile);
+        const reference = storedCreditReference(candidate, creditProfile, now);
         return reference ? [{ id: candidate.id, ...reference }] : [];
       });
       return {
         ...row,
         storedResearchCount: storedResearch.length,
+        researchReviewDue,
+        researchSnapshotDate: now.toISOString(),
+        activeRuleCount: activeRules.filter((rule) => rule.product_id === row.product.id).length,
         storedResearch,
         storedReferences,
         creditEvidence: creditEvidenceMetrics(row.compatibility),

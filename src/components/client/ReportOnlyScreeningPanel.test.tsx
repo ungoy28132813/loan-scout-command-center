@@ -197,6 +197,9 @@ it("shows research and catalog-only entries with no unsupported ranking", async 
     unknowns: 0,
     pending: 0,
     storedResearchCount: notes,
+    activeRuleCount: 0,
+    researchReviewDue: notes,
+    researchSnapshotDate: "2026-11-30T12:00:00Z",
     manualReviewReason: "No approved primary rules.",
     storedReferences: notes
       ? [
@@ -226,6 +229,8 @@ it("shows research and catalog-only entries with no unsupported ranking", async 
     </QueryClientProvider>,
   );
   expect(await screen.findByText(/Synthetic research card/)).toBeTruthy();
+  expect(screen.getByText(/0 of 2 products have active rules; 1 have saved research/)).toBeTruthy();
+  expect(screen.getByText(/1 saved research item\(s\) require source review/)).toBeTruthy();
   expect(screen.getByText("Stored reference: 620")).toBeTruthy();
   expect(screen.getByText(/Reference only; not an approval prediction/)).toBeTruthy();
   expect(screen.getByText(/Synthetic catalog-only card/)).toBeTruthy();

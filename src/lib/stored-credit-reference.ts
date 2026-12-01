@@ -1,5 +1,5 @@
 import { SCORE_MODELS } from "./labels";
-import { sameScoreModel } from "./match-engine";
+import { isStale, sameScoreModel } from "./match-engine";
 import type { reportCreditProfile } from "./report-credit-profile";
 
 type Profile = ReturnType<typeof reportCreditProfile>;
@@ -12,7 +12,27 @@ type Candidate = {
   criterion: string;
   review_status: string;
   evidence_status: string;
+  verified_on: string;
+  effective_date: string | null;
+  stale_after_days: number;
 };
+
+export function storedReferenceFreshness(
+  candidate: Pick<Candidate, "verified_on" | "effective_date" | "stale_after_days">,
+  now: Date,
+) {
+  if (isStale(candidate.verified_on, candidate.stale_after_days, now)) return "review_due";
+  if (candidate.effective_date != null) {
+    const effective = new Date(`${candidate.effective_date}T00:00:00Z`);
+    if (
+      !Number.isFinite(effective.getTime()) ||
+      effective.toISOString().slice(0, 10) !== candidate.effective_date ||
+      effective > now
+    )
+      return "review_due";
+  }
+  return "within_review_window";
+}
 
 function count(value: unknown): number | null {
   const number = typeof value === "string" && /^\d+$/.test(value) ? Number(value) : value;
@@ -23,10 +43,15 @@ function count(value: unknown): number | null {
  * Never return a pass/fail result or substitute a different score model. The
  * lender's actual bureau, version, deduplication and other criteria stay unknown.
  */
-export function storedCreditReference(candidate: Candidate, profiles: Profile | undefined) {
+export function storedCreditReference(
+  candidate: Candidate,
+  profiles: Profile | undefined,
+  now = new Date(),
+) {
   const threshold = count(candidate.threshold);
   if (
     !profiles ||
+    storedReferenceFreshness(candidate, now) !== "within_review_window" ||
     threshold == null ||
     !["pending", "kept_as_note"].includes(candidate.review_status) ||
     candidate.evidence_status !== "primary_source_pending_owner"
@@ -41,7 +66,11 @@ export function storedCreditReference(candidate: Candidate, profiles: Profile | 
     threshold > 0 &&
     threshold <= 1000 &&
     (candidate.score_model ||
-      /^FICO score of \d+ or higher \(FICO version not disclosed\)$/i.test(candidate.criterion))
+      Number(
+        /^FICO score of (\d+) or higher \(FICO version not disclosed\)$/i.exec(
+          candidate.criterion,
+        )?.[1],
+      ) === threshold)
   ) {
     const readings = applicable.flatMap((profile) =>
       profile.scores

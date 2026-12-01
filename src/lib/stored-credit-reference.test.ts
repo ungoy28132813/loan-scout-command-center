@@ -21,11 +21,16 @@ const note = {
   criterion: "FICO score of 620 or higher (FICO version not disclosed)",
   review_status: "kept_as_note",
   evidence_status: "primary_source_pending_owner",
+  verified_on: "2026-11-16",
+  effective_date: null,
+  stale_after_days: 90,
 };
+
+const now = new Date("2026-11-30T12:00:00Z");
 
 describe("stored credit research references", () => {
   it("shows actual FICO readings without treating a different score family as a substitute", () => {
-    const result = storedCreditReference(note, profile);
+    const result = storedCreditReference(note, profile, now);
     expect(result?.threshold).toBe(620);
     expect(result?.readings).toEqual([
       { bureau: "transunion", label: "FICO 8", value: 701 },
@@ -37,7 +42,7 @@ describe("stored credit research references", () => {
 
   it("respects an exact model and bureau when the saved note supplies them", () => {
     expect(
-      storedCreditReference({ ...note, bureau: "equifax", score_model: "FICO 8" }, profile)
+      storedCreditReference({ ...note, bureau: "equifax", score_model: "FICO 8" }, profile, now)
         ?.readings,
     ).toEqual([]);
   });
@@ -52,10 +57,25 @@ describe("stored credit research references", () => {
         criterion: "No more than 9 inquiries after duplicates are removed",
       },
       profile,
+      now,
     );
     expect(result?.readings.map((reading) => reading.value)).toEqual([3, null, 0]);
     expect(result?.limitation).toContain("cannot establish");
     expect(result).not.toHaveProperty("outcome");
+  });
+
+  it("withholds expired, future, invalid and contradictory source references", () => {
+    for (const patch of [
+      { verified_on: "2026-01-01" },
+      { verified_on: "2026-12-01" },
+      { verified_on: "2026-11-31" },
+      { effective_date: "2027-01-01" },
+      { effective_date: "2026-11-31" },
+      { stale_after_days: 0 },
+      { threshold: "650" },
+    ]) {
+      expect(storedCreditReference({ ...note, ...patch }, profile, now)).toBeNull();
+    }
   });
 
   it("rejects unsupported, secondary and malformed notes", () => {
@@ -67,7 +87,7 @@ describe("stored credit research references", () => {
       { evidence_status: "secondary_source_pending_owner" },
       { review_status: "approved_active" },
     ]) {
-      expect(storedCreditReference({ ...note, ...patch }, profile)).toBeNull();
+      expect(storedCreditReference({ ...note, ...patch }, profile, now)).toBeNull();
     }
     expect(storedCreditReference(note, undefined)).toBeNull();
   });
