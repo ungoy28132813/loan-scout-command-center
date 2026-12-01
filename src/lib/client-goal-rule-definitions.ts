@@ -8,6 +8,11 @@ import { SOFI_BUSINESS_ID, SOFI_RULES, isSofiRule, sofiPrefix } from "./sofi-req
 import { PROSPER_INQUIRY_INPUT, PROSPER_INQUIRY_PRODUCT } from "./prosper-inquiries";
 import { PROSPER_HISTORY_KEY, historyPrefix } from "./prosper-history";
 import { citizensGuaranteeScopeKey } from "./citizens-guarantee";
+import {
+  FIRST_CITIZENS_EXPRESS_ID,
+  SBA_FOR_PROFIT_INPUT,
+  SBA_FOR_PROFIT_KEY,
+} from "./sba-express-program";
 import type { GoalRuleDefinition } from "./goal-questions";
 
 type ClientRule = Pick<GoalRuleDefinition, "rule_key" | "input_key" | "requires_verified_facts">;
@@ -35,6 +40,8 @@ export function clientGoalRuleDefinitions(rules: readonly ClientRule[]): GoalRul
       };
     if (isRepeatPolicy(rule.rule_key) && key === REPEAT_POLICY[rule.rule_key].input)
       return { ...rule, product_id: REPEAT_POLICY[rule.rule_key].product };
+    if (rule.rule_key === SBA_FOR_PROFIT_KEY && key === SBA_FOR_PROFIT_INPUT)
+      return { ...rule, product_id: FIRST_CITIZENS_EXPRESS_ID };
     if (isAmexPersonalRule(rule.rule_key) && key === amexPersonalInput(rule.rule_key))
       return { ...rule, product_id: AMEX_PERSONAL_ID };
     if (isSofiRule(rule.rule_key) && key === sofiPrefix(rule.rule_key)) {
