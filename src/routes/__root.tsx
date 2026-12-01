@@ -8,9 +8,10 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { authCacheMustReset } from "@/lib/auth-session-boundary";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -127,19 +128,43 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  const [authEpoch, setAuthEpoch] = useState(0);
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      router.invalidate();
-      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+    let previousUserId: string | null | undefined;
+    let pending: ReturnType<typeof setTimeout> | undefined;
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      const nextUserId = session?.user.id ?? null;
+      const cachedUserId = queryClient.getQueryData<{ id: string }>(["me"])?.id;
+      const reset = authCacheMustReset(previousUserId, nextUserId, cachedUserId, event);
+      previousUserId = nextUserId;
+      if (reset) {
+        queryClient.clear();
+        setAuthEpoch((epoch) => epoch + 1);
+      }
+      if (
+        !reset &&
+        event !== "SIGNED_IN" &&
+        event !== "USER_UPDATED" &&
+        event !== "TOKEN_REFRESHED"
+      )
+        return;
+      // Supabase auth callbacks run under an auth lock. Defer network-backed refreshes.
+      if (pending !== undefined) clearTimeout(pending);
+      pending = setTimeout(() => {
+        void router.invalidate();
+        if (nextUserId !== null) void queryClient.invalidateQueries();
+      }, 0);
     });
-    return () => data.subscription.unsubscribe();
+    return () => {
+      if (pending !== undefined) clearTimeout(pending);
+      data.subscription.unsubscribe();
+    };
   }, [router, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <Outlet key={authEpoch} />
       <Toaster richColors position="top-right" />
     </QueryClientProvider>
   );
