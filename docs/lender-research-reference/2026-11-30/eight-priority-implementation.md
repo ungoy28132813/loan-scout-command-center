@@ -14,10 +14,10 @@ Best Egg combined balance definition is not resolved by the dated page; do not t
 ## Preparation, not underwriting rejection
 
 - DCU membership: January 22, 2026 public membership disclosure applies before opening a loan. Do not reject an application based on existing membership.
-- NIH FCU personal loan and line: retained undated funding-stage membership notes; source could not be reopened during this pass, exact line channel requires confirmation. Both remain advisory.
+- NIH FCU personal loan and line: retained undated funding-stage membership notes; the indexed official application page explicitly lists both products and states membership is required at disbursement, not application. Policy date remains unestablished; both stay advisory.
 - First Citizens SBA Express: dated October 26, 2026 lender guidance says operation for one year is typical, not universal. Federal SOP 50 10 8.1 effective October 1, 2026 requires program-specific lender review including exceptions. Do not automate an applicant eligibility decision or infer ownership/citizenship rules.
 - Truist Simple Business Loan: official undated Disclosure 1 describes 2 months gross revenue, 1 month for nonprofits and startups (<24 months), startup cap $25,000. The hypothetical arithmetic does not enforce approval, infer revenue, or replace product maximums/asset review.
-- Navy Federal GO BIZ: undated FAQ describes possible $5,000 cap for business membership under one year. Never infer a mandatory cap or rejection.
+- Navy Federal GO BIZ: older undated FAQ describes possible $5,000 cap for business membership under one year; the current public FAQ omits that condition. Current applicability remains unconfirmed. Never infer a mandatory cap or rejection.
 
 ## Database integration
 
