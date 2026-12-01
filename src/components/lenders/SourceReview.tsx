@@ -239,11 +239,7 @@ export function SourceReviewQueue({
   );
 }
 
-function PriorityPreparation({
-  note,
-}: {
-  note: NonNullable<ReturnType<typeof preparationNote>>;
-}) {
+function PriorityPreparation({ note }: { note: NonNullable<ReturnType<typeof preparationNote>> }) {
   const [revenue, setRevenue] = useState("");
   const [months, setMonths] = useState("");
   const [entity, setEntity] = useState("");
