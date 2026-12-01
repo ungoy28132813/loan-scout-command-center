@@ -25,3 +25,6 @@ c62ef485b635ebea56792877ed41d15a7ea19115:.env:generic-api-key:5
 29ba0edeff15ef5474eec7a9c2641775760a6ce3:tests/sql/isolated/amex_request_schema_fixture.sql:generic-api-key:140
 29ba0edeff15ef5474eec7a9c2641775760a6ce3:tests/sql/isolated/amex_request_schema_fixture.sql:generic-api-key:141
 29ba0edeff15ef5474eec7a9c2641775760a6ce3:tests/sql/isolated/amex_request_schema_fixture.sql:generic-api-key:142
+
+# Exact false positive: deterministic SBA questionnaire field name, not a credential.
+951e17ec97b027c3c6a1782b93146e61d62f4e3f:scripts/owner-schema-migrations/20261201-coverage-70-scoped-key-candidate.sql:generic-api-key:24
