@@ -193,7 +193,8 @@ export function SourceReviewQueue({
   const selectedCandidates = eligible.filter((c) => selected[c.id] === sourceReviewKey(c));
   const changedSelections = Object.keys(selected).length - selectedCandidates.length;
   const activateSelected = async () => {
-    if (!isOwner || batchInFlight.current || !selectedCandidates.length || changedSelections) return;
+    if (!isOwner || batchInFlight.current || !selectedCandidates.length || changedSelections)
+      return;
     batchInFlight.current = true;
     setBatchBusy(true);
     let activated = 0;
