@@ -6,6 +6,7 @@ import {
   type PreparationPlanEntry,
 } from "@/lib/preparation-plan";
 import { storedReferenceFreshness } from "@/lib/stored-credit-reference";
+import { LENDER_RULE_LABEL } from "@/lib/lender-rule-workflow";
 
 /** Display saved research from the same screened snapshot; no independent database read. */
 export function StoredProductResearch({
@@ -27,7 +28,7 @@ export function StoredProductResearch({
         These existing findings are not active matching rules. They do not generate approval odds,
         approval amounts or eligibility conclusions.
       </p>
-      <PreparationPlan entries={plan} />
+      <ProductPreparationPlan entries={plan} />
       {productItems.length === 0 && <p>No pending or retained research notes for this product.</p>}
       {productItems.map((item) => (
         <div key={item.id} className="space-y-1 border-t pt-2">
@@ -78,12 +79,17 @@ const reviewMessages: Record<
   outside_review_window: "Source review is due. Recheck current terms before using this step.",
 };
 
-function PreparationPlan({ entries }: { entries: readonly PreparationPlanEntry[] }) {
+export function ProductPreparationPlan({ entries }: { entries: readonly PreparationPlanEntry[] }) {
   if (!entries.length) return null;
   const due = entries.filter((entry) => entry.status === "review_due").length;
+  const conditional = entries.filter((entry) => entry.ruleType === "conditional").length;
   return (
     <section className="space-y-2 rounded border p-2">
-      <p className="font-medium">Product preparation plan · advisory only</p>
+      <p className="font-medium">Conditional and advisory workflow</p>
+      <p>
+        {conditional} conditional check(s) · {entries.length - conditional} advisory step(s).
+        Conditional applicability must be confirmed; neither class changes eligibility or scoring.
+      </p>
       <p>
         {entries.length - due} reference step(s) within the recorded review window; {due} require
         source review. Use these to prepare accurate information, not to infer approval or a
@@ -98,8 +104,15 @@ function PreparationPlan({ entries }: { entries: readonly PreparationPlanEntry[]
             <ul className="space-y-2">
               {steps.map((step) => (
                 <li key={step.seed} className="space-y-1 rounded border p-2">
+                  <p className="font-medium">{LENDER_RULE_LABEL[step.ruleType]}</p>
                   {step.status === "available" ? (
                     <>
+                      {step.ruleType === "conditional" && (
+                        <>
+                          <p>Check applicability: {step.applicability}</p>
+                          <p>Confirmation required; no pass or fail inferred.</p>
+                        </>
+                      )}
                       <p>{step.action}</p>
                       <p>{step.limitation}</p>
                     </>

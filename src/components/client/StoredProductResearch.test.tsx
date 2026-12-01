@@ -67,3 +67,20 @@ describe("stored product preparation plan", () => {
     expect(screen.queryByText(note.limitation)).toBeNull();
   });
 });
+
+it("renders conditional applicability separately from advisory guidance", () => {
+  const conditional = PREPARATION_NOTES.find(
+    (entry) => entry.seed === "bestegg-2025-11-state-amount-minima",
+  )!;
+  render(
+    <StoredProductResearch
+      items={[row(note), row(conditional)]}
+      productId={note.product}
+      snapshotDate="2026-12-01T12:00:00Z"
+    />,
+  );
+  expect(screen.getByText("Conditional check")).toBeTruthy();
+  expect(screen.getByText("Advisory guidance")).toBeTruthy();
+  expect(screen.getByText(/Check applicability:/)).toBeTruthy();
+  expect(screen.getByText(/Confirmation required; no pass or fail inferred/)).toBeTruthy();
+});

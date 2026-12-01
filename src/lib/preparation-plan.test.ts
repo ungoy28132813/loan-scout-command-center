@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { productPreparationPlan } from "./preparation-plan";
 import { PREPARATION_NOTES } from "./priority-preparation";
+import { classifyPreparation, CONDITIONAL_SCOPES } from "./lender-rule-workflow";
 
 const now = new Date("2026-12-01T12:00:00Z");
 const request = PREPARATION_NOTES.find(
@@ -75,5 +76,42 @@ describe("product preparation plan", () => {
         [],
       );
     }
+  });
+});
+
+describe("three-tier workflow separation", () => {
+  it("classifies all 98 registered sources without producing enforced rules", () => {
+    expect(Object.keys(CONDITIONAL_SCOPES)).toHaveLength(39);
+    const classes = PREPARATION_NOTES.map(classifyPreparation);
+    expect(classes.filter((entry) => entry.ruleType === "conditional")).toHaveLength(39);
+    expect(classes.filter((entry) => entry.ruleType === "advisory")).toHaveLength(59);
+    for (const note of PREPARATION_NOTES) {
+      const [entry] = productPreparationPlan(note.product, [record(note)], now);
+      expect(entry?.ruleType).toBe(classifyPreparation(note).ruleType);
+      expect(entry).not.toHaveProperty("outcome");
+      expect(entry).not.toHaveProperty("score");
+      if (entry?.status === "available" && entry.ruleType === "conditional") {
+        expect(entry.confirmation).toBe("required");
+        expect(entry.applicability.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("keeps conditional applicability unknown and removes stale or changed guidance", () => {
+    const [current] = productPreparationPlan(request.product, [record(request)], now);
+    expect(current).toMatchObject({
+      status: "available",
+      ruleType: "conditional",
+      confirmation: "required",
+    });
+    const [changed] = productPreparationPlan(
+      request.product,
+      [{ ...record(request), version_label: "changed" }],
+      now,
+    );
+    expect(changed).toMatchObject({ ruleType: "conditional", status: "review_due" });
+    expect(changed).not.toHaveProperty("applicability");
+    expect(changed).not.toHaveProperty("confirmation");
+    expect(changed).not.toHaveProperty("outcome");
   });
 });

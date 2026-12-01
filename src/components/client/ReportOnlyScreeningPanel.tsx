@@ -600,8 +600,9 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                     </div>
                   </dl>
                   <p className="mt-2 text-muted-foreground">
-                    {row.passes} individual conditions met / {row.failures} not met / {row.unknowns}{" "}
-                    unknown. Non-report conditions are displayed but do not affect credit ranking.
+                    Enforced requirements: {row.passes} individual conditions met / {row.failures}{" "}
+                    not met / {row.unknowns} unknown. Conditional and advisory research checks do
+                    not affect credit ranking. Non-report conditions are displayed separately.
                   </p>
                   <dl className="mt-2 space-y-1 rounded border p-2">
                     <div>
