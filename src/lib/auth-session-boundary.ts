@@ -31,8 +31,5 @@ export function canRenderWorkspaceRoute(viewer: Viewer, pathname: string): boole
       path === "/roadmap"
     );
   }
-  return (
-    viewer.clientId !== null &&
-    (path === "/clients/" + viewer.clientId || path === "/print/" + viewer.clientId)
-  );
+  return viewer.clientId !== null && path === "/print/" + viewer.clientId;
 }
