@@ -73,7 +73,8 @@ const reviewMessages: Record<
   string
 > = {
   duplicate: "Multiple source records match this step. Reconcile the evidence before using it.",
-  version_changed: "Source version changed or is missing. Review the new source before using this step.",
+  version_changed:
+    "Source version changed or is missing. Review the new source before using this step.",
   outside_review_window: "Source review is due. Recheck current terms before using this step.",
 };
 
