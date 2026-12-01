@@ -1,21 +1,23 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { SourceReviewQueue, type Candidate } from "./SourceReview";
+import { CandidateRow, SourceReviewQueue, type Candidate } from "./SourceReview";
 
-const rpc = vi.hoisted(() => vi.fn());
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
+const { rpc, from } = vi.hoisted(() => ({ rpc: vi.fn(), from: vi.fn() }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc, from } }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 afterEach(() => {
   cleanup();
   rpc.mockReset();
+  from.mockReset();
 });
 
 function candidate(id: string, override: Partial<Candidate> = {}): Candidate {
   return {
     id,
     product_id: id,
+    rule_key: "min_annual_income",
     criterion: `Synthetic requirement ${id}`,
     scope: "Synthetic product only",
     review_status: "pending",
@@ -31,11 +33,22 @@ function candidate(id: string, override: Partial<Candidate> = {}): Candidate {
   } as Candidate;
 }
 
+function freshRows(rows: Candidate[]) {
+  from.mockImplementation(() => ({
+    select: () => ({
+      eq: (_key: string, id: string) => ({
+        maybeSingle: async () => ({ data: rows.find((row) => row.id === id) ?? null, error: null }),
+      }),
+    }),
+  }));
+}
+
 it("activates only explicitly selected eligible rules through the existing owner RPC", async () => {
   rpc
     .mockResolvedValueOnce({ error: null })
     .mockResolvedValueOnce({ error: { message: "Conflict" } });
   const onDone = vi.fn();
+  freshRows([candidate("one"), candidate("two")]);
   render(
     <SourceReviewQueue
       candidates={[
@@ -71,5 +84,56 @@ it("does not expose batch approval to nonowners", () => {
     />,
   );
   expect(screen.queryByRole("button", { name: /Select all/ })).toBeNull();
+  expect(rpc).not.toHaveBeenCalled();
+});
+
+it("never invokes the approval RPC when a selected candidate changes after rendering", async () => {
+  const row = candidate("one");
+  freshRows([{ ...row, criterion: "Different current evidence" }]);
+  const onDone = vi.fn();
+  render(<SourceReviewQueue candidates={[row]} label={(id) => id} isOwner onDone={onDone} />);
+  fireEvent.click(screen.getByRole("button", { name: "Select all 1 eligible rules" }));
+  fireEvent.click(screen.getByRole("button", { name: "Approve & activate 1 selected rules" }));
+  await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1));
+  expect(rpc).not.toHaveBeenCalled();
+});
+
+it("does not preserve a prior selection after the displayed evidence changes", () => {
+  const row = candidate("one");
+  const onDone = vi.fn();
+  const { rerender } = render(
+    <SourceReviewQueue candidates={[row]} label={(id) => id} isOwner onDone={onDone} />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Select all 1 eligible rules" }));
+  rerender(
+    <SourceReviewQueue
+      candidates={[{ ...row, verified_on: "2026-11-29", version_label: "updated" }]}
+      label={(id) => id}
+      isOwner
+      onDone={onDone}
+    />,
+  );
+  expect(screen.getByText(/Selected evidence changed/)).toBeTruthy();
+  expect(
+    (screen.getByRole("button", { name: "Approve & activate 0 selected rules" }) as HTMLButtonElement)
+      .disabled,
+  ).toBe(true);
+  expect(rpc).not.toHaveBeenCalled();
+});
+
+it("rejects invalid source links and never submits a single decision against a missing row", async () => {
+  const row = candidate("one");
+  freshRows([]);
+  const onDone = vi.fn();
+  const { rerender } = render(
+    <CandidateRow c={{ ...row, source_url: "javascript:invalid" }} isOwner onDone={onDone} />,
+  );
+  expect(screen.queryByRole("link")).toBeNull();
+  expect(
+    (screen.getByRole("button", { name: "Approve & activate rule" }) as HTMLButtonElement).disabled,
+  ).toBe(true);
+  rerender(<CandidateRow c={row} isOwner onDone={onDone} />);
+  fireEvent.click(screen.getByRole("button", { name: "Approve & activate rule" }));
+  await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1));
   expect(rpc).not.toHaveBeenCalled();
 });
