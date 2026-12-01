@@ -11,3 +11,8 @@ c62ef485b635ebea56792877ed41d15a7ea19115:.env:generic-api-key:5
 191e8774fd15b3377fd2d99a21f86c855d448628:scripts/owner-schema-migrations/20261130-scoped-rule-keys.sql:generic-api-key:22
 191e8774fd15b3377fd2d99a21f86c855d448628:scripts/owner-schema-migrations/20261130-scoped-rule-keys.sql:generic-api-key:23
 191e8774fd15b3377fd2d99a21f86c855d448628:scripts/owner-schema-migrations/20261130-scoped-rule-keys.sql:generic-api-key:24
+
+# Exact false positives: MD5 fingerprints of public-schema CHECK constraint definitions, not credentials.
+# Verified against pg_get_constraintdef; no rule-wide or path-wide exclusion.
+80ad9fd99d625246eefab082eeba46b36b2379c6:scripts/owner-schema-migrations/20261201-amex-request-dry-run.sql:generic-api-key:28
+80ad9fd99d625246eefab082eeba46b36b2379c6:scripts/owner-schema-migrations/20261201-amex-request-dry-run.sql:generic-api-key:34
