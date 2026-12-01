@@ -8,6 +8,7 @@ import type { Me } from "@/lib/use-me";
 import { loadFacts } from "@/lib/facts";
 import { loadPendingResearchReview } from "@/lib/pending-research";
 import { forHistoryScenario } from "@/lib/prosper-history";
+import { assertStableScreeningEvidence } from "@/lib/screening-evidence-consistency";
 import {
   evaluateCatalogProduct,
   type Facts,
@@ -19,8 +20,11 @@ import {
   PLANNER_DISCLAIMER,
   SCENARIO_TIERS,
   calculateTierScenario,
+  currentPlannerPull,
   documentedPaymentRange,
   marketingComparison,
+  plannerItemReviewKey,
+  plannerProductReviewKey,
   sequencingNote,
   type PlannerItemInput,
   type PlannerProduct,
@@ -70,7 +74,11 @@ const emptyEvaluation: MatchEvaluation = {
 type ProductRow = Tables<"lender_products"> & { lenders: { name: string } | null };
 type ScenarioRow = Tables<"funding_strategy_scenarios">;
 type ReviewStatus = "proposed" | "approved" | "rejected";
-type DraftItem = PlannerItemInput & { reviewStatus: ReviewStatus; assumption: string };
+type DraftItem = PlannerItemInput & {
+  reviewStatus: ReviewStatus;
+  assumption: string;
+  reviewKey?: string | undefined;
+};
 type StoredItem = {
   product_id: string;
   position: number;
@@ -90,6 +98,7 @@ function toPlannerProduct(row: ProductRow): PlannerProduct & { research_status: 
     amount_kind: row.amount_kind,
     published_min_amount: row.published_min_amount,
     published_max_amount: row.published_max_amount,
+    source_verified_on: row.source_verified_on,
     published_apr_min: row.published_apr_min,
     published_apr_max: row.published_apr_max,
     apr_source_url: row.apr_source_url,
@@ -99,12 +108,15 @@ function toPlannerProduct(row: ProductRow): PlannerProduct & { research_status: 
     term_source_url: row.term_source_url,
     term_as_of: row.term_as_of,
     pull_type: row.pull_type,
+    pull_risk_source_url: row.pull_risk_source_url,
+    pull_risk_verified_on: row.pull_risk_verified_on,
     official_url: row.official_url,
   };
 }
 
 export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me }) {
   const qc = useQueryClient();
+  const now = new Date();
   const [goalId, setGoalId] = useState("");
   const [productId, setProductId] = useState("none");
   const [items, setItems] = useState<DraftItem[]>([]);
@@ -120,23 +132,31 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
     queryFn: async () => {
       const [goals, businesses, products, rules, scenarios, snapshots, research] =
         await Promise.all([
-          supabase.from("funding_goals").select("*").eq("client_id", clientId).order("created_at"),
-          supabase.from("business_profiles").select("*").eq("client_id", clientId),
-          supabase.from("lender_products").select("*, lenders(name)").order("name"),
-          supabase.from("lender_rules").select("*").eq("approval_status", "active"),
+          supabase
+            .from("funding_goals")
+            .select("*", { count: "exact" })
+            .eq("client_id", clientId)
+            .order("created_at"),
+          supabase.from("business_profiles").select("*", { count: "exact" }).eq("client_id", clientId),
+          supabase.from("lender_products").select("*, lenders(name)", { count: "exact" }).order("name"),
+          supabase.from("lender_rules").select("*", { count: "exact" }).eq("approval_status", "active"),
           supabase
             .from("funding_strategy_scenarios")
-            .select("*")
+            .select("*", { count: "exact" })
             .eq("client_id", clientId)
             .order("updated_at", { ascending: false }),
           supabase
             .from("published_snapshots")
-            .select("id, status, version, source_scenario_id, created_at")
+            .select("id, status, version, source_scenario_id, created_at", { count: "exact" })
             .eq("client_id", clientId),
           loadPendingResearchReview(),
         ]);
-      if ([goals, businesses, products, rules, scenarios, snapshots].some((result) => result.error))
-        throw new Error("Funding planner evidence could not be loaded.");
+      if (
+        [goals, businesses, products, rules, scenarios, snapshots].some(
+          (result) => result.error || result.count == null || result.count !== (result.data?.length ?? 0),
+        )
+      )
+        throw new Error("Funding planner evidence could not be completely loaded.");
       return {
         goals: goals.data ?? [],
         businesses: businesses.data ?? [],
@@ -199,6 +219,14 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
   const selectedScenario = q.data?.scenarios.find((scenario) => scenario.id === scenarioId);
   const locked = selectedScenario?.status === "approved" || selectedScenario?.status === "archived";
   const includedItems = items.filter((item) => item.reviewStatus !== "rejected");
+  const changedProductIds = new Set(
+    includedItems
+      .filter((item) => {
+        const current = products.find((product) => product.id === item.product.id);
+        return !current || plannerProductReviewKey(current) !== plannerProductReviewKey(item.product);
+      })
+      .map((item) => item.product.id),
+  );
   const businessRevenue = factsQuery.data?.answers["monthly_business_revenue"];
   const businessExpenses = factsQuery.data?.answers["monthly_business_expenses"];
   const monthlyNetCashFlow =
@@ -218,8 +246,29 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
             ? "staff verified"
             : "self-reported/unverified"),
   };
+  const reviewKeyFor = (item: DraftItem, checkedAt = now) =>
+    plannerItemReviewKey(
+      goalId,
+      item,
+      evaluations.get(item.product.id) ?? emptyEvaluation,
+      affordabilityInput,
+      checkedAt,
+    );
+  const itemReviewCurrent = (item: DraftItem, checkedAt = now) =>
+    item.reviewStatus === "approved" &&
+    !changedProductIds.has(item.product.id) &&
+    item.reviewKey === reviewKeyFor(item, checkedAt);
+  const evidenceReady = Boolean(
+    selectedGoal &&
+      q.data &&
+      !q.isError &&
+      !q.isFetching &&
+      factsQuery.data &&
+      !factsQuery.isError &&
+      !factsQuery.isFetching,
+  );
   const tierScenarios = SCENARIO_TIERS.map((tier) =>
-    calculateTierScenario(includedItems, tier, affordabilityInput),
+    calculateTierScenario(includedItems, tier, affordabilityInput, now),
   );
   const generatedAffordability = tierScenarios
     .map((scenario) => `${TIER_LABELS[scenario.tier]}: ${scenario.affordabilityNote}`)
@@ -246,8 +295,33 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
   };
   const patchItem = (productKey: string, patch: Partial<DraftItem>) =>
     setItems((current) =>
-      current.map((item) => (item.product.id === productKey ? { ...item, ...patch } : item)),
+      current.map((item) => {
+        if (item.product.id !== productKey) return item;
+        const edited = "amounts" in patch || "termMonths" in patch || "assumption" in patch;
+        return {
+          ...item,
+          ...patch,
+          ...(edited && item.reviewStatus === "approved"
+            ? { reviewStatus: "proposed" as const, reviewKey: undefined }
+            : {}),
+        };
+      }),
     );
+  const refreshProductEvidence = () => {
+    setItems((current) =>
+      current.map((item) => {
+        const fresh = products.find((product) => product.id === item.product.id);
+        if (!fresh || plannerProductReviewKey(fresh) === plannerProductReviewKey(item.product))
+          return item;
+        return {
+          ...item,
+          product: fresh,
+          reviewStatus: item.reviewStatus === "rejected" ? "rejected" : "proposed",
+          reviewKey: undefined,
+        };
+      }),
+    );
+  };
   const move = (index: number, direction: -1 | 1) =>
     setItems((current) => {
       const target = index + direction;
@@ -292,7 +366,7 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
     const payments = Object.fromEntries(
       SCENARIO_TIERS.map((tier) => [
         tier,
-        documentedPaymentRange(item.product, item.amounts[tier], item.termMonths),
+        documentedPaymentRange(item.product, item.amounts[tier], item.termMonths, now),
       ]),
     );
     return {
@@ -341,7 +415,7 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
       calculations: Object.fromEntries(
         SCENARIO_TIERS.map((tier) => [
           tier,
-          calculateTierScenario([item], tier, affordabilityInput),
+          calculateTierScenario([item], tier, affordabilityInput, now),
         ]),
       ),
       snapshot: snapshotFor(item, index),
@@ -621,8 +695,8 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
               <div className="grid gap-3 lg:grid-cols-3">
                 {SCENARIO_TIERS.map((tier) => {
                   const amount = item.amounts[tier];
-                  const comparison = marketingComparison(amount, item.product);
-                  const payment = documentedPaymentRange(item.product, amount, item.termMonths);
+                  const comparison = marketingComparison(amount, item.product, now);
+                  const payment = documentedPaymentRange(item.product, amount, item.termMonths, now);
                   return (
                     <div key={tier} className="rounded border p-3">
                       <label className="text-xs font-medium" htmlFor={`${item.product.id}-${tier}`}>
