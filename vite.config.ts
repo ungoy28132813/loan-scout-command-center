@@ -8,8 +8,27 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { execFileSync } from "node:child_process";
+import { normalizeBuildCommit } from "./src/lib/build-identity";
+
+function checkoutRevision(): string {
+  try {
+    return normalizeBuildCommit(
+      execFileSync("git", ["rev-parse", "HEAD"], {
+        encoding: "utf8",
+        timeout: 1000,
+        stdio: ["ignore", "pipe", "ignore"],
+      }),
+    );
+  } catch {
+    return "unknown";
+  }
+}
 
 export default defineConfig({
+  vite: {
+    define: { __LOAN_SCOUT_BUILD_COMMIT__: JSON.stringify(checkoutRevision()) },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
