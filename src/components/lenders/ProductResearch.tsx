@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { fetchLenderSource } from "@/lib/lender-research.functions";
-import { researchIsStale } from "@/lib/lender-research";
+import { isOfficialProductUrl, researchIsStale, validHttpsUrl } from "@/lib/lender-research";
+import { datedTermLead, validateResearchMetadata } from "@/lib/dated-term-research";
 import { fmtMoney } from "@/lib/labels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +25,8 @@ type Product = Tables<"lender_products">;
 
 type FormState = {
   url: string;
+  officialUrl: string;
+  proposedScope: string;
   title: string;
   tier: string;
   excerpt: string;
@@ -70,6 +73,8 @@ const CHANGE_LABELS: Record<string, string> = {
 function initialForm(product: Product): FormState {
   return {
     url: product.official_url ?? "",
+    officialUrl: "",
+    proposedScope: "",
     title: `${product.name} — official source`,
     tier: "official_primary",
     excerpt: "",
@@ -135,6 +140,11 @@ export function ProductResearchRow({
 }) {
   const [busy, setBusy] = useState(false);
   const decide = async (decision: "approve" | "reject") => {
+    if (!isOwner || busy || item.review_status !== "pending") return;
+    if (decision === "approve" && researchIsStale(item.source_checked_on))
+      return void toast.error("Recheck stale source evidence before approving.");
+    if (decision === "approve" && !validHttpsUrl(item.source_url))
+      return void toast.error("Source URL is invalid.");
     setBusy(true);
     const { error } = await supabase.rpc("review_product_research", {
       _id: item.id,
@@ -215,7 +225,7 @@ export function ProductResearchRow({
       <ChangeList changes={item.proposed_changes} />
       {isOwner && item.review_status === "pending" && (
         <div className="mt-2 flex flex-wrap gap-2">
-          <Button size="sm" disabled={busy} onClick={() => decide("approve")}>
+          <Button size="sm" disabled={busy || stale} onClick={() => decide("approve")}>
             {item.source_tier === "official_primary"
               ? "Approve & apply product info"
               : "Approve as secondary note"}
@@ -289,6 +299,27 @@ export function ProductResearchPanel({
     contentSha256: string;
   }>({ method: "manual", retrievedAt: "", contentSha256: "" });
   const set = (patch: Partial<FormState>) => setForm((current) => ({ ...current, ...patch }));
+  const lead = datedTermLead(product);
+  const clearRetrieval = () =>
+    setRetrieval({ method: "manual", retrievedAt: "", contentSha256: "" });
+  const loadLead = () => {
+    if (!lead || busy) return;
+    setForm({
+      ...initialForm(product),
+      url: lead.sourceUrl,
+      title: lead.title,
+      locator: lead.locator,
+      scope: lead.scope,
+      version: lead.publication,
+      checked: lead.checkedOn,
+      termMin: String(lead.minMonths),
+      termMax: String(lead.maxMonths),
+      termAsOf: lead.asOf,
+      excerpt: lead.excerpt + "\n" + lead.limitation,
+    });
+    clearRetrieval();
+    setOpen(true);
+  };
 
   const retrieve = async () => {
     setBusy(true);
@@ -316,8 +347,33 @@ export function ProductResearchPanel({
       return void toast.error(
         "Source title, HTTPS URL, channel scope and checked date are required",
       );
+    const issue = validateResearchMetadata({
+      sourceUrl: form.url,
+      officialUrl: product.official_url,
+      tier: form.tier,
+      checked: form.checked,
+      effective: form.effective,
+      version: form.version,
+      termMin: form.termMin,
+      termMax: form.termMax,
+      termAsOf: form.termAsOf,
+      aprMin: form.aprMin,
+      aprMax: form.aprMax,
+      aprAsOf: form.aprAsOf,
+      min: form.min,
+      max: form.max,
+    });
+    if (issue) return void toast.error(issue);
+    if (form.officialUrl.trim() && form.applicationUrl.trim())
+      return void toast.error("Submit product and application URL changes separately.");
+    if (
+      form.officialUrl.trim() &&
+      (!product.official_url ||
+        !isOfficialProductUrl(product.official_url, form.officialUrl.trim()))
+    )
+      return void toast.error("Proposed product URL must stay on the official lender website.");
     const proposed: Record<string, string | number | string[]> = {};
-    if (form.url !== product.official_url) proposed["official_url"] = form.url;
+    if (form.officialUrl.trim()) proposed["official_url"] = form.officialUrl.trim();
     if (form.min) proposed["published_min_amount"] = Number(form.min);
     if (form.max) proposed["published_max_amount"] = Number(form.max);
     if (form.aprMin) proposed["published_apr_min"] = Number(form.aprMin);
@@ -327,8 +383,7 @@ export function ProductResearchPanel({
     if (form.termMax) proposed["published_term_max_months"] = Number(form.termMax);
     if ((form.termMin || form.termMax) && form.termAsOf) proposed["term_as_of"] = form.termAsOf;
     if (form.note.trim()) proposed["product_note"] = form.note.trim();
-    if (form.scope.trim() !== (product.channel_scope ?? ""))
-      proposed["channel_scope"] = form.scope.trim();
+    if (form.proposedScope.trim()) proposed["channel_scope"] = form.proposedScope.trim();
     if (form.amountKind !== "no_change") proposed["amount_kind"] = form.amountKind;
     if (form.applicationUrl.trim()) proposed["application_url"] = form.applicationUrl.trim();
     if (form.checklist.trim())
@@ -388,6 +443,19 @@ export function ProductResearchPanel({
           </Button>
         )}
       </div>
+      {canPropose && lead && !items.some((item) => item.source_url === lead.sourceUrl) && (
+        <div className="mt-3 space-y-1 rounded border p-3 text-xs">
+          <p className="font-medium">Dated loan-term research available</p>
+          <p>
+            {lead.minMonths}–{lead.maxMonths} months · {lead.publication}
+          </p>
+          {lead.options && <p>Documented options: {lead.options.join(", ")} months</p>}
+          <p>{lead.limitation}</p>
+          <Button size="sm" variant="outline" disabled={busy} onClick={loadLead}>
+            Load evidence into review form
+          </Button>
+        </div>
+      )}
       {open && (
         <div className="mt-3 space-y-3 rounded bg-muted p-3">
           <div className="grid gap-2 sm:grid-cols-2">
@@ -446,7 +514,10 @@ export function ProductResearchPanel({
                 required
                 type="date"
                 value={form.checked}
-                onChange={(e) => set({ checked: e.target.value })}
+                onChange={(e) => {
+                  set({ checked: e.target.value });
+                  clearRetrieval();
+                }}
               />
             </label>
             <label className="text-xs">
@@ -464,12 +535,33 @@ export function ProductResearchPanel({
             maxLength={12000}
             placeholder="Paste a short relevant public excerpt, or retrieve it above. Do not paste client data."
             value={form.excerpt}
-            onChange={(e) => set({ excerpt: e.target.value })}
+            onChange={(e) => {
+              set({ excerpt: e.target.value });
+              clearRetrieval();
+            }}
           />
           <div>
             <div className="label-caps mb-2 text-muted-foreground">
               Proposed marketing updates · blank = no change
             </div>
+            <div className="mb-2 grid gap-2 sm:grid-cols-2">
+              <Input
+                aria-label="Proposed replacement official product URL"
+                placeholder="Replacement product URL (optional)"
+                value={form.officialUrl}
+                onChange={(e) => set({ officialUrl: e.target.value })}
+              />
+              <Input
+                aria-label="Proposed replacement product scope"
+                placeholder="Replacement product scope (optional)"
+                value={form.proposedScope}
+                onChange={(e) => set({ proposedScope: e.target.value })}
+              />
+            </div>
+            <p className="mb-2 text-xs text-muted-foreground">
+              Evidence URLs and scope describe the source. They do not replace catalog fields unless
+              you enter a replacement explicitly.
+            </p>
             <div className="grid gap-2 sm:grid-cols-3">
               <Input
                 type="number"
