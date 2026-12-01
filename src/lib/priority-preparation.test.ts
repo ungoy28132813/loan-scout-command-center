@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { PREPARATION_NOTES, preparationNote, truistIllustrativeCap } from "./priority-preparation";
+import {
+  PREPARATION_NOTES,
+  preparationNote,
+  preparationVersionMismatch,
+  truistIllustrativeCap,
+} from "./priority-preparation";
 
 describe("source-scoped preparation priorities", () => {
-  it("matches all forty-nine exact retained source notes without turning them into rules", () => {
-    expect(PREPARATION_NOTES).toHaveLength(49);
-    expect(new Set(PREPARATION_NOTES.map((n) => n.seed)).size).toBe(49);
+  it("matches all seventy-two exact retained source notes without turning them into rules", () => {
+    expect(PREPARATION_NOTES).toHaveLength(72);
+    expect(new Set(PREPARATION_NOTES.map((n) => n.seed)).size).toBe(72);
+    expect(new Set(PREPARATION_NOTES.map((n) => n.product)).size).toBe(62);
     for (const note of PREPARATION_NOTES) {
       const candidate = {
         seed_key: note.seed,
@@ -16,6 +22,11 @@ describe("source-scoped preparation priorities", () => {
         representable: false,
       };
       expect(preparationNote(candidate)).toEqual(note);
+      expect(preparationVersionMismatch(candidate)).toBe(false);
+      expect(preparationVersionMismatch({ ...candidate, version_label: null })).toBe(true);
+      expect(preparationVersionMismatch({ ...candidate, version_label: "new version" })).toBe(true);
+      expect(preparationVersionMismatch({ ...candidate, product_id: "other" })).toBe(false);
+      expect(preparationVersionMismatch({ ...candidate, representable: true })).toBe(false);
       expect(preparationNote({ ...candidate, review_status: "pending" })).toEqual(note);
       expect(preparationNote({ ...candidate, product_id: "other" })).toBeUndefined();
       expect(preparationNote({ ...candidate, source_url: "https://example.com" })).toBeUndefined();
