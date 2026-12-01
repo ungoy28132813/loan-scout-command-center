@@ -7,11 +7,14 @@ import {
   marketingComparison,
   plannerItemReviewKey,
   plannerProductReviewKey,
+  reviewedTermOptions,
   sequencingNote,
   type PlannerItemInput,
   type PlannerProduct,
 } from "./funding-planner";
 import type { MatchEvaluation } from "./match-engine";
+import { DATED_TERM_LEADS } from "./dated-term-research";
+import { SOFI_BUSINESS_ID } from "./sofi-requirements";
 
 const now = new Date("2026-12-01T12:00:00Z");
 beforeEach(() => {
@@ -334,5 +337,56 @@ describe("planner evidence freshness and review integrity", () => {
     expect(
       plannerItemReviewKey("goal-a", draft, emptyEvaluation, personal, new Date("2026-12-02")),
     ).not.toBe(review);
+  });
+});
+
+describe("APR sensitivity and exact advertised term choices", () => {
+  it("never presents marketed APR as a quoted payment or guaranteed bounds", () => {
+    const estimate = documentedPaymentRange(product(), 10000, 12, now);
+    expect(estimate.low).toBe(869.88);
+    expect(estimate.reason).toContain("treats marketed APR as the nominal annual interest rate");
+    expect(estimate.reason).toContain("not the lender’s actual payment");
+    expect(calculateTierScenario([item()], "medium", personal, now).affordabilityNote).toContain(
+      "Personal goal sensitivity only",
+    );
+  });
+
+  it("withholds unsupported intermediate options when the exact reviewed source documents choices", () => {
+    const lead = DATED_TERM_LEADS[0]!;
+    const prosper = product({
+      id: lead.productId,
+      official_url: "https://www.prosper.com/personal-loans",
+      apr_source_url: "https://www.prosper.com/personal-loans",
+      published_term_min_months: lead.minMonths,
+      published_term_max_months: lead.maxMonths,
+      term_source_url: lead.sourceUrl,
+      term_as_of: lead.asOf,
+    });
+    expect(reviewedTermOptions(prosper, now)).toEqual([24, 36, 48, 60, 72]);
+    expect(documentedPaymentRange(prosper, 10000, 36, now).low).not.toBeNull();
+    expect(documentedPaymentRange(prosper, 10000, 30, now).low).toBeNull();
+    expect(reviewedTermOptions({ ...prosper, term_as_of: "2026-11-27" }, now)).toBeUndefined();
+    expect(reviewedTermOptions({ ...prosper, id: "another-product" }, now)).toBeUndefined();
+  });
+
+  it("requires complete term endpoints, same-lender evidence, and a valid APR range", () => {
+    for (const patch of [
+      { published_term_min_months: null },
+      { published_term_max_months: null },
+      { term_source_url: "https://unrelated.example/loan" },
+      { apr_source_url: "https://unrelated.example/rates" },
+      { published_apr_max: 101 },
+      { published_apr_min: -1 },
+    ])
+      expect(documentedPaymentRange(product(patch), 10000, 12, now).low).toBeNull();
+  });
+
+  it("never amortizes SoFi's offer-based fixed-fee working capital as an APR loan", () => {
+    const fixedFee = product({ id: SOFI_BUSINESS_ID, product_type: "business_loan" });
+    expect(documentedPaymentRange(fixedFee, 10000, 12, now)).toMatchObject({
+      low: null,
+      high: null,
+      reason: expect.stringContaining("actual repayment schedule"),
+    });
   });
 });

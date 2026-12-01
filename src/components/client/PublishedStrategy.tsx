@@ -160,7 +160,7 @@ export function PublishedStrategy({ content }: { content: SnapshotContent }) {
                         <div className="font-medium capitalize">{tier} request</div>
                         <div>{fmtMoney(i.scenario_amounts![tier])}</div>
                         <div className="mt-1 text-muted-foreground">
-                          Monthly payment:{" "}
+                          Illustrative monthly payment:{" "}
                           {payment?.low == null
                             ? "Unknown"
                             : `${fmtMoney(payment.low)} – ${fmtMoney(payment.high)}`}
@@ -169,6 +169,10 @@ export function PublishedStrategy({ content }: { content: SnapshotContent }) {
                     );
                   })}
                 </div>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Payment illustrations treat APR as an assumed interest rate without separate fees.
+                  They are not lender quotes or guaranteed payment bounds; confirm the actual offer.
+                </p>
                 {i.planner_note && (
                   <p className="mt-2 text-xs text-muted-foreground">{i.planner_note}</p>
                 )}

@@ -249,10 +249,14 @@ export async function generateStrategyPdf(payload: StrategyExportPayload): Promi
       for (const tier of ["conservative", "medium", "expanded"] as const) {
         const payment = item.payment_scenarios?.[tier];
         writer.text(
-          `${tier}: ${fmtMoney(item.scenario_amounts[tier])}; monthly payment ${payment?.low == null ? "Unknown" : `${fmtMoney(payment.low)} - ${fmtMoney(payment.high)}`}`,
+          `${tier}: ${fmtMoney(item.scenario_amounts[tier])}; illustrative monthly payment ${payment?.low == null ? "Unknown" : `${fmtMoney(payment.low)} - ${fmtMoney(payment.high)}`}`,
           { indent: 10, size: 8.5 },
         );
       }
+      writer.text(
+        "Payment illustrations treat APR as an assumed interest rate without separate fees; not lender quotes or guaranteed payment bounds.",
+        { indent: 10, size: 8.5, color: SLATE },
+      );
       if (item.planner_note)
         writer.text(item.planner_note, { indent: 10, size: 8.5, color: SLATE });
     }

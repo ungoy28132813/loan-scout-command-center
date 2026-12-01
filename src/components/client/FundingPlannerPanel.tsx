@@ -25,6 +25,7 @@ import {
   marketingComparison,
   plannerItemReviewKey,
   plannerProductReviewKey,
+  reviewedTermOptions,
   sequencingNote,
   type PlannerItemInput,
   type PlannerProduct,
@@ -788,7 +789,7 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
                         }
                       />
                       <div className="mt-2 text-xs capitalize text-muted-foreground">
-                        Marketing comparison: {comparison} · payment:{" "}
+                        Marketing comparison: {comparison} · illustrative payment:{" "}
                         {payment.low == null
                           ? "Unknown"
                           : `${fmtMoney(payment.low)} – ${fmtMoney(payment.high)}`}
@@ -801,7 +802,7 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
               <div className="grid gap-3 md:grid-cols-2">
                 <div>
                   <label className="text-xs font-medium" htmlFor={`${item.product.id}-term`}>
-                    Hypothetical documented term (months)
+                    Hypothetical repayment term (months)
                   </label>
                   <Input
                     id={`${item.product.id}-term`}
@@ -821,8 +822,9 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
                     }
                   />
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Allowed only within the owner-reviewed marketed term range. Exact availability
-                    remains unconfirmed.
+                    {reviewedTermOptions(item.product, now)
+                      ? `Documented term choices: ${reviewedTermOptions(item.product, now)!.join(", ")} months. Actual availability depends on the offer.`
+                      : "Marketed endpoints alone do not establish every available term. Confirm the selected term with the lender."}
                   </p>
                 </div>
                 <div>
@@ -968,7 +970,9 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-muted-foreground">Monthly loan payment range</dt>
+                    <dt className="text-xs text-muted-foreground">
+                      Illustrative APR-based payment
+                    </dt>
                     <dd>
                       {scenario.paymentLow == null
                         ? "Unknown"
@@ -976,7 +980,9 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-muted-foreground">Scenario DTI (personal goals)</dt>
+                    <dt className="text-xs text-muted-foreground">
+                      Illustrative DTI (personal goals)
+                    </dt>
                     <dd>
                       {scenario.scenarioDtiLow == null
                         ? "Unknown"
@@ -984,7 +990,9 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-muted-foreground">Remaining business cash flow</dt>
+                    <dt className="text-xs text-muted-foreground">
+                      Illustrative remaining business cash flow
+                    </dt>
                     <dd>
                       {scenario.remainingBusinessCashFlowLow == null
                         ? "Unknown"
