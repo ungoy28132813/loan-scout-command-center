@@ -69,8 +69,8 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
     product: "a3489c64-e3f8-4634-9e3c-beb97ac1bd90",
     source: "https://employeeinfo.navyfederal.org/content/nfo/en/home/services/business/faqs.html",
     phase: "Request planning",
-    action: "Ask Navy Federal whether its possible $5,000 cap applies to this business membership if it is under one year old.",
-    limitation: "Discretionary, undated limit-setting guidance. Never treat it as a denial, a promised limit or a mandatory membership age.",
+    action: "Ask Navy Federal whether any membership-age limit applies. An older FAQ copy described a possible $5,000 cap for memberships under one year; the current public FAQ does not state that cap.",
+    limitation: "Older undated guidance, not confirmed in the current public FAQ. Never use it as a current limit, denial, promised amount or minimum membership age.",
   },
 ];
 
