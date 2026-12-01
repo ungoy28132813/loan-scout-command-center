@@ -378,7 +378,7 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
       published_min: item.product.published_min_amount,
       published_max: item.product.published_max_amount,
       amount_kind: item.product.amount_kind,
-      pull_type: item.product.pull_type,
+      pull_type: currentPlannerPull(item.product, now),
       status: evaluation.status,
       score: evaluation.score,
       sequence: index + 1,
@@ -426,6 +426,8 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
       return (void toast.error("Choose the exact personal or business goal first"), null);
     if (!name.trim()) return (void toast.error("Name this strategy"), null);
     if (!includedItems.length) return (void toast.error("Add at least one included product"), null);
+    if (changedProductIds.size)
+      return (void toast.error("Refresh or remove changed product evidence before saving."), null);
     if (
       items.some((item) =>
         SCENARIO_TIERS.some(
@@ -446,12 +448,39 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
       return (void toast.error("Reload current goal and lender evidence before approving."), null);
     if (approve && !me.perms.can_approve_publish)
       return (void toast.error("You do not have strategy approval permission"), null);
-    if (approve && includedItems.some((item) => item.reviewStatus !== "approved"))
+    if (approve && includedItems.some((item) => !itemReviewCurrent(item, new Date())))
       return (
-        void toast.error("Approve every included item individually before approving the strategy"),
+        void toast.error("Review every included item against the current evidence before approving"),
         null
       );
     setBusy(approve ? "approve" : "save");
+    if (approve) {
+      const before = q.data!;
+      const beforeFacts = factsQuery.data;
+      try {
+        const [fresh, freshFacts] = await Promise.all([q.refetch(), factsQuery.refetch()]);
+        if (fresh.isError || freshFacts.isError || !fresh.data || !freshFacts.data)
+          throw new Error("Evidence refresh failed.");
+        const snapshot = (data: typeof before, facts: typeof beforeFacts) => ({
+          reports: [...data.goals, ...data.businesses],
+          fields: [],
+          products: data.products,
+          rules: data.rules,
+          research: data.research,
+          populations: facts,
+        });
+        assertStableScreeningEvidence(
+          snapshot(before, beforeFacts),
+          snapshot(fresh.data, freshFacts.data),
+        );
+        if (includedItems.some((item) => !itemReviewCurrent(item, new Date())))
+          throw new Error("Review timestamp changed.");
+      } catch {
+        setBusy("");
+        toast.error("Goal or lender evidence changed or could not be checked. Review items again.");
+        return null;
+      }
+    }
     const payload = {
       client_id: clientId,
       goal_id: goalId,
@@ -517,7 +546,10 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
               product,
               amounts: item.amounts,
               termMonths: item.term_months,
-              reviewStatus: item.review_status,
+              reviewStatus:
+                scenario.status === "draft" && item.review_status === "approved"
+                  ? "proposed"
+                  : item.review_status,
               assumption: item.assumption,
             }
           : null;
@@ -646,6 +678,19 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
         </CardContent>
       </Card>
 
+      {changedProductIds.size > 0 && !locked && (
+        <Alert variant="destructive">
+          <AlertDescription className="space-y-2">
+            <p>
+              Product evidence changed or is no longer available. Refresh or remove affected items
+              before saving.
+            </p>
+            <Button size="sm" variant="outline" onClick={refreshProductEvidence}>
+              Refresh changed product details
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
       {items.map((item, index) => {
         const evaluation = evaluations.get(item.product.id) ?? emptyEvaluation;
         const sequence = sequencingNote(item.product, evaluation);
@@ -668,6 +713,9 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
                     label={MATCH_STATUS_LABEL[evaluation.status]}
                   />
                   <StatusBadge value={item.reviewStatus} />
+                  {!locked && item.reviewStatus === "approved" && !itemReviewCurrent(item) && (
+                    <span className="text-xs text-destructive">Re-review required</span>
+                  )}
                 </div>
               </div>
             </CardHeader>
@@ -690,7 +738,7 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
                 {item.product.published_apr_max ?? "?"}% · term{" "}
                 {item.product.published_term_min_months ?? "?"}–
                 {item.product.published_term_max_months ?? "?"} months · pull{" "}
-                {item.product.pull_type.replaceAll("_", " ")}
+                {currentPlannerPull(item.product, now).replaceAll("_", " ")}
               </div>
               <div className="grid gap-3 lg:grid-cols-3">
                 {SCENARIO_TIERS.map((tier) => {
@@ -829,15 +877,19 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
                   {me.perms.can_approve_publish && (
                     <Button
                       size="sm"
-                      variant={item.reviewStatus === "approved" ? "default" : "outline"}
+                      variant={itemReviewCurrent(item) ? "default" : "outline"}
+                      disabled={
+                        !evidenceReady || changedProductIds.has(item.product.id) || Boolean(busy)
+                      }
                       onClick={() =>
                         patchItem(item.product.id, {
-                          reviewStatus: item.reviewStatus === "approved" ? "proposed" : "approved",
+                          reviewStatus: itemReviewCurrent(item) ? "proposed" : "approved",
+                          reviewKey: itemReviewCurrent(item) ? undefined : reviewKeyFor(item),
                         })
                       }
                     >
                       <Check className="mr-1 h-4 w-4" />
-                      {item.reviewStatus === "approved" ? "Item approved" : "Approve item"}
+                      {itemReviewCurrent(item) ? "Item approved" : "Review and approve item"}
                     </Button>
                   )}
                   <Button
