@@ -1,3 +1,4 @@
+import { REPEAT_POLICY, isRepeatPolicy, repeatPolicyFields } from "./repeat-policy";
 import {
   PROSPER_INQUIRY_PRODUCT,
   PROSPER_INQUIRY_INPUT,
@@ -113,6 +114,27 @@ export function goalQuestions(goalType: GoalType, rules: GoalRuleDefinition[]): 
           help: "Staff must verify the lender, channel, six-month period and duplicate exclusion. No applicant estimate.",
           verificationRequired: true,
         });
+      }
+      continue;
+    }
+    if (isRepeatPolicy(rule.rule_key)) {
+      const c = REPEAT_POLICY[rule.rule_key];
+      if (
+        goalType === "personal" &&
+        rule.product_id === c.product &&
+        rule.requires_verified_facts &&
+        customKey === c.input
+      ) {
+        for (const [suffix, label, kind] of repeatPolicyFields(rule.rule_key)) {
+          const key = customKey + "_" + suffix;
+          questions.set(key, {
+            key,
+            label,
+            kind,
+            help: "Use current lender-specific evidence for this exact goal. Skip if unknown or not applicable.",
+            verificationRequired: true,
+          });
+        }
       }
       continue;
     }
