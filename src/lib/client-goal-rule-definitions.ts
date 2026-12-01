@@ -1,4 +1,8 @@
-import { AMEX_PERSONAL_ID, amexPersonalInput, isAmexPersonalRule } from "./amex-personal-requirements";
+import {
+  AMEX_PERSONAL_ID,
+  amexPersonalInput,
+  isAmexPersonalRule,
+} from "./amex-personal-requirements";
 import { REPEAT_POLICY, isRepeatPolicy } from "./repeat-policy";
 import { SOFI_BUSINESS_ID, SOFI_RULES, isSofiRule, sofiPrefix } from "./sofi-requirements";
 import { PROSPER_INQUIRY_INPUT, PROSPER_INQUIRY_PRODUCT } from "./prosper-inquiries";
@@ -38,7 +42,8 @@ export function clientGoalRuleDefinitions(rules: readonly ClientRule[]): GoalRul
       return {
         ...rule,
         product_id: product,
-        product_name: product === SOFI_BUSINESS_ID ? "SoFi Small Business Loan" : "SoFi Personal Loan",
+        product_name:
+          product === SOFI_BUSINESS_ID ? "SoFi Small Business Loan" : "SoFi Personal Loan",
       };
     }
     if (rule.rule_key === "requires_personal_guarantee") {
