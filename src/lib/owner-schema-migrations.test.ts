@@ -26,14 +26,17 @@ const supported = [
       threshold: config.threshold,
       source: config.source,
     })),
-  ...Object.entries(AMEX_PERSONAL_RULES).map(([key, config]) => ({
-    key,
-    product: AMEX_PERSONAL_ID,
-    input: amexPersonalInput(key as AmexPersonalRuleKey),
-    version: AMEX_PERSONAL_VERSION,
-    threshold: config.threshold,
-    source: AMEX_PERSONAL_SOURCE,
-  })),
+  ...Object.entries(AMEX_PERSONAL_RULES)
+    // This historical package is immutable; the new request rule needs its own managed migration.
+    .filter(([key]) => key !== "amex_personal_min_request")
+    .map(([key, config]) => ({
+      key,
+      product: AMEX_PERSONAL_ID,
+      input: amexPersonalInput(key as AmexPersonalRuleKey),
+      version: AMEX_PERSONAL_VERSION,
+      threshold: config.threshold,
+      source: AMEX_PERSONAL_SOURCE,
+    })),
 ];
 
 describe("owner-authorized scoped rule schema package", () => {
@@ -51,6 +54,13 @@ describe("owner-authorized scoped rule schema package", () => {
       expect(migration.replaceAll(", ", ",")).toContain(tuple);
       expect(staging).toContain(tuple);
       expect(rollback).toContain(`'${rule.key}'`);
+    }
+  });
+
+  it("does not stage or authorize the later Amex minimum request rule", () => {
+    expect(AMEX_PERSONAL_RULES.amex_personal_min_request.threshold).toBe(3500);
+    for (const sql of [migration, staging, rollback]) {
+      expect(sql).not.toContain("amex_personal_min_request");
     }
   });
 

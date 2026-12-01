@@ -20,6 +20,11 @@ export const AMEX_PERSONAL_RULES = {
     label: "Combined active Amex personal/business loans after proposed funding",
     kind: "number",
   },
+  amex_personal_min_request: {
+    threshold: 3500,
+    label: "Requested Amex personal-loan principal ($)",
+    kind: "number",
+  },
 } as const;
 
 export type AmexPersonalRuleKey = keyof typeof AMEX_PERSONAL_RULES;
@@ -74,6 +79,21 @@ export function evaluateAmexPersonalRequirement(
     !["staff_entered", "document_backed"].includes(meta.financial_source)
   )
     return missing();
+  if (r.rule_key === "amex_personal_min_request") {
+    const amount = facts.answers[key];
+    if (
+      facts.answerTexts?.[key] != null ||
+      typeof amount !== "number" ||
+      !Number.isFinite(amount) ||
+      amount <= 0 ||
+      amount > Number.MAX_SAFE_INTEGER
+    )
+      return missing();
+    return result(
+      amount >= 3500 ? "pass" : "fail",
+      "Compared the verified requested principal with the cited $3,500 minimum request only. This does not establish creditworthiness, an approved amount or a lender decision.",
+    );
+  }
   if (r.rule_key === "amex_personal_combined_exposure") {
     const n = facts.answers[key];
     if (
@@ -94,4 +114,19 @@ export function evaluateAmexPersonalRequirement(
     text === "yes" ? "pass" : "fail",
     "Compared the documented active-card or current-offer condition only. This does not establish continuing eligibility or approval.",
   );
+}
+
+/** Never transfer a verified actual request to a different hypothetical scenario amount. */
+export function forAmexRequestScenario(
+  facts: Facts,
+  productId: string,
+  amounts: readonly (number | null)[],
+): Facts {
+  if (productId !== AMEX_PERSONAL_ID) return facts;
+  const key = amexPersonalInput("amex_personal_min_request");
+  const original = facts.answers[key];
+  const present = amounts.filter((amount): amount is number => amount != null);
+  if (present.length && original != null && present.every((amount) => amount === original))
+    return facts;
+  return { ...facts, answers: { ...facts.answers, [key]: null } };
 }

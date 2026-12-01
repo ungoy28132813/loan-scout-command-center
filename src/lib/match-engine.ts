@@ -99,7 +99,7 @@ export interface MatchEvaluation {
   pricing_assumption: string;
 }
 
-export const ENGINE_VERSION = "2.13.0";
+export const ENGINE_VERSION = "2.14.0";
 export const PRICING_ASSUMPTION =
   "Eligibility conditions do not infer individualized pricing. Marketed APR and amount ranges are product-level information only, not an offer or approval odds.";
 
@@ -697,7 +697,10 @@ function evaluateRuleInternal(r: Rule, facts: Facts, now: Date): Condition {
     return {
       ...base(r),
       label: AMEX_PERSONAL_RULES[r.rule_key].label,
-      required: "Published product-specific requirement",
+      required:
+        r.rule_key === "amex_personal_min_request"
+          ? "≥ $3,500"
+          : "Published product-specific requirement",
       observed: result.outcome === "unknown" ? "Unknown" : "Verified goal evidence",
       ...result,
     };
