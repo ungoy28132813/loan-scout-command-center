@@ -2,14 +2,15 @@ import { describe, expect, it } from "vitest";
 import { PREPARATION_NOTES, preparationNote, truistIllustrativeCap } from "./priority-preparation";
 
 describe("source-scoped preparation priorities", () => {
-  it("matches all twenty-five exact retained source notes without turning them into rules", () => {
-    expect(PREPARATION_NOTES).toHaveLength(25);
-    expect(new Set(PREPARATION_NOTES.map((n) => n.seed)).size).toBe(25);
+  it("matches all forty-nine exact retained source notes without turning them into rules", () => {
+    expect(PREPARATION_NOTES).toHaveLength(49);
+    expect(new Set(PREPARATION_NOTES.map((n) => n.seed)).size).toBe(49);
     for (const note of PREPARATION_NOTES) {
       const candidate = {
         seed_key: note.seed,
         product_id: note.product,
         source_url: note.source,
+        version_label: note.version,
         evidence_status: "primary_source_pending_owner",
         review_status: "kept_as_note",
         representable: false,
@@ -18,6 +19,8 @@ describe("source-scoped preparation priorities", () => {
       expect(preparationNote({ ...candidate, review_status: "pending" })).toEqual(note);
       expect(preparationNote({ ...candidate, product_id: "other" })).toBeUndefined();
       expect(preparationNote({ ...candidate, source_url: "https://example.com" })).toBeUndefined();
+      expect(preparationNote({ ...candidate, version_label: null })).toBeUndefined();
+      expect(preparationNote({ ...candidate, version_label: "changed version" })).toBeUndefined();
       expect(preparationNote({ ...candidate, representable: true })).toBeUndefined();
       expect(preparationNote({ ...candidate, review_status: "rejected" })).toBeUndefined();
       expect(preparationNote({ ...candidate, review_status: "approved_active" })).toBeUndefined();
