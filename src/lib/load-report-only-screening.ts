@@ -41,7 +41,7 @@ async function readScreeningEvidence(clientId: string, now: Date) {
     supabase
       .from("lender_products")
       .select(
-        "id, name, product_type, research_status, lenders(name), amount_kind, published_min_amount, published_max_amount, official_url, source_verified_on, channel_scope, application_url, application_url_verified_on, application_pull_risk, pull_risk_source_url",
+        "id, name, product_type, research_status, lenders(name), amount_kind, published_min_amount, published_max_amount, official_url, source_verified_on, channel_scope, application_url, application_url_source_url, application_url_verified_on, application_pull_risk, pull_risk_source_url",
         { count: "exact" },
       ),
     supabase.from("lender_rules").select("*", { count: "exact" }).eq("approval_status", "active"),
