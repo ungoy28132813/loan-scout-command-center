@@ -177,7 +177,10 @@ export function documentedPaymentRange(
     (product.published_term_min_months == null && product.published_term_max_months == null) ||
     !currentSource(product.term_source_url, product.term_as_of, now)
   )
-    return { ...base, reason: "Term source is missing or requires review; payment remains Unknown." };
+    return {
+      ...base,
+      reason: "Term source is missing or requires review; payment remains Unknown.",
+    };
   if (
     !validRange(product.published_term_min_months, product.published_term_max_months) ||
     [product.published_term_min_months, product.published_term_max_months].some(
@@ -200,7 +203,10 @@ export function documentedPaymentRange(
     product.published_apr_max == null ||
     !currentSource(product.apr_source_url, product.apr_as_of, now)
   )
-    return { ...base, reason: "APR source is missing or requires review; payment remains Unknown." };
+    return {
+      ...base,
+      reason: "APR source is missing or requires review; payment remains Unknown.",
+    };
   const aprMin = product.published_apr_min;
   const aprMax = product.published_apr_max;
   if (aprMin > aprMax) return { ...base, reason: "Documented APR range is inconsistent." };
@@ -396,8 +402,7 @@ export function sequencingNote(
       "Resolve failed or unknown documented conditions before considering an application; confirm repayment capacity separately.",
     );
   const pull = currentPlannerPull(product, now);
-  if (pull === "unknown")
-    notes.push("Credit-pull type is Unknown; sequencing is uncertain.");
+  if (pull === "unknown") notes.push("Credit-pull type is Unknown; sequencing is uncertain.");
   else if (pull === "hard")
     notes.push(
       "A hard pull is documented; staff ordering does not assume a timing advantage or approval outcome.",
