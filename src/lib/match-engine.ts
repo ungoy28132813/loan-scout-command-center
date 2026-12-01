@@ -23,6 +23,11 @@ import {
 import { evaluateSofiRequirement, isSofiRule, validSofiRule } from "./sofi-requirements";
 import { conflictingRuleProducts } from "./lender-intelligence";
 import {
+  evaluateSbaForProfit,
+  SBA_FOR_PROFIT_KEY,
+  validSbaForProfitRule,
+} from "./sba-express-program";
+import {
   evaluateProsperHistory,
   PROSPER_HISTORY_KEY,
   PROSPER_HISTORY_VERSION,
@@ -99,7 +104,7 @@ export interface MatchEvaluation {
   pricing_assumption: string;
 }
 
-export const ENGINE_VERSION = "2.14.0";
+export const ENGINE_VERSION = "2.15.0";
 export const PRICING_ASSUMPTION =
   "Eligibility conditions do not infer individualized pricing. Marketed APR and amount ranges are product-level information only, not an offer or approval odds.";
 
@@ -692,6 +697,16 @@ function evaluateRuleInternal(r: Rule, facts: Facts, now: Date): Condition {
       ...result,
     };
   }
+  if (r.rule_key === SBA_FOR_PROFIT_KEY) {
+    const result = evaluateSbaForProfit(r, facts, stale);
+    return {
+      ...base(r),
+      label: "SBA Express program: for-profit borrowing business",
+      required: "Verified for-profit applicant entity",
+      observed: result.outcome === "unknown" ? "Unknown" : "Verified goal evidence",
+      ...result,
+    };
+  }
   if (isAmexPersonalRule(r.rule_key)) {
     const result = evaluateAmexPersonalRequirement(r, facts, stale);
     return {
@@ -897,6 +912,7 @@ export function evaluateRule(r: Rule, facts: Facts, now = new Date()): Condition
     !(isSofiRule(r.rule_key) && validSofiRule(r)) &&
     !(isAmexPersonalRule(r.rule_key) && validAmexPersonalRule(r)) &&
     !validRepeatPolicy(r) &&
+    !validSbaForProfitRule(r) &&
     !(
       r.rule_key === "requires_personal_guarantee" &&
       r.text_threshold === CITIZENS_GUARANTEE_VERSION &&
