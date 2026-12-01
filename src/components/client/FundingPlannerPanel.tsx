@@ -137,9 +137,18 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
             .select("*", { count: "exact" })
             .eq("client_id", clientId)
             .order("created_at"),
-          supabase.from("business_profiles").select("*", { count: "exact" }).eq("client_id", clientId),
-          supabase.from("lender_products").select("*, lenders(name)", { count: "exact" }).order("name"),
-          supabase.from("lender_rules").select("*", { count: "exact" }).eq("approval_status", "active"),
+          supabase
+            .from("business_profiles")
+            .select("*", { count: "exact" })
+            .eq("client_id", clientId),
+          supabase
+            .from("lender_products")
+            .select("*, lenders(name)", { count: "exact" })
+            .order("name"),
+          supabase
+            .from("lender_rules")
+            .select("*", { count: "exact" })
+            .eq("approval_status", "active"),
           supabase
             .from("funding_strategy_scenarios")
             .select("*", { count: "exact" })
@@ -153,7 +162,8 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
         ]);
       if (
         [goals, businesses, products, rules, scenarios, snapshots].some(
-          (result) => result.error || result.count == null || result.count !== (result.data?.length ?? 0),
+          (result) =>
+            result.error || result.count == null || result.count !== (result.data?.length ?? 0),
         )
       )
         throw new Error("Funding planner evidence could not be completely loaded.");
@@ -223,7 +233,9 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
     includedItems
       .filter((item) => {
         const current = products.find((product) => product.id === item.product.id);
-        return !current || plannerProductReviewKey(current) !== plannerProductReviewKey(item.product);
+        return (
+          !current || plannerProductReviewKey(current) !== plannerProductReviewKey(item.product)
+        );
       })
       .map((item) => item.product.id),
   );
@@ -260,12 +272,12 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
     item.reviewKey === reviewKeyFor(item, checkedAt);
   const evidenceReady = Boolean(
     selectedGoal &&
-      q.data &&
-      !q.isError &&
-      !q.isFetching &&
-      factsQuery.data &&
-      !factsQuery.isError &&
-      !factsQuery.isFetching,
+    q.data &&
+    !q.isError &&
+    !q.isFetching &&
+    factsQuery.data &&
+    !factsQuery.isError &&
+    !factsQuery.isFetching,
   );
   const tierScenarios = SCENARIO_TIERS.map((tier) =>
     calculateTierScenario(includedItems, tier, affordabilityInput, now),
@@ -450,7 +462,9 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
       return (void toast.error("You do not have strategy approval permission"), null);
     if (approve && includedItems.some((item) => !itemReviewCurrent(item, new Date())))
       return (
-        void toast.error("Review every included item against the current evidence before approving"),
+        void toast.error(
+          "Review every included item against the current evidence before approving",
+        ),
         null
       );
     setBusy(approve ? "approve" : "save");
@@ -744,7 +758,12 @@ export function FundingPlannerPanel({ clientId, me }: { clientId: string; me: Me
                 {SCENARIO_TIERS.map((tier) => {
                   const amount = item.amounts[tier];
                   const comparison = marketingComparison(amount, item.product, now);
-                  const payment = documentedPaymentRange(item.product, amount, item.termMonths, now);
+                  const payment = documentedPaymentRange(
+                    item.product,
+                    amount,
+                    item.termMonths,
+                    now,
+                  );
                   return (
                     <div key={tier} className="rounded border p-3">
                       <label className="text-xs font-medium" htmlFor={`${item.product.id}-${tier}`}>
