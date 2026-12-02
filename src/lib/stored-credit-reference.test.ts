@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { reportCreditProfile } from "./report-credit-profile";
-import { storedCreditReference } from "./stored-credit-reference";
+import { storedCreditReference, storedTypicalFicoReference } from "./stored-credit-reference";
 
 const profile = reportCreditProfile({
   scores: [
@@ -113,4 +113,54 @@ it("compares explicit Amex and Chase FICO references without inferring model or 
       now,
     ),
   ).toBeNull();
+});
+
+describe("product-bound typical score references", () => {
+  const typical = {
+    ...note,
+    seed_key: "wf-businessline-typical-fico",
+    product_id: "759d5708-4705-4494-97cb-0b847876e520",
+    source_url: "https://www.wellsfargo.com/biz/business-credit/lines-of-credit/",
+    rule_key: null,
+    threshold: null,
+    criterion: "Guarantors typically have a FICO score of at least 680.",
+  };
+
+  it("recovers the retained Wells Fargo note without applying an eligibility outcome", () => {
+    const reference = storedTypicalFicoReference(typical, profile, now);
+    expect(reference?.threshold).toBe(680);
+    expect(reference?.comparison).toBe("gte");
+    expect(reference?.readings.map((reading) => reading.value)).toEqual([701, 690]);
+    expect(reference).not.toHaveProperty("outcome");
+  });
+
+  it("preserves above 700 rather than at least 700", () => {
+    const reference = storedTypicalFicoReference(
+      {
+        ...typical,
+        seed_key: "bofa-term-typical-fico",
+        product_id: "9f1a6690-4a9c-419f-8cc6-24765690f6d0",
+        source_url: "https://business.bankofamerica.com/en/business-loans/unsecured-loan",
+        criterion: "Personal FICO above 700 is typically required.",
+      },
+      profile,
+      now,
+    );
+    expect(reference?.comparison).toBe("gt");
+    expect(reference?.threshold).toBe(700);
+  });
+
+  it("rejects wrong product, source, stale notes and pricing-only references", () => {
+    for (const patch of [
+      { product_id: "wrong-product" },
+      { source_url: "https://example.com" },
+      { verified_on: "2026-01-01" },
+      { criterion: "FICO 680 for the lowest rate" },
+      { threshold: 700 },
+      { rule_key: "min_score" },
+      { evidence_status: "secondary_source_pending_owner" },
+    ]) {
+      expect(storedTypicalFicoReference({ ...typical, ...patch }, profile, now)).toBeNull();
+    }
+  });
 });
