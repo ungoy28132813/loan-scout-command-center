@@ -58,6 +58,9 @@ jobs:
       - name: Run synthetic regression tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: bun run test
+      - name: Verify production release checker with synthetic responses
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node --test scripts/verify-production-build.test.mjs
       - name: Lint application code
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
