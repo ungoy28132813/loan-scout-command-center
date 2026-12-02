@@ -123,7 +123,7 @@ describe("product-bound typical score references", () => {
     source_url: "https://www.wellsfargo.com/biz/business-credit/lines-of-credit/",
     rule_key: null,
     threshold: null,
-    criterion: "Guarantors typically have a FICO score of at least 680.",
+    criterion: "Typical guarantor FICO score is 680 or more.",
   };
 
   it("recovers the retained Wells Fargo note without applying an eligibility outcome", () => {
