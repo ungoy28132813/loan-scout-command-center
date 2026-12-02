@@ -117,6 +117,23 @@ export function creditCompatibility(conditions: readonly Condition[]) {
 
 type CreditCompatibility = ReturnType<typeof creditCompatibility>;
 
+export const coreCreditAreas = ["Credit score", "Collections", "Charge-offs"] as const;
+export const isCoreCreditRule = (key: string) =>
+  ["min_score", "max_collections", "max_chargeoffs"].includes(key);
+
+/** Narrow only the report screening view, never the full underwriting decision. */
+export function coreCreditCompatibility(compatibility: CreditCompatibility): CreditCompatibility {
+  const areas = new Set<string>(coreCreditAreas);
+  const met = compatibility.met.filter((area) => areas.has(area));
+  const partial = compatibility.partial.filter((area) => areas.has(area));
+  const unknown = compatibility.unknown.filter((area) => areas.has(area));
+  const unmet = compatibility.unmet.filter((area) => areas.has(area));
+  const represented = new Set([...met, ...partial, ...unknown, ...unmet]);
+  const notDocumented = coreCreditAreas.filter((area) => !represented.has(area));
+  const group = unmet.length ? 3 : met.length ? 0 : partial.length ? 1 : 2;
+  return { group, met, partial, unknown, unmet, notDocumented };
+}
+
 /** Ordinal evidence ranking, never an approval likelihood or eligibility score. */
 export function compareCreditCompatibility(a: CreditCompatibility, b: CreditCompatibility) {
   return a.group - b.group || (a.group === 0 ? b.met.length - a.met.length : 0);
