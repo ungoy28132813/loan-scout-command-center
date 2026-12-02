@@ -44,7 +44,9 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
   const rows = coreOnly
     ? allRows?.map((row) => {
         const compatibility = coreCreditCompatibility(row.compatibility);
-        const conditions = row.conditions.filter((condition) => isCoreCreditRule(condition.rule_key));
+        const conditions = row.conditions.filter((condition) =>
+          isCoreCreditRule(condition.rule_key),
+        );
         return {
           ...row,
           compatibility,
@@ -54,8 +56,12 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
           unknowns: conditions.filter((condition) => condition.outcome === "unknown").length,
           activeRuleCount: row.activeCoreRuleCount ?? 0,
           creditEvidence: creditEvidenceMetrics(compatibility),
-          bureauReferences: row.bureauReferences?.filter((reference) => isCoreCreditRule(reference.ruleKey)),
-          storedReferences: row.storedReferences?.filter((reference) => isCoreCreditRule(reference.ruleKey)),
+          bureauReferences: row.bureauReferences?.filter((reference) =>
+            isCoreCreditRule(reference.ruleKey),
+          ),
+          storedReferences: row.storedReferences?.filter((reference) =>
+            isCoreCreditRule(reference.ruleKey),
+          ),
         };
       })
     : allRows;
@@ -177,13 +183,17 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                           </div>
                         ))}
                         {profile.summaries
-                          .filter((field) => !coreOnly || ["collections_count", "chargeoffs_count"].includes(field.key))
+                          .filter(
+                            (field) =>
+                              !coreOnly ||
+                              ["collections_count", "chargeoffs_count"].includes(field.key),
+                          )
                           .map((field) => (
-                          <div key={field.key} className="flex justify-between gap-2">
-                            <dt>{field.label}</dt>
-                            <dd>{field.value ?? "Unknown"}</dd>
-                          </div>
-                        ))}
+                            <div key={field.key} className="flex justify-between gap-2">
+                              <dt>{field.label}</dt>
+                              <dd>{field.value ?? "Unknown"}</dd>
+                            </div>
+                          ))}
                         <div className="flex justify-between gap-2">
                           <dt>Independently attested owned revolving utilization</dt>
                           <dd>
@@ -318,9 +328,8 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
             )}
             <p className="text-xs text-muted-foreground">
               {coreOnly ? "Three-factor" : "Underwriting"} coverage for this category:{" "}
-              {activeRuleProducts} of {shortlist.total}{" "}
-              products have active rules; {researchedProducts} have saved research. Saved notes do
-              not count as approved rules.
+              {activeRuleProducts} of {shortlist.total} products have active rules;{" "}
+              {researchedProducts} have saved research. Saved notes do not count as approved rules.
             </p>
             {shortlist.total === 0 && <p>No products in this category.</p>}
             {shortlist.shortlist.length === 0 && (
@@ -571,7 +580,11 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                       <p key={`${reading.bureau}-${reading.label}`}>
                         {reading.bureau} · {reading.label}: {reading.value ?? "Unknown"}
                         {reference.ruleKey === "min_score" && reading.value != null && (
-                          <> · {reading.value >= reference.threshold ? "At or above" : "Below"} published reference</>
+                          <>
+                            {" "}
+                            · {reading.value >= reference.threshold ? "At or above" : "Below"}{" "}
+                            published reference
+                          </>
                         )}
                       </p>
                     ))}
@@ -643,7 +656,10 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                   <p className="mt-2 text-muted-foreground">
                     Enforced requirements: {row.passes} individual conditions met / {row.failures}{" "}
                     not met / {row.unknowns} unknown. Conditional and advisory research checks do
-                    not affect credit ranking. {coreOnly ? "Only the three selected factors are counted." : "Non-report conditions are displayed separately."}
+                    not affect credit ranking.{" "}
+                    {coreOnly
+                      ? "Only the three selected factors are counted."
+                      : "Non-report conditions are displayed separately."}
                   </p>
                   <dl className="mt-2 space-y-1 rounded border p-2">
                     <div>
