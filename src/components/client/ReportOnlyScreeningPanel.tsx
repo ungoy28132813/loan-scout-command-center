@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { loadReportOnlyScreening } from "@/lib/load-report-only-screening";
+import { coreCreditCompatibility, isCoreCreditRule } from "@/lib/report-only-screening";
+import { creditEvidenceMetrics } from "@/lib/report-recommendation-comparisons";
 import { hasVerifiedApplicationUrl } from "@/lib/application-pipeline";
 import { StoredProductResearch } from "./StoredProductResearch";
 import { ReportEstimationSummary } from "./ReportEstimationSummary";
@@ -24,6 +26,7 @@ function httpsSource(value: string | null | undefined) {
 
 export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
   const [individual, setIndividual] = useState(true);
+  const [coreOnly, setCoreOnly] = useState(true);
   const [family, setFamily] = useState<RecommendationFamily>("all");
   const [order, setOrder] = useState<RecommendationOrder>("evidence");
   const [discovery, setDiscovery] = useState<"auto" | "hidden" | "all" | "research">("all");
@@ -37,7 +40,25 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
     refetchOnWindowFocus: "always",
   });
   const result = screening.data;
-  const rows = individual ? result?.individualScenario : result?.rows;
+  const allRows = individual ? result?.individualScenario : result?.rows;
+  const rows = coreOnly
+    ? allRows?.map((row) => {
+        const compatibility = coreCreditCompatibility(row.compatibility);
+        const conditions = row.conditions.filter((condition) => isCoreCreditRule(condition.rule_key));
+        return {
+          ...row,
+          compatibility,
+          conditions,
+          passes: conditions.filter((condition) => condition.outcome === "pass").length,
+          failures: conditions.filter((condition) => condition.outcome === "fail").length,
+          unknowns: conditions.filter((condition) => condition.outcome === "unknown").length,
+          activeRuleCount: row.activeCoreRuleCount ?? 0,
+          creditEvidence: creditEvidenceMetrics(compatibility),
+          bureauReferences: row.bureauReferences?.filter((reference) => isCoreCreditRule(reference.ruleKey)),
+          storedReferences: row.storedReferences?.filter((reference) => isCoreCreditRule(reference.ruleKey)),
+        };
+      })
+    : allRows;
   const shortlist = rows ? recommendationShortlist(rows, family) : null;
   const ordering = recommendationOrdering(shortlist?.shortlist ?? [], order);
   const unranked = shortlist
@@ -72,6 +93,20 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
           funding goal, questionnaire or business profile. Business eligibility and all facts not
           established by the report remain unverified.
         </p>
+        <label className="flex items-start gap-2">
+          <input
+            type="checkbox"
+            checked={coreOnly}
+            onChange={(event) => setCoreOnly(event.target.checked)}
+          />
+          Focus ranking on credit scores, collections and charge-offs only.
+        </label>
+        {coreOnly && (
+          <p className="text-xs text-muted-foreground">
+            Other underwriting factors are excluded from this view, not waived by the lender.
+            Undisclosed limits stay unknown. Published score references are not active rules.
+          </p>
+        )}
         <Button onClick={() => void screening.refetch()} disabled={screening.isFetching}>
           {screening.isFetching ? "Screening…" : "Refresh screening"}
         </Button>
@@ -141,7 +176,9 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                             <dd>{score.value ?? "Unknown"}</dd>
                           </div>
                         ))}
-                        {profile.summaries.map((field) => (
+                        {profile.summaries
+                          .filter((field) => !coreOnly || ["collections_count", "chargeoffs_count"].includes(field.key))
+                          .map((field) => (
                           <div key={field.key} className="flex justify-between gap-2">
                             <dt>{field.label}</dt>
                             <dd>{field.value ?? "Unknown"}</dd>
@@ -280,7 +317,8 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
               </fieldset>
             )}
             <p className="text-xs text-muted-foreground">
-              Underwriting coverage for this category: {activeRuleProducts} of {shortlist.total}{" "}
+              {coreOnly ? "Three-factor" : "Underwriting"} coverage for this category:{" "}
+              {activeRuleProducts} of {shortlist.total}{" "}
               products have active rules; {researchedProducts} have saved research. Saved notes do
               not count as approved rules.
             </p>
@@ -532,6 +570,9 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                     {reference.readings.map((reading) => (
                       <p key={`${reading.bureau}-${reading.label}`}>
                         {reading.bureau} · {reading.label}: {reading.value ?? "Unknown"}
+                        {reference.ruleKey === "min_score" && reading.value != null && (
+                          <> · {reading.value >= reference.threshold ? "At or above" : "Below"} published reference</>
+                        )}
                       </p>
                     ))}
                     {reference.readings.length === 0 && <p>No comparable reading.</p>}
@@ -602,7 +643,7 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                   <p className="mt-2 text-muted-foreground">
                     Enforced requirements: {row.passes} individual conditions met / {row.failures}{" "}
                     not met / {row.unknowns} unknown. Conditional and advisory research checks do
-                    not affect credit ranking. Non-report conditions are displayed separately.
+                    not affect credit ranking. {coreOnly ? "Only the three selected factors are counted." : "Non-report conditions are displayed separately."}
                   </p>
                   <dl className="mt-2 space-y-1 rounded border p-2">
                     <div>
