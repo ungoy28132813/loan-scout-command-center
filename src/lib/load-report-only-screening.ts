@@ -2,7 +2,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { loadPendingResearchReview, type StoredResearchCandidate } from "./pending-research";
 import { storedCreditReference, storedReferenceFreshness } from "./stored-credit-reference";
 import { attestedOwnedValue } from "./population-evidence";
-import { latestTriMerge, screenReportProducts, triMergeFacts } from "./report-only-screening";
+import {
+  isCoreCreditRule,
+  latestTriMerge,
+  screenReportProducts,
+  triMergeFacts,
+} from "./report-only-screening";
 import type { Bureau, Rule } from "./match-engine";
 import { reportFundingEvidence, storedFundingReference } from "./report-funding-evidence";
 import { reportCreditProfile } from "./report-credit-profile";
@@ -165,6 +170,12 @@ export async function loadReportOnlyScreening(clientId: string) {
         researchReviewDue,
         researchSnapshotDate: now.toISOString(),
         activeRuleCount: activeRules.filter((rule) => rule.product_id === row.product.id).length,
+        activeCoreRuleCount: activeRules.filter(
+          (rule) =>
+            rule.product_id === row.product.id &&
+            rule.source_tier === "verified_primary" &&
+            isCoreCreditRule(rule.rule_key),
+        ).length,
         storedResearch,
         storedReferences,
         creditEvidence: creditEvidenceMetrics(row.compatibility),
