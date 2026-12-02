@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   compareCreditCompatibility,
   creditCompatibility,
+  coreCreditCompatibility,
   latestTriMerge,
   screenReportProducts,
   triMergeFacts,
@@ -396,5 +397,40 @@ describe("complete catalog screening", () => {
     expect(rows.every((row) => row.conditions.length === 0)).toBe(true);
     expect(rows.every((row) => row.manualReviewReason !== null)).toBe(true);
     expect(rows.every((row) => row.compatibility.group === 2)).toBe(true);
+  });
+});
+
+describe("focused credit-factor ranking", () => {
+  it("excludes unrelated passes and failures while retaining three distinct target areas", () => {
+    const result = coreCreditCompatibility({
+      group: 3,
+      met: ["Credit score", "Utilization"],
+      partial: ["Charge-offs"],
+      unknown: [],
+      unmet: ["Inquiries"],
+      notDocumented: ["Collections", "Bankruptcy"],
+    });
+    expect(result).toEqual({
+      group: 0,
+      met: ["Credit score"],
+      partial: ["Charge-offs"],
+      unknown: [],
+      unmet: [],
+      notDocumented: ["Collections"],
+    });
+  });
+
+  it("does not hide an actual collection failure or count unknowns as zero", () => {
+    const result = coreCreditCompatibility({
+      group: 3,
+      met: ["Credit score"],
+      partial: [],
+      unknown: ["Charge-offs"],
+      unmet: ["Collections"],
+      notDocumented: ["Credit depth"],
+    });
+    expect(result.group).toBe(3);
+    expect(result.unknown).toEqual(["Charge-offs"]);
+    expect(result.unmet).toEqual(["Collections"]);
   });
 });
