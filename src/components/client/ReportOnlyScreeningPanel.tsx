@@ -574,7 +574,9 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                 {row.storedReferences?.map((reference) => (
                   <div key={reference.id} className="space-y-1 rounded border p-2 text-xs">
                     <p className="font-medium">
-                      {reference.label}: {"comparison" in reference && reference.comparison === "gt" ? "above " : ""}{reference.threshold}
+                      {reference.label}:{" "}
+                      {"comparison" in reference && reference.comparison === "gt" ? "above " : ""}
+                      {reference.threshold}
                     </p>
                     {reference.readings.map((reading) => (
                       <p key={`${reading.bureau}-${reading.label}`}>
@@ -582,7 +584,8 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                         {reference.ruleKey === "min_score" && reading.value != null && (
                           <>
                             {" "}
-                            · {"comparison" in reference
+                            ·{" "}
+                            {"comparison" in reference
                               ? reference.comparison === "gt"
                                 ? reading.value > reference.threshold
                                   ? "Above typical reference"
@@ -600,7 +603,14 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                     {reference.readings.length === 0 && <p>No comparable reading.</p>}
                     <p>{reference.limitation} Reference only; not an approval prediction.</p>
                     {"sourceUrl" in reference && typeof reference.sourceUrl === "string" && (
-                      <a className="underline" href={reference.sourceUrl} target="_blank" rel="noopener noreferrer">Official score guidance</a>
+                      <a
+                        className="underline"
+                        href={reference.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Official score guidance
+                      </a>
                     )}
                   </div>
                 ))}
