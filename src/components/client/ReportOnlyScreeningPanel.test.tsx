@@ -207,6 +207,7 @@ it("shows research and catalog-only entries with no unsupported ranking", async 
       ? [
           {
             id: "synthetic-note",
+            ruleKey: "min_score",
             label: "Stored reference",
             threshold: 620,
             readings: [],

@@ -92,3 +92,25 @@ describe("stored credit research references", () => {
     expect(storedCreditReference(note, undefined)).toBeNull();
   });
 });
+
+it("compares explicit Amex and Chase FICO references without inferring model or bureau", () => {
+  for (const criterion of [
+    "FICO score at least 660.",
+    "Published minimum FICO score 660; higher thresholds may apply.",
+  ]) {
+    const candidate = { ...note, criterion, threshold: "660" };
+    const reference = storedCreditReference(candidate, profile, now);
+    expect(reference?.threshold).toBe(660);
+    expect(reference?.ruleKey).toBe("min_score");
+    expect(reference?.readings.map((reading) => reading.value)).toEqual([701, 690]);
+    expect(reference).not.toHaveProperty("outcome");
+    expect(storedCreditReference({ ...candidate, threshold: "650" }, profile, now)).toBeNull();
+  }
+  expect(
+    storedCreditReference(
+      { ...note, criterion: "FICO score of 780 for lowest rate", threshold: "780" },
+      profile,
+      now,
+    ),
+  ).toBeNull();
+});

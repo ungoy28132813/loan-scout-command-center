@@ -34,6 +34,19 @@ export function storedReferenceFreshness(
   return "within_review_window";
 }
 
+/** Published FICO floors retained in primary-source records, with no model inferred. */
+function publishedFicoFloor(criterion: string): number | null {
+  for (const pattern of [
+    /^FICO score of (\d+) or higher \(FICO version not disclosed\)$/i,
+    /^FICO score at least (\d+)\.$/i,
+    /^Published minimum FICO score (\d+); higher thresholds may apply\.$/i,
+  ]) {
+    const matched = pattern.exec(criterion);
+    if (matched) return Number(matched[1]);
+  }
+  return null;
+}
+
 function count(value: unknown): number | null {
   const number = typeof value === "string" && /^\d+$/.test(value) ? Number(value) : value;
   return typeof number === "number" && Number.isSafeInteger(number) && number >= 0 ? number : null;
@@ -65,12 +78,7 @@ export function storedCreditReference(
     candidate.rule_key === "min_score" &&
     threshold > 0 &&
     threshold <= 1000 &&
-    (candidate.score_model ||
-      Number(
-        /^FICO score of (\d+) or higher \(FICO version not disclosed\)$/i.exec(
-          candidate.criterion,
-        )?.[1],
-      ) === threshold)
+    (candidate.score_model || publishedFicoFloor(candidate.criterion) === threshold)
   ) {
     const readings = applicable.flatMap((profile) =>
       profile.scores
@@ -92,6 +100,7 @@ export function storedCreditReference(
         })),
     );
     return {
+      ruleKey: "min_score" as const,
       label: "Stored minimum-score reference",
       threshold,
       readings,
@@ -107,6 +116,7 @@ export function storedCreditReference(
     /after duplicates are removed/i.test(candidate.criterion)
   ) {
     return {
+      ruleKey: "max_inquiries" as const,
       label: "Stored six-month deduplicated inquiry maximum",
       threshold,
       readings: applicable.map((profile) => ({
