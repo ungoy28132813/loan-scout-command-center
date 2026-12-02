@@ -1,0 +1,10 @@
+# Recovery of existing score research
+
+The November 29 supplemental archive already contains both leads below. Reopened official product pages December 1, 2026; effective dates not established. Discovery and non-enforced references only, no hard-rule activation.
+
+- Wells Fargo BusinessLine: guarantor FICO typically at least 680. https://www.wellsfargo.com/biz/business-credit/lines-of-credit/ and https://www.wellsfargo.com/biz/help/faqs/business-line/ . Existing retained note `wf-businessline-typical-fico`, exact product `759d5708-4705-4494-97cb-0b847876e520`. The new read-only helper compares only the exact retained note if its text, scope, primary evidence and review window agree. The typical guidance cannot determine eligibility.
+- First Citizens equipment financing: minimum guarantor FICO 640 in official equipment program FAQ, https://www.firstcitizens.com/small-business/credit-financing/equipment-financing-leasing/equipment-financing?sf272296479=1 and specific construction equipment page https://www.firstcitizens.com/small-business/credit-financing/equipment-financing-leasing/construction . This is an equipment-finance lead, not the bank's unsecured loan or business card cutoff. Not present in the November 30 catalog gap reconciliation; no runtime import until exact catalog identity is established. No verified model version, bureau or effective date.
+- Bank of America unsecured Business Advantage Credit Line and Term Loan: typical personal FICO strictly above 700, official product Qualifications sections (see preceding follow-up). The new source-bound helper preserves strict above versus at least. An idempotent rollback-only script prepares two distinct source notes; it has not been executed, and does not activate any rule.
+- Prosper's previously retained zero prior Prosper charge-offs criterion applies only to repeat borrowers' lender history, not report-wide collections or charge-offs. No new report-wide maximum established.
+
+The helper does not change ranking, approvals, active rules, permissions or funding estimates. No private applicant data.

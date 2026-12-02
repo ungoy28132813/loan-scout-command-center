@@ -129,3 +129,90 @@ export function storedCreditReference(
   }
   return null;
 }
+
+/** Exact product/source-bound typical guidance, never a minimum eligibility rule.
+ * Only a current retained primary note can supply the reference. No archive import.
+ */
+const typicalScoreNotes = [
+  {
+    seed: "wf-businessline-typical-fico",
+    product: "759d5708-4705-4494-97cb-0b847876e520",
+    source: "https://www.wellsfargo.com/biz/business-credit/lines-of-credit/",
+    threshold: 680,
+    comparison: "gte",
+  },
+  {
+    seed: "bofa-unsecured-line-typical-fico",
+    product: "d977add7-50f8-4e22-9fea-7f3045f3a867",
+    source: "https://business.bankofamerica.com/en/business-loans/unsecured-line-of-credit",
+    threshold: 700,
+    comparison: "gt",
+  },
+  {
+    seed: "bofa-term-typical-fico",
+    product: "9f1a6690-4a9c-419f-8cc6-24765690f6d0",
+    source: "https://business.bankofamerica.com/en/business-loans/unsecured-loan",
+    threshold: 700,
+    comparison: "gt",
+  },
+] as const;
+
+export function storedTypicalFicoReference(
+  candidate: Candidate & {
+    seed_key: string | null;
+    product_id: string;
+    source_url: string;
+  },
+  profiles: Profile | undefined,
+  now = new Date(),
+) {
+  const entry = typicalScoreNotes.find(
+    (item) =>
+      item.seed === candidate.seed_key &&
+      item.product === candidate.product_id &&
+      item.source === candidate.source_url,
+  );
+  if (
+    !entry ||
+    !profiles ||
+    storedReferenceFreshness(candidate, now) !== "within_review_window" ||
+    !["pending", "kept_as_note"].includes(candidate.review_status) ||
+    candidate.evidence_status !== "primary_source_pending_owner" ||
+    candidate.rule_key != null ||
+    !/\bFICO\b/i.test(candidate.criterion) ||
+    !/\btypical(?:ly)?\b/i.test(candidate.criterion) ||
+    !(entry.comparison === "gt"
+      ? /\b(?:above|over|greater than)\s+700\b/i.test(candidate.criterion)
+      : /\b(?:at least|minimum(?: of)?)\s+680\b|\b680\s*(?:\+|or higher|or above|or more)/i.test(
+          candidate.criterion,
+        )) ||
+    (candidate.threshold != null && count(candidate.threshold) !== entry.threshold)
+  )
+    return null;
+
+  return {
+    ruleKey: "min_score" as const,
+    label: "Typical FICO score guidance (not a minimum rule)",
+    threshold: entry.threshold,
+    comparison: entry.comparison,
+    sourceUrl: entry.source,
+    readings: profiles
+      .filter((profile) => candidate.bureau == null || profile.bureau === candidate.bureau)
+      .flatMap((profile) =>
+        profile.scores
+          .filter(
+            (score) =>
+              score.value != null &&
+              Number.isSafeInteger(score.value) &&
+              score.value > 0 &&
+              score.value <= 1000 &&
+              /^FICO\b/i.test(score.model) &&
+              SCORE_MODELS.some((model) => sameScoreModel(model, score.model)) &&
+              (!candidate.score_model || sameScoreModel(score.model, candidate.score_model)),
+          )
+          .map((score) => ({ bureau: profile.bureau, label: score.model, value: score.value })),
+      ),
+    limitation:
+      "Typical guidance only; policy date, lender score version and bureau are not established. No eligibility decision or ranking effect.",
+  };
+}

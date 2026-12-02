@@ -1,6 +1,10 @@
 import { supabase } from "@/integrations/supabase/client";
 import { loadPendingResearchReview, type StoredResearchCandidate } from "./pending-research";
-import { storedCreditReference, storedReferenceFreshness } from "./stored-credit-reference";
+import {
+  storedCreditReference,
+  storedReferenceFreshness,
+  storedTypicalFicoReference,
+} from "./stored-credit-reference";
 import { attestedOwnedValue } from "./population-evidence";
 import {
   isCoreCreditRule,
@@ -161,7 +165,9 @@ export async function loadReportOnlyScreening(clientId: string) {
         (candidate) => storedReferenceFreshness(candidate, now) === "review_due",
       ).length;
       const storedReferences = storedResearch.flatMap((candidate) => {
-        const reference = storedCreditReference(candidate, creditProfile, now);
+        const reference =
+          storedCreditReference(candidate, creditProfile, now) ??
+          storedTypicalFicoReference(candidate, creditProfile, now);
         return reference ? [{ id: candidate.id, ...reference }] : [];
       });
       return {
