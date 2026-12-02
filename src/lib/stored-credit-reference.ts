@@ -181,7 +181,9 @@ export function storedTypicalFicoReference(
     candidate.rule_key != null ||
     !/\bFICO\b/i.test(candidate.criterion) ||
     !/\btypical(?:ly)?\b/i.test(candidate.criterion) ||
-    !new RegExp(`\\b${entry.threshold}\\b`).test(candidate.criterion) ||
+    !(entry.comparison === "gt"
+      ? /\b(?:above|over|greater than)\s+700\b/i.test(candidate.criterion)
+      : /\b(?:at least|minimum(?: of)?)\s+680\b|\b680\s*(?:\+|or higher|or above)/i.test(candidate.criterion)) ||
     (candidate.threshold != null && count(candidate.threshold) !== entry.threshold)
   )
     return null;
