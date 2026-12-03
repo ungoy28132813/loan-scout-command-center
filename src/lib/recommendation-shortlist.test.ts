@@ -63,3 +63,29 @@ describe("report recommendation shortlist", () => {
     expect(recommendationShortlist(products, "credit_card").total).toBe(1);
   });
 });
+
+describe("reviewed funding guidance", () => {
+  it("shows aligned guidance separately without promoting it to eligibility", () => {
+    const reference = {
+      label: "Stored minimum-score reference",
+      ruleKey: "min_score",
+      threshold: 660,
+      readings: [{ value: 680 }, { value: 700 }],
+    };
+    const rows = [
+      { ...product("a", "personal_loan", []), storedReferences: [reference] },
+      {
+        ...product("b", "personal_loan", []),
+        storedReferences: [{ ...reference, readings: [{ value: 650 }, { value: 700 }] }],
+      },
+      {
+        ...product("c", "personal_loan", [condition("max_collections", "fail")]),
+        storedReferences: [reference],
+      },
+    ];
+    const result = recommendationShortlist(rows, "all");
+    expect(result.shortlist).toEqual([]);
+    expect(result.guidance.map(({ row }) => row.product.id)).toEqual(["a"]);
+    expect(result.guidance[0]?.reasons[0]).toContain("660");
+  });
+});

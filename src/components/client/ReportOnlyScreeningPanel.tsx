@@ -331,6 +331,45 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
               {activeRuleProducts} of {shortlist.total} products have active rules;{" "}
               {researchedProducts} have saved research. Saved notes do not count as approved rules.
             </p>
+            {shortlist.guidance.length > 0 && (
+              <section className="space-y-2 rounded border p-3">
+                <h3 className="font-semibold">Additional funding options worth exploring</h3>
+                <p className="text-xs text-muted-foreground">
+                  Reviewed lender score guidance aligns with available report scores. These are
+                  advisory leads, not eligibility matches or approval predictions.
+                </p>
+                {shortlist.guidance.map(({ row, reasons, tier }) => (
+                  <div key={row.product.id} className="rounded border p-2 text-sm">
+                    <p className="font-medium">
+                      {(row.product.lenders as { name: string } | null)?.name ?? "Lender unknown"} ·{" "}
+                      {row.product.name}
+                    </p>
+                    <p className="text-xs">{tier}</p>
+                    {reasons.map((reason) => (
+                      <p key={reason}>{reason}</p>
+                    ))}
+                    {row.advisoryContext?.map((context) => (
+                      <p key={context} className="text-xs">
+                        {context}
+                      </p>
+                    ))}
+                    <p className="text-xs text-muted-foreground">
+                      Other credit and financial requirements may be unknown.
+                    </p>
+                    {hasVerifiedApplicationUrl(row.product, new Date(row.researchSnapshotDate)) && (
+                      <a
+                        className="underline"
+                        href={httpsSource(row.product.application_url)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Open verified lender application / rate-check page
+                      </a>
+                    )}
+                  </div>
+                ))}
+              </section>
+            )}
             {shortlist.total === 0 && <p>No products in this category.</p>}
             {shortlist.shortlist.length === 0 && (
               <p className="rounded border p-3">
@@ -388,6 +427,11 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                   {(row.product.lenders as { name: string } | null)?.name ?? "Lender unknown"} ·{" "}
                   {row.product.name}
                 </p>
+                {row.advisoryContext?.map((context) => (
+                  <p key={context} className="text-xs">
+                    {context}
+                  </p>
+                ))}
                 {row.manualReviewReason && (
                   <div className="rounded border p-2 text-xs">
                     <p className="font-semibold">Needs manual review</p>

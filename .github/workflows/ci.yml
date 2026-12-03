@@ -103,7 +103,7 @@ jobs:
             code=$?
             if [ "$code" -eq 2 ]; then
               echo "::error::Potential credential detected in reachable Git history. Review privately and rotate any confirmed secret."
-              python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); [print("Rule:", x.get("RuleID"), "| File:", x.get("File")) for x in d]' "$report"
+              python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); [print("Rule:", x.get("RuleID"), "| File:", x.get("File"), "| Line:", x.get("StartLine"), "| Fingerprint:", x.get("Fingerprint")) for x in d]' "$report"
             else
               echo "::error::Full history scan failed to run (exit $code)."
             fi
