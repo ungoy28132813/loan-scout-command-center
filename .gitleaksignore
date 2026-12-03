@@ -28,3 +28,9 @@ c62ef485b635ebea56792877ed41d15a7ea19115:.env:generic-api-key:5
 
 # Exact false positive: deterministic SBA questionnaire field name, not a credential.
 951e17ec97b027c3c6a1782b93146e61d62f4e3f:scripts/owner-schema-migrations/20261201-coverage-70-scoped-key-candidate.sql:generic-api-key:24
+
+# Exact false positives: deterministic synthetic fixture seed keys, not credentials.
+# Verified at baseline commit lines 35, 98, 106; no secrets or authentication values.
+63a635ab20f49754782264137c897dc742d22063:src/lib/partial-criterion-underwriting.test.ts:generic-api-key:35
+63a635ab20f49754782264137c897dc742d22063:src/lib/partial-criterion-underwriting.test.ts:generic-api-key:98
+63a635ab20f49754782264137c897dc742d22063:src/lib/partial-criterion-underwriting.test.ts:generic-api-key:106
