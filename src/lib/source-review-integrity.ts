@@ -29,6 +29,21 @@ export function sourceActivationBlock(
     return "Only primary evidence is eligible for activation.";
   if (!candidate.rule_key || !candidate.product_id || !validHttpsUrl(candidate.source_url))
     return "Exact rule, product and HTTPS source are required.";
+  // These three criteria can be approved independently of every other lender field.
+  // A missing threshold for THIS criterion is different from missing OTHER criteria.
+  if (["max_dti_pct", "max_collections", "max_chargeoffs"].includes(candidate.rule_key)) {
+    const threshold = candidate.threshold;
+    if (threshold == null || !Number.isFinite(threshold))
+      return "This requirement needs its own explicit published numeric threshold.";
+    if (candidate.rule_key === "max_dti_pct" && (threshold < 0 || threshold > 100))
+      return "The documented DTI maximum must be a percentage between 0 and 100.";
+    if (candidate.rule_key !== "max_dti_pct") {
+      if (!Number.isSafeInteger(threshold) || threshold < 0)
+        return "The documented collections or charge-off maximum must be a nonnegative count.";
+      if (!["transunion", "experian", "equifax"].includes(candidate.bureau ?? ""))
+        return "The credit-report bureau for this count must be established.";
+    }
+  }
   if (!candidate.scope.trim() || !candidate.criterion.trim() || !candidate.source_title.trim())
     return "The criterion, scope and source title must be present.";
   if (storedReferenceFreshness(candidate, now) === "review_due")
