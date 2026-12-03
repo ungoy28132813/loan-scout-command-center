@@ -140,3 +140,63 @@ it("rejects invalid source links and never submits a single decision against a m
   await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1));
   expect(rpc).not.toHaveBeenCalled();
 });
+
+it("allows independent max_dti_pct approval alongside non-enforced notes while blocking duplicate active rules", async () => {
+  rpc.mockResolvedValue({ error: null });
+  const onDone = vi.fn();
+  const dtiCandidate = candidate("dti-1", {
+    product_id: "prod-dti",
+    rule_key: "max_dti_pct",
+    bureau: null,
+    score_model: null,
+    lookback_months: null,
+    threshold: 45,
+    criterion: "Maximum debt-to-income ratio of 45%.",
+    scope: "Exact synthetic product only",
+  });
+  const duplicateCandidate = candidate("dti-dup", {
+    product_id: "prod-existing",
+    rule_key: "max_dti_pct",
+    bureau: null,
+    score_model: null,
+    lookback_months: null,
+    threshold: 50,
+    criterion: "Debt-to-income ratio at or below 50%.",
+  });
+  const qualitativeNote = candidate("note-dti", {
+    product_id: "prod-dti",
+    rule_key: null,
+    threshold: null,
+    representable: false,
+    criterion: "DTI also considered at application.",
+  });
+  freshRows([dtiCandidate, duplicateCandidate]);
+  render(
+    <SourceReviewQueue
+      candidates={[dtiCandidate, duplicateCandidate, qualitativeNote]}
+      activeRules={[
+        {
+          product_id: "prod-existing",
+          rule_key: "max_dti_pct",
+          bureau: null,
+          score_model: null,
+          lookback_months: null,
+          application_mode: "individual",
+          input_key: null,
+          approval_status: "active",
+        },
+      ]}
+      label={(id) => id}
+      isOwner
+      onDone={onDone}
+    />,
+  );
+  expect(screen.getByRole("button", { name: "Select all 1 eligible rules" })).toBeTruthy();
+  expect(screen.getByText(/already exists in this exact scope/i)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Select all 1 eligible rules" }));
+  fireEvent.click(screen.getByRole("button", { name: "Approve & activate 1 selected rules" }));
+  await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1));
+  expect(rpc.mock.calls).toEqual([
+    ["review_source_candidate", { _id: "dti-1", _decision: "approve_active" }],
+  ]);
+});

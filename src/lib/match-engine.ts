@@ -878,7 +878,10 @@ export function evaluateRule(r: Rule, facts: Facts, now = new Date()): Condition
   const stale = isStale(r.verified_on, r.stale_after_days, now);
   const invalidThreshold =
     !["allowed_states", "requires_direct_deposit"].includes(r.rule_key) &&
-    (r.threshold == null || !Number.isFinite(r.threshold) || r.threshold < 0);
+    (r.threshold == null ||
+      !Number.isFinite(r.threshold) ||
+      r.threshold < 0 ||
+      (r.rule_key === "max_dti_pct" && r.threshold > 100));
   const invalidDiscreteThreshold =
     r.threshold != null &&
     [

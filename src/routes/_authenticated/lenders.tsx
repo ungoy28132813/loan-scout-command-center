@@ -6,7 +6,7 @@ import { Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/lib/use-me";
 import { isStale } from "@/lib/match-engine";
-import { researchIsStale } from "@/lib/lender-research";
+import { researchIsStale, validHttpsUrl } from "@/lib/lender-research";
 import { RULE_KEYS, SCORE_MODELS, fmtMoney, fmtDate } from "@/lib/labels";
 import { PageHeader } from "@/components/AppShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -289,6 +289,7 @@ function Lenders() {
       </details>
       <SourceReviewQueue
         candidates={q.data.candidates}
+        activeRules={q.data.rules}
         isOwner={isOwner}
         onDone={refresh}
         label={(pid) => {
@@ -737,7 +738,13 @@ function LenderDetail({
                   {candidates
                     .filter((c) => c.product_id === p.id)
                     .map((c) => (
-                      <CandidateRow key={c.id} c={c} isOwner={isOwner} onDone={onDone} />
+                      <CandidateRow
+                        key={c.id}
+                        c={c}
+                        activeRules={rules}
+                        isOwner={isOwner}
+                        onDone={onDone}
+                      />
                     ))}
                 </div>
               )}
@@ -898,18 +905,24 @@ function ProposeRule({
   const guaranteeRule = f.key === "requires_personal_guarantee";
   const numericThreshold = !locationRule && !depositRule && !guaranteeRule;
   const submit = async () => {
+    const thresholdNum = Number(f.threshold);
     if (
       (numericThreshold &&
-        (!f.threshold.trim() ||
-          !Number.isFinite(Number(f.threshold)) ||
-          Number(f.threshold) < 0)) ||
+        (!f.threshold.trim() || !Number.isFinite(thresholdNum) || thresholdNum < 0)) ||
       !f.title.trim() ||
-      !/^https?:\/\//.test(f.url) ||
+      !validHttpsUrl(f.url) ||
       !f.verified
     )
       return void toast.error(
-        "A valid threshold, source title, source URL and verification date are required.",
+        "A valid threshold, source title, HTTPS source URL and verification date are required.",
       );
+    if (f.key === "max_dti_pct" && thresholdNum > 100)
+      return void toast.error("Maximum DTI percentage must be between 0 and 100.");
+    if (
+      (f.key === "max_collections" || f.key === "max_chargeoffs") &&
+      !Number.isSafeInteger(thresholdNum)
+    )
+      return void toast.error("Maximum collections and charge-offs require a whole-number count.");
     if (locationRule && !/^[A-Z]{2}(\s*,\s*[A-Z]{2})*$/i.test(f.textThreshold.trim()))
       return void toast.error("Enter comma-separated two-letter state codes, for example CA, NY.");
     if (f.inputKey && !/^[a-z][a-z0-9_]{1,119}$/.test(f.inputKey))

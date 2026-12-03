@@ -1,6 +1,12 @@
 import type { Tables } from "@/integrations/supabase/types";
 import { validHttpsUrl } from "./lender-research";
 import { storedReferenceFreshness } from "./stored-credit-reference";
+import {
+  hasActiveRuleInScope,
+  isPartialCriterionRuleKey,
+  partialCriterionActivationBlock,
+  type ActiveRuleScope,
+} from "./partial-criterion-underwriting";
 
 export type SourceCandidate = Tables<"source_review_candidates">;
 export type SourceDecision = "approve_active" | "keep_note" | "reject";
@@ -12,7 +18,11 @@ export function sourceReviewKey(candidate: SourceCandidate): string {
   );
 }
 
-export function sourceActivationBlock(candidate: SourceCandidate, now = new Date()): string | null {
+export function sourceActivationBlock(
+  candidate: SourceCandidate,
+  now = new Date(),
+  activeRules: readonly ActiveRuleScope[] = [],
+): string | null {
   if (candidate.review_status !== "pending") return "Source is no longer awaiting review.";
   if (!candidate.representable) return "This source is a note, not an executable rule.";
   if (candidate.evidence_status !== "primary_source_pending_owner")
@@ -23,6 +33,10 @@ export function sourceActivationBlock(candidate: SourceCandidate, now = new Date
     return "The criterion, scope and source title must be present.";
   if (storedReferenceFreshness(candidate, now) === "review_due")
     return "Source review is due or the rule is not yet effective.";
+  if (hasActiveRuleInScope(candidate, activeRules))
+    return "An active rule already exists in this exact scope; reconcile instead of duplicating.";
+  if (isPartialCriterionRuleKey(candidate.rule_key))
+    return partialCriterionActivationBlock(candidate, activeRules, now);
   return null;
 }
 
@@ -35,9 +49,10 @@ export function sourceDecisionBlock(
   current: SourceCandidate | null,
   decision: SourceDecision,
   now = new Date(),
+  activeRules: readonly ActiveRuleScope[] = [],
 ): string | null {
   if (!current || sourceReviewKey(reviewed) !== sourceReviewKey(current))
     return "Source changed or could not be loaded. Refresh and review the current evidence.";
   if (current.review_status !== "pending") return "Source is no longer awaiting review.";
-  return decision === "approve_active" ? sourceActivationBlock(current, now) : null;
+  return decision === "approve_active" ? sourceActivationBlock(current, now, activeRules) : null;
 }

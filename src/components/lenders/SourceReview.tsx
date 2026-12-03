@@ -16,20 +16,28 @@ import {
   sourceReviewKey,
   type SourceDecision,
 } from "@/lib/source-review-integrity";
+import {
+  isPartialCriterionRuleKey,
+  type ActiveRuleScope,
+} from "@/lib/partial-criterion-underwriting";
 import type { Tables } from "@/integrations/supabase/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/StatusBadge";
 
 export type Candidate = Tables<"source_review_candidates">;
-async function decideCurrentSource(c: Candidate, decision: SourceDecision): Promise<void> {
+async function decideCurrentSource(
+  c: Candidate,
+  decision: SourceDecision,
+  activeRules: readonly ActiveRuleScope[] = [],
+): Promise<void> {
   const current = await supabase
     .from("source_review_candidates")
     .select("*")
     .eq("id", c.id)
     .maybeSingle();
   if (current.error) throw new Error("Source could not be refreshed. Review it again.");
-  const blocked = sourceDecisionBlock(c, current.data, decision);
+  const blocked = sourceDecisionBlock(c, current.data, decision, new Date(), activeRules);
   if (blocked) throw new Error(blocked);
   const { error } = await supabase.rpc("review_source_candidate", {
     _id: c.id,
@@ -49,25 +57,27 @@ export function CandidateRow({
   c,
   productLabel,
   isOwner,
+  activeRules = [],
   onDone,
 }: {
   c: Candidate;
   productLabel?: string;
   isOwner: boolean;
+  activeRules?: readonly ActiveRuleScope[];
   onDone: () => void;
 }) {
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const prep = preparationNote(c);
   const reviewDue = storedReferenceFreshness(c, new Date()) === "review_due";
-  const activationBlock = sourceActivationBlock(c);
+  const activationBlock = sourceActivationBlock(c, new Date(), activeRules);
   const decide = async (d: SourceDecision) => {
     if (!isOwner || inFlight.current || c.review_status !== "pending") return;
-    if (d === "approve_active" && sourceActivationBlock(c)) return;
+    if (d === "approve_active" && sourceActivationBlock(c, new Date(), activeRules)) return;
     inFlight.current = true;
     setBusy(true);
     try {
-      await decideCurrentSource(c, d);
+      await decideCurrentSource(c, d, activeRules);
       toast.success(d === "approve_active" ? "Activated; re-run matching to apply" : "Saved");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Source review could not be completed.");
@@ -105,9 +115,15 @@ export function CandidateRow({
       {c.representable && (
         <div className="mt-1 text-xs text-muted-foreground">
           Engine scope: {c.application_mode} applications
+          {c.rule_key ? ` · ${c.rule_key}` : ""}
+          {c.bureau ? ` · ${c.bureau}` : ""}
+          {c.threshold != null ? ` · threshold ${c.threshold}` : ""}
           {c.input_key ? ` · goal/business input ${c.input_key}` : ""}
           {c.requires_verified_facts ? " · staff-verified facts required" : ""}
           {c.rule_key === "allowed_states" ? ` · states ${c.text_threshold ?? "Unknown"}` : ""}
+          {isPartialCriterionRuleKey(c.rule_key)
+            ? " · independently executable while other lender criteria remain unknown"
+            : ""}
         </div>
       )}
       {!c.representable && c.not_enforced_reason && (
@@ -178,11 +194,13 @@ export function SourceReviewQueue({
   candidates,
   label,
   isOwner,
+  activeRules = [],
   onDone,
 }: {
   candidates: Candidate[];
   label: (productId: string) => string;
   isOwner: boolean;
+  activeRules?: readonly ActiveRuleScope[];
   onDone: () => void;
 }) {
   const [batchBusy, setBatchBusy] = useState(false);
@@ -190,7 +208,7 @@ export function SourceReviewQueue({
   const [selected, setSelected] = useState<Record<string, string>>({});
   const pending = candidates.filter((c) => c.review_status === "pending");
   const now = new Date();
-  const eligible = pending.filter((c) => sourceActivationBlock(c, now) === null);
+  const eligible = pending.filter((c) => sourceActivationBlock(c, now, activeRules) === null);
   const selectedCandidates = eligible.filter((c) => selected[c.id] === sourceReviewKey(c));
   const changedSelections = Object.keys(selected).length - selectedCandidates.length;
   const activateSelected = async () => {
@@ -203,7 +221,7 @@ export function SourceReviewQueue({
     try {
       for (const c of selectedCandidates) {
         try {
-          await decideCurrentSource(c, "approve_active");
+          await decideCurrentSource(c, "approve_active", activeRules);
           activated++;
         } catch {
           failed++;
@@ -225,7 +243,9 @@ export function SourceReviewQueue({
         <CardTitle className="label-caps">Awaiting source review ({pending.length})</CardTitle>
         <p className="text-sm text-muted-foreground">
           Criteria from public lender documents. None affect matching until the owner approves them,
-          and only ones the engine can check exactly can be activated.{" "}
+          and only ones the engine can check exactly can be activated. Separately documented
+          exact-product max DTI, collections, or charge-offs criteria can be approved independently
+          even while other underwriting fields remain unknown.{" "}
           {isOwner ? "" : "Only the owner can decide."}
         </p>
       </CardHeader>
@@ -297,6 +317,7 @@ export function SourceReviewQueue({
             c={c}
             productLabel={label(c.product_id)}
             isOwner={isOwner && !batchBusy}
+            activeRules={activeRules}
             onDone={onDone}
           />
         ))}
