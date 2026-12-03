@@ -349,7 +349,9 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                       <p key={reason}>{reason}</p>
                     ))}
                     {row.advisoryContext?.map((context) => (
-                      <p key={context} className="text-xs">{context}</p>
+                      <p key={context} className="text-xs">
+                        {context}
+                      </p>
                     ))}
                     <p className="text-xs text-muted-foreground">
                       Other credit and financial requirements may be unknown.
@@ -426,7 +428,9 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                   {row.product.name}
                 </p>
                 {row.advisoryContext?.map((context) => (
-                  <p key={context} className="text-xs">{context}</p>
+                  <p key={context} className="text-xs">
+                    {context}
+                  </p>
                 ))}
                 {row.manualReviewReason && (
                   <div className="rounded border p-2 text-xs">
