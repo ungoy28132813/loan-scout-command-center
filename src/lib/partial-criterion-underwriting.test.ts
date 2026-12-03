@@ -8,13 +8,12 @@ import {
   type PartialCriterionCandidate,
 } from "./partial-criterion-underwriting";
 import { sourceActivationBlock, type SourceCandidate } from "./source-review-integrity";
+import { evaluateCatalogProduct, evaluateRule, type Facts, type Rule } from "./match-engine";
 import {
-  evaluateCatalogProduct,
-  evaluateRule,
-  type Facts,
-  type Rule,
-} from "./match-engine";
-import { coreCreditCompatibility, screenReportProducts, triMergeFacts } from "./report-only-screening";
+  coreCreditCompatibility,
+  screenReportProducts,
+  triMergeFacts,
+} from "./report-only-screening";
 import { storedCreditReference } from "./stored-credit-reference";
 import { reportCreditProfile } from "./report-credit-profile";
 import {
@@ -119,7 +118,10 @@ describe("independent partial-criterion activation workflow", () => {
   });
 
   it("evaluates an independent max_dti_pct rule while score, collections, and charge-offs are absent", () => {
-    const product = { id: "11111111-1111-1111-1111-111111111111", research_status: "partially_verified" };
+    const product = {
+      id: "11111111-1111-1111-1111-111111111111",
+      research_status: "partially_verified",
+    };
     const dtiRule = makeRule({ rule_key: "max_dti_pct", threshold: 45 });
 
     const passing = evaluateCatalogProduct(
@@ -168,9 +170,9 @@ describe("independent partial-criterion activation workflow", () => {
     expect(missingIncome.conditions[0]?.outcome).toBe("unknown");
     expect(missingIncome.status).toBe("needs_review");
 
-    expect(evaluateRule(makeRule({ rule_key: "max_dti_pct", threshold: 120 }), baseFacts, now).outcome).toBe(
-      "unknown",
-    );
+    expect(
+      evaluateRule(makeRule({ rule_key: "max_dti_pct", threshold: 120 }), baseFacts, now).outcome,
+    ).toBe("unknown");
   });
 
   it("evaluates independent max_collections and max_chargeoffs with other underwriting fields absent", () => {
@@ -247,7 +249,14 @@ describe("independent partial-criterion activation workflow", () => {
       {},
       now,
     );
-    const screened = screenReportProducts([product], [chargeoffsRule], facts, now, [], "individual");
+    const screened = screenReportProducts(
+      [product],
+      [chargeoffsRule],
+      facts,
+      now,
+      [],
+      "individual",
+    );
     const core = coreCreditCompatibility(screened[0]!.compatibility);
     expect(core.met).toEqual(["Charge-offs"]);
     expect(core.notDocumented).toEqual(["Credit score", "Collections"]);
@@ -259,7 +268,8 @@ describe("source-specific missing-threshold, non-transposition, and duplicate gu
   it("never infers numerical cutoffs when sources only say DTI or delinquency is considered", () => {
     const nfcuDtiNote = candidate({
       seed_key: "nfcu-gorewards-prequal-dti",
-      criterion: "Member prequalification does not affect score; DTI also considered at application.",
+      criterion:
+        "Member prequalification does not affect score; DTI also considered at application.",
       scope: "GO REWARDS card, prequalification distinct from application.",
       rule_key: null,
       threshold: null,
@@ -315,10 +325,16 @@ describe("source-specific missing-threshold, non-transposition, and duplicate gu
     expect(sourceActivationBlock(nfcuDtiNote as SourceCandidate, now)).not.toBeNull();
     expect(sourceActivationBlock(truistDtiNote as SourceCandidate, now)).not.toBeNull();
     expect(sourceActivationBlock(happyMoneyIdeal as SourceCandidate, now)).not.toBeNull();
-    expect(partialCriterionActivationBlock(forgedQualitativeDti, [], now)).toContain("qualitatively");
-    expect(partialCriterionActivationBlock(missingThresholdDti, [], now)).toContain("numerical threshold");
+    expect(partialCriterionActivationBlock(forgedQualitativeDti, [], now)).toContain(
+      "qualitatively",
+    );
+    expect(partialCriterionActivationBlock(missingThresholdDti, [], now)).toContain(
+      "numerical threshold",
+    );
     expect(partialCriterionActivationBlock(secondaryDti, [], now)).toContain("primary evidence");
-    expect(partialCriterionActivationBlock(missingBureauCollections, [], now)).toContain("Exact credit bureau");
+    expect(partialCriterionActivationBlock(missingBureauCollections, [], now)).toContain(
+      "Exact credit bureau",
+    );
 
     const profiles = reportCreditProfile(baseFacts);
     expect(storedCreditReference(nfcuDtiNote, profiles, now)).toBeNull();
@@ -367,7 +383,9 @@ describe("source-specific missing-threshold, non-transposition, and duplicate gu
         [`${prefix}_outstanding_count`]: verifiedMeta,
       },
     };
-    expect(evaluateRule(prosperHistoryRule, firstTimeWithReportChargeoffs, now).outcome).toBe("pass");
+    expect(evaluateRule(prosperHistoryRule, firstTimeWithReportChargeoffs, now).outcome).toBe(
+      "pass",
+    );
 
     const screened = screenReportProducts(
       [{ id: PROSPER_INQUIRY_PRODUCT, product_type: "personal_loan", research_status: "verified" }],
@@ -377,7 +395,9 @@ describe("source-specific missing-threshold, non-transposition, and duplicate gu
       [],
       "individual",
     );
-    expect(coreCreditCompatibility(screened[0]!.compatibility).notDocumented).toContain("Charge-offs");
+    expect(coreCreditCompatibility(screened[0]!.compatibility).notDocumented).toContain(
+      "Charge-offs",
+    );
   });
 
   it("prevents duplicate activation of an existing active rule while allowing distinct products or bureaus", () => {
@@ -423,7 +443,8 @@ describe("source-specific missing-threshold, non-transposition, and duplicate gu
         candidate({
           id: "note-1",
           seed_key: "nfcu-gorewards-prequal-dti",
-          criterion: "Member prequalification does not affect score; DTI also considered at application.",
+          criterion:
+            "Member prequalification does not affect score; DTI also considered at application.",
           rule_key: null,
           threshold: null,
           representable: false,
@@ -442,7 +463,11 @@ describe("source-specific missing-threshold, non-transposition, and duplicate gu
     );
     expect(audit.eligible.map((item) => item.seed_key)).toEqual(["other-product-dti"]);
     expect(audit.blockedDuplicates.map((item) => item.seed_key)).toEqual(["prosper-dup-dti"]);
-    expect(audit.preservedNotes.map((item) => item.seed_key)).toEqual(["nfcu-gorewards-prequal-dti"]);
-    expect(audit.otherPending.map((item) => item.seed_key)).toEqual(["wf-businessline-typical-fico"]);
+    expect(audit.preservedNotes.map((item) => item.seed_key)).toEqual([
+      "nfcu-gorewards-prequal-dti",
+    ]);
+    expect(audit.otherPending.map((item) => item.seed_key)).toEqual([
+      "wf-businessline-typical-fico",
+    ]);
   });
 });
