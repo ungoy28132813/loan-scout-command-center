@@ -86,6 +86,6 @@ describe("reviewed funding guidance", () => {
     const result = recommendationShortlist(rows, "all");
     expect(result.shortlist).toEqual([]);
     expect(result.guidance.map(({ row }) => row.product.id)).toEqual(["a"]);
-    expect(result.guidance[0].reasons[0]).toContain("660");
+    expect(result.guidance[0]?.reasons[0]).toContain("660");
   });
 });
