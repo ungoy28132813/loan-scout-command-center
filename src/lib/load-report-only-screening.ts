@@ -184,6 +184,19 @@ export async function loadReportOnlyScreening(clientId: string) {
         ).length,
         storedResearch,
         storedReferences,
+        advisoryContext: storedResearch
+          .filter(
+            (candidate) =>
+              candidate.review_status === "kept_as_note" &&
+              candidate.evidence_status === "primary_source_pending_owner" &&
+              storedReferenceFreshness(candidate, now) === "within_review_window" &&
+              /\b(?:DTI|debt.to.income|collections?|charge.off[s]?)\b/i.test(candidate.criterion),
+          )
+          .map(
+            (candidate) =>
+              candidate.criterion +
+              " Confirm applicability with the lender; report-only screening cannot establish DTI or lender-specific repayment history.",
+          ),
         creditEvidence: creditEvidenceMetrics(row.compatibility),
         bureauReferences: bureauComparisonReferences(
           row.screeningSupported
