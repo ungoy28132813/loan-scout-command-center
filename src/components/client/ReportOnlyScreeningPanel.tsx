@@ -338,14 +338,18 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                   Reviewed lender score guidance aligns with available report scores. These are
                   advisory leads, not eligibility matches or approval predictions.
                 </p>
-                {shortlist.guidance.map(({ row, reasons }) => (
+                {shortlist.guidance.map(({ row, reasons, tier }) => (
                   <div key={row.product.id} className="rounded border p-2 text-sm">
                     <p className="font-medium">
                       {(row.product.lenders as { name: string } | null)?.name ?? "Lender unknown"} ·{" "}
                       {row.product.name}
                     </p>
+                    <p className="text-xs">{tier}</p>
                     {reasons.map((reason) => (
                       <p key={reason}>{reason}</p>
+                    ))}
+                    {row.advisoryContext?.map((context) => (
+                      <p key={context} className="text-xs">{context}</p>
                     ))}
                     <p className="text-xs text-muted-foreground">
                       Other credit and financial requirements may be unknown.
@@ -421,6 +425,9 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                   {(row.product.lenders as { name: string } | null)?.name ?? "Lender unknown"} ·{" "}
                   {row.product.name}
                 </p>
+                {row.advisoryContext?.map((context) => (
+                  <p key={context} className="text-xs">{context}</p>
+                ))}
                 {row.manualReviewReason && (
                   <div className="rounded border p-2 text-xs">
                     <p className="font-semibold">Needs manual review</p>
