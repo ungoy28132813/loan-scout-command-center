@@ -15,6 +15,7 @@ export type RecommendationFamily = (typeof recommendationFamilies)[number]["key"
 type ScreeningRow = {
   product: { id: string; product_type: string };
   compatibility: ReturnType<typeof creditCompatibility>;
+  advisoryContext?: readonly string[];
   storedReferences?: readonly {
     label: string;
     ruleKey: string;
@@ -92,6 +93,17 @@ export function recommendationShortlist<T extends ScreeningRow>(
   const guidance = [...review, ...insufficient]
     .map((row) => ({ row, reasons: guidanceReasons(row) }))
     .filter(({ reasons }) => reasons.length > 0)
-    .sort((a, b) => a.row.product.id.localeCompare(b.row.product.id));
+    .sort(
+      (a, b) =>
+        Number(b.reasons.some((reason) => reason.startsWith("Stored minimum-score"))) -
+          Number(a.reasons.some((reason) => reason.startsWith("Stored minimum-score"))) ||
+        a.row.product.id.localeCompare(b.row.product.id),
+    )
+    .map((entry) => ({
+      ...entry,
+      tier: entry.reasons.some((reason) => reason.startsWith("Stored minimum-score"))
+        ? "Published minimum guidance"
+        : "Typical profile guidance",
+    }));
   return { shortlist, guidance, review, insufficient, unmet, total: filtered.length };
 }
