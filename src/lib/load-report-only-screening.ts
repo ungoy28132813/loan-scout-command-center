@@ -165,6 +165,8 @@ export async function loadReportOnlyScreening(clientId: string) {
         (candidate) => storedReferenceFreshness(candidate, now) === "review_due",
       ).length;
       const storedReferences = storedResearch.flatMap((candidate) => {
+        // Only reviewed notes can influence advisory recommendation ranking.
+        if (candidate.review_status !== "kept_as_note") return [];
         const reference =
           storedCreditReference(candidate, creditProfile, now) ??
           storedTypicalFicoReference(candidate, creditProfile, now);
