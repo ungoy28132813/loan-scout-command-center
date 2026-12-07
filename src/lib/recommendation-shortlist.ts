@@ -32,9 +32,8 @@ type ScreeningRow = {
  */
 export function guidanceReasons(row: ScreeningRow): string[] {
   if (row.compatibility.unmet.length || row.screeningSupported === false) return [];
-  // Advisory score notes cannot become a positive lead when this product has
-  // approved rules but none of those rules could be compared with the report.
-  if (row.activeRuleCount && row.compatibility.met.length === 0 && row.compatibility.partial.length === 0) return [];
+  // Active non-report requirements remain unknown and do not turn an
+  // otherwise aligned, source-backed score reference into an eligibility match.
   const reasons = new Set<string>();
   for (const reference of row.storedReferences ?? []) {
     if (reference.ruleKey !== "min_score") continue;
