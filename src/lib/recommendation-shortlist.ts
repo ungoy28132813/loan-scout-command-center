@@ -16,6 +16,8 @@ type ScreeningRow = {
   product: { id: string; product_type: string };
   compatibility: ReturnType<typeof creditCompatibility>;
   advisoryContext?: readonly string[];
+  screeningSupported?: boolean;
+  activeRuleCount?: number;
   storedReferences?: readonly {
     label: string;
     ruleKey: string;
@@ -29,7 +31,10 @@ type ScreeningRow = {
  * available comparable reading to align; never select the highest bureau.
  */
 export function guidanceReasons(row: ScreeningRow): string[] {
-  if (row.compatibility.unmet.length) return [];
+  if (row.compatibility.unmet.length || row.screeningSupported === false) return [];
+  // Advisory score notes cannot become a positive lead when this product has
+  // approved rules but none of those rules could be compared with the report.
+  if (row.activeRuleCount && row.compatibility.met.length === 0 && row.compatibility.partial.length === 0) return [];
   const reasons = new Set<string>();
   for (const reference of row.storedReferences ?? []) {
     if (reference.ruleKey !== "min_score") continue;
@@ -68,7 +73,7 @@ export function recommendationShortlist<T extends ScreeningRow>(
         : product.product_type === family,
   );
   const supported = filtered
-    .filter((row) => row.compatibility.group === 0)
+    .filter((row) => row.compatibility.group === 0 && row.screeningSupported !== false)
     .sort(
       (a, b) =>
         b.compatibility.met.length - a.compatibility.met.length ||
