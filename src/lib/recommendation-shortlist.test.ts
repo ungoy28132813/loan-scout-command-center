@@ -65,6 +65,44 @@ describe("report recommendation shortlist", () => {
 });
 
 describe("reviewed funding guidance", () => {
+  it("never ranks an unsupported product even if a caller supplied a passing condition", () => {
+    const unsupported = {
+      ...product("feature", "credit_card_feature", [condition("min_score", "pass")]),
+      screeningSupported: false,
+    };
+    expect(recommendationShortlist([unsupported], "all").shortlist).toEqual([]);
+  });
+
+  it("keeps score guidance separate from unrelated unknown financial requirements", () => {
+    const reference = {
+      label: "Stored minimum-score reference",
+      ruleKey: "min_score",
+      threshold: 660,
+      readings: [{ value: 690 }],
+    };
+    const unresolved = {
+      ...product("unresolved", "personal_loan", []),
+      activeRuleCount: 1,
+      storedReferences: [reference],
+    };
+    const result = recommendationShortlist([unresolved], "personal_loan");
+    expect(result.shortlist).toEqual([]);
+    expect(result.guidance.map(({ row }) => row.product.id)).toEqual(["unresolved"]);
+    expect(result.guidance[0]?.tier).toBe("Published minimum guidance");
+  });
+
+  it("keeps a partly proven credit area in review, not in the ranked shortlist", () => {
+    const mixed = product("mixed", "personal_loan", [
+      condition("min_score", "pass"),
+      condition("min_score", "unknown"),
+      condition("max_collections", "pass"),
+    ]);
+    const known = product("known", "personal_loan", [condition("max_collections", "pass")]);
+    const result = recommendationShortlist([mixed, known], "personal_loan");
+    expect(result.shortlist.map(({ row }) => row.product.id)).toEqual(["known"]);
+    expect(result.review.map((row) => row.product.id)).toEqual(["mixed"]);
+  });
+
   it("shows aligned guidance separately without promoting it to eligibility", () => {
     const reference = {
       label: "Stored minimum-score reference",

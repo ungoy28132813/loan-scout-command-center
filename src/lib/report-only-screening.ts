@@ -111,7 +111,7 @@ export function creditCompatibility(conditions: readonly Condition[]) {
     else if (observed.has("pass")) met.push(area);
     else unknown.push(area);
   }
-  const group = unmet.length ? 3 : met.length ? 0 : partial.length ? 1 : 2;
+  const group = unmet.length ? 3 : partial.length ? 1 : met.length ? 0 : 2;
   return { group, met, partial, unknown, unmet, notDocumented };
 }
 
@@ -130,13 +130,17 @@ export function coreCreditCompatibility(compatibility: CreditCompatibility): Cre
   const unmet = compatibility.unmet.filter((area) => areas.has(area));
   const represented = new Set([...met, ...partial, ...unknown, ...unmet]);
   const notDocumented = coreCreditAreas.filter((area) => !represented.has(area));
-  const group = unmet.length ? 3 : met.length ? 0 : partial.length ? 1 : 2;
+  const group = unmet.length ? 3 : partial.length ? 1 : met.length ? 0 : 2;
   return { group, met, partial, unknown, unmet, notDocumented };
 }
 
 /** Ordinal evidence ranking, never an approval likelihood or eligibility score. */
 export function compareCreditCompatibility(a: CreditCompatibility, b: CreditCompatibility) {
-  return a.group - b.group || (a.group === 0 ? b.met.length - a.met.length : 0);
+  return (
+    a.group - b.group ||
+    (a.group === 0 ? b.met.length - a.met.length : 0) ||
+    (a.group === 1 ? b.met.length - a.met.length : 0)
+  );
 }
 
 export function screenReportProducts<

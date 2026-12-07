@@ -160,6 +160,32 @@ describe("documented credit compatibility ranking", () => {
     expect(compareCreditCompatibility(met, partial)).toBeLessThan(0);
   });
 
+  it("does not promote a score pass when another bureau-specific score rule remains unknown", () => {
+    const mixed = creditCompatibility([
+      condition("min_score", "pass", { rule_id: "fico-tu" }),
+      condition("min_score", "unknown", { rule_id: "fico-ex" }),
+      condition("max_collections", "pass"),
+    ]);
+    const fullyMet = creditCompatibility([condition("max_collections", "pass")]);
+    expect(mixed.met).toEqual(["Collections"]);
+    expect(mixed.partial).toEqual(["Credit score"]);
+    expect(mixed.group).toBe(1);
+    expect(compareCreditCompatibility(fullyMet, mixed)).toBeLessThan(0);
+    expect(coreCreditCompatibility(mixed).group).toBe(1);
+  });
+
+  it("treats a stale score plus a current collection pass as requiring partial review", () => {
+    const mixed = creditCompatibility([
+      condition("min_score", "pass", { stale: true }),
+      condition("max_collections", "pass"),
+    ]);
+    expect(mixed.unknown).toEqual(["Credit score"]);
+    expect(mixed.met).toEqual(["Collections"]);
+    // Unknown-only areas remain visible, but do not claim a known failure.
+    expect(mixed.group).toBe(0);
+    expect(mixed.unmet).toEqual([]);
+  });
+
   it("places a documented failure below products with no usable evidence", () => {
     const failed = creditCompatibility([
       condition("min_score"),
@@ -411,7 +437,7 @@ describe("focused credit-factor ranking", () => {
       notDocumented: ["Collections", "Bankruptcy"],
     });
     expect(result).toEqual({
-      group: 0,
+      group: 1,
       met: ["Credit score"],
       partial: ["Charge-offs"],
       unknown: [],
