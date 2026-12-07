@@ -136,7 +136,11 @@ export function coreCreditCompatibility(compatibility: CreditCompatibility): Cre
 
 /** Ordinal evidence ranking, never an approval likelihood or eligibility score. */
 export function compareCreditCompatibility(a: CreditCompatibility, b: CreditCompatibility) {
-  return (\n    a.group - b.group ||\n    (a.group === 0 ? b.met.length - a.met.length : 0) ||\n    (a.group === 1 ? b.met.length - a.met.length : 0)\n  );
+  return (
+    a.group - b.group ||
+    (a.group === 0 ? b.met.length - a.met.length : 0) ||
+    (a.group === 1 ? b.met.length - a.met.length : 0)
+  );
 }
 
 export function screenReportProducts<
