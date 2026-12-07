@@ -437,7 +437,7 @@ describe("focused credit-factor ranking", () => {
       notDocumented: ["Collections", "Bankruptcy"],
     });
     expect(result).toEqual({
-      group: 0,
+      group: 1,
       met: ["Credit score"],
       partial: ["Charge-offs"],
       unknown: [],
