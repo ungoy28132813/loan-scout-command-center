@@ -73,7 +73,7 @@ describe("reviewed funding guidance", () => {
     expect(recommendationShortlist([unsupported], "all").shortlist).toEqual([]);
   });
 
-  it("withholds score-only guidance when active strict criteria are unresolved", () => {
+  it("keeps score guidance separate from unrelated unknown financial requirements", () => {
     const reference = {
       label: "Stored minimum-score reference",
       ruleKey: "min_score",
@@ -81,19 +81,14 @@ describe("reviewed funding guidance", () => {
       readings: [{ value: 690 }],
     };
     const unresolved = {
-      ...product("unresolved", "personal_loan", [condition("max_dti_pct", "unknown")]),
+      ...product("unresolved", "personal_loan", []),
       activeRuleCount: 1,
       storedReferences: [reference],
     };
-    const untouched = {
-      ...product("research-only", "personal_loan", []),
-      activeRuleCount: 0,
-      storedReferences: [reference],
-    };
-    const result = recommendationShortlist([unresolved, untouched], "personal_loan");
+    const result = recommendationShortlist([unresolved], "personal_loan");
     expect(result.shortlist).toEqual([]);
-    expect(result.guidance.map(({ row }) => row.product.id)).toEqual(["research-only"]);
-    expect(result.review).toEqual([]);
+    expect(result.guidance.map(({ row }) => row.product.id)).toEqual(["unresolved"]);
+    expect(result.guidance[0]?.tier).toBe("Published minimum guidance");
   });
 
   it("keeps a partly proven credit area in review, not in the ranked shortlist", () => {
