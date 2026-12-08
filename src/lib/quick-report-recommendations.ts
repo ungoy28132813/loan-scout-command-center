@@ -11,6 +11,8 @@ import {
 } from "./stored-credit-reference";
 import type { StoredResearchCandidate } from "./pending-research";
 import { guidanceReasons } from "./recommendation-shortlist";
+import { reportPlanningRange } from "./report-planning-range";
+import { unknownModelScoreReferences } from "./report-score-exploration";
 
 export type QuickProduct = {
   id: string;
@@ -111,6 +113,10 @@ export function quickReportRecommendations(
     });
     const reasons = guidanceReasons({ ...row, storedReferences });
     const core = coreCreditCompatibility(row.compatibility);
+    const modelUnknownReasons =
+      row.screeningSupported && row.failures === 0 && reasons.length === 0
+        ? unknownModelScoreReferences(report, currentNotes, now)
+        : [];
     const tier =
       row.failures > 0
         ? 3
@@ -128,6 +134,8 @@ export function quickReportRecommendations(
       core,
       reasons,
       relevantNotes,
+      modelUnknownReasons,
+      planningRange: reportPlanningRange(report, row.product, now, row.failures > 0),
       researchCount: notes.length,
       funding: reportFundingEvidence(row.product, now),
       storedFunding: storedFundingReference(row.product, now),
@@ -138,6 +146,7 @@ export function quickReportRecommendations(
       a.tier - b.tier ||
       (a.tier === 0 ? b.core.met.length - a.core.met.length : 0) ||
       (a.tier === 1 ? b.reasons.length - a.reasons.length : 0) ||
+      (a.tier === 2 ? b.modelUnknownReasons.length - a.modelUnknownReasons.length : 0) ||
       (a.product.lenders?.name ?? "").localeCompare(b.product.lenders?.name ?? "") ||
       a.product.name.localeCompare(b.product.name) ||
       a.product.id.localeCompare(b.product.id),
