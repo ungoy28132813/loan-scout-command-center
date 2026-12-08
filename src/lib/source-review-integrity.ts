@@ -11,6 +11,19 @@ import {
 export type SourceCandidate = Tables<"source_review_candidates">;
 export type SourceDecision = "approve_active" | "keep_note" | "reject";
 
+/** Automatic display routing only. Never persist an approval or change matching inputs. */
+export function isRoutineSourceNote(candidate: SourceCandidate, now = new Date()): boolean {
+  return (
+    candidate.review_status === "pending" &&
+    !candidate.representable &&
+    candidate.evidence_status === "secondary_source_pending_owner" &&
+    Boolean(candidate.product_id && candidate.criterion?.trim() && candidate.scope?.trim() &&
+      candidate.source_title?.trim()) &&
+    validHttpsUrl(candidate.source_url) &&
+    storedReferenceFreshness(candidate, now) === "within_review_window"
+  );
+}
+
 /** Local identity of the displayed evidence. Never persist or log this snapshot. */
 export function sourceReviewKey(candidate: SourceCandidate): string {
   return JSON.stringify(
