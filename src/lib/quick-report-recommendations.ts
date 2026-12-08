@@ -4,7 +4,11 @@ import { reconcileReportFacts } from "./report-fact-integrity";
 import { screenReportProducts, coreCreditCompatibility } from "./report-only-screening";
 import { reportCreditProfile } from "./report-credit-profile";
 import { reportFundingEvidence, storedFundingReference } from "./report-funding-evidence";
-import { storedCreditReference, storedReferenceFreshness, storedTypicalFicoReference } from "./stored-credit-reference";
+import {
+  storedCreditReference,
+  storedReferenceFreshness,
+  storedTypicalFicoReference,
+} from "./stored-credit-reference";
 import type { StoredResearchCandidate } from "./pending-research";
 import { guidanceReasons } from "./recommendation-shortlist";
 
@@ -49,32 +53,34 @@ export function provisionalReportFacts(report: ParseResult, now: Date): Facts {
       (s) => s.bureau === score.bureau && s.model && sameScoreModel(s.model, score.model!),
     );
     if (
-      readings.some(
-        (s) => s.needsReview || s.confidence === "low" || s.value !== score.value,
-      ) ||
+      readings.some((s) => s.needsReview || s.confidence === "low" || s.value !== score.value) ||
       !Number.isInteger(score.value) ||
       score.value <= 0 ||
       score.value > 1000
-    ) continue;
-    if (!facts.scores.some((s) => s.bureau === score.bureau && sameScoreModel(s.model, score.model!))) {
+    )
+      continue;
+    if (
+      !facts.scores.some((s) => s.bureau === score.bureau && sameScoreModel(s.model, score.model!))
+    ) {
       facts.scores.push({ bureau: score.bureau, model: score.model, value: score.value });
     }
   }
   for (const field of report.fields) {
     const readings = report.fields.filter((f) => f.bureau === field.bureau && f.key === field.key);
     if (
-      readings.some(
-        (f) => f.needsReview || f.confidence === "low" || f.value !== field.value,
-      ) ||
+      readings.some((f) => f.needsReview || f.confidence === "low" || f.value !== field.value) ||
       !Number.isFinite(field.value) ||
       field.value < 0
-    ) continue;
+    )
+      continue;
     const values = facts.bureau[field.bureau] ?? {};
     values[field.key] = field.value;
     facts.bureau[field.bureau] = values;
   }
   if (report.scores.some((s) => !s.model))
-    facts.criticalWarnings.push("The report does not identify every score model; model-specific comparisons remain unknown.");
+    facts.criticalWarnings.push(
+      "The report does not identify every score model; model-specific comparisons remain unknown.",
+    );
   return reconcileReportFacts(facts);
 }
 
@@ -94,7 +100,9 @@ export function quickReportRecommendations(
     const notes = research.filter(
       (c) => c.product_id === row.product.id && c.review_status === "kept_as_note",
     );
-    const currentNotes = notes.filter((c) => storedReferenceFreshness(c, now) === "within_review_window");
+    const currentNotes = notes.filter(
+      (c) => storedReferenceFreshness(c, now) === "within_review_window",
+    );
     const storedReferences = currentNotes.flatMap((candidate) => {
       const reference =
         storedCreditReference(candidate, profiles, now) ??
@@ -103,13 +111,14 @@ export function quickReportRecommendations(
     });
     const reasons = guidanceReasons({ ...row, storedReferences });
     const core = coreCreditCompatibility(row.compatibility);
-    const tier = row.failures > 0
-      ? 3
-      : row.screeningSupported && core.met.length > 0
-        ? 0
-        : row.screeningSupported && reasons.length > 0
-          ? 1
-          : 2;
+    const tier =
+      row.failures > 0
+        ? 3
+        : row.screeningSupported && core.met.length > 0
+          ? 0
+          : row.screeningSupported && reasons.length > 0
+            ? 1
+            : 2;
     const relevantNotes = currentNotes.filter((n) =>
       /\b(?:fico|credit score|collections?|charge.off[s]?)\b/i.test(n.criterion),
     );
