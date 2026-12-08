@@ -17,7 +17,7 @@ describe("source-scoped preparation priorities", () => {
         product_id: note.product,
         source_url: note.source,
         version_label: note.version,
-        criterion: note.exactCriterion,
+        criterion: note.exactCriterion ?? "",
         evidence_status: "primary_source_pending_owner",
         review_status: "kept_as_note",
         representable: false,
@@ -37,9 +37,7 @@ describe("source-scoped preparation priorities", () => {
         expect(preparationNote({ ...candidate, version_label: null })).toBeUndefined();
       } else {
         expect(preparationNote({ ...candidate, criterion: "Changed criterion" })).toBeUndefined();
-        expect(preparationVersionMismatch({ ...candidate, criterion: "Changed criterion" })).toBe(
-          true,
-        );
+        expect(preparationVersionMismatch({ ...candidate, criterion: "Changed criterion" })).toBe(true);
       }
       expect(preparationNote({ ...candidate, version_label: "changed version" })).toBeUndefined();
       expect(preparationNote({ ...candidate, representable: true })).toBeUndefined();
