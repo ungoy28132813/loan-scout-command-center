@@ -247,3 +247,68 @@ describe("missing score model conditional exploration", () => {
     ).toEqual([]);
   });
 });
+
+describe("unsecured borrowing and conditional business scenarios", () => {
+  const loan = { ...card, product_type: "personal_loan", amount_kind: "loan_cash" };
+  const loanAccount = {
+    ...account(0),
+    accountType: "installment",
+    metadata: {
+      ...account(0).metadata!,
+      unsecuredLoanHighBalance: 6000,
+      unsecuredLoanHighBalancePage: 2,
+    },
+  };
+  const input = { ...report, tradelines: [loanAccount, account(3000)] };
+  it("uses explicit historical loan high balance, never revolving amounts as loan principal", () => {
+    expect(reportPlanningRange(input, loan, now, false)).toMatchObject({
+      min: 6000,
+      max: 6000,
+    });
+    expect(reportPlanningRange({ ...report, tradelines: [account(3000)] }, loan, now, false))
+      .toBeNull();
+  });
+  it("keeps undocumented business estimates unavailable", () => {
+    expect(
+      reportPlanningRange(input, { ...loan, product_type: "business_loan" }, now, false),
+    ).toBeNull();
+  });
+  it("clips documented personal-credit business scenarios to product bounds", () => {
+    const product = {
+      ...loan,
+      id: "9f1a6690-4a9c-419f-8cc6-24765690f6d0",
+      product_type: "business_loan",
+    };
+    const note = {
+      id: "synthetic-guarantor",
+      product_id: product.id,
+      review_status: "kept_as_note",
+      evidence_status: "primary_source_pending_owner",
+      representable: false,
+      seed_key: "bofa-term-typical-fico",
+      criterion: "Personal FICO above 700 is typically required.",
+      scope: "Synthetic test of stored reference",
+      source_title: "Synthetic",
+      source_url: "https://business.bankofamerica.com/en/business-loans/unsecured-loan",
+      source_locator: null,
+      version_label: null,
+      stale_after_days: 180,
+      verified_on: "2026-11-01",
+      effective_date: null,
+      not_enforced_reason: null,
+      rule_key: null,
+      threshold: null,
+      bureau: null,
+      score_model: null,
+      lookback_months: null,
+    } satisfies StoredResearchCandidate;
+    expect(reportPlanningRange(input, product, now, false, [note])).toMatchObject({
+      min: 6000,
+      max: 6000,
+      basis: expect.stringContaining("Conditional personal-credit proxy"),
+    });
+    expect(
+      reportPlanningRange(input, product, now, false, [{ ...note, product_id: card.id }]),
+    ).toBeNull();
+  });
+});
