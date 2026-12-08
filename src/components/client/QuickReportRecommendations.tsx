@@ -136,8 +136,8 @@ export function QuickReportRecommendations({ report }: { report: ParseResult }) 
         </p>
       )}
       <p className="text-xs text-muted-foreground">
-        Applicant-specific estimates require a validated model and sufficient evidence. Published
-        product ranges are shown separately for planning, never as estimated approvals.
+        Planning estimates use observed individual revolving limits, not lender predictions. Published
+        product ranges remain separate. Income and business funding capacity cannot be inferred.
       </p>
       {groups.map(([label, types]) => {
         const items = rows.filter((row) => types.includes(row.product.product_type));
@@ -153,7 +153,7 @@ export function QuickReportRecommendations({ report }: { report: ParseResult }) 
                   <tr>
                     <th className="p-2">Lender / product</th>
                     <th className="p-2">Credit comparison</th>
-                    <th className="p-2">Estimated amount</th>
+                    <th className="p-2">Planning estimate</th>
                     <th className="p-2">Published amount</th>
                   </tr>
                 </thead>
@@ -175,12 +175,20 @@ export function QuickReportRecommendations({ report }: { report: ParseResult }) 
                         )}
                       </td>
                       <td className="p-2">
-                        <div className="font-medium">{tiers[row.tier]}</div>
+                        <div className="font-medium">{row.tier === 2 && row.modelUnknownReasons.length > 0
+                            ? "Conditional numerical reference"
+                            : tiers[row.tier]}
+                        </div>
                         {row.core.met.length > 0 && <div>Aligned: {row.core.met.join(", ")}</div>}
                         {row.core.unmet.length > 0 && (
                           <div>Conflict: {row.core.unmet.join(", ")}</div>
                         )}
                         {row.reasons.map((reason) => (
+                          <div key={reason} className="text-xs">
+                            {reason}
+                          </div>
+                        ))}
+                        {row.modelUnknownReasons.map((reason) => (
                           <div key={reason} className="text-xs">
                             {reason}
                           </div>
@@ -218,7 +226,18 @@ export function QuickReportRecommendations({ report }: { report: ParseResult }) 
                           {row.researchCount} reviewed source notes
                         </div>
                       </td>
-                      <td className="p-2">Not estimable from report alone</td>
+                      <td className="p-2">
+                        {row.planningRange ? (
+                          <>
+                            {money(row.planningRange.min)} – {money(row.planningRange.max)}
+                            <div className="text-xs text-muted-foreground">
+                              {row.planningRange.basis}
+                            </div>
+                          </>
+                        ) : (
+                          "Not estimable from report alone"
+                        )}
+                      </td>
                       <td className="p-2">
                         {row.funding.catalogBounds ? (
                           <>
