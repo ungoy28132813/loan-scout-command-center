@@ -32,7 +32,8 @@ function personalGuaranteeContext(
         (note.criterion === "Personal FICO above 700 is typically required." &&
           ((note.seed_key === "bofa-term-typical-fico" &&
             note.product_id === "9f1a6690-4a9c-419f-8cc6-24765690f6d0" &&
-            note.source_url === "https://business.bankofamerica.com/en/business-loans/unsecured-loan") ||
+            note.source_url ===
+              "https://business.bankofamerica.com/en/business-loans/unsecured-loan") ||
             (note.seed_key === "bofa-unsecured-line-typical-fico" &&
               note.product_id === "d977add7-50f8-4e22-9fea-7f3045f3a867" &&
               note.source_url ===
@@ -74,10 +75,7 @@ export function reportPlanningRange(
     "business_credit_card",
     "business_line_of_credit",
   ].includes(product.product_type);
-  if (
-    (!cash && !revolving) ||
-    product.amount_kind !== (cash ? "loan_cash" : "credit_limit")
-  )
+  if ((!cash && !revolving) || product.amount_kind !== (cash ? "loan_cash" : "credit_limit"))
     return null;
   const amounts = report.tradelines
     .filter(
