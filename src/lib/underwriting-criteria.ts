@@ -24,7 +24,10 @@ export function underwritingCriteria<R extends Rule, C extends Candidate>(
   const otherSources = productSources.filter(
     (c) =>
       c.review_status !== "kept_as_note" &&
-      !(c.review_status === "approved_active" && visibleRules.some((r) => r.id === c.resulting_rule_id)),
+      !(
+        c.review_status === "approved_active" &&
+        visibleRules.some((r) => r.id === c.resulting_rule_id)
+      ),
   );
   return {
     active,
