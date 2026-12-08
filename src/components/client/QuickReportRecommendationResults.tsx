@@ -153,7 +153,9 @@ export function QuickReportRecommendationResults({
                           </div>
                         ))}
                         {row.referenceConflict && (
-                          <div className="text-xs">Some comparable score guidance does not align; confirm with lender.</div>
+                          <div className="text-xs">
+                            Some comparable score guidance does not align; confirm with lender.
+                          </div>
                         )}
                         {row.modelUnknownReasons.map((reason) => (
                           <div key={reason} className="text-xs">
