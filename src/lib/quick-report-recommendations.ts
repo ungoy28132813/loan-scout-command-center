@@ -117,6 +117,29 @@ export function quickReportRecommendations(
         !evidencePriority(c).community &&
         storedReferenceFreshness(c, now) === "within_review_window",
     );
+    // Approved guarantee evidence can support a historical planning proxy even
+    // when the research queue has no duplicate kept-as-note record.
+    const planningNotes = [
+      ...currentNotes,
+      ...research.filter(
+        (c) =>
+          c.product_id === row.product.id &&
+          c.review_status === "approved_active" &&
+          c.evidence_status === "primary_source_pending_owner" &&
+          c.representable &&
+          c.rule_key === "requires_personal_guarantee" &&
+          Number(c.threshold) === 1 &&
+          storedReferenceFreshness(c, now) === "within_review_window" &&
+          rules.some(
+            (rule) =>
+              rule.product_id === c.product_id &&
+              rule.source_tier === "verified_primary" &&
+              rule.rule_key === c.rule_key &&
+              Number(rule.threshold) === 1 &&
+              rule.source_url === c.source_url,
+          ),
+      ),
+    ];
     const storedReferences = currentNotes.flatMap((candidate) => {
       const reference =
         storedCreditReference(candidate, profiles, now) ??
@@ -162,7 +185,13 @@ export function quickReportRecommendations(
       modelUnknownReasons,
       referenceConflict,
       publishedMinimum,
-      planningRange: reportPlanningRange(report, row.product, now, row.failures > 0, currentNotes),
+      planningRange: reportPlanningRange(
+        report,
+        row.product,
+        now,
+        row.failures > 0 || referenceConflict,
+        planningNotes,
+      ),
       researchCount: notes.length,
       funding: reportFundingEvidence(row.product, now),
       storedFunding: storedFundingReference(row.product, now),
