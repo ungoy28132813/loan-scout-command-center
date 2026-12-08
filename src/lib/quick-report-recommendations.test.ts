@@ -44,7 +44,7 @@ describe("one-upload report recommendations", () => {
   it("uses only local provisional facts, without questionnaire inputs", () => {
     const facts = provisionalReportFacts(report, now);
     expect(facts.scores).toEqual([{ bureau: "transunion", model: "FICO 8", value: 742 }]);
-    expect(facts.bureau.transunion?.collections_count).toBe(1);
+    expect(facts.bureau.transunion?.["collections_count"]).toBe(1);
     expect(facts.answers).toEqual({});
     expect(facts.applicationMode).toBe("unknown");
   });
@@ -55,10 +55,7 @@ describe("one-upload report recommendations", () => {
       provisionalReportFacts({ ...report, scores: [{ ...score, model: null }] }, now).scores,
     ).toEqual([]);
     expect(
-      provisionalReportFacts(
-        { ...report, scores: [score, { ...score, value: 730 }] },
-        now,
-      ).scores,
+      provisionalReportFacts({ ...report, scores: [score, { ...score, value: 730 }] }, now).scores,
     ).toEqual([]);
   });
 
