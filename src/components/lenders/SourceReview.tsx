@@ -116,7 +116,8 @@ export function CandidateRow({
       </div>
       {priority.community && (
         <p className="mt-1 text-xs text-muted-foreground">
-          Community observation · research priority {priority.priority}/100 · publication {c.effective_date ?? "Unknown"}. Not an approval probability or lender requirement.
+          Community observation · research priority {priority.priority}/100 · publication{" "}
+          {c.effective_date ?? "Unknown"}. Not an approval probability or lender requirement.
         </p>
       )}
       {c.representable && (
@@ -250,8 +251,9 @@ export function SourceReviewQueue({
       <CardHeader>
         <CardTitle className="label-caps">Awaiting source review ({pending.length})</CardTitle>
         <p className="text-sm text-muted-foreground">
-          Public lender documents and community observations, ordered by research priority. None affect matching until the owner approves them,
-          and only ones the engine can check exactly can be activated. Separately documented
+          Public lender documents and community observations, ordered by research priority. None affect
+          matching until the owner approves them, and only ones the engine can check exactly can be
+          activated. Separately documented
           exact-product max DTI, collections, or charge-offs criteria can be approved independently
           even while other underwriting fields remain unknown.{" "}
           {isOwner ? "" : "Only the owner can decide."}
