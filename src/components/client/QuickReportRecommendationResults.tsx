@@ -1,0 +1,237 @@
+import { quickReportRecommendations, type QuickProduct } from "@/lib/quick-report-recommendations";
+import type { ParseResult } from "@/lib/credit-report-parser/types";
+import type { Rule } from "@/lib/match-engine";
+import type { StoredResearchCandidate } from "@/lib/pending-research";
+
+const families: [string, string[]][] = [
+  ["Personal credit cards", ["credit_card"]],
+  ["Personal loans", ["personal_loan"]],
+  ["Personal lines of credit", ["personal_line_of_credit"]],
+  ["Business credit cards", ["business_credit_card"]],
+  ["Business loans and lines of credit", ["business_loan", "business_line_of_credit"]],
+  ["Other products and card features", ["credit_card_feature"]],
+];
+const money = (value: number | null) =>
+  value == null
+    ? "Not disclosed"
+    : value.toLocaleString("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0,
+      });
+
+const tiers = [
+  "Reported credit comparison aligns",
+  "Score guidance aligns",
+  "Conditional / insufficient evidence",
+  "Reported condition conflict",
+];
+
+export function QuickReportRecommendationResults({
+  report,
+  products,
+  rules,
+  research,
+  now = new Date(),
+}: {
+  report: ParseResult;
+  products: QuickProduct[];
+  rules: Rule[];
+  research: StoredResearchCandidate[];
+  now?: Date;
+}) {
+  const { rows, facts } = quickReportRecommendations(
+    report,
+    products,
+    rules,
+    research,
+    now,
+  );
+  const positive = rows.filter((row) => row.tier < 2);
+  const knownTypes = new Set(families.flatMap(([, types]) => types));
+  const groups = [
+    ...families,
+    [
+      "Additional catalog products",
+      rows
+        .filter((row) => !knownTypes.has(row.product.product_type))
+        .map((row) => row.product.product_type),
+    ] as [string, string[]],
+  ];
+  return (
+    <section
+      className="space-y-3 rounded border bg-background p-4"
+      aria-label="Automatic funding recommendations"
+    >
+      <h2 className="font-display text-2xl">Automatic funding recommendations</h2>
+      <p className="text-sm">
+        {rows.length} products screened · {positive.length} positive report comparisons ·{" "}
+        {rows.filter((row) => row.tier === 2).length} conditional ·{" "}
+        {rows.filter((row) => row.tier === 3).length} reported conflicts
+      </p>
+      <p className="text-xs text-muted-foreground">
+        Internal, provisional report-only results. No extra questions are required. Income, business
+        details, lender membership and missing score models remain unknown. No application is
+        submitted or strategy published. A positive comparison is not approval.
+      </p>
+      <div className="grid gap-2 sm:grid-cols-3">
+        {(["transunion", "experian", "equifax"] as const).map((bureau) => (
+          <div key={bureau} className="rounded border p-2 text-sm">
+            <strong className="capitalize">{bureau}</strong>
+            {report.scores
+              .filter((score) => score.bureau === bureau)
+              .map((score, index) => (
+                <div key={index}>
+                  {score.value} · {score.model ?? "Model not stated"}
+                  {score.needsReview ? " (review needed)" : " (extracted)"}
+                </div>
+              ))}
+            {!report.scores.some((score) => score.bureau === bureau) && <div>Score unknown</div>}
+            <div>Collections: {facts.bureau[bureau]?.["collections_count"] ?? "Unknown"}</div>
+            <div>Charge-offs: {facts.bureau[bureau]?.["chargeoffs_count"] ?? "Unknown"}</div>
+          </div>
+        ))}
+      </div>
+      {facts.criticalWarnings.map((warning) => (
+        <p key={warning} className="text-xs text-muted-foreground">
+          {warning}
+        </p>
+      ))}
+      {!positive.length && (
+        <p className="rounded border p-2 text-sm">
+          No model-compatible positive credit comparison was established. Conditional product leads
+          are shown below, not ranked approval predictions.
+        </p>
+      )}
+      <p className="text-xs text-muted-foreground">
+        Planning estimates use observed individual revolving limits, not lender predictions. Published
+        product ranges remain separate. Income and business funding capacity cannot be inferred.
+      </p>
+      {groups.map(([label, types]) => {
+        const items = rows.filter((row) => types.includes(row.product.product_type));
+        if (!items.length) return null;
+        return (
+          <details key={label} open className="rounded border">
+            <summary className="cursor-pointer p-3 font-medium">
+              {label} ({items.length})
+            </summary>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[680px] text-left text-sm">
+                <thead className="bg-muted/40">
+                  <tr>
+                    <th className="p-2">Lender / product</th>
+                    <th className="p-2">Credit comparison</th>
+                    <th className="p-2">Planning estimate</th>
+                    <th className="p-2">Published amount</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {items.map((row) => (
+                    <tr key={row.product.id} className="align-top">
+                      <td className="p-2">
+                        <div className="font-medium">{row.product.lenders?.name ?? "Lender"}</div>
+                        <div>{row.product.name}</div>
+                        {row.product.official_url?.startsWith("https://") && (
+                          <a
+                            className="text-xs text-primary underline"
+                            href={row.product.official_url}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                          >
+                            Official product page
+                          </a>
+                        )}
+                      </td>
+                      <td className="p-2">
+                        <div className="font-medium">
+                          {row.tier === 2 && row.modelUnknownReasons.length > 0
+                            ? "Conditional numerical reference"
+                            : tiers[row.tier]}
+                        </div>
+                        {row.core.met.length > 0 && <div>Aligned: {row.core.met.join(", ")}</div>}
+                        {row.core.unmet.length > 0 && (
+                          <div>Conflict: {row.core.unmet.join(", ")}</div>
+                        )}
+                        {row.reasons.map((reason) => (
+                          <div key={reason} className="text-xs">
+                            {reason}
+                          </div>
+                        ))}
+                        {row.modelUnknownReasons.map((reason) => (
+                          <div key={reason} className="text-xs">
+                            {reason}
+                          </div>
+                        ))}
+                        {row.relevantNotes.length > 0 && (
+                          <details className="mt-1 text-xs">
+                            <summary className="cursor-pointer">
+                              {row.relevantNotes.length} reviewed credit references
+                            </summary>
+                            {row.relevantNotes.map((note) => (
+                              <div key={note.id} className="mt-1">
+                                {note.criterion}
+                                {" · "}
+                                {note.evidence_status === "primary_source_pending_owner"
+                                  ? "Lender source"
+                                  : "Secondary source"}
+                                {note.source_url.startsWith("https://") && (
+                                  <>
+                                    {" "}
+                                    <a
+                                      className="underline"
+                                      href={note.source_url}
+                                      target="_blank"
+                                      rel="noreferrer noopener"
+                                    >
+                                      Source
+                                    </a>
+                                  </>
+                                )}
+                              </div>
+                            ))}
+                          </details>
+                        )}
+                        <div className="text-xs text-muted-foreground">
+                          {row.researchCount} reviewed source notes
+                        </div>
+                      </td>
+                      <td className="p-2">
+                        {row.planningRange ? (
+                          <>
+                            {money(row.planningRange.min)} – {money(row.planningRange.max)}
+                            <div className="text-xs text-muted-foreground">
+                              {row.planningRange.basis}
+                            </div>
+                          </>
+                        ) : (
+                          "Not estimable from report alone"
+                        )}
+                      </td>
+                      <td className="p-2">
+                        {row.funding.catalogBounds ? (
+                          <>
+                            {money(row.funding.catalogBounds.min)} –{" "}
+                            {money(row.funding.catalogBounds.max)}
+                          </>
+                        ) : row.storedFunding ? (
+                          <>
+                            {money(row.storedFunding.min)} – {money(row.storedFunding.max)}
+                            <div className="text-xs text-muted-foreground">
+                              Stored reference; incomplete or review due
+                            </div>
+                          </>
+                        ) : (
+                          "Not disclosed"
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        );
+      })}
+    </section>
+  );
+}
