@@ -7,30 +7,40 @@ import {
 } from "./priority-preparation";
 
 describe("source-scoped preparation priorities", () => {
-  it("matches all ninety-eight exact retained source notes without turning them into rules", () => {
-    expect(PREPARATION_NOTES).toHaveLength(98);
-    expect(new Set(PREPARATION_NOTES.map((n) => n.seed)).size).toBe(98);
-    expect(new Set(PREPARATION_NOTES.map((n) => n.product)).size).toBe(62);
+  it("matches all ninety-nine exact retained source notes without turning them into rules", () => {
+    expect(PREPARATION_NOTES).toHaveLength(99);
+    expect(new Set(PREPARATION_NOTES.map((n) => n.seed)).size).toBe(99);
+    expect(new Set(PREPARATION_NOTES.map((n) => n.product)).size).toBe(63);
     for (const note of PREPARATION_NOTES) {
       const candidate = {
         seed_key: note.seed,
         product_id: note.product,
         source_url: note.source,
         version_label: note.version,
+        criterion: note.exactCriterion,
         evidence_status: "primary_source_pending_owner",
         review_status: "kept_as_note",
         representable: false,
       };
       expect(preparationNote(candidate)).toEqual(note);
       expect(preparationVersionMismatch(candidate)).toBe(false);
-      expect(preparationVersionMismatch({ ...candidate, version_label: null })).toBe(true);
+      expect(preparationVersionMismatch({ ...candidate, version_label: null })).toBe(
+        note.version !== null,
+      );
       expect(preparationVersionMismatch({ ...candidate, version_label: "new version" })).toBe(true);
       expect(preparationVersionMismatch({ ...candidate, product_id: "other" })).toBe(false);
       expect(preparationVersionMismatch({ ...candidate, representable: true })).toBe(false);
       expect(preparationNote({ ...candidate, review_status: "pending" })).toEqual(note);
       expect(preparationNote({ ...candidate, product_id: "other" })).toBeUndefined();
       expect(preparationNote({ ...candidate, source_url: "https://example.com" })).toBeUndefined();
-      expect(preparationNote({ ...candidate, version_label: null })).toBeUndefined();
+      if (note.version !== null) {
+        expect(preparationNote({ ...candidate, version_label: null })).toBeUndefined();
+      } else {
+        expect(preparationNote({ ...candidate, criterion: "Changed criterion" })).toBeUndefined();
+        expect(preparationVersionMismatch({ ...candidate, criterion: "Changed criterion" })).toBe(
+          true,
+        );
+      }
       expect(preparationNote({ ...candidate, version_label: "changed version" })).toBeUndefined();
       expect(preparationNote({ ...candidate, representable: true })).toBeUndefined();
       expect(preparationNote({ ...candidate, review_status: "rejected" })).toBeUndefined();
