@@ -61,10 +61,7 @@ describe("research evidence priority", () => {
   it("sorts by quality and recency without mutating the source array", () => {
     const older = { ...observation, id: "old", effective_date: "2025-04-01" };
     const sources = [older, observation];
-    expect(orderEvidence(sources).map((source) => source.id)).toEqual([
-      observation.id,
-      older.id,
-    ]);
+    expect(orderEvidence(sources).map((source) => source.id)).toEqual([observation.id, older.id]);
     expect(sources[0]).toBe(older);
   });
 });
