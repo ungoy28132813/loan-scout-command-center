@@ -195,16 +195,25 @@ export function QuickReportRecommendationResults({
                         {row.communityObservations.length > 0 && (
                           <details className="mt-1 text-xs">
                             <summary className="cursor-pointer">
-                              {row.communityObservations.length} community observations (research only)
+                              {row.communityObservations.length} community observations
+                              (research only)
                             </summary>
                             {row.communityObservations.map((note) => (
                               <div key={note.id} className="mt-2">
                                 {note.criterion}
                                 <div className="text-muted-foreground">
-                                  {note.effective_date} · priority {evidencePriority(note).priority}/100 · {note.review_status === "pending" ? "Pending review" : "Reviewed note"}
+                                  {note.effective_date} · priority {evidencePriority(note).priority}/100 ·{" "}
+                                  {note.review_status === "pending" ? "Pending review" : "Reviewed note"}
                                 </div>
                                 {note.source_url.startsWith("https://") && (
-                                  <a className="underline" href={note.source_url} target="_blank" rel="noreferrer noopener">Source</a>
+                                  <a
+                                    className="underline"
+                                    href={note.source_url}
+                                    target="_blank"
+                                    rel="noreferrer noopener"
+                                  >
+                                    Source
+                                  </a>
                                 )}
                               </div>
                             ))}
