@@ -127,3 +127,45 @@ describe("reviewed funding guidance", () => {
     expect(result.guidance[0]?.reasons[0]).toContain("660");
   });
 });
+
+describe("core evidence priority and conflicting references", () => {
+  it("prioritizes documented core credit criteria before other credit comparisons", () => {
+    const core = product("core", "personal_loan", [
+      condition("min_score", "pass"),
+      condition("max_collections", "pass"),
+    ]);
+    const other = product("other", "personal_loan", [
+      condition("min_score", "pass"),
+      condition("max_utilization_pct", "pass"),
+      condition("max_inquiries", "pass"),
+    ]);
+    const result = recommendationShortlist([other, core], "personal_loan");
+    expect(result.shortlist.map(({ row, rank }) => [row.product.id, rank])).toEqual([
+      ["core", 1],
+      ["other", 2],
+    ]);
+  });
+
+  it("does not promote aligned guidance when another comparable reference conflicts", () => {
+    const row = {
+      ...product("mixed", "personal_loan", []),
+      storedReferences: [
+        {
+          label: "Stored minimum-score reference",
+          ruleKey: "min_score",
+          threshold: 660,
+          readings: [{ value: 700 }],
+        },
+        {
+          label: "Typical profile reference",
+          ruleKey: "min_score",
+          threshold: 720,
+          readings: [{ value: 700 }],
+        },
+      ],
+    };
+    const result = recommendationShortlist([row], "all");
+    expect(result.guidance).toEqual([]);
+    expect(result.insufficient).toEqual([row]);
+  });
+});
