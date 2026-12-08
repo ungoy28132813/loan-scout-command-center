@@ -11,9 +11,12 @@ interface CatalogAmountFields {
 export function reportFundingEvidence(product: CatalogAmountFields, now: Date) {
   const kind = ["personal_loan", "business_loan"].includes(product.product_type)
     ? "loan_cash"
-    : ["credit_card", "business_credit_card", "business_line_of_credit"].includes(
-          product.product_type,
-        )
+    : [
+          "credit_card",
+          "business_credit_card",
+          "business_line_of_credit",
+          "personal_line_of_credit",
+        ].includes(product.product_type)
       ? "credit_limit"
       : null;
   const min = product.published_min_amount;
