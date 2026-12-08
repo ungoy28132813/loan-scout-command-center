@@ -52,6 +52,7 @@ row(330, "Balance Owed", "$1,234", "$2,000", "$3,000");
 row(310, "Credit Limit", "$5,000", "$6,000", "$7,000");
 row(290, "Account Status", "Open", "Open", "Open");
 row(270, "Account Type", "Credit Card", "Credit Card", "Credit Card");
+row(250, "Account Description", "Individual", "Individual", "Individual");
 text("Inquiries", 40, 220);
 text("We found 1 inquiries in the past 2 years", 40, 200);
 text("01/01/2026", 40, 180);
@@ -228,6 +229,33 @@ try {
   console.log(
     "Synthetic browser smoke: 10/10 targeted source readings passed; zero external requests. Not a full-report benchmark.",
   );
+  await call("Page.navigate", { url: origin + "/?synthetic-recommendation-smoke" });
+  await until(
+    () => evaluate("document.querySelectorAll('input[type=file]').length"),
+    (n) => n === 1,
+  );
+  const { root: recommendationDoc } = await call("DOM.getDocument");
+  const { nodeId: reportInput } = await call("DOM.querySelector", {
+    nodeId: recommendationDoc.nodeId,
+    selector: "input[type=file]",
+  });
+  await call("DOM.setFileInputFiles", { nodeId: reportInput, files: [pdfPath] });
+  const recommendation = await until(
+    () => evaluate("document.body.innerText"),
+    (value) =>
+      value.includes("Automatic funding recommendations") ||
+      value.includes("Synthetic extraction failed"),
+  );
+  assert.match(recommendation, /Automatic funding recommendations/);
+  assert.match(recommendation, /1 products screened/);
+  assert.match(recommendation, /Synthetic test lender/);
+  assert.match(recommendation, /Synthetic test card/);
+  assert.match(recommendation, /701/);
+  assert.match(recommendation, /VantageScore 3.0/);
+  assert.match(recommendation, /Planning estimate/);
+  assert.match(recommendation, /\$5,000 – \$6,500/);
+  assert.equal(external.size, 0, "No external requests in synthetic recommendation smoke");
+  console.log("Synthetic PDF selection to recommendation output passed without extra input.");
   await copyFile("offline-audit/README.md", join(root, "README.md"));
   await copyFile(
     "docs/SMARTCREDIT_PDF_VERIFICATION.md",
