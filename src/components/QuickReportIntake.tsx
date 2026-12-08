@@ -17,6 +17,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ConvertedHtmlPreview } from "@/components/ConvertedHtmlPreview";
 import { SmartCreditGoldenAudit } from "@/components/SmartCreditGoldenAudit";
+import { QuickReportRecommendations } from "@/components/client/QuickReportRecommendations";
 
 const DEFAULT_GOAL_TITLE = "Personal Credit Lines & Cards — Maximize Funding";
 
@@ -249,8 +250,8 @@ export function QuickReportIntake({ me }: { me: Me }) {
               Drop Credit Report to Start
             </CardTitle>
             <p className="mt-1 text-sm text-muted-foreground">
-              Upload a 3-bureau PDF to extract the client’s name, dates, accounts, and inquiries
-              locally in your browser—then open matched lenders in one click.
+              Choose a credit report PDF to automatically see lender and product recommendations.
+              No additional information is required.
             </p>
           </div>
           {intake && (
@@ -413,7 +414,10 @@ export function QuickReportIntake({ me }: { me: Me }) {
               </p>
             )}
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            {me.perms.can_run_matching && <QuickReportRecommendations report={intake.result} />}
+            <details className="space-y-3 rounded border p-3">
+              <summary className="cursor-pointer text-sm font-medium">Optional: save a client file</summary>
+              <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className="text-xs font-medium" htmlFor="intake-client-name">
                   Client name{" "}
@@ -502,6 +506,7 @@ export function QuickReportIntake({ me }: { me: Me }) {
                 Cancel
               </Button>
             </div>
+            </details>
           </div>
         )}
       </CardContent>
