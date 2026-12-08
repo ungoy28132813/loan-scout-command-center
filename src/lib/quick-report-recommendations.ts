@@ -96,10 +96,11 @@ export function quickReportRecommendations(
   rules: Rule[],
   research: StoredResearchCandidate[],
   now: Date,
+  scenario: "unknown" | "individual" = "unknown",
 ) {
   const facts = provisionalReportFacts(report, now);
   const profiles = reportCreditProfile(facts);
-  const rows = screenReportProducts(products, rules, facts, now, research).map((row) => {
+  const rows = screenReportProducts(products, rules, facts, now, research, scenario).map((row) => {
     const notes = research.filter(
       (c) => c.product_id === row.product.id && c.review_status === "kept_as_note",
     );
