@@ -23,6 +23,20 @@ import { StatusBadge } from "@/components/StatusBadge";
 export type ProductResearch = Tables<"product_research_sources">;
 type Product = Tables<"lender_products">;
 
+export function isRoutineProductNote(item: ProductResearch): boolean {
+  return (
+    item.review_status === "pending" &&
+    item.source_tier === "secondary_source" &&
+    Boolean(item.product_id && item.source_title?.trim() && item.channel_scope?.trim()) &&
+    validHttpsUrl(item.source_url) &&
+    !researchIsStale(item.source_checked_on) &&
+    item.proposed_changes != null &&
+    typeof item.proposed_changes === "object" &&
+    !Array.isArray(item.proposed_changes) &&
+    Object.keys(item.proposed_changes).length === 0
+  );
+}
+
 type FormState = {
   url: string;
   officialUrl: string;
@@ -164,6 +178,7 @@ export function ProductResearchRow({
     }
   };
   const stale = researchIsStale(item.source_checked_on);
+  const routine = isRoutineProductNote(item);
   return (
     <div className="rounded border p-3 text-sm">
       {productLabel && <div className="mb-1 text-xs text-muted-foreground">{productLabel}</div>}
@@ -181,7 +196,11 @@ export function ProductResearchRow({
                   ? "pending"
                   : "verified"
             }
-            label={item.review_status.replace(/_/g, " ")}
+            label={
+              routine
+                ? "Automatically routed · reference only"
+                : item.review_status.replace(/_/g, " ")
+            }
           />
           <StatusBadge
             value={item.source_tier === "official_primary" ? "verified" : "estimate_concern"}
@@ -225,11 +244,13 @@ export function ProductResearchRow({
       <ChangeList changes={item.proposed_changes} />
       {isOwner && item.review_status === "pending" && (
         <div className="mt-2 flex flex-wrap gap-2">
-          <Button size="sm" disabled={busy || stale} onClick={() => decide("approve")}>
-            {item.source_tier === "official_primary"
-              ? "Approve & apply product info"
-              : "Approve as secondary note"}
-          </Button>
+          {!routine && (
+            <Button size="sm" disabled={busy || stale} onClick={() => decide("approve")}>
+              {item.source_tier === "official_primary"
+                ? "Approve & apply product info"
+                : "Approve as secondary note"}
+            </Button>
+          )}
           <Button size="sm" variant="outline" disabled={busy} onClick={() => decide("reject")}>
             Reject
           </Button>
@@ -250,18 +271,43 @@ export function ProductResearchQueue({
   onDone: () => void;
   label: (productId: string) => string;
 }) {
-  const pending = items.filter((item) => item.review_status === "pending");
-  if (!pending.length) return null;
+  const routine = items.filter(isRoutineProductNote);
+  const pending = items.filter(
+    (item) => item.review_status === "pending" && !isRoutineProductNote(item),
+  );
+  if (!pending.length && !routine.length) return null;
   return (
     <div className="mb-4 rounded-lg border border-gold bg-card">
       <div className="border-b p-4">
-        <div className="label-caps">Product research awaiting owner review ({pending.length})</div>
+        <div className="label-caps">Product research workflow</div>
         <p className="mt-1 text-sm text-muted-foreground">
-          Approval can update cited marketing information only. It never activates an underwriting
-          rule or publishes a recommendation.
+          Secondary notes without proposed product changes are routed automatically. Product changes
+          remain separate and require owner review; this queue never activates an underwriting rule.
         </p>
       </div>
       <div className="space-y-2 p-4">
+        {routine.length > 0 && (
+          <details className="rounded border p-3">
+            <summary className="cursor-pointer font-medium">
+              Routine product notes ({routine.length})
+            </summary>
+            <p className="my-2 text-xs text-muted-foreground">
+              Reference only; not verified or applied to product fields.
+            </p>
+            {routine.map((item) => (
+              <ProductResearchRow
+                key={item.id}
+                item={item}
+                productLabel={label(item.product_id)}
+                isOwner={isOwner}
+                onDone={onDone}
+              />
+            ))}
+          </details>
+        )}
+        <p className="text-sm font-medium">
+          Product changes and source exceptions ({pending.length})
+        </p>
         {pending.map((item) => (
           <ProductResearchRow
             key={item.id}
