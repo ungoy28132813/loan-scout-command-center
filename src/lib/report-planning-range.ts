@@ -1,5 +1,5 @@
 import type { ParseResult } from "./credit-report-parser/types";
-import { reportFundingEvidence } from "./report-funding-evidence";
+import { currentCatalogPlanningBounds } from "./report-funding-evidence";
 import type { QuickProduct } from "./quick-report-recommendations";
 import type { StoredResearchCandidate } from "./pending-research";
 import { storedReferenceFreshness } from "./stored-credit-reference";
@@ -103,9 +103,9 @@ export function reportPlanningRange(
   if (!amounts.length) return null;
   const min = Math.min(...amounts);
   const max = Math.max(...amounts);
-  const published = reportFundingEvidence(product, now).catalogBounds;
-  const low = published ? Math.max(min, published.min) : min;
-  const high = published ? Math.min(max, published.max) : max;
+  const published = currentCatalogPlanningBounds(product, now).bounds;
+  const low = published?.min != null ? Math.max(min, published.min) : min;
+  const high = published?.max != null ? Math.min(max, published.max) : max;
   if (low > high) return null;
   const basis = cash
     ? "Historical unsecured personal loan high balances, not repayment capacity."

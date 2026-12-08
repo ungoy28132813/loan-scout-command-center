@@ -7,8 +7,8 @@ interface CatalogAmountFields {
   source_verified_on: string | null;
 }
 
-/** Catalog marketing bounds only; never an applicant-specific offer or approval prediction. */
-export function reportFundingEvidence(product: CatalogAmountFields, now: Date) {
+/** Current catalog endpoints, including a documented one-sided limit. */
+export function currentCatalogPlanningBounds(product: CatalogAmountFields, now: Date) {
   const kind = ["personal_loan", "business_loan"].includes(product.product_type)
     ? "loan_cash"
     : [
@@ -33,19 +33,27 @@ export function reportFundingEvidence(product: CatalogAmountFields, now: Date) {
   const bounds =
     kind &&
     product.amount_kind === kind &&
-    min != null &&
-    max != null &&
-    Number.isFinite(min) &&
-    Number.isFinite(max) &&
-    min > 0 &&
-    max >= min &&
+    (min != null || max != null) &&
+    (min == null || (Number.isFinite(min) && min > 0)) &&
+    (max == null || (Number.isFinite(max) && max > 0)) &&
+    (min == null || max == null || max >= min) &&
     validDate &&
     source?.startsWith("https://")
       ? { min, max, source, catalogVerifiedOn: date }
       : null;
+  return { kind, bounds };
+}
+
+/** Catalog marketing bounds only; never an applicant-specific offer or approval prediction. */
+export function reportFundingEvidence(product: CatalogAmountFields, now: Date) {
+  const { kind, bounds } = currentCatalogPlanningBounds(product, now);
+  const catalogBounds =
+    bounds && bounds.min != null && bounds.max != null
+      ? { ...bounds, min: bounds.min, max: bounds.max }
+      : null;
   return {
     kind,
-    catalogBounds: bounds,
+    catalogBounds,
     approvalProbability: null,
     estimatedCreditLimit: null,
     suggestedLoanRequest: null,
