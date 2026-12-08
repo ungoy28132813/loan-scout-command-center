@@ -17,6 +17,7 @@ function candidate(id: string, override: Partial<Candidate> = {}): Candidate {
   return {
     id,
     product_id: id,
+    seed_key: "synthetic-source",
     rule_key: "min_annual_income",
     criterion: `Synthetic requirement ${id}`,
     scope: "Synthetic product only",
@@ -221,11 +222,18 @@ it("keeps stale, primary and representable secondary sources in the exception la
     evidence_status: "secondary_source_pending_owner",
     representable: false,
   });
-  render(<SourceReviewQueue candidates={[
-    { ...note, id: "stale", verified_on: "2020-01-01" },
-    { ...note, id: "primary", evidence_status: "primary_source_pending_owner" },
-    { ...note, id: "rule", representable: true },
-  ]} label={(id) => id} isOwner onDone={vi.fn()} />);
+  render(
+    <SourceReviewQueue
+      candidates={[
+        { ...note, id: "stale", verified_on: "2020-01-01" },
+        { ...note, id: "primary", evidence_status: "primary_source_pending_owner" },
+        { ...note, id: "rule", representable: true },
+      ]}
+      label={(id) => id}
+      isOwner
+      onDone={vi.fn()}
+    />,
+  );
   expect(screen.getByText(/Rule activation and source exceptions \(3\)/)).toBeTruthy();
   expect(screen.queryByText(/Routine research notes/)).toBeNull();
   expect(rpc).not.toHaveBeenCalled();
