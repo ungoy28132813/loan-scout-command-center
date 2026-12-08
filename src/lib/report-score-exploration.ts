@@ -61,10 +61,17 @@ export function unknownModelScoreReferences(
         : note.seed_key === "prosper-general-score-reference-20261130" &&
             note.product_id === "8f8fa2ae-17c0-42ec-a211-ddfc00f69686" &&
             note.source_url === "https://www.prosper.com/personal-loans" &&
-            note.criterion === "Consumer product FAQ states credit score at least 600 for borrowers accepting a loan."
+            note.criterion ===
+              "Consumer product FAQ states credit score at least 600 for borrowers accepting a loan."
           ? 600
           : null;
-    if (floor != null && Number.isInteger(floor) && floor >= 300 && floor <= 850 && minimum >= floor)
+    if (
+      floor != null &&
+      Number.isInteger(floor) &&
+      floor >= 300 &&
+      floor <= 850 &&
+      minimum >= floor
+    )
       reasons.push(
         `Numerical reference only: all displayed scores are at least ${floor}; model compatibility is unknown. Confirm with lender.`,
       );
