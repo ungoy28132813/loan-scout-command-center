@@ -37,7 +37,9 @@ describe("source-scoped preparation priorities", () => {
         expect(preparationNote({ ...candidate, version_label: null })).toBeUndefined();
       } else {
         expect(preparationNote({ ...candidate, criterion: "Changed criterion" })).toBeUndefined();
-        expect(preparationVersionMismatch({ ...candidate, criterion: "Changed criterion" })).toBe(true);
+        expect(preparationVersionMismatch({ ...candidate, criterion: "Changed criterion" })).toBe(
+          true,
+        );
       }
       expect(preparationNote({ ...candidate, version_label: "changed version" })).toBeUndefined();
       expect(preparationNote({ ...candidate, representable: true })).toBeUndefined();
