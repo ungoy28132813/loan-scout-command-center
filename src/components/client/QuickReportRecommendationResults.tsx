@@ -40,13 +40,7 @@ export function QuickReportRecommendationResults({
   research: StoredResearchCandidate[];
   now?: Date;
 }) {
-  const { rows, facts } = quickReportRecommendations(
-    report,
-    products,
-    rules,
-    research,
-    now,
-  );
+  const { rows, facts } = quickReportRecommendations(report, products, rules, research, now);
   const positive = rows.filter((row) => row.tier < 2);
   const knownTypes = new Set(families.flatMap(([, types]) => types));
   const groups = [
@@ -104,8 +98,9 @@ export function QuickReportRecommendationResults({
         </p>
       )}
       <p className="text-xs text-muted-foreground">
-        Planning estimates use observed individual revolving limits, not lender predictions. Published
-        product ranges remain separate. Income and business funding capacity cannot be inferred.
+        Planning estimates use observed individual revolving limits, not lender predictions.
+        Published product ranges remain separate. Income and business funding capacity cannot be
+        inferred.
       </p>
       {groups.map(([label, types]) => {
         const items = rows.filter((row) => types.includes(row.product.product_type));
