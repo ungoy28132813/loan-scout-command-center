@@ -10,7 +10,8 @@ if (!root) throw new Error("Audit root is missing");
 createRoot(root).render(
   <>
     <h1>Loan Scout local PDF accuracy audit</h1>
-    {allowed && new URLSearchParams(window.location.search).has("synthetic-recommendation-smoke") ? (
+    {allowed &&
+    new URLSearchParams(window.location.search).has("synthetic-recommendation-smoke") ? (
       <RecommendationSmoke />
     ) : allowed ? (
       <>
