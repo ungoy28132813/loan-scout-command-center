@@ -87,11 +87,11 @@ export function QuickReportRecommendationResults({
           </div>
         ))}
       </div>
-      {Object.values(facts.bureau).some((fields) => (fields.collections_count ?? 0) > 0) && (
+      {Object.values(facts.bureau).some((fields) => (fields["collections_count"] ?? 0) > 0) && (
         <p className="text-xs text-muted-foreground">
           Collection counts describe the report, not a lender's automatic denial rule. Paid
-          collections may still affect FICO 8 even when newer scoring models disregard them.
-          Confirm the lender's scoring model and collection policy.{" "}
+          collections may still affect FICO 8 even when newer scoring models disregard them. Confirm
+          the lender's scoring model and collection policy.{" "}
           <a
             href="https://www.experian.com/blogs/ask-experian/can-paying-off-collections-raise-your-credit-score/"
             className="underline"
@@ -165,7 +165,9 @@ export function QuickReportRecommendationResults({
                         )}
                         {row.conditions.some((condition) => condition.outcome !== "pass") && (
                           <details className="mt-1 text-xs">
-                            <summary className="cursor-pointer">Unresolved rule comparisons</summary>
+                            <summary className="cursor-pointer">
+                              Unresolved rule comparisons
+                            </summary>
                             {row.conditions
                               .filter((condition) => condition.outcome !== "pass")
                               .map((condition) => (
