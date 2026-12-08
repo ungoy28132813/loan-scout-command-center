@@ -36,6 +36,9 @@ export interface AccountMetadata {
   ownershipPage: number | null;
   openedPage: number | null;
   reportedPage: number | null;
+  /** Explicit unsecured/signature loan high-balance reading, not original principal. */
+  unsecuredLoanHighBalance?: number;
+  unsecuredLoanHighBalancePage?: number;
 }
 export interface ExtractedTradeline {
   /** Supplemental PDF readings only; never automatically verified for matching. */

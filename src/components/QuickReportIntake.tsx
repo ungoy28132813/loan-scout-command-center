@@ -1,4 +1,4 @@
-import { useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, AlertTriangle, FileUp, Loader2, Sparkles, X } from "lucide-react";
@@ -25,7 +25,13 @@ export function QuickReportIntake({ me }: { me: Me }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const readGeneration = useRef(0);
   const [dragging, setDragging] = useState(false);
+  const [showSelfTest, setShowSelfTest] = useState(false);
+  const [syntheticTest, setSyntheticTest] = useState(false);
+  useEffect(() => {
+    setShowSelfTest(new URLSearchParams(window.location.search).has("loan-scout-self-test"));
+  }, []);
   const [readingState, setReadingState] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [intake, setIntake] = useState<IntakeExtraction | null>(null);
@@ -40,8 +46,10 @@ export function QuickReportIntake({ me }: { me: Me }) {
   if (me.primary !== "owner") return null;
 
   const reset = () => {
+    readGeneration.current += 1;
     setFile(null);
     setIntake(null);
+    setSyntheticTest(false);
     setClientName("");
     setEmail("");
     setSendInvite(false);
@@ -52,11 +60,13 @@ export function QuickReportIntake({ me }: { me: Me }) {
     if (inputRef.current) inputRef.current.value = "";
   };
 
-  const handleFile = async (picked: File | undefined) => {
+  const handleFile = async (picked: File | undefined, synthetic = false) => {
     if (!picked) return;
     const isPdf = picked.type === "application/pdf" || picked.name.toLowerCase().endsWith(".pdf");
     if (!isPdf) return void toast.error("Drop a credit report PDF file.");
     if (picked.size > 25 * 1024 * 1024) return void toast.error("PDF must be 25 MB or smaller.");
+    const generation = ++readGeneration.current;
+    setSyntheticTest(synthetic);
     setFile(picked);
     setIntake(null);
     setReadingState("Reading PDF in this browser…");
@@ -64,6 +74,7 @@ export function QuickReportIntake({ me }: { me: Me }) {
       const parsed = await extractFileForIntake(
         await picked.arrayBuffer(),
         (done, total, stage) => {
+          if (generation !== readGeneration.current) return;
           setReadingState(
             stage === "ocr"
               ? `Local OCR: page ${done} of ${total}…`
@@ -71,12 +82,14 @@ export function QuickReportIntake({ me }: { me: Me }) {
           );
         },
       );
+      if (generation !== readGeneration.current) return;
       setIntake(parsed);
       setClientName(parsed.suggestedName ?? "");
       setConfirmReconciled(false);
       setRunInstantMatch(me.perms.can_run_matching);
       setReadingState(null);
     } catch (error) {
+      if (generation !== readGeneration.current) return;
       setReadingState(null);
       setFile(null);
       toast.error(error instanceof PdfReadError ? error.message : "Could not read this PDF.");
@@ -86,11 +99,11 @@ export function QuickReportIntake({ me }: { me: Me }) {
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setDragging(false);
-    void handleFile(e.dataTransfer.files?.[0]);
+    if (!readingState) void handleFile(e.dataTransfer.files?.[0]);
   };
 
   const confirmAndCreate = async () => {
-    if (!file || !intake) return;
+    if (!file || !intake || syntheticTest) return;
     const trimmedName = clientName.trim();
     if (!trimmedName) return void toast.error("Enter the client's name before creating the file.");
     setSubmitting(true);
@@ -269,6 +282,24 @@ export function QuickReportIntake({ me }: { me: Me }) {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
+        {showSelfTest && !intake && !readingState && me.perms.can_run_matching && (
+          <Button
+            variant="outline"
+            onClick={async () => {
+              setReadingState("Preparing fictional test PDF…");
+              try {
+                const { syntheticRecommendationPdf } =
+                  await import("@/lib/credit-report-parser/synthetic-recommendation-pdf");
+                await handleFile(await syntheticRecommendationPdf(), true);
+              } catch {
+                setReadingState(null);
+                toast.error("Could not generate the fictional test PDF.");
+              }
+            }}
+          >
+            Run synthetic PDF workflow test
+          </Button>
+        )}
         {!intake && !readingState && <SmartCreditGoldenAudit />}
         {!intake && !readingState && <ConvertedHtmlPreview />}
         {!intake && (
@@ -415,101 +446,109 @@ export function QuickReportIntake({ me }: { me: Me }) {
             )}
 
             {me.perms.can_run_matching && <QuickReportRecommendations report={intake.result} />}
-            <details className="space-y-3 rounded border p-3">
-              <summary className="cursor-pointer text-sm font-medium">
-                Optional: save a client file
-              </summary>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="text-xs font-medium" htmlFor="intake-client-name">
-                    Client name{" "}
-                    {intake.suggestedName
-                      ? "(detected from report)"
-                      : intake.nameConflict
-                        ? "(bureaus disagreed — enter manually)"
-                        : "(enter manually)"}
-                  </label>
-                  <Input
-                    id="intake-client-name"
-                    className="mt-1"
-                    placeholder="Full legal name"
-                    value={clientName}
-                    onChange={(e) => setClientName(e.target.value)}
-                  />
+            {syntheticTest && (
+              <p role="status" className="text-sm">
+                Fictional test report: saving is disabled.
+              </p>
+            )}
+            {!syntheticTest && (
+              <details className="space-y-3 rounded border p-3">
+                <summary className="cursor-pointer text-sm font-medium">
+                  Optional: save a client file
+                </summary>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="text-xs font-medium" htmlFor="intake-client-name">
+                      Client name{" "}
+                      {intake.suggestedName
+                        ? "(detected from report)"
+                        : intake.nameConflict
+                          ? "(bureaus disagreed — enter manually)"
+                          : "(enter manually)"}
+                    </label>
+                    <Input
+                      id="intake-client-name"
+                      className="mt-1"
+                      placeholder="Full legal name"
+                      value={clientName}
+                      onChange={(e) => setClientName(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium" htmlFor="intake-client-email">
+                      Client email (optional)
+                    </label>
+                    <Input
+                      id="intake-client-email"
+                      className="mt-1"
+                      type="email"
+                      placeholder="client@example.com"
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (e.target.value.trim()) setSendInvite(true);
+                      }}
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="text-xs font-medium" htmlFor="intake-client-email">
-                    Client email (optional)
-                  </label>
-                  <Input
-                    id="intake-client-email"
-                    className="mt-1"
-                    type="email"
-                    placeholder="client@example.com"
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (e.target.value.trim()) setSendInvite(true);
-                    }}
-                  />
-                </div>
-              </div>
 
-              <div className="space-y-2 text-sm">
-                {email.trim() && (
+                <div className="space-y-2 text-sm">
+                  {email.trim() && (
+                    <label className="flex items-center gap-2">
+                      <Checkbox
+                        checked={sendInvite}
+                        onCheckedChange={(v) => setSendInvite(Boolean(v))}
+                      />
+                      Invite client to self-service portal (magic link / account signup)
+                    </label>
+                  )}
                   <label className="flex items-center gap-2">
                     <Checkbox
-                      checked={sendInvite}
-                      onCheckedChange={(v) => setSendInvite(Boolean(v))}
+                      checked={confirmReconciled}
+                      disabled={
+                        !intake.crossFoot.eligibleForOneClickAccept ||
+                        !me.perms.can_edit_extractions
+                      }
+                      onCheckedChange={(v) => setConfirmReconciled(Boolean(v))}
                     />
-                    Invite client to self-service portal (magic link / account signup)
+                    <span>Confirm reviewed report readings for internal matching</span>
                   </label>
-                )}
-                <label className="flex items-center gap-2">
-                  <Checkbox
-                    checked={confirmReconciled}
-                    disabled={
-                      !intake.crossFoot.eligibleForOneClickAccept || !me.perms.can_edit_extractions
-                    }
-                    onCheckedChange={(v) => setConfirmReconciled(Boolean(v))}
-                  />
-                  <span>Confirm reviewed report readings for internal matching</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  <Checkbox
-                    checked={runInstantMatch}
-                    disabled={!me.perms.can_run_matching}
-                    onCheckedChange={(v) => setRunInstantMatch(Boolean(v))}
-                  />
-                  <span>
-                    Initialize default personal goal & run instant internal match (unpublished
-                    draft)
-                  </span>
-                </label>
-                <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Checkbox checked={isDemo} onCheckedChange={(v) => setIsDemo(Boolean(v))} />
-                  Mark as DEMO (synthetic testing only)
-                </label>
-              </div>
+                  <label className="flex items-center gap-2">
+                    <Checkbox
+                      checked={runInstantMatch}
+                      disabled={!me.perms.can_run_matching}
+                      onCheckedChange={(v) => setRunInstantMatch(Boolean(v))}
+                    />
+                    <span>
+                      Initialize default personal goal & run instant internal match (unpublished
+                      draft)
+                    </span>
+                  </label>
+                  <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <Checkbox checked={isDemo} onCheckedChange={(v) => setIsDemo(Boolean(v))} />
+                    Mark as DEMO (synthetic testing only)
+                  </label>
+                </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <Button onClick={confirmAndCreate} disabled={submitting || !clientName.trim()}>
-                  {submitting ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Creating & matching…
-                    </>
-                  ) : confirmReconciled && runInstantMatch ? (
-                    "Confirm & Open Matches"
-                  ) : (
-                    "Create Client & Review Report"
-                  )}
-                </Button>
-                <Button variant="outline" onClick={reset} disabled={submitting}>
-                  Cancel
-                </Button>
-              </div>
-            </details>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button onClick={confirmAndCreate} disabled={submitting || !clientName.trim()}>
+                    {submitting ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Creating & matching…
+                      </>
+                    ) : confirmReconciled && runInstantMatch ? (
+                      "Confirm & Open Matches"
+                    ) : (
+                      "Create Client & Review Report"
+                    )}
+                  </Button>
+                  <Button variant="outline" onClick={reset} disabled={submitting}>
+                    Cancel
+                  </Button>
+                </div>
+              </details>
+            )}
           </div>
         )}
       </CardContent>

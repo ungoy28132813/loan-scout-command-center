@@ -313,6 +313,17 @@ export function coordinateToParseResult(
           metadata.ownership = owner;
           metadata.ownershipPage = ownershipPage;
         }
+        const highBalance = money(tl.fields["High Balance"]?.[b]);
+        const highBalancePage = pageFor("High Balance");
+        if (
+          /^(?:unsecured(?: personal)? loan|signature loan)$/i.test(typeTxt?.trim() ?? "") &&
+          highBalance != null &&
+          highBalance > 0 &&
+          highBalancePage != null
+        ) {
+          metadata.unsecuredLoanHighBalance = highBalance;
+          metadata.unsecuredLoanHighBalancePage = highBalancePage;
+        }
         const snapshot = reportDate;
         const readDate = (label: string) => {
           const raw = tl.fields[label]?.[b]?.trim();

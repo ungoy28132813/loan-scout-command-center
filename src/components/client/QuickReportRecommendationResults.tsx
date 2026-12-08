@@ -98,9 +98,9 @@ export function QuickReportRecommendationResults({
         </p>
       )}
       <p className="text-xs text-muted-foreground">
-        Planning estimates use observed individual revolving limits, not lender predictions.
-        Published product ranges remain separate. Income and business funding capacity cannot be
-        inferred.
+        Planning estimates use historical individual credit limits or explicitly reported unsecured
+        loan high balances. Business scenarios require documented personal-credit context; they do
+        not estimate business repayment capacity. Published product ranges remain separate.
       </p>
       {groups.map(([label, types]) => {
         const items = rows.filter((row) => types.includes(row.product.product_type));
@@ -152,6 +152,11 @@ export function QuickReportRecommendationResults({
                             {reason}
                           </div>
                         ))}
+                        {row.referenceConflict && (
+                          <div className="text-xs">
+                            Some comparable score guidance does not align; confirm with lender.
+                          </div>
+                        )}
                         {row.modelUnknownReasons.map((reason) => (
                           <div key={reason} className="text-xs">
                             {reason}
