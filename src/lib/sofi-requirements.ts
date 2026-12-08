@@ -30,6 +30,14 @@ export const SOFI_RULES = {
     threshold: 1,
     source: SOFI_CRITERIA,
   },
+  sofi_business_request_range: {
+    product: SOFI_BUSINESS_ID,
+    goal: "business",
+    prefix: "sofi_request",
+    version: "sofi_business_2026_06",
+    threshold: 2500,
+    source: SOFI_CRITERIA,
+  },
   sofi_business_checking_history: {
     product: SOFI_BUSINESS_ID,
     goal: "business",
@@ -75,6 +83,15 @@ export function sofiFields(
       ];
     case "sofi_business_bank_account":
       return [["present", "Does this business have a business banking account?", "yes_no"]];
+    case "sofi_business_request_range":
+      return [
+        ["amount", "Actual requested business-loan principal ($)", "number"],
+        [
+          "scope_confirmed",
+          "Has SoFi confirmed this offer and the applicable state amount range?",
+          "yes_no",
+        ],
+      ];
     case "sofi_business_checking_history":
       return [["months", "Completed months of this business's checking-account history", "number"]];
   }
@@ -208,6 +225,14 @@ export function evaluateSofiRequirement(
             "Verified account presence for this business only. June 2026 says business banking account, not a specific checking subtype. No credentials collected.",
           );
     }
+    case "sofi_business_request_range": {
+      const amount = number("amount");
+      if (amount === null || amount === 0 || yesNo("scope_confirmed") !== true) return missing();
+      return result(
+        amount >= 2500 && amount <= 250000 ? "pass" : "fail",
+        "Compared the verified actual request against the June 2026 published general amount envelope of $2,500–$250,000 only. State minima and actual offer terms may be stricter; no approval or repayment capacity inferred.",
+      );
+    }
     case "sofi_business_checking_history": {
       const months = number("months");
       return months === null
@@ -218,4 +243,19 @@ export function evaluateSofiRequirement(
           );
     }
   }
+}
+
+/** A different hypothetical request cannot inherit verified actual request evidence. */
+export function forSofiRequestScenario(
+  facts: Facts,
+  productId: string,
+  amounts: readonly (number | null)[],
+): Facts {
+  if (productId !== SOFI_BUSINESS_ID) return facts;
+  const key = `${sofiPrefix("sofi_business_request_range")}_amount`;
+  const actual = facts.answers[key];
+  const present = amounts.filter((amount): amount is number => amount != null);
+  if (present.length && actual != null && present.every((amount) => amount === actual))
+    return facts;
+  return { ...facts, answers: { ...facts.answers, [key]: null } };
 }
