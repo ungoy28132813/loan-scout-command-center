@@ -1,6 +1,7 @@
 import type { Facts, Outcome, Rule } from "./match-engine";
 import { PROSPER_INQUIRY_PRODUCT } from "./prosper-inquiries";
 import { AMEX_PERSONAL_ID, forAmexRequestScenario } from "./amex-personal-requirements";
+import { SOFI_BUSINESS_ID, forSofiRequestScenario } from "./sofi-requirements";
 
 export const PROSPER_HISTORY_KEY = "prosper_note_history";
 export const PROSPER_HISTORY_VERSION = "prosper_note_history_v2026_09";
@@ -137,6 +138,7 @@ export function forHistoryScenario(
   amounts: readonly (number | null)[],
 ): Facts {
   if (productId === AMEX_PERSONAL_ID) return forAmexRequestScenario(facts, productId, amounts);
+  if (productId === SOFI_BUSINESS_ID) return forSofiRequestScenario(facts, productId, amounts);
   const key = historyPrefix(productId) + "_request_amount";
   const present = amounts.filter((amount): amount is number => amount != null);
   const original = facts.answers[key];
