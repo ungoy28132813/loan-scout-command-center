@@ -742,7 +742,10 @@ function LenderDetail({
                 canPropose={canPropose}
                 onDone={onDone}
               />
-              <section className="mt-3 space-y-2 rounded border p-3" aria-label="Underwriting criteria">
+              <section
+                className="mt-3 space-y-2 rounded border p-3"
+                aria-label="Underwriting criteria"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="label-caps">Underwriting criteria ({criteria.total})</h3>
                   <span className="text-xs text-muted-foreground">
@@ -754,17 +757,13 @@ function LenderDetail({
                   does not create an automatic eligibility rule.
                 </p>
                 {criteria.total === 0 && (
-                  <p className="text-xs text-muted-foreground">No approved underwriting criteria yet.</p>
+                  <p className="text-xs text-muted-foreground">
+                    No approved underwriting criteria yet.
+                  </p>
                 )}
                 {[...criteria.active, ...criteria.otherRules].map((r) => (
                   <div key={r.id} className="space-y-1">
-                    <RuleRow
-                      r={r}
-                      owner={isOwner}
-                      onDone={onDone}
-                      me={me}
-                      allRules={rules}
-                    />
+                    <RuleRow r={r} owner={isOwner} onDone={onDone} me={me} allRules={rules} />
                     {criteria.linked(r.id).length > 0 && (
                       <details className="ml-3 space-y-1">
                         <summary className="cursor-pointer text-xs text-muted-foreground">
