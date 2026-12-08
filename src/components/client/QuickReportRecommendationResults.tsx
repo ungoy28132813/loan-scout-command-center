@@ -170,12 +170,18 @@ export function QuickReportRecommendationResults({
                               .filter((condition) => condition.outcome !== "pass")
                               .map((condition) => (
                                 <div key={condition.rule_id} className="mt-2">
-                                  <b>{condition.label}</b>: {condition.outcome === "fail" ? "Conflict" : "Unknown"}
+                                  <b>{condition.label}</b>:{" "}
+                                  {condition.outcome === "fail" ? "Conflict" : "Unknown"}
                                   <div>Required: {condition.required}</div>
                                   <div>Observed: {condition.observed}</div>
                                   <div>{condition.explanation}</div>
                                   {condition.source_url.startsWith("https://") && (
-                                    <a className="underline" href={condition.source_url} target="_blank" rel="noreferrer noopener">
+                                    <a
+                                      className="underline"
+                                      href={condition.source_url}
+                                      target="_blank"
+                                      rel="noreferrer noopener"
+                                    >
                                       {condition.source_title}
                                     </a>
                                   )}
