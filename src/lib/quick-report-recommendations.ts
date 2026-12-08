@@ -10,6 +10,7 @@ import {
   storedTypicalFicoReference,
 } from "./stored-credit-reference";
 import type { StoredResearchCandidate } from "./pending-research";
+import { evidencePriority, orderEvidence } from "./evidence-priority";
 import { guidanceReasons } from "./recommendation-shortlist";
 import { reportPlanningRange } from "./report-planning-range";
 import { unknownModelScoreReferences } from "./report-score-exploration";
@@ -102,8 +103,19 @@ export function quickReportRecommendations(
     const notes = research.filter(
       (c) => c.product_id === row.product.id && c.review_status === "kept_as_note",
     );
+    const communityObservations = orderEvidence(
+      research.filter(
+        (c) =>
+          c.product_id === row.product.id &&
+          ["pending", "kept_as_note"].includes(c.review_status) &&
+          evidencePriority(c).community &&
+          evidencePriority(c).priority > 0,
+      ),
+    );
     const currentNotes = notes.filter(
-      (c) => storedReferenceFreshness(c, now) === "within_review_window",
+      (c) =>
+        !evidencePriority(c).community &&
+        storedReferenceFreshness(c, now) === "within_review_window",
     );
     const storedReferences = currentNotes.flatMap((candidate) => {
       const reference =
@@ -146,6 +158,7 @@ export function quickReportRecommendations(
       core,
       reasons,
       relevantNotes,
+      communityObservations,
       modelUnknownReasons,
       referenceConflict,
       publishedMinimum,
