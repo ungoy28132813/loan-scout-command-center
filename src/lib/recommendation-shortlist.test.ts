@@ -169,3 +169,24 @@ describe("core evidence priority and conflicting references", () => {
     expect(result.insufficient).toEqual([row]);
   });
 });
+
+describe("conflicting advisory and verified comparisons", () => {
+  it("moves a positive rule comparison with conflicting score guidance into review", () => {
+    const mixed = {
+      ...product("mixed", "personal_loan", [condition("min_score", "pass")]),
+      storedReferences: [
+        {
+          label: "Stored minimum-score reference",
+          ruleKey: "min_score",
+          threshold: 760,
+          readings: [{ value: 740 }],
+        },
+      ],
+    };
+    const known = product("known", "personal_loan", [condition("min_score", "pass")]);
+    const result = recommendationShortlist([mixed, known], "all");
+    expect(result.shortlist.map(({ row }) => row.product.id)).toEqual(["known"]);
+    expect(result.review).toEqual([mixed]);
+    expect(result.unmet).toEqual([]);
+  });
+});
