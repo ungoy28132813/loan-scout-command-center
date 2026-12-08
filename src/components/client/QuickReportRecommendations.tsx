@@ -200,7 +200,6 @@ export function QuickReportRecommendations({ report }: { report: ParseResult }) 
                                 {note.source_url.startsWith("https://") && (
                                   <>
                                     {" "}
-                                     {" "}
                                     <a
                                       className="underline"
                                       href={note.source_url}
