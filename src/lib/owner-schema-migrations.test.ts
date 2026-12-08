@@ -17,7 +17,10 @@ const staging = read("20261130-stage-scoped-candidates.sql");
 const rollback = read("20261130-rollback-scoped-rule-keys.sql");
 const supported = [
   ...Object.entries(SOFI_RULES)
-    .filter(([key]) => key !== "sofi_business_checking_history")
+    .filter(
+      ([key]) =>
+        key !== "sofi_business_checking_history" && key !== "sofi_business_request_range",
+    )
     .map(([key, config]) => ({
       key,
       product: config.product,
@@ -57,9 +60,11 @@ describe("owner-authorized scoped rule schema package", () => {
     }
   });
 
-  it("does not stage or authorize the later Amex minimum request rule", () => {
+  it("does not stage or authorize later request-specific rules", () => {
     expect(AMEX_PERSONAL_RULES.amex_personal_min_request.threshold).toBe(3500);
+    expect(SOFI_RULES.sofi_business_request_range.threshold).toBe(2500);
     for (const sql of [migration, staging, rollback]) {
+      expect(sql).not.toContain("sofi_business_request_range");
       expect(sql).not.toContain("amex_personal_min_request");
     }
   });
