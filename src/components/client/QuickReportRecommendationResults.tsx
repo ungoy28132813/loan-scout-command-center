@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { quickReportRecommendations, type QuickProduct } from "@/lib/quick-report-recommendations";
 import type { ParseResult } from "@/lib/credit-report-parser/types";
 import type { Rule } from "@/lib/match-engine";
@@ -41,7 +42,15 @@ export function QuickReportRecommendationResults({
   research: StoredResearchCandidate[];
   now?: Date;
 }) {
-  const { rows, facts } = quickReportRecommendations(report, products, rules, research, now);
+  const [scenario, setScenario] = useState<"unknown" | "individual">("unknown");
+  const { rows, facts } = quickReportRecommendations(
+    report,
+    products,
+    rules,
+    research,
+    now,
+    scenario,
+  );
   const positive = rows.filter((row) => row.tier < 2);
   const knownTypes = new Set(families.flatMap(([, types]) => types));
   const groups = [
@@ -59,6 +68,20 @@ export function QuickReportRecommendationResults({
       aria-label="Automatic funding recommendations"
     >
       <h2 className="font-display text-2xl">Automatic funding recommendations</h2>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={scenario === "individual"}
+          onChange={(event) => setScenario(event.target.checked ? "individual" : "unknown")}
+        />
+        Explore individual-application scenario (hypothetical)
+      </label>
+      {scenario === "individual" && (
+        <p className="rounded border p-2 text-xs">
+          Individual application assumed for comparison only. Actual application mode remains
+          unknown. No application or eligibility decision is made.
+        </p>
+      )}
       <p className="text-sm">
         {rows.length} products screened · {positive.length} positive report comparisons ·{" "}
         {rows.filter((row) => row.tier === 2).length} conditional ·{" "}
