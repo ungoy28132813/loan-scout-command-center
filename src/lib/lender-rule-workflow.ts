@@ -15,6 +15,7 @@ export const LENDER_RULE_LABEL: Record<LenderRuleType, string> = {
  * eligibility outcome, a verified fact, a credit score, or an application decision.
  */
 export const CONDITIONAL_SCOPES: Readonly<Record<string, string>> = {
+  wf_relationship: "Wells Fargo Personal Loan request and qualifying consumer relationship",
   "bestegg-2025-11-repeat-loan-combined-balance":
     "Returning Best Egg borrower requesting additional funds",
   amex_personal_20261023_repeat:

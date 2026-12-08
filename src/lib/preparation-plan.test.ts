@@ -20,6 +20,7 @@ function record(note: (typeof PREPARATION_NOTES)[number]) {
     product_id: note.product,
     source_url: note.source,
     version_label: note.version,
+    criterion: note.exactCriterion ?? "",
     evidence_status: "primary_source_pending_owner",
     review_status: "pending",
     representable: false,
@@ -80,10 +81,10 @@ describe("product preparation plan", () => {
 });
 
 describe("three-tier workflow separation", () => {
-  it("classifies all 98 registered sources without producing enforced rules", () => {
-    expect(Object.keys(CONDITIONAL_SCOPES)).toHaveLength(39);
+  it("classifies all 99 registered sources without producing enforced rules", () => {
+    expect(Object.keys(CONDITIONAL_SCOPES)).toHaveLength(40);
     const classes = PREPARATION_NOTES.map(classifyPreparation);
-    expect(classes.filter((entry) => entry.ruleType === "conditional")).toHaveLength(39);
+    expect(classes.filter((entry) => entry.ruleType === "conditional")).toHaveLength(40);
     expect(classes.filter((entry) => entry.ruleType === "advisory")).toHaveLength(59);
     for (const note of PREPARATION_NOTES) {
       const [entry] = productPreparationPlan(note.product, [record(note)], now);
