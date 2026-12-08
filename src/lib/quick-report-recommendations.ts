@@ -111,12 +111,24 @@ export function quickReportRecommendations(
         storedTypicalFicoReference(candidate, profiles, now);
       return reference ? [reference] : [];
     });
-    const reasons = guidanceReasons({ ...row, storedReferences });
+    const referenceConflict = storedReferences.some(
+      (reference) =>
+        reference.ruleKey === "min_score" &&
+        reference.readings.some(
+          (reading) =>
+            reading.value != null &&
+            ("comparison" in reference && reference.comparison === "gt"
+              ? reading.value <= reference.threshold
+              : reading.value < reference.threshold),
+        ),
+    );
+    const reasons = referenceConflict ? [] : guidanceReasons({ ...row, storedReferences });
     const core = coreCreditCompatibility(row.compatibility);
     const modelUnknownReasons =
       row.screeningSupported && row.failures === 0 && reasons.length === 0
         ? unknownModelScoreReferences(report, currentNotes, now)
         : [];
+    const publishedMinimum = reasons.some((reason) => reason.startsWith("Stored minimum-score"));
     const tier =
       row.failures > 0
         ? 3
@@ -135,7 +147,9 @@ export function quickReportRecommendations(
       reasons,
       relevantNotes,
       modelUnknownReasons,
-      planningRange: reportPlanningRange(report, row.product, now, row.failures > 0),
+      referenceConflict,
+      publishedMinimum,
+      planningRange: reportPlanningRange(report, row.product, now, row.failures > 0, currentNotes),
       researchCount: notes.length,
       funding: reportFundingEvidence(row.product, now),
       storedFunding: storedFundingReference(row.product, now),
@@ -145,8 +159,13 @@ export function quickReportRecommendations(
     (a, b) =>
       a.tier - b.tier ||
       (a.tier === 0 ? b.core.met.length - a.core.met.length : 0) ||
-      (a.tier === 1 ? b.reasons.length - a.reasons.length : 0) ||
-      (a.tier === 2 ? b.modelUnknownReasons.length - a.modelUnknownReasons.length : 0) ||
+      (a.tier === 0 ? b.compatibility.met.length - a.compatibility.met.length : 0) ||
+      (a.tier === 0 ? a.unknowns - b.unknowns : 0) ||
+      (a.tier === 1 ? Number(b.publishedMinimum) - Number(a.publishedMinimum) : 0) ||
+      (a.tier === 2
+        ? Number(b.modelUnknownReasons.length > 0) - Number(a.modelUnknownReasons.length > 0)
+        : 0) ||
+      (a.tier === 2 ? Number(a.referenceConflict) - Number(b.referenceConflict) : 0) ||
       (a.product.lenders?.name ?? "").localeCompare(b.product.lenders?.name ?? "") ||
       a.product.name.localeCompare(b.product.name) ||
       a.product.id.localeCompare(b.product.id),
