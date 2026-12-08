@@ -200,3 +200,33 @@ it("allows independent max_dti_pct approval alongside non-enforced notes while b
     ["review_source_candidate", { _id: "dti-1", _decision: "approve_active" }],
   ]);
 });
+
+it("automatically routes current secondary notes without approval or matching writes", () => {
+  const note = candidate("routine", {
+    evidence_status: "secondary_source_pending_owner",
+    representable: false,
+    rule_key: null,
+  });
+  render(<SourceReviewQueue candidates={[note]} label={(id) => id} isOwner onDone={vi.fn()} />);
+  expect(screen.getByText(/Routine research notes \(1\)/)).toBeTruthy();
+  expect(screen.getByText(/Rule activation and source exceptions \(0\)/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Keep as source note" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Approve & activate rule" })).toBeNull();
+  expect(rpc).not.toHaveBeenCalled();
+  expect(from).not.toHaveBeenCalled();
+});
+
+it("keeps stale, primary and representable secondary sources in the exception lane", () => {
+  const note = candidate("note", {
+    evidence_status: "secondary_source_pending_owner",
+    representable: false,
+  });
+  render(<SourceReviewQueue candidates={[
+    { ...note, id: "stale", verified_on: "2020-01-01" },
+    { ...note, id: "primary", evidence_status: "primary_source_pending_owner" },
+    { ...note, id: "rule", representable: true },
+  ]} label={(id) => id} isOwner onDone={vi.fn()} />);
+  expect(screen.getByText(/Rule activation and source exceptions \(3\)/)).toBeTruthy();
+  expect(screen.queryByText(/Routine research notes/)).toBeNull();
+  expect(rpc).not.toHaveBeenCalled();
+});
