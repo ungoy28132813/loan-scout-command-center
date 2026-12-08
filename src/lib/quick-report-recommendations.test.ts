@@ -144,6 +144,28 @@ describe("individualized report-only planning", () => {
     });
   });
 
+  it("applies either published endpoint without inventing the other", () => {
+    const input = { ...report, tradelines: [account(3000), account(10000)] };
+    const maxOnly = { ...card, published_min_amount: null };
+    const minOnly = { ...card, published_min_amount: 5000, published_max_amount: null };
+    expect(reportPlanningRange(input, maxOnly, now, false)).toMatchObject({
+      min: 3000,
+      max: 8000,
+      publishedBoundsApplied: true,
+    });
+    expect(reportPlanningRange(input, minOnly, now, false)).toMatchObject({
+      min: 5000,
+      max: 10000,
+      publishedBoundsApplied: true,
+    });
+    expect(
+      reportPlanningRange(input, { ...maxOnly, published_max_amount: 2000 }, now, false),
+    ).toBeNull();
+    expect(
+      reportPlanningRange(input, { ...maxOnly, source_verified_on: "2025-11-01" }, now, false),
+    ).toMatchObject({ min: 3000, max: 10000, publishedBoundsApplied: false });
+  });
+
   it("withholds scenarios for conflicts, stale reports and business borrowing", () => {
     const input = { ...report, tradelines: [account(4000)] };
     expect(reportPlanningRange(input, card, now, true)).toBeNull();
