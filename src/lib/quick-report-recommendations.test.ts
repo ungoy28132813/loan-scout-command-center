@@ -362,3 +362,54 @@ describe("community research is contextual only", () => {
     expect(reviewed.rows.map((row) => row.tier)).toEqual(baseline.rows.map((row) => row.tier));
   });
 });
+
+describe("approved guarantee planning context", () => {
+  it("uses only current, exact-product approved guarantee evidence corroborated by a rule", () => {
+    const product = { ...card, product_type: "business_credit_card" };
+    const input = { ...report, tradelines: [account(3000)] };
+    const note: StoredResearchCandidate = {
+      id: "synthetic-guarantee",
+      product_id: product.id,
+      review_status: "approved_active",
+      evidence_status: "primary_source_pending_owner",
+      representable: true,
+      seed_key: "synthetic-guarantee",
+      criterion: "Personal guarantee is required.",
+      scope: "Synthetic",
+      source_title: "Synthetic issuer",
+      source_url: "https://example.com/guarantee",
+      source_locator: null,
+      version_label: null,
+      stale_after_days: 180,
+      verified_on: "2026-11-01",
+      effective_date: null,
+      not_enforced_reason: null,
+      rule_key: "requires_personal_guarantee",
+      threshold: 1,
+      bureau: null,
+      score_model: null,
+      lookback_months: null,
+    };
+    const rule = {
+      id: "synthetic-rule",
+      product_id: product.id,
+      rule_key: "requires_personal_guarantee",
+      threshold: 1,
+      bureau: null,
+      score_model: null,
+      lookback_months: null,
+      source_tier: "verified_primary" as const,
+      source_title: note.source_title,
+      source_url: note.source_url,
+      verified_on: note.verified_on,
+      stale_after_days: 180,
+    };
+    const range = (rules: (typeof rule)[], notes: StoredResearchCandidate[]) =>
+      quickReportRecommendations(input, [product], rules, notes, now).rows[0]?.planningRange;
+    expect(range([rule], [note])).toMatchObject({ min: 3000, max: 3000 });
+    expect(range([], [note])).toBeNull();
+    expect(range([rule], [{ ...note, product_id: "other" }])).toBeNull();
+    expect(range([rule], [{ ...note, verified_on: "2025-11-01" }])).toBeNull();
+    expect(range([rule], [{ ...note, review_status: "pending" }])).toBeNull();
+  });
+});
