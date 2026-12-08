@@ -20,7 +20,7 @@ function record(note: (typeof PREPARATION_NOTES)[number]) {
     product_id: note.product,
     source_url: note.source,
     version_label: note.version,
-    criterion: note.exactCriterion,
+    criterion: note.exactCriterion ?? "",
     evidence_status: "primary_source_pending_owner",
     review_status: "pending",
     representable: false,
