@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { provisionalReportFacts, quickReportRecommendations } from "./quick-report-recommendations";
 import type { ParseResult, ExtractedTradeline } from "./credit-report-parser/types";
 import type { StoredResearchCandidate } from "./pending-research";
+import type { Rule } from "./match-engine";
 import { reportPlanningRange } from "./report-planning-range";
 import { unknownModelScoreReferences } from "./report-score-exploration";
 
@@ -433,5 +434,40 @@ describe("approved guarantee planning context", () => {
     expect(range([rule], [{ ...note, product_id: "other" }])).toBeNull();
     expect(range([rule], [{ ...note, verified_on: "2025-11-01" }])).toBeNull();
     expect(range([rule], [{ ...note, review_status: "pending" }])).toBeNull();
+  });
+});
+
+describe("explicit upload-only individual scenario", () => {
+  it("evaluates individual rules without assigning an actual application mode", () => {
+    const individual: Rule = {
+      id: "synthetic-individual",
+      product_id: card.id,
+      rule_key: "min_score",
+      bureau: "transunion",
+      score_model: "FICO 8",
+      threshold: 700,
+      lookback_months: null,
+      application_mode: "individual",
+      source_tier: "verified_primary",
+      source_title: "Synthetic source",
+      source_url: "https://example.com/terms",
+      verified_on: "2026-11-01",
+      stale_after_days: 90,
+    };
+    const joint: Rule = {
+      ...individual,
+      id: "synthetic-joint",
+      application_mode: "joint",
+      threshold: 800,
+    };
+    const rules = [individual, joint];
+    const neutral = quickReportRecommendations(report, [card], rules, [], now);
+    const hypothetical = quickReportRecommendations(report, [card], rules, [], now, "individual");
+    expect(neutral.rows[0]?.tier).toBe(2);
+    expect(hypothetical.rows[0]?.tier).toBe(0);
+    expect(hypothetical.rows[0]?.conditions).toHaveLength(1);
+    expect(hypothetical.rows[0]?.conditions[0]?.outcome).toBe("pass");
+    expect(hypothetical.facts.applicationMode).toBe("unknown");
+    expect(hypothetical.facts.answers).toEqual({});
   });
 });
