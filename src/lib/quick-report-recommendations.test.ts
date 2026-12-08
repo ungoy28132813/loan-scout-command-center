@@ -3,6 +3,7 @@ import { provisionalReportFacts, quickReportRecommendations } from "./quick-repo
 import type { ParseResult, ExtractedTradeline } from "./credit-report-parser/types";
 import type { StoredResearchCandidate } from "./pending-research";
 import type { Rule } from "./match-engine";
+import { PREPARATION_NOTES } from "./priority-preparation";
 import { reportPlanningRange } from "./report-planning-range";
 import { unknownModelScoreReferences } from "./report-score-exploration";
 
@@ -534,5 +535,48 @@ describe("consistent upload-only credit evidence ranking", () => {
     expect(row?.referenceConflict).toBe(true);
     expect(row?.tier).toBe(2);
     expect(row?.failures).toBe(0);
+  });
+});
+
+describe("stored preparation integration in the upload preview", () => {
+  it("uses exact product and source versions without changing ranking or funding", () => {
+    const entry = PREPARATION_NOTES.find((note) => note.seed === "bestegg-2026-02-prequal-stage")!;
+    const product = { ...card, id: entry.product, product_type: "personal_loan" };
+    const note: StoredResearchCandidate = {
+      id: "synthetic-preparation",
+      product_id: entry.product,
+      review_status: "pending",
+      evidence_status: "primary_source_pending_owner",
+      representable: false,
+      seed_key: entry.seed,
+      criterion: "Synthetic retained preparation criterion",
+      scope: "Synthetic",
+      source_title: "Synthetic source",
+      source_url: entry.source,
+      source_locator: null,
+      version_label: entry.version,
+      stale_after_days: 90,
+      verified_on: "2026-11-30",
+      effective_date: null,
+      not_enforced_reason: null,
+      rule_key: null,
+      threshold: null,
+      bureau: null,
+      score_model: null,
+      lookback_months: null,
+    };
+    const baseline = quickReportRecommendations(report, [product], [], [], now).rows[0];
+    const row = quickReportRecommendations(report, [product], [], [note], now).rows[0];
+    expect(row?.preparationPlan).toMatchObject([{ status: "available", action: entry.action }]);
+    expect(row?.tier).toBe(baseline?.tier);
+    expect(row?.planningRange).toEqual(baseline?.planningRange);
+    const changed = { ...note, version_label: "new-version" };
+    expect(
+      quickReportRecommendations(report, [product], [], [changed], now).rows[0]?.preparationPlan,
+    ).toMatchObject([{ status: "review_due", reason: "version_changed" }]);
+    expect(
+      quickReportRecommendations(report, [{ ...product, id: "other" }], [], [note], now).rows[0]
+        ?.preparationPlan,
+    ).toEqual([]);
   });
 });

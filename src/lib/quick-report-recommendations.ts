@@ -13,6 +13,7 @@ import type { StoredResearchCandidate } from "./pending-research";
 import { evidencePriority, orderEvidence } from "./evidence-priority";
 import { guidanceReasons, hasScoreReferenceConflict } from "./recommendation-shortlist";
 import { reportPlanningRange } from "./report-planning-range";
+import { productPreparationPlan } from "./preparation-plan";
 import { unknownModelScoreReferences } from "./report-score-exploration";
 
 export type QuickProduct = {
@@ -186,6 +187,7 @@ export function quickReportRecommendations(
         row.failures > 0 || referenceConflict,
         planningNotes,
       ),
+      preparationPlan: productPreparationPlan(row.product.id, research, now),
       researchCount: notes.length,
       funding: reportFundingEvidence(row.product, now),
       storedFunding: storedFundingReference(row.product, now),
