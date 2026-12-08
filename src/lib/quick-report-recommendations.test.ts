@@ -265,8 +265,9 @@ describe("unsecured borrowing and conditional business scenarios", () => {
       min: 6000,
       max: 6000,
     });
-    expect(reportPlanningRange({ ...report, tradelines: [account(3000)] }, loan, now, false))
-      .toBeNull();
+    expect(
+      reportPlanningRange({ ...report, tradelines: [account(3000)] }, loan, now, false),
+    ).toBeNull();
   });
   it("keeps undocumented business estimates unavailable", () => {
     expect(
