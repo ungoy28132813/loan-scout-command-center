@@ -196,7 +196,11 @@ export function ProductResearchRow({
                   ? "pending"
                   : "verified"
             }
-            label={routine ? "Automatically routed · reference only" : item.review_status.replace(/_/g, " ")}
+            label={
+              routine
+                ? "Automatically routed · reference only"
+                : item.review_status.replace(/_/g, " ")
+            }
           />
           <StatusBadge
             value={item.source_tier === "official_primary" ? "verified" : "estimate_concern"}
@@ -268,7 +272,9 @@ export function ProductResearchQueue({
   label: (productId: string) => string;
 }) {
   const routine = items.filter(isRoutineProductNote);
-  const pending = items.filter((item) => item.review_status === "pending" && !isRoutineProductNote(item));
+  const pending = items.filter(
+    (item) => item.review_status === "pending" && !isRoutineProductNote(item),
+  );
   if (!pending.length && !routine.length) return null;
   return (
     <div className="mb-4 rounded-lg border border-gold bg-card">
@@ -282,14 +288,26 @@ export function ProductResearchQueue({
       <div className="space-y-2 p-4">
         {routine.length > 0 && (
           <details className="rounded border p-3">
-            <summary className="cursor-pointer font-medium">Routine product notes ({routine.length})</summary>
-            <p className="my-2 text-xs text-muted-foreground">Reference only; not verified or applied to product fields.</p>
+            <summary className="cursor-pointer font-medium">
+              Routine product notes ({routine.length})
+            </summary>
+            <p className="my-2 text-xs text-muted-foreground">
+              Reference only; not verified or applied to product fields.
+            </p>
             {routine.map((item) => (
-              <ProductResearchRow key={item.id} item={item} productLabel={label(item.product_id)} isOwner={isOwner} onDone={onDone} />
+              <ProductResearchRow
+                key={item.id}
+                item={item}
+                productLabel={label(item.product_id)}
+                isOwner={isOwner}
+                onDone={onDone}
+              />
             ))}
           </details>
         )}
-        <p className="text-sm font-medium">Product changes and source exceptions ({pending.length})</p>
+        <p className="text-sm font-medium">
+          Product changes and source exceptions ({pending.length})
+        </p>
         {pending.map((item) => (
           <ProductResearchRow
             key={item.id}
