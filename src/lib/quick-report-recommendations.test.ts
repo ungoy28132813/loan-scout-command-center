@@ -313,3 +313,54 @@ describe("unsecured borrowing and conditional business scenarios", () => {
     ).toBeNull();
   });
 });
+
+describe("community research is contextual only", () => {
+  it("displays exact-product observations without changing screening or funding", () => {
+    const note: StoredResearchCandidate = {
+      id: "synthetic-community",
+      product_id: card.id,
+      review_status: "pending",
+      evidence_status: "secondary_source_pending_owner",
+      representable: false,
+      seed_key: "dp-synthetic",
+      criterion: "Reported approval with collections; not an issuer requirement.",
+      scope: "Synthetic",
+      source_title: "Synthetic forum post",
+      source_url: "https://example.com/observation",
+      source_locator: null,
+      version_label: "community_first_person_v1",
+      stale_after_days: 180,
+      verified_on: "2026-12-08",
+      effective_date: "2026-12-01",
+      not_enforced_reason: "Community observation only",
+      rule_key: null,
+      threshold: null,
+      bureau: null,
+      score_model: null,
+      lookback_months: null,
+    };
+    const other = { ...card, id: "other-product", name: "Other card" };
+    const products = [other, card];
+    const baseline = quickReportRecommendations(report, products, [], [], now);
+    const withNotes = quickReportRecommendations(report, products, [], [note], now);
+    expect(withNotes.rows.map((row) => row.product.id)).toEqual(
+      baseline.rows.map((row) => row.product.id),
+    );
+    for (const row of withNotes.rows) {
+      const original = baseline.rows.find((item) => item.product.id === row.product.id)!;
+      expect(row.tier).toBe(original.tier);
+      expect(row.planningRange).toEqual(original.planningRange);
+      expect(row.communityObservations).toHaveLength(row.product.id === card.id ? 1 : 0);
+    }
+    const reviewed = quickReportRecommendations(
+      report,
+      products,
+      [],
+      [{ ...note, review_status: "kept_as_note" }],
+      now,
+    );
+    expect(reviewed.rows.map((row) => row.tier)).toEqual(
+      baseline.rows.map((row) => row.tier),
+    );
+  });
+});
