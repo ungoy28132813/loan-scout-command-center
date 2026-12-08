@@ -29,6 +29,7 @@ import {
 } from "@/components/lenders/ProductResearch";
 import type { Tables } from "@/integrations/supabase/types";
 import { IntelligencePanel } from "@/components/lenders/IntelligencePanel";
+import { underwritingCriteria } from "@/lib/underwriting-criteria";
 
 type Product = Tables<"lender_products">;
 
@@ -115,12 +116,14 @@ function ProductCard({
   p,
   lender,
   rules,
+  notes,
   pending,
   onOpen,
 }: {
   p: Product;
   lender: string;
   rules: number;
+  notes: number;
   pending: number;
   onOpen: () => void;
 }) {
@@ -148,16 +151,15 @@ function ProductCard({
         <ProductFacts p={p} />
         <div className="flex flex-wrap gap-1">
           <StatusBadge
-            value="unknown"
-            label="published product information; underwriting review pending"
+            value={rules + notes ? "verified" : "unknown"}
+            label={`${rules + notes} underwriting criteria`}
           />
           {pending > 0 && (
             <StatusBadge value="pending" label={`${pending} awaiting source review`} />
           )}
-          <StatusBadge
-            value={rules ? "verified" : "draft"}
-            label={`${rules} active rule${rules === 1 ? "" : "s"}`}
-          />
+          <span className="text-xs text-muted-foreground">
+            {rules} active · {notes} reviewed guidance
+          </span>
         </div>
         {p.official_url && (
           <a href={p.official_url} target="_blank" rel="noreferrer" className="text-xs underline">
@@ -243,6 +245,8 @@ function Lenders() {
   const isOwner = me.primary === "owner";
   const proposed = q.data.rules.filter((r) => r.approval_status === "proposed");
   const lender = q.data.lenders.find((l) => l.id === selected);
+  const activeCount = q.data.rules.filter((r) => r.approval_status === "active").length;
+  const noteCount = q.data.candidates.filter((c) => c.review_status === "kept_as_note").length;
 
   return (
     <div>
@@ -266,10 +270,11 @@ function Lenders() {
       <Alert className="mb-4">
         <AlertDescription>
           All {q.data.lenders.length} lender identities are listed. {q.data.products.length}{" "}
-          products carry <b>published product information</b> from official pages; their
-          underwriting criteria are <b>awaiting owner source review</b> and do not affect matching
-          until approved. Marketed amounts and APRs are product-level ranges, not offers or
-          guaranteed amounts. Nothing here is an approval probability.
+          products carry <b>published product information</b> from official pages.
+          <b> Underwriting criteria: {activeCount + noteCount}</b> ({activeCount} active rules and{" "}
+          {noteCount} reviewed guidance records). Only active rules affect automated eligibility;
+          reviewed guidance is informational. Marketed amounts and APRs are product-level ranges,
+          not offers or guaranteed amounts. Nothing here is an approval probability.
         </AlertDescription>
       </Alert>
       <details className="mb-4 rounded border bg-card p-3">
@@ -316,6 +321,11 @@ function Lenders() {
               rules={
                 q.data!.rules.filter((r) => r.product_id === p.id && r.approval_status === "active")
                   .length
+              }
+              notes={
+                q.data!.candidates.filter(
+                  (c) => c.product_id === p.id && c.review_status === "kept_as_note",
+                ).length
               }
               pending={
                 q.data!.candidates.filter(
@@ -682,7 +692,7 @@ function LenderDetail({
           </p>
         )}
         {products.map((p) => {
-          const pr = rules.filter((r) => r.product_id === p.id);
+          const criteria = underwritingCriteria(p.id, rules, candidates);
           return (
             <div key={p.id} data-product-name={p.name} className="rounded border p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -732,40 +742,56 @@ function LenderDetail({
                 canPropose={canPropose}
                 onDone={onDone}
               />
-              {candidates.filter((c) => c.product_id === p.id).length > 0 && (
-                <div className="mt-2 space-y-2">
-                  <div className="label-caps text-muted-foreground">Source criteria</div>
-                  {candidates
-                    .filter((c) => c.product_id === p.id)
-                    .map((c) => (
-                      <CandidateRow
-                        key={c.id}
-                        c={c}
-                        activeRules={rules}
-                        isOwner={isOwner}
-                        onDone={onDone}
-                      />
-                    ))}
+              <section
+                className="mt-3 space-y-2 rounded border p-3"
+                aria-label="Underwriting criteria"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="label-caps">Underwriting criteria ({criteria.total})</h3>
+                  <span className="text-xs text-muted-foreground">
+                    {criteria.active.length} active · {criteria.notes.length} reviewed guidance
+                  </span>
                 </div>
-              )}
-              <div className="mt-2 space-y-2">
-                {pr.length === 0 ? (
-                  <StatusBadge value="unknown" label="no active engine rules" />
-                ) : (
-                  pr
-                    .filter((r) => r.approval_status !== "rejected")
-                    .map((r) => (
-                      <RuleRow
-                        key={r.id}
-                        r={r}
-                        owner={isOwner}
-                        onDone={onDone}
-                        me={me}
-                        allRules={rules}
-                      />
-                    ))
+                <p className="text-xs text-muted-foreground">
+                  Active rules are checked by the engine. Reviewed guidance provides context and
+                  does not create an automatic eligibility rule.
+                </p>
+                {criteria.total === 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    No approved underwriting criteria yet.
+                  </p>
                 )}
-              </div>
+                {[...criteria.active, ...criteria.otherRules].map((r) => (
+                  <div key={r.id} className="space-y-1">
+                    <RuleRow r={r} owner={isOwner} onDone={onDone} me={me} allRules={rules} />
+                    {criteria.linked(r.id).length > 0 && (
+                      <details className="ml-3 space-y-1">
+                        <summary className="cursor-pointer text-xs text-muted-foreground">
+                          Original source evidence
+                        </summary>
+                        {criteria.linked(r.id).map((c) => (
+                          <CandidateRow
+                            key={c.id}
+                            c={c}
+                            activeRules={rules}
+                            isOwner={isOwner}
+                            onDone={onDone}
+                          />
+                        ))}
+                      </details>
+                    )}
+                  </div>
+                ))}
+                {[...criteria.notes, ...criteria.otherSources].map((c) => (
+                  <CandidateRow
+                    key={c.id}
+                    c={c}
+                    activeRules={rules}
+                    isOwner={isOwner}
+                    onDone={onDone}
+                  />
+                ))}
+              </section>
               {canPropose && <ProposeRule productId={p.id} me={me} onDone={onDone} />}
             </div>
           );
