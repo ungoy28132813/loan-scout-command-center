@@ -34,3 +34,22 @@ c62ef485b635ebea56792877ed41d15a7ea19115:.env:generic-api-key:5
 63a635ab20f49754782264137c897dc742d22063:src/lib/partial-criterion-underwriting.test.ts:generic-api-key:35
 63a635ab20f49754782264137c897dc742d22063:src/lib/partial-criterion-underwriting.test.ts:generic-api-key:98
 63a635ab20f49754782264137c897dc742d22063:src/lib/partial-criterion-underwriting.test.ts:generic-api-key:106
+
+# Verified public forum observation IDs, not authentication credentials.
+# Only these immutable historical findings are excluded; all new findings remain scanned.
+ed9afa734b4b867f3d98ee2939c6da5c8e23a779:src/lib/evidence-priority.test.ts:generic-api-key:36
+219288f174e4488e2f02a6da2664a6b18a1b4fab:src/lib/evidence-priority.test.ts:generic-api-key:36
+cffa151a35bfcf4f29e49b9e696396ba86b7a4c4:docs/lender-research-reference/2026-12-08/catalog-community-evidence.json:generic-api-key:17
+cffa151a35bfcf4f29e49b9e696396ba86b7a4c4:docs/lender-research-reference/2026-12-08/catalog-community-evidence.json:generic-api-key:31
+cffa151a35bfcf4f29e49b9e696396ba86b7a4c4:docs/lender-research-reference/2026-12-08/catalog-community-evidence.json:generic-api-key:45
+cffa151a35bfcf4f29e49b9e696396ba86b7a4c4:docs/lender-research-reference/2026-12-08/catalog-community-evidence.json:generic-api-key:73
+cffa151a35bfcf4f29e49b9e696396ba86b7a4c4:docs/lender-research-reference/2026-12-08/catalog-community-evidence.json:generic-api-key:87
+cffa151a35bfcf4f29e49b9e696396ba86b7a4c4:docs/lender-research-reference/2026-12-08/catalog-community-evidence.json:generic-api-key:101
+cffa151a35bfcf4f29e49b9e696396ba86b7a4c4:docs/lender-research-reference/2026-12-08/catalog-community-evidence.json:generic-api-key:129
+cffa151a35bfcf4f29e49b9e696396ba86b7a4c4:docs/lender-research-reference/2026-12-08/catalog-community-evidence.json:generic-api-key:143
+cffa151a35bfcf4f29e49b9e696396ba86b7a4c4:docs/lender-research-reference/2026-12-08/catalog-community-evidence.json:generic-api-key:157
+cffa151a35bfcf4f29e49b9e696396ba86b7a4c4:docs/lender-research-reference/2026-12-08/catalog-community-evidence.json:generic-api-key:171
+cffa151a35bfcf4f29e49b9e696396ba86b7a4c4:docs/lender-research-reference/2026-12-08/catalog-community-evidence.json:generic-api-key:213
+cffa151a35bfcf4f29e49b9e696396ba86b7a4c4:docs/lender-research-reference/2026-12-08/catalog-community-evidence.json:generic-api-key:227
+cffa151a35bfcf4f29e49b9e696396ba86b7a4c4:docs/lender-research-reference/2026-12-08/catalog-community-evidence.json:generic-api-key:241
+cffa151a35bfcf4f29e49b9e696396ba86b7a4c4:docs/lender-research-reference/2026-12-08/catalog-community-evidence.json:generic-api-key:255
