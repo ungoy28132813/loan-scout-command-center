@@ -17,8 +17,12 @@ export function isRoutineSourceNote(candidate: SourceCandidate, now = new Date()
     candidate.review_status === "pending" &&
     !candidate.representable &&
     candidate.evidence_status === "secondary_source_pending_owner" &&
-    Boolean(candidate.product_id && candidate.criterion?.trim() && candidate.scope?.trim() &&
-      candidate.source_title?.trim()) &&
+    Boolean(
+      candidate.product_id &&
+      candidate.criterion?.trim() &&
+      candidate.scope?.trim() &&
+      candidate.source_title?.trim(),
+    ) &&
     validHttpsUrl(candidate.source_url) &&
     storedReferenceFreshness(candidate, now) === "within_review_window"
   );
