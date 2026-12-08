@@ -15,28 +15,44 @@ const families: [string, string[]][] = [
   ["Other products and card features", ["credit_card_feature"]],
 ];
 const money = (value: number | null) =>
-  value == null ? "Not disclosed" : value.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  value == null
+    ? "Not disclosed"
+    : value.toLocaleString("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0,
+      });
 
 async function readCatalog() {
   const [products, rules, research] = await Promise.all([
-    supabase.from("lender_products").select(
-      "id, name, product_type, research_status, lenders(name), amount_kind, published_min_amount, published_max_amount, official_url, source_verified_on",
-      { count: "exact" },
-    ),
+    supabase
+      .from("lender_products")
+      .select(
+        "id, name, product_type, research_status, lenders(name), amount_kind, published_min_amount, published_max_amount, official_url, source_verified_on",
+        { count: "exact" },
+      ),
     supabase.from("lender_rules").select("*", { count: "exact" }).eq("approval_status", "active"),
     loadPendingResearchReview(true),
   ]);
   if (
-    products.error || rules.error ||
-    products.count == null || rules.count == null ||
+    products.error ||
+    rules.error ||
+    products.count == null ||
+    rules.count == null ||
     products.count !== (products.data?.length ?? 0) ||
     rules.count !== (rules.data?.length ?? 0) ||
     !products.data?.length
-  ) throw new Error("Complete lender catalog could not be loaded.");
+  )
+    throw new Error("Complete lender catalog could not be loaded.");
   return { products: products.data, rules: (rules.data ?? []) as unknown as Rule[], research };
 }
 
-const tiers = ["Reported credit comparison aligns", "Score guidance aligns", "Conditional / insufficient evidence", "Reported condition conflict"];
+const tiers = [
+  "Reported credit comparison aligns",
+  "Score guidance aligns",
+  "Conditional / insufficient evidence",
+  "Reported condition conflict",
+];
 
 export function QuickReportRecommendations({ report }: { report: ParseResult }) {
   const catalog = useQuery({
@@ -44,12 +60,15 @@ export function QuickReportRecommendations({ report }: { report: ParseResult }) 
     queryFn: readCatalog,
     staleTime: 0,
   });
-  if (catalog.isPending) return <p role="status">Comparing the credit report with the lender catalog…</p>;
+  if (catalog.isPending)
+    return <p role="status">Comparing the credit report with the lender catalog…</p>;
   if (catalog.isError || !catalog.data) {
     return (
       <div role="alert" className="space-y-2 rounded border p-3 text-sm">
         Recommendations could not be loaded.
-        <Button size="sm" variant="outline" onClick={() => void catalog.refetch()}>Retry</Button>
+        <Button size="sm" variant="outline" onClick={() => void catalog.refetch()}>
+          Retry
+        </Button>
       </div>
     );
   }
@@ -62,43 +81,72 @@ export function QuickReportRecommendations({ report }: { report: ParseResult }) 
   );
   const positive = rows.filter((row) => row.tier < 2);
   const knownTypes = new Set(families.flatMap(([, types]) => types));
-  const groups = [...families, ["Additional catalog products", rows.filter((row) => !knownTypes.has(row.product.product_type)).map((row) => row.product.product_type)] as [string, string[]]];
+  const groups = [
+    ...families,
+    [
+      "Additional catalog products",
+      rows
+        .filter((row) => !knownTypes.has(row.product.product_type))
+        .map((row) => row.product.product_type),
+    ] as [string, string[]],
+  ];
   return (
-    <section className="space-y-3 rounded border bg-background p-4" aria-label="Automatic funding recommendations">
+    <section
+      className="space-y-3 rounded border bg-background p-4"
+      aria-label="Automatic funding recommendations"
+    >
       <h2 className="font-display text-2xl">Automatic funding recommendations</h2>
       <p className="text-sm">
-        {rows.length} products screened · {positive.length} positive report comparisons · {rows.filter((row) => row.tier === 2).length} conditional · {rows.filter((row) => row.tier === 3).length} reported conflicts
+        {rows.length} products screened · {positive.length} positive report comparisons ·{" "}
+        {rows.filter((row) => row.tier === 2).length} conditional ·{" "}
+        {rows.filter((row) => row.tier === 3).length} reported conflicts
       </p>
       <p className="text-xs text-muted-foreground">
-        Internal, provisional report-only results. No extra questions are required. Income, business details, lender membership and missing score models remain unknown. No application is submitted or strategy published. A positive comparison is not approval.
+        Internal, provisional report-only results. No extra questions are required. Income, business
+        details, lender membership and missing score models remain unknown. No application is
+        submitted or strategy published. A positive comparison is not approval.
       </p>
       <div className="grid gap-2 sm:grid-cols-3">
         {(["transunion", "experian", "equifax"] as const).map((bureau) => (
           <div key={bureau} className="rounded border p-2 text-sm">
             <strong className="capitalize">{bureau}</strong>
-            {report.scores.filter((score) => score.bureau === bureau).map((score, index) => (
-              <div key={index}>
-                {score.value} · {score.model ?? "Model not stated"}
-                {score.needsReview ? " (review needed)" : " (extracted)"}
-              </div>
-            ))}
+            {report.scores
+              .filter((score) => score.bureau === bureau)
+              .map((score, index) => (
+                <div key={index}>
+                  {score.value} · {score.model ?? "Model not stated"}
+                  {score.needsReview ? " (review needed)" : " (extracted)"}
+                </div>
+              ))}
             {!report.scores.some((score) => score.bureau === bureau) && <div>Score unknown</div>}
-            <div>Collections: {facts.bureau[bureau]?.collections_count ?? "Unknown"}</div>
-            <div>Charge-offs: {facts.bureau[bureau]?.chargeoffs_count ?? "Unknown"}</div>
+            <div>Collections: {facts.bureau[bureau]?.["collections_count"] ?? "Unknown"}</div>
+            <div>Charge-offs: {facts.bureau[bureau]?.["chargeoffs_count"] ?? "Unknown"}</div>
           </div>
         ))}
       </div>
-      {facts.criticalWarnings.map((warning) => <p key={warning} className="text-xs text-muted-foreground">{warning}</p>)}
-      {!positive.length && <p className="rounded border p-2 text-sm">No model-compatible positive credit comparison was established. Conditional product leads are shown below, not ranked approval predictions.</p>}
+      {facts.criticalWarnings.map((warning) => (
+        <p key={warning} className="text-xs text-muted-foreground">
+          {warning}
+        </p>
+      ))}
+      {!positive.length && (
+        <p className="rounded border p-2 text-sm">
+          No model-compatible positive credit comparison was established. Conditional product leads
+          are shown below, not ranked approval predictions.
+        </p>
+      )}
       <p className="text-xs text-muted-foreground">
-        Applicant-specific estimates require a validated model and sufficient evidence. Published product ranges are shown separately for planning, never as estimated approvals.
+        Applicant-specific estimates require a validated model and sufficient evidence. Published
+        product ranges are shown separately for planning, never as estimated approvals.
       </p>
       {groups.map(([label, types]) => {
         const items = rows.filter((row) => types.includes(row.product.product_type));
         if (!items.length) return null;
         return (
           <details key={label} open className="rounded border">
-            <summary className="cursor-pointer p-3 font-medium">{label} ({items.length})</summary>
+            <summary className="cursor-pointer p-3 font-medium">
+              {label} ({items.length})
+            </summary>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[680px] text-left text-sm">
                 <thead className="bg-muted/40">
@@ -116,37 +164,78 @@ export function QuickReportRecommendations({ report }: { report: ParseResult }) 
                         <div className="font-medium">{row.product.lenders?.name ?? "Lender"}</div>
                         <div>{row.product.name}</div>
                         {row.product.official_url?.startsWith("https://") && (
-                          <a className="text-xs text-primary underline" href={row.product.official_url} target="_blank" rel="noreferrer noopener">Official product page</a>
+                          <a
+                            className="text-xs text-primary underline"
+                            href={row.product.official_url}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                          >
+                            Official product page
+                          </a>
                         )}
                       </td>
                       <td className="p-2">
                         <div className="font-medium">{tiers[row.tier]}</div>
                         {row.core.met.length > 0 && <div>Aligned: {row.core.met.join(", ")}</div>}
-                        {row.core.unmet.length > 0 && <div>Conflict: {row.core.unmet.join(", ")}</div>}
-                        {row.reasons.map((reason) => <div key={reason} className="text-xs">{reason}</div>)}
+                        {row.core.unmet.length > 0 && (
+                          <div>Conflict: {row.core.unmet.join(", ")}</div>
+                        )}
+                        {row.reasons.map((reason) => (
+                          <div key={reason} className="text-xs">
+                            {reason}
+                          </div>
+                        ))}
                         {row.relevantNotes.length > 0 && (
                           <details className="mt-1 text-xs">
-                            <summary className="cursor-pointer">{row.relevantNotes.length} reviewed credit references</summary>
+                            <summary className="cursor-pointer">
+                              {row.relevantNotes.length} reviewed credit references
+                            </summary>
                             {row.relevantNotes.map((note) => (
                               <div key={note.id} className="mt-1">
                                 {note.criterion}
-                                {" · "}{note.evidence_status === "primary_source_pending_owner" ? "Lender source" : "Secondary source"}
+                                {" · "}
+                                {note.evidence_status === "primary_source_pending_owner"
+                                  ? "Lender source"
+                                  : "Secondary source"}
                                 {note.source_url.startsWith("https://") && (
-                                  <> · <a className="underline" href={note.source_url} target="_blank" rel="noreferrer noopener">Source</a></>
+                                  <>
+                                    {" "}
+                                     {" "}
+                                    <a
+                                      className="underline"
+                                      href={note.source_url}
+                                      target="_blank"
+                                      rel="noreferrer noopener"
+                                    >
+                                      Source
+                                    </a>
+                                  </>
                                 )}
                               </div>
                             ))}
                           </details>
                         )}
-                        <div className="text-xs text-muted-foreground">{row.researchCount} reviewed source notes</div>
+                        <div className="text-xs text-muted-foreground">
+                          {row.researchCount} reviewed source notes
+                        </div>
                       </td>
                       <td className="p-2">Not estimable from report alone</td>
                       <td className="p-2">
                         {row.funding.catalogBounds ? (
-                          <>{money(row.funding.catalogBounds.min)} – {money(row.funding.catalogBounds.max)}</>
+                          <>
+                            {money(row.funding.catalogBounds.min)} –{" "}
+                            {money(row.funding.catalogBounds.max)}
+                          </>
                         ) : row.storedFunding ? (
-                          <>{money(row.storedFunding.min)} – {money(row.storedFunding.max)}<div className="text-xs text-muted-foreground">Stored reference; incomplete or review due</div></>
-                        ) : "Not disclosed"}
+                          <>
+                            {money(row.storedFunding.min)} – {money(row.storedFunding.max)}
+                            <div className="text-xs text-muted-foreground">
+                              Stored reference; incomplete or review due
+                            </div>
+                          </>
+                        ) : (
+                          "Not disclosed"
+                        )}
                       </td>
                     </tr>
                   ))}
