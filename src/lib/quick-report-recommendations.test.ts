@@ -136,7 +136,9 @@ describe("individualized report-only planning", () => {
       max: 8000,
       publishedBoundsApplied: true,
     });
-    expect(quickReportRecommendations(input, [card], [], [], now).rows[0]?.planningRange).toMatchObject({
+    expect(
+      quickReportRecommendations(input, [card], [], [], now).rows[0]?.planningRange,
+    ).toMatchObject({
       min: 3000,
       max: 8000,
     });
@@ -145,9 +147,15 @@ describe("individualized report-only planning", () => {
   it("withholds scenarios for conflicts, stale reports and business borrowing", () => {
     const input = { ...report, tradelines: [account(4000)] };
     expect(reportPlanningRange(input, card, now, true)).toBeNull();
-    expect(reportPlanningRange({ ...input, reportDate: "2025-11-01" }, card, now, false)).toBeNull();
-    expect(reportPlanningRange(input, { ...card, product_type: "business_credit_card" }, now, false)).toBeNull();
-    expect(reportPlanningRange(input, { ...card, published_min_amount: 5000 }, now, false)).toBeNull();
+    expect(
+      reportPlanningRange({ ...input, reportDate: "2025-11-01" }, card, now, false),
+    ).toBeNull();
+    expect(
+      reportPlanningRange(input, { ...card, product_type: "business_credit_card" }, now, false),
+    ).toBeNull();
+    expect(
+      reportPlanningRange(input, { ...card, published_min_amount: 5000 }, now, false),
+    ).toBeNull();
   });
 });
 
@@ -178,7 +186,7 @@ describe("missing score model conditional exploration", () => {
     review_status: "kept_as_note",
     evidence_status: "primary_source_pending_owner",
     representable: false,
-    seed_key: null,
+    seed_key: "synthetic-score-floor",
     criterion: "FICO score at least 660.",
     scope: "Synthetic",
     source_title: "Synthetic lender source",
@@ -210,9 +218,32 @@ describe("missing score model conditional exploration", () => {
     expect(result.rows[0]?.modelUnknownReasons).toHaveLength(1);
   });
   it("does not use conflicts, secondary sources, stale notes or a favorable bureau only", () => {
-    expect(unknownModelScoreReferences({ ...input, warnings: ["Conflicting score readings"] }, [note], now)).toEqual([]);
-    expect(unknownModelScoreReferences(input, [{ ...note, evidence_status: "secondary_source_pending_owner" }], now)).toEqual([]);
-    expect(unknownModelScoreReferences(input, [{ ...note, verified_on: "2025-11-01" }], now)).toEqual([]);
-    expect(unknownModelScoreReferences({ ...input, scores: [...input.scores, { ...input.scores[0]!, bureau: "equifax", value: 600 }] }, [note], now)).toEqual([]);
+    expect(
+      unknownModelScoreReferences(
+        { ...input, warnings: ["Conflicting score readings"] },
+        [note],
+        now,
+      ),
+    ).toEqual([]);
+    expect(
+      unknownModelScoreReferences(
+        input,
+        [{ ...note, evidence_status: "secondary_source_pending_owner" }],
+        now,
+      ),
+    ).toEqual([]);
+    expect(
+      unknownModelScoreReferences(input, [{ ...note, verified_on: "2025-11-01" }], now),
+    ).toEqual([]);
+    expect(
+      unknownModelScoreReferences(
+        {
+          ...input,
+          scores: [...input.scores, { ...input.scores[0]!, bureau: "equifax", value: 600 }],
+        },
+        [note],
+        now,
+      ),
+    ).toEqual([]);
   });
 });
