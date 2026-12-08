@@ -151,16 +151,19 @@ export function quickReportRecommendations(
     const reasons = referenceConflict ? [] : guidanceReasons({ ...row, storedReferences });
     const core = coreCreditCompatibility(row.compatibility);
     const modelUnknownReasons =
-      row.screeningSupported && row.failures === 0 && reasons.length === 0
+      row.screeningSupported && row.failures === 0 && !referenceConflict && reasons.length === 0
         ? unknownModelScoreReferences(report, currentNotes, now)
         : [];
     const publishedMinimum = reasons.some((reason) => reason.startsWith("Stored minimum-score"));
     const tier =
       row.failures > 0
         ? 3
-        : row.screeningSupported && core.met.length > 0
+        : row.screeningSupported &&
+            row.compatibility.group === 0 &&
+            !referenceConflict &&
+            core.met.length > 0
           ? 0
-          : row.screeningSupported && reasons.length > 0
+          : row.screeningSupported && reasons.length > 0 && row.compatibility.group !== 1
             ? 1
             : 2;
     const relevantNotes = currentNotes.filter((n) =>

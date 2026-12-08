@@ -471,3 +471,68 @@ describe("explicit upload-only individual scenario", () => {
     expect(hypothetical.facts.answers).toEqual({});
   });
 });
+
+describe("consistent upload-only credit evidence ranking", () => {
+  const score: Rule = {
+    id: "synthetic-score",
+    product_id: card.id,
+    rule_key: "min_score",
+    bureau: "transunion",
+    score_model: "FICO 8",
+    threshold: 700,
+    lookback_months: null,
+    source_tier: "verified_primary",
+    source_title: "Synthetic source",
+    source_url: "https://example.com/terms",
+    verified_on: "2026-11-01",
+    stale_after_days: 90,
+  };
+
+  it("keeps partially established credit criteria conditional without treating them as failures", () => {
+    const unknown: Rule = { ...score, id: "synthetic-experian", bureau: "experian" };
+    const collections: Rule = {
+      ...score,
+      id: "synthetic-collection-count",
+      rule_key: "max_collections",
+      score_model: null,
+      threshold: 1,
+    };
+    const row = quickReportRecommendations(report, [card], [score, unknown, collections], [], now)
+      .rows[0];
+    expect(row?.core.met).toContain("Collections");
+    expect(row?.core.partial).toContain("Credit score");
+    expect(row?.tier).toBe(2);
+    expect(row?.failures).toBe(0);
+  });
+
+  it("does not promote conflicting reviewed guidance even when a verified comparison passes", () => {
+    const note: StoredResearchCandidate = {
+      id: "synthetic-conflict",
+      product_id: card.id,
+      review_status: "kept_as_note",
+      evidence_status: "primary_source_pending_owner",
+      representable: false,
+      seed_key: "synthetic-score-floor",
+      criterion: "FICO score at least 760.",
+      scope: "Synthetic",
+      source_title: "Synthetic lender source",
+      source_url: "https://example.com/reference",
+      source_locator: null,
+      version_label: null,
+      stale_after_days: 180,
+      verified_on: "2026-11-01",
+      effective_date: null,
+      not_enforced_reason: null,
+      rule_key: "min_score",
+      threshold: 760,
+      bureau: null,
+      score_model: null,
+      lookback_months: null,
+    };
+    const row = quickReportRecommendations(report, [card], [score], [note], now).rows[0];
+    expect(row?.core.met).toContain("Credit score");
+    expect(row?.referenceConflict).toBe(true);
+    expect(row?.tier).toBe(2);
+    expect(row?.failures).toBe(0);
+  });
+});

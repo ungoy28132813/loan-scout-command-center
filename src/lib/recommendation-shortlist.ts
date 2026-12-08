@@ -91,7 +91,12 @@ export function recommendationShortlist<T extends ScreeningRow>(
   );
   const coreCount = (row: ScreeningRow) => coreCreditCompatibility(row.compatibility).met.length;
   const supported = filtered
-    .filter((row) => row.compatibility.group === 0 && row.screeningSupported !== false)
+    .filter(
+      (row) =>
+        row.compatibility.group === 0 &&
+        row.screeningSupported !== false &&
+        !hasScoreReferenceConflict(row.storedReferences),
+    )
     .sort(
       (a, b) =>
         coreCount(b) - coreCount(a) ||
@@ -112,7 +117,11 @@ export function recommendationShortlist<T extends ScreeningRow>(
     previous = key;
     return { row, rank, tied: (counts.get(key) ?? 0) > 1 };
   });
-  const review = filtered.filter((row) => row.compatibility.group === 1);
+  const review = filtered.filter(
+    (row) =>
+      row.compatibility.group === 1 ||
+      (row.compatibility.group === 0 && hasScoreReferenceConflict(row.storedReferences)),
+  );
   const insufficient = filtered.filter((row) => row.compatibility.group === 2);
   const unmet = filtered.filter((row) => row.compatibility.group === 3);
   const guidance = [...review, ...insufficient]
