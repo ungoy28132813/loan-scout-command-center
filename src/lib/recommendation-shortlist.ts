@@ -98,8 +98,7 @@ export function recommendationShortlist<T extends ScreeningRow>(
         b.compatibility.met.length - a.compatibility.met.length ||
         a.product.id.localeCompare(b.product.id),
     );
-  const evidenceKey = (row: ScreeningRow) =>
-    `${coreCount(row)}:${row.compatibility.met.length}`;
+  const evidenceKey = (row: ScreeningRow) => `${coreCount(row)}:${row.compatibility.met.length}`;
   const counts = new Map<string, number>();
   for (const row of supported) {
     const key = evidenceKey(row);
