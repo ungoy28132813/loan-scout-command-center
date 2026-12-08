@@ -2,13 +2,27 @@ export interface PreparationNote {
   seed: string;
   product: string;
   source: string;
-  version: string;
+  version: string | null;
+  exactCriterion?: string;
   phase: "Application" | "Funding" | "Program review" | "Request planning" | "Account servicing";
   action: string;
   limitation: string;
 }
 
 export const PREPARATION_NOTES: readonly PreparationNote[] = [
+  {
+    seed: "wf_relationship",
+    product: "bb9e3830-ecf1-4bd8-924d-28ddafecaefe",
+    source: "https://www.wellsfargo.com/personal-loans/checklist/",
+    version: null,
+    exactCriterion:
+      "Must be an existing Wells Fargo customer with a qualifying consumer product (e.g. account) open at least 12 months",
+    phase: "Application",
+    action:
+      "Confirm with Wells Fargo that the applicant has a qualifying consumer product open for at least 12 months.",
+    limitation:
+      "Official checklist confirmed December 8, 2026; policy publication date is unknown. Relationship confirmation only, not a credit score cutoff or approval.",
+  },
   {
     seed: "bestegg-2025-11-repeat-loan-combined-balance",
     version: "2025-11-21",
@@ -1084,6 +1098,7 @@ export const PREPARATION_NOTES: readonly PreparationNote[] = [
 ];
 
 export interface PreparationCandidate {
+  criterion?: string;
   seed_key: string;
   product_id: string;
   source_url: string;
@@ -1113,12 +1128,14 @@ export function preparationRegistration(
 
 export function preparationNote(candidate: PreparationCandidate): PreparationNote | undefined {
   const note = preparationRegistration(candidate);
-  return note?.version === candidate.version_label ? note : undefined;
+  if (!note || note.version !== candidate.version_label) return undefined;
+  if (note.exactCriterion != null && note.exactCriterion !== candidate.criterion) return undefined;
+  return note;
 }
 
 export function preparationVersionMismatch(candidate: PreparationCandidate): boolean {
   const note = preparationRegistration(candidate);
-  return note != null && note.version !== candidate.version_label;
+  return note != null && preparationNote(candidate) == null;
 }
 
 /** Published conditional arithmetic only; never an offer, approved amount or eligibility outcome. */
