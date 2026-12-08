@@ -27,9 +27,16 @@ function personalGuaranteeContext(
         /personal guarantee.*required/i.test(note.criterion)) ||
         (note.seed_key === "wf-businessline-typical-fico" &&
           note.product_id === "759d5708-4705-4494-97cb-0b847876e520" &&
+          note.source_url === "https://www.wellsfargo.com/biz/business-credit/lines-of-credit/" &&
           note.criterion === "Typical guarantor FICO score is 680 or more.") ||
-        (["bofa-term-typical-fico", "bofa-unsecured-line-typical-fico"].includes(note.seed_key) &&
-          note.criterion === "Personal FICO above 700 is typically required.")),
+        (note.criterion === "Personal FICO above 700 is typically required." &&
+          ((note.seed_key === "bofa-term-typical-fico" &&
+            note.product_id === "9f1a6690-4a9c-419f-8cc6-24765690f6d0" &&
+            note.source_url === "https://business.bankofamerica.com/en/business-loans/unsecured-loan") ||
+            (note.seed_key === "bofa-unsecured-line-typical-fico" &&
+              note.product_id === "d977add7-50f8-4e22-9fea-7f3045f3a867" &&
+              note.source_url ===
+                "https://business.bankofamerica.com/en/business-loans/unsecured-line-of-credit")))),
   );
 }
 
