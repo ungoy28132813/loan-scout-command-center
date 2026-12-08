@@ -87,6 +87,21 @@ export function QuickReportRecommendationResults({
           </div>
         ))}
       </div>
+      {Object.values(facts.bureau).some((fields) => (fields["collections_count"] ?? 0) > 0) && (
+        <p className="text-xs text-muted-foreground">
+          Collection counts describe the report, not a lender's automatic denial rule. Paid
+          collections may still affect FICO 8 even when newer scoring models disregard them. Confirm
+          the lender's scoring model and collection policy.{" "}
+          <a
+            href="https://www.experian.com/blogs/ask-experian/can-paying-off-collections-raise-your-credit-score/"
+            className="underline"
+            target="_blank"
+            rel="noreferrer noopener"
+          >
+            Experian scoring guidance
+          </a>
+        </p>
+      )}
       {facts.criticalWarnings.map((warning) => (
         <p key={warning} className="text-xs text-muted-foreground">
           {warning}
@@ -147,6 +162,34 @@ export function QuickReportRecommendationResults({
                         {row.core.met.length > 0 && <div>Aligned: {row.core.met.join(", ")}</div>}
                         {row.core.unmet.length > 0 && (
                           <div>Conflict: {row.core.unmet.join(", ")}</div>
+                        )}
+                        {row.conditions.some((condition) => condition.outcome !== "pass") && (
+                          <details className="mt-1 text-xs">
+                            <summary className="cursor-pointer">
+                              Unresolved rule comparisons
+                            </summary>
+                            {row.conditions
+                              .filter((condition) => condition.outcome !== "pass")
+                              .map((condition) => (
+                                <div key={condition.rule_id} className="mt-2">
+                                  <b>{condition.label}</b>:{" "}
+                                  {condition.outcome === "fail" ? "Conflict" : "Unknown"}
+                                  <div>Required: {condition.required}</div>
+                                  <div>Observed: {condition.observed}</div>
+                                  <div>{condition.explanation}</div>
+                                  {condition.source_url.startsWith("https://") && (
+                                    <a
+                                      className="underline"
+                                      href={condition.source_url}
+                                      target="_blank"
+                                      rel="noreferrer noopener"
+                                    >
+                                      {condition.source_title}
+                                    </a>
+                                  )}
+                                </div>
+                              ))}
+                          </details>
                         )}
                         {row.reasons.map((reason) => (
                           <div key={reason} className="text-xs">
