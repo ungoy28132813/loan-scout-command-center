@@ -250,8 +250,16 @@ function Lenders() {
   const activeCount = q.data.rules.filter((r) => r.approval_status === "active").length;
   const noteCount = q.data.candidates.filter((c) => c.review_status === "kept_as_note").length;
   const now = new Date();
-  const routineCount = q.data.candidates.filter((c) => isRoutineSourceNote(c, now)).length + q.data.research.filter(isRoutineProductNote).length;
-  const exceptionCount = q.data.candidates.filter((c) => c.review_status === "pending" && !isRoutineSourceNote(c, now)).length + q.data.research.filter((item) => item.review_status === "pending" && !isRoutineProductNote(item)).length + proposed.length;
+  const routineCount =
+    q.data.candidates.filter((c) => isRoutineSourceNote(c, now)).length +
+    q.data.research.filter(isRoutineProductNote).length;
+  const exceptionCount =
+    q.data.candidates.filter((c) => c.review_status === "pending" && !isRoutineSourceNote(c, now))
+      .length +
+    q.data.research.filter(
+      (item) => item.review_status === "pending" && !isRoutineProductNote(item),
+    ).length +
+    proposed.length;
 
   return (
     <div>
@@ -297,53 +305,60 @@ function Lenders() {
           />
         </div>
       </details>
-      <section aria-label="Unified source review" className="mb-4 space-y-3 rounded-lg border bg-card p-3">
+      <section
+        aria-label="Unified source review"
+        className="mb-4 space-y-3 rounded-lg border bg-card p-3"
+      >
         <h2 className="label-caps">Unified source review</h2>
-        <p className="text-sm text-muted-foreground">{routineCount} automatically routed reference notes · {exceptionCount} rule or source decisions · {activeCount} active rules. Reference routing does not change funding recommendations.</p>
-      <SourceReviewQueue
-        candidates={q.data.candidates}
-        activeRules={q.data.rules}
-        isOwner={isOwner}
-        onDone={refresh}
-        label={(pid) => {
-          const p = q.data!.products.find((x) => x.id === pid);
-          return `${q.data!.lenders.find((l) => l.id === p?.lender_id)?.name ?? ""} — ${p?.name ?? ""}`;
-        }}
-      />
-      <ProductResearchQueue
-        items={q.data.research}
-        isOwner={isOwner}
-        onDone={refresh}
-        label={(pid) => {
-          const p = q.data!.products.find((x) => x.id === pid);
-          return `${q.data!.lenders.find((l) => l.id === p?.lender_id)?.name ?? ""} — ${p?.name ?? ""}`;
-        }}
-      />
-      {isOwner && proposed.length > 0 && (
-        <Card className="mb-4 border-gold">
-          <CardHeader>
-            <CardTitle className="label-caps">
-              Rule changes awaiting owner approval ({proposed.length})
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {proposed.map((r) => {
-              const p = q.data!.products.find((x) => x.id === r.product_id);
-              return (
-                <RuleRow
-                  key={r.id}
-                  r={r}
-                  label={`${q.data!.lenders.find((l) => l.id === p?.lender_id)?.name} — ${p?.name}`}
-                  owner
-                  onDone={refresh}
-                  me={me.id}
-                  allRules={q.data!.rules}
-                />
-              );
-            })}
-          </CardContent>
-        </Card>
-      )}
+        <p className="text-sm text-muted-foreground">
+          {routineCount} automatically routed reference notes · {exceptionCount} rule or source
+          decisions · {activeCount} active rules. Reference routing does not change funding
+          recommendations.
+        </p>
+        <SourceReviewQueue
+          candidates={q.data.candidates}
+          activeRules={q.data.rules}
+          isOwner={isOwner}
+          onDone={refresh}
+          label={(pid) => {
+            const p = q.data!.products.find((x) => x.id === pid);
+            return `${q.data!.lenders.find((l) => l.id === p?.lender_id)?.name ?? ""} — ${p?.name ?? ""}`;
+          }}
+        />
+        <ProductResearchQueue
+          items={q.data.research}
+          isOwner={isOwner}
+          onDone={refresh}
+          label={(pid) => {
+            const p = q.data!.products.find((x) => x.id === pid);
+            return `${q.data!.lenders.find((l) => l.id === p?.lender_id)?.name ?? ""} — ${p?.name ?? ""}`;
+          }}
+        />
+        {isOwner && proposed.length > 0 && (
+          <Card className="mb-4 border-gold">
+            <CardHeader>
+              <CardTitle className="label-caps">
+                Rule changes awaiting owner approval ({proposed.length})
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {proposed.map((r) => {
+                const p = q.data!.products.find((x) => x.id === r.product_id);
+                return (
+                  <RuleRow
+                    key={r.id}
+                    r={r}
+                    label={`${q.data!.lenders.find((l) => l.id === p?.lender_id)?.name} — ${p?.name}`}
+                    owner
+                    onDone={refresh}
+                    me={me.id}
+                    allRules={q.data!.rules}
+                  />
+                );
+              })}
+            </CardContent>
+          </Card>
+        )}
       </section>
       {q.data.products.length > 0 && (
         <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -363,10 +378,16 @@ function Lenders() {
               }
               pending={
                 q.data!.candidates.filter(
-                  (c) => c.product_id === p.id && c.review_status === "pending" && !isRoutineSourceNote(c, now),
+                  (c) =>
+                    c.product_id === p.id &&
+                    c.review_status === "pending" &&
+                    !isRoutineSourceNote(c, now),
                 ).length +
                 q.data!.research.filter(
-                  (r) => r.product_id === p.id && r.review_status === "pending" && !isRoutineProductNote(r),
+                  (r) =>
+                    r.product_id === p.id &&
+                    r.review_status === "pending" &&
+                    !isRoutineProductNote(r),
                 ).length
               }
               onOpen={() => setSelected(p.lender_id)}
