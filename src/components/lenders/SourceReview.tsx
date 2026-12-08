@@ -15,6 +15,7 @@ import {
   sourceActivationBlock,
   sourceDecisionBlock,
   sourceReviewKey,
+  isRoutineSourceNote,
   type SourceDecision,
 } from "@/lib/source-review-integrity";
 import {
@@ -69,6 +70,7 @@ export function CandidateRow({
 }) {
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
+  const routine = isRoutineSourceNote(c, new Date());
   const prep = preparationNote(c);
   const priority = evidencePriority(c);
   const reviewDue = storedReferenceFreshness(c, new Date()) === "review_due";
@@ -106,7 +108,7 @@ export function CandidateRow({
                   ? "fail"
                   : "pending"
             }
-            label={STATUS_LABEL[c.review_status] ?? c.review_status}
+            label={routine ? "Automatically routed · reference only" : STATUS_LABEL[c.review_status] ?? c.review_status}
           />
           <StatusBadge
             value={c.representable ? "verified" : "unknown"}
@@ -186,9 +188,11 @@ export function CandidateRow({
               Approve & activate rule
             </Button>
           )}
-          <Button size="sm" variant="secondary" disabled={busy} onClick={() => decide("keep_note")}>
-            Keep as source note
-          </Button>
+          {!routine && (
+            <Button size="sm" variant="secondary" disabled={busy} onClick={() => decide("keep_note")}>
+              Keep as source note
+            </Button>
+          )}
           <Button size="sm" variant="outline" disabled={busy} onClick={() => decide("reject")}>
             Reject
           </Button>
@@ -214,9 +218,10 @@ export function SourceReviewQueue({
   const [batchBusy, setBatchBusy] = useState(false);
   const batchInFlight = useRef(false);
   const [selected, setSelected] = useState<Record<string, string>>({});
-  const pending = orderEvidence(candidates.filter((c) => c.review_status === "pending"));
-  pending.sort((a, b) => Number(b.representable) - Number(a.representable));
   const now = new Date();
+  const routine = orderEvidence(candidates.filter((c) => isRoutineSourceNote(c, now)));
+  const pending = orderEvidence(candidates.filter((c) => c.review_status === "pending" && !isRoutineSourceNote(c, now)));
+  pending.sort((a, b) => Number(b.representable) - Number(a.representable));
   const eligible = pending.filter((c) => sourceActivationBlock(c, now, activeRules) === null);
   const selectedCandidates = eligible.filter((c) => selected[c.id] === sourceReviewKey(c));
   const changedSelections = Object.keys(selected).length - selectedCandidates.length;
@@ -245,20 +250,28 @@ export function SourceReviewQueue({
       onDone();
     }
   };
-  if (!pending.length) return null;
+  if (!pending.length && !routine.length) return null;
   return (
     <Card className="mb-4 border-gold">
       <CardHeader>
-        <CardTitle className="label-caps">Awaiting source review ({pending.length})</CardTitle>
+        <CardTitle className="label-caps">Underwriting source workflow</CardTitle>
         <p className="text-sm text-muted-foreground">
-          Public lender documents and community observations, ordered by research priority. None
-          affect matching until the owner approves them, and only ones the engine can check exactly
-          can be activated. Separately documented exact-product max DTI, collections, or charge-offs
-          criteria can be approved independently even while other underwriting fields remain
-          unknown. {isOwner ? "" : "Only the owner can decide."}
+          Routine secondary notes are routed automatically for reference without changing their
+          review status or underwriting. Primary evidence and exceptions remain separate from
+          active rules. Only the owner can activate an executable rule.
         </p>
       </CardHeader>
       <CardContent className="space-y-2">
+        {routine.length > 0 && (
+          <details className="rounded border p-3">
+            <summary className="cursor-pointer font-medium">Routine research notes ({routine.length}) · no approval needed to read</summary>
+            <p className="my-2 text-xs text-muted-foreground">Automatically classified for reference only. Not verified, not activated, and no changes to recommendations.</p>
+            {routine.map((c) => (
+              <CandidateRow key={c.id} c={c} productLabel={label(c.product_id)} isOwner={isOwner && !batchBusy} activeRules={activeRules} onDone={onDone} />
+            ))}
+          </details>
+        )}
+        <p className="text-sm font-medium">Rule activation and source exceptions ({pending.length})</p>
         {isOwner && eligible.length > 0 && (
           <div className="space-y-2 rounded border p-3 text-sm">
             <p className="font-medium">Approve multiple reviewed rules</p>
