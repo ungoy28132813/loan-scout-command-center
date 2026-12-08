@@ -497,13 +497,8 @@ describe("consistent upload-only credit evidence ranking", () => {
       score_model: null,
       threshold: 1,
     };
-    const row = quickReportRecommendations(
-      report,
-      [card],
-      [score, unknown, collections],
-      [],
-      now,
-    ).rows[0];
+    const row = quickReportRecommendations(report, [card], [score, unknown, collections], [], now)
+      .rows[0];
     expect(row?.core.met).toContain("Collections");
     expect(row?.core.partial).toContain("Credit score");
     expect(row?.tier).toBe(2);
