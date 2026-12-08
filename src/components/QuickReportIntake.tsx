@@ -288,9 +288,8 @@ export function QuickReportIntake({ me }: { me: Me }) {
             onClick={async () => {
               setReadingState("Preparing fictional test PDF…");
               try {
-                const { syntheticRecommendationPdf } = await import(
-                  "@/lib/credit-report-parser/synthetic-recommendation-pdf"
-                );
+                const { syntheticRecommendationPdf } =
+                  await import("@/lib/credit-report-parser/synthetic-recommendation-pdf");
                 await handleFile(await syntheticRecommendationPdf(), true);
               } catch {
                 setReadingState(null);
@@ -492,7 +491,7 @@ export function QuickReportIntake({ me }: { me: Me }) {
                     />
                   </div>
                 </div>
-  
+
                 <div className="space-y-2 text-sm">
                   {email.trim() && (
                     <label className="flex items-center gap-2">
@@ -507,7 +506,8 @@ export function QuickReportIntake({ me }: { me: Me }) {
                     <Checkbox
                       checked={confirmReconciled}
                       disabled={
-                        !intake.crossFoot.eligibleForOneClickAccept || !me.perms.can_edit_extractions
+                        !intake.crossFoot.eligibleForOneClickAccept ||
+                        !me.perms.can_edit_extractions
                       }
                       onCheckedChange={(v) => setConfirmReconciled(Boolean(v))}
                     />
@@ -529,7 +529,7 @@ export function QuickReportIntake({ me }: { me: Me }) {
                     Mark as DEMO (synthetic testing only)
                   </label>
                 </div>
-  
+
                 <div className="flex flex-wrap items-center gap-2">
                   <Button onClick={confirmAndCreate} disabled={submitting || !clientName.trim()}>
                     {submitting ? (
