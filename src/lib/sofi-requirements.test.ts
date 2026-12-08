@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { evaluateRule, type Facts, type Rule } from "./match-engine";
 import { goalQuestions } from "./goal-questions";
+import { forHistoryScenario } from "./prosper-history";
 import { SOFI_RULES, sofiPrefix, type SofiRuleKey } from "./sofi-requirements";
 
 const now = new Date("2026-11-30T12:00:00Z");
@@ -119,5 +120,36 @@ describe("SoFi exact product evidence", () => {
     expect(goalQuestions("business", [def])[1]?.verificationRequired).toBe(true);
     expect(goalQuestions("personal", [def])).toHaveLength(1);
     expect(goalQuestions("business", [{ ...def, product_id: "other" }])).toHaveLength(1);
+  });
+});
+
+describe("SoFi business request envelope", () => {
+  const key = "sofi_business_request_range";
+  it("checks inclusive published endpoints only for a confirmed offer scope", () => {
+    expect(outcome(key, { amount: 2499, scope_confirmed: "yes" })).toBe("fail");
+    expect(outcome(key, { amount: 2500, scope_confirmed: "yes" })).toBe("pass");
+    expect(outcome(key, { amount: 250000, scope_confirmed: "yes" })).toBe("pass");
+    expect(outcome(key, { amount: 250001, scope_confirmed: "yes" })).toBe("fail");
+    expect(outcome(key, { amount: 5000 })).toBe("unknown");
+    expect(outcome(key, { amount: 5000, scope_confirmed: "no" })).toBe("unknown");
+    expect(outcome(key, { amount: 0, scope_confirmed: "yes" })).toBe("unknown");
+  });
+
+  it("withholds verified request evidence in different hypothetical scenarios", () => {
+    const f = facts(key, { amount: 5000, scope_confirmed: "yes" });
+    const productId = SOFI_RULES[key].product;
+    expect(evaluateRule(rule(key), forHistoryScenario(f, productId, [5000]), now).outcome).toBe(
+      "pass",
+    );
+    expect(evaluateRule(rule(key), forHistoryScenario(f, productId, [6000]), now).outcome).toBe(
+      "unknown",
+    );
+    expect(evaluateRule(rule(key), forHistoryScenario(f, productId, []), now).outcome).toBe(
+      "unknown",
+    );
+    expect(evaluateRule({ ...rule(key), source_url: "https://example.com" }, f, now).outcome).toBe(
+      "unknown",
+    );
+    expect(evaluateRule({ ...rule(key), threshold: 1000 }, f, now).outcome).toBe("unknown");
   });
 });
