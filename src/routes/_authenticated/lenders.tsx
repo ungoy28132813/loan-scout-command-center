@@ -25,11 +25,13 @@ import { SourceReviewQueue, CandidateRow, type Candidate } from "@/components/le
 import {
   ProductResearchPanel,
   ProductResearchQueue,
+  isRoutineProductNote,
   type ProductResearch,
 } from "@/components/lenders/ProductResearch";
 import type { Tables } from "@/integrations/supabase/types";
 import { IntelligencePanel } from "@/components/lenders/IntelligencePanel";
 import { underwritingCriteria } from "@/lib/underwriting-criteria";
+import { isRoutineSourceNote } from "@/lib/source-review-integrity";
 
 type Product = Tables<"lender_products">;
 
@@ -247,6 +249,9 @@ function Lenders() {
   const lender = q.data.lenders.find((l) => l.id === selected);
   const activeCount = q.data.rules.filter((r) => r.approval_status === "active").length;
   const noteCount = q.data.candidates.filter((c) => c.review_status === "kept_as_note").length;
+  const now = new Date();
+  const routineCount = q.data.candidates.filter((c) => isRoutineSourceNote(c, now)).length + q.data.research.filter(isRoutineProductNote).length;
+  const exceptionCount = q.data.candidates.filter((c) => c.review_status === "pending" && !isRoutineSourceNote(c, now)).length + q.data.research.filter((item) => item.review_status === "pending" && !isRoutineProductNote(item)).length + proposed.length;
 
   return (
     <div>
@@ -292,6 +297,9 @@ function Lenders() {
           />
         </div>
       </details>
+      <section aria-label="Unified source review" className="mb-4 space-y-3 rounded-lg border bg-card p-3">
+        <h2 className="label-caps">Unified source review</h2>
+        <p className="text-sm text-muted-foreground">{routineCount} automatically routed reference notes · {exceptionCount} rule or source decisions · {activeCount} active rules. Reference routing does not change funding recommendations.</p>
       <SourceReviewQueue
         candidates={q.data.candidates}
         activeRules={q.data.rules}
@@ -311,35 +319,6 @@ function Lenders() {
           return `${q.data!.lenders.find((l) => l.id === p?.lender_id)?.name ?? ""} — ${p?.name ?? ""}`;
         }}
       />
-      {q.data.products.length > 0 && (
-        <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {q.data.products.map((p) => (
-            <ProductCard
-              key={p.id}
-              p={p}
-              lender={q.data!.lenders.find((l) => l.id === p.lender_id)?.name ?? ""}
-              rules={
-                q.data!.rules.filter((r) => r.product_id === p.id && r.approval_status === "active")
-                  .length
-              }
-              notes={
-                q.data!.candidates.filter(
-                  (c) => c.product_id === p.id && c.review_status === "kept_as_note",
-                ).length
-              }
-              pending={
-                q.data!.candidates.filter(
-                  (c) => c.product_id === p.id && c.review_status === "pending",
-                ).length +
-                q.data!.research.filter(
-                  (r) => r.product_id === p.id && r.review_status === "pending",
-                ).length
-              }
-              onOpen={() => setSelected(p.lender_id)}
-            />
-          ))}
-        </div>
-      )}
       {isOwner && proposed.length > 0 && (
         <Card className="mb-4 border-gold">
           <CardHeader>
@@ -364,6 +343,36 @@ function Lenders() {
             })}
           </CardContent>
         </Card>
+      )}
+      </section>
+      {q.data.products.length > 0 && (
+        <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {q.data.products.map((p) => (
+            <ProductCard
+              key={p.id}
+              p={p}
+              lender={q.data!.lenders.find((l) => l.id === p.lender_id)?.name ?? ""}
+              rules={
+                q.data!.rules.filter((r) => r.product_id === p.id && r.approval_status === "active")
+                  .length
+              }
+              notes={
+                q.data!.candidates.filter(
+                  (c) => c.product_id === p.id && c.review_status === "kept_as_note",
+                ).length
+              }
+              pending={
+                q.data!.candidates.filter(
+                  (c) => c.product_id === p.id && c.review_status === "pending" && !isRoutineSourceNote(c, now),
+                ).length +
+                q.data!.research.filter(
+                  (r) => r.product_id === p.id && r.review_status === "pending" && !isRoutineProductNote(r),
+                ).length
+              }
+              onOpen={() => setSelected(p.lender_id)}
+            />
+          ))}
+        </div>
       )}
       <div className="grid gap-4 lg:grid-cols-[340px_1fr]">
         <Card>
