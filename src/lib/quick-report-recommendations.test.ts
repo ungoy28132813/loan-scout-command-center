@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { provisionalReportFacts, quickReportRecommendations } from "./quick-report-recommendations";
-import type { ParseResult } from "./credit-report-parser/types";
+import type { ParseResult, ExtractedTradeline } from "./credit-report-parser/types";
+import type { StoredResearchCandidate } from "./pending-research";
+import { reportPlanningRange } from "./report-planning-range";
+import { unknownModelScoreReferences } from "./report-score-exploration";
 
 const now = new Date("2026-12-08T12:00:00Z");
 const report: ParseResult = {
@@ -78,5 +81,138 @@ describe("one-upload report recommendations", () => {
     expect(result.rows[0]?.funding.catalogBounds?.max).toBe(10000);
     expect(result.rows[0]?.funding.estimatedCreditLimit).toBeNull();
     expect(result.rows[0]?.funding.suggestedLoanRequest).toBeNull();
+  });
+});
+
+const card = {
+  id: "synthetic-card",
+  name: "Synthetic card",
+  product_type: "credit_card",
+  research_status: "verified",
+  lenders: { name: "Synthetic lender" },
+  amount_kind: "credit_limit",
+  published_min_amount: 1000,
+  published_max_amount: 8000,
+  official_url: "https://example.com/card",
+  source_verified_on: "2026-11-01",
+};
+const account = (creditLimit: number): ExtractedTradeline => ({
+  bureau: "transunion",
+  creditor: "Synthetic creditor",
+  last4: null,
+  accountType: "revolving",
+  balance: 100,
+  creditLimit,
+  isOpen: true,
+  lateCount: 0,
+  isCollection: false,
+  isChargeoff: false,
+  reconcileKey: "synthetic",
+  page: 2,
+  needsReview: false,
+  metadata: {
+    ownership: "individual",
+    ownershipPage: 2,
+    openedOn: null,
+    openedPage: null,
+    reportedOn: null,
+    reportedPage: null,
+  },
+});
+
+describe("individualized report-only planning", () => {
+  it("uses existing individual limits, clips published bounds and never sums bureau duplicates", () => {
+    const input = {
+      ...report,
+      tradelines: [
+        account(3000),
+        account(10000),
+        { ...account(10000), bureau: "experian" as const },
+        { ...account(50000), needsReview: true },
+      ],
+    };
+    expect(reportPlanningRange(input, card, now, false)).toMatchObject({
+      min: 3000,
+      max: 8000,
+      publishedBoundsApplied: true,
+    });
+    expect(quickReportRecommendations(input, [card], [], [], now).rows[0]?.planningRange).toMatchObject({
+      min: 3000,
+      max: 8000,
+    });
+  });
+
+  it("withholds scenarios for conflicts, stale reports and business borrowing", () => {
+    const input = { ...report, tradelines: [account(4000)] };
+    expect(reportPlanningRange(input, card, now, true)).toBeNull();
+    expect(reportPlanningRange({ ...input, reportDate: "2025-11-01" }, card, now, false)).toBeNull();
+    expect(reportPlanningRange(input, { ...card, product_type: "business_credit_card" }, now, false)).toBeNull();
+    expect(reportPlanningRange(input, { ...card, published_min_amount: 5000 }, now, false)).toBeNull();
+  });
+});
+
+describe("missing score model conditional exploration", () => {
+  const input: ParseResult = {
+    ...report,
+    scores: [
+      {
+        ...report.scores[0]!,
+        model: null,
+        needsReview: true,
+        confidence: "low",
+        evidence: "Auto: page 1, exact score model not stated",
+      },
+    ],
+    diagnostics: {
+      layout: "classic_3b",
+      accountBlocks: 0,
+      inquiryEntries: 0,
+      inquiriesReconciled: true,
+      paymentCells: 0,
+      paymentCellsClassified: 0,
+    },
+  };
+  const note: StoredResearchCandidate = {
+    id: "synthetic-note",
+    product_id: card.id,
+    review_status: "kept_as_note",
+    evidence_status: "primary_source_pending_owner",
+    representable: false,
+    seed_key: null,
+    criterion: "FICO score at least 660.",
+    scope: "Synthetic",
+    source_title: "Synthetic lender source",
+    source_url: "https://example.com",
+    source_locator: null,
+    version_label: null,
+    stale_after_days: 180,
+    verified_on: "2026-11-01",
+    effective_date: null,
+    not_enforced_reason: null,
+    rule_key: "min_score",
+    threshold: 660,
+    bureau: null,
+    score_model: null,
+    lookback_months: null,
+  };
+  it("prioritizes a conditional numerical reference without creating a score pass", () => {
+    expect(unknownModelScoreReferences(input, [note], now)).toHaveLength(1);
+    const result = quickReportRecommendations(
+      input,
+      [{ ...card, id: "aaa", name: "A no evidence" }, card],
+      [],
+      [note],
+      now,
+    );
+    expect(result.facts.scores).toEqual([]);
+    expect(result.rows[0]?.product.id).toBe(card.id);
+    expect(result.rows[0]?.tier).toBe(2);
+    expect(result.rows[0]?.modelUnknownReasons).toHaveLength(1);
+  });
+  it("does not use conflicts, secondary sources, stale notes or a favorable bureau only", () => {
+    expect(unknownModelScoreReferences({ ...input, warnings: ["Conflicting score readings"] }, [note], now)).toEqual([]);
+    expect(unknownModelScoreReferences(input, [{ ...note, evidence_status: "secondary_source_pending_owner" }], now)).toEqual([]);
+    expect(unknownModelScoreReferences(input, [{ ...note, verified_on: "2025-11-01" }], now)).toEqual([]);
+    expect(unknownModelScoreReferences({ ...input, scores: [...input.scores, { ...input.scores[0]!, bureau: "equifax", value: 600 }] }, [note], now)).toEqual([]);
   });
 });
