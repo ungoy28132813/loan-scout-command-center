@@ -30,18 +30,25 @@ export type StoredResearchCandidate = Pick<
 /** Staff-only public research; no applicant data or reviewer identifiers. */
 export function loadPendingResearchReview(
   includeReferenceNotes: true,
+  includeApprovedSources?: boolean,
 ): Promise<StoredResearchCandidate[]>;
 export function loadPendingResearchReview(
   includeReferenceNotes?: false,
 ): Promise<PendingResearchCandidate[]>;
 export async function loadPendingResearchReview(
   includeReferenceNotes = false,
+  includeApprovedSources = false,
 ): Promise<PendingResearchCandidate[]> {
   const { data, error, count } = await (includeReferenceNotes
     ? supabase
         .from("source_review_candidates")
         .select(referenceFields, { count: "exact" })
-        .in("review_status", ["pending", "kept_as_note"])
+        .in(
+          "review_status",
+          includeApprovedSources
+            ? ["pending", "kept_as_note", "approved_active"]
+            : ["pending", "kept_as_note"],
+        )
     : supabase
         .from("source_review_candidates")
         .select(metadata, { count: "exact" })

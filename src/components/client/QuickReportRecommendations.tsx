@@ -15,7 +15,7 @@ async function readCatalog() {
         { count: "exact" },
       ),
     supabase.from("lender_rules").select("*", { count: "exact" }).eq("approval_status", "active"),
-    loadPendingResearchReview(true),
+    loadPendingResearchReview(true, true),
   ]);
   if (
     products.error ||

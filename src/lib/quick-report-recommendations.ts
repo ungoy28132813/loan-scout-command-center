@@ -11,7 +11,7 @@ import {
 } from "./stored-credit-reference";
 import type { StoredResearchCandidate } from "./pending-research";
 import { evidencePriority, orderEvidence } from "./evidence-priority";
-import { guidanceReasons } from "./recommendation-shortlist";
+import { guidanceReasons, hasScoreReferenceConflict } from "./recommendation-shortlist";
 import { reportPlanningRange } from "./report-planning-range";
 import { unknownModelScoreReferences } from "./report-score-exploration";
 
@@ -146,17 +146,7 @@ export function quickReportRecommendations(
         storedTypicalFicoReference(candidate, profiles, now);
       return reference ? [reference] : [];
     });
-    const referenceConflict = storedReferences.some(
-      (reference) =>
-        reference.ruleKey === "min_score" &&
-        reference.readings.some(
-          (reading) =>
-            reading.value != null &&
-            ("comparison" in reference && reference.comparison === "gt"
-              ? reading.value <= reference.threshold
-              : reading.value < reference.threshold),
-        ),
-    );
+    const referenceConflict = hasScoreReferenceConflict(storedReferences);
     const reasons = referenceConflict ? [] : guidanceReasons({ ...row, storedReferences });
     const core = coreCreditCompatibility(row.compatibility);
     const modelUnknownReasons =
