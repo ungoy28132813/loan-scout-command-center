@@ -7,6 +7,7 @@ import {
 import { toast } from "sonner";
 import { ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { evidencePriority, orderEvidence } from "@/lib/evidence-priority";
 import { storedReferenceFreshness } from "@/lib/stored-credit-reference";
 import { classifyPreparation, LENDER_RULE_LABEL } from "@/lib/lender-rule-workflow";
 import { validHttpsUrl } from "@/lib/lender-research";
@@ -69,6 +70,7 @@ export function CandidateRow({
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const prep = preparationNote(c);
+  const priority = evidencePriority(c);
   const reviewDue = storedReferenceFreshness(c, new Date()) === "review_due";
   const activationBlock = sourceActivationBlock(c, new Date(), activeRules);
   const decide = async (d: SourceDecision) => {
@@ -112,6 +114,11 @@ export function CandidateRow({
           />
         </span>
       </div>
+      {priority.community && (
+        <p className="mt-1 text-xs text-muted-foreground">
+          Community observation · research priority {priority.priority}/100 · publication {c.effective_date ?? "Unknown"}. Not an approval probability or lender requirement.
+        </p>
+      )}
       {c.representable && (
         <div className="mt-1 text-xs text-muted-foreground">
           Engine scope: {c.application_mode} applications
@@ -206,7 +213,8 @@ export function SourceReviewQueue({
   const [batchBusy, setBatchBusy] = useState(false);
   const batchInFlight = useRef(false);
   const [selected, setSelected] = useState<Record<string, string>>({});
-  const pending = candidates.filter((c) => c.review_status === "pending");
+  const pending = orderEvidence(candidates.filter((c) => c.review_status === "pending"));
+  pending.sort((a, b) => Number(b.representable) - Number(a.representable));
   const now = new Date();
   const eligible = pending.filter((c) => sourceActivationBlock(c, now, activeRules) === null);
   const selectedCandidates = eligible.filter((c) => selected[c.id] === sourceReviewKey(c));
@@ -242,7 +250,7 @@ export function SourceReviewQueue({
       <CardHeader>
         <CardTitle className="label-caps">Awaiting source review ({pending.length})</CardTitle>
         <p className="text-sm text-muted-foreground">
-          Criteria from public lender documents. None affect matching until the owner approves them,
+          Public lender documents and community observations, ordered by research priority. None affect matching until the owner approves them,
           and only ones the engine can check exactly can be activated. Separately documented
           exact-product max DTI, collections, or charge-offs criteria can be approved independently
           even while other underwriting fields remain unknown.{" "}
