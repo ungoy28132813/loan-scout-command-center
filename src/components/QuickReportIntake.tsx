@@ -25,6 +25,7 @@ export function QuickReportIntake({ me }: { me: Me }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const readGeneration = useRef(0);
   const [dragging, setDragging] = useState(false);
   const [showSelfTest, setShowSelfTest] = useState(false);
   const [syntheticTest, setSyntheticTest] = useState(false);
@@ -45,6 +46,7 @@ export function QuickReportIntake({ me }: { me: Me }) {
   if (me.primary !== "owner") return null;
 
   const reset = () => {
+    readGeneration.current += 1;
     setFile(null);
     setIntake(null);
     setSyntheticTest(false);
@@ -63,6 +65,7 @@ export function QuickReportIntake({ me }: { me: Me }) {
     const isPdf = picked.type === "application/pdf" || picked.name.toLowerCase().endsWith(".pdf");
     if (!isPdf) return void toast.error("Drop a credit report PDF file.");
     if (picked.size > 25 * 1024 * 1024) return void toast.error("PDF must be 25 MB or smaller.");
+    const generation = ++readGeneration.current;
     setSyntheticTest(synthetic);
     setFile(picked);
     setIntake(null);
@@ -71,6 +74,7 @@ export function QuickReportIntake({ me }: { me: Me }) {
       const parsed = await extractFileForIntake(
         await picked.arrayBuffer(),
         (done, total, stage) => {
+          if (generation !== readGeneration.current) return;
           setReadingState(
             stage === "ocr"
               ? `Local OCR: page ${done} of ${total}…`
@@ -78,12 +82,14 @@ export function QuickReportIntake({ me }: { me: Me }) {
           );
         },
       );
+      if (generation !== readGeneration.current) return;
       setIntake(parsed);
       setClientName(parsed.suggestedName ?? "");
       setConfirmReconciled(false);
       setRunInstantMatch(me.perms.can_run_matching);
       setReadingState(null);
     } catch (error) {
+      if (generation !== readGeneration.current) return;
       setReadingState(null);
       setFile(null);
       toast.error(error instanceof PdfReadError ? error.message : "Could not read this PDF.");
@@ -93,7 +99,7 @@ export function QuickReportIntake({ me }: { me: Me }) {
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setDragging(false);
-    void handleFile(e.dataTransfer.files?.[0]);
+    if (!readingState) void handleFile(e.dataTransfer.files?.[0]);
   };
 
   const confirmAndCreate = async () => {
@@ -442,7 +448,9 @@ export function QuickReportIntake({ me }: { me: Me }) {
 
             {me.perms.can_run_matching && <QuickReportRecommendations report={intake.result} />}
             {syntheticTest && (
-              <p role="status" className="text-sm">Fictional test report: saving is disabled.</p>
+              <p role="status" className="text-sm">
+                Fictional test report: saving is disabled.
+              </p>
             )}
             {!syntheticTest && (
               <details className="space-y-3 rounded border p-3">
