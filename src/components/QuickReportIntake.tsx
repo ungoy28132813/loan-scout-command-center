@@ -17,6 +17,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ConvertedHtmlPreview } from "@/components/ConvertedHtmlPreview";
 import { SmartCreditGoldenAudit } from "@/components/SmartCreditGoldenAudit";
+import { QuickReportRecommendations } from "@/components/client/QuickReportRecommendations";
 
 const DEFAULT_GOAL_TITLE = "Personal Credit Lines & Cards — Maximize Funding";
 
@@ -249,8 +250,8 @@ export function QuickReportIntake({ me }: { me: Me }) {
               Drop Credit Report to Start
             </CardTitle>
             <p className="mt-1 text-sm text-muted-foreground">
-              Upload a 3-bureau PDF to extract the client’s name, dates, accounts, and inquiries
-              locally in your browser—then open matched lenders in one click.
+              Choose a credit report PDF to automatically see lender and product recommendations. No
+              additional information is required.
             </p>
           </div>
           {intake && (
@@ -413,95 +414,102 @@ export function QuickReportIntake({ me }: { me: Me }) {
               </p>
             )}
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label className="text-xs font-medium" htmlFor="intake-client-name">
-                  Client name{" "}
-                  {intake.suggestedName
-                    ? "(detected from report)"
-                    : intake.nameConflict
-                      ? "(bureaus disagreed — enter manually)"
-                      : "(enter manually)"}
-                </label>
-                <Input
-                  id="intake-client-name"
-                  className="mt-1"
-                  placeholder="Full legal name"
-                  value={clientName}
-                  onChange={(e) => setClientName(e.target.value)}
-                />
+            {me.perms.can_run_matching && <QuickReportRecommendations report={intake.result} />}
+            <details className="space-y-3 rounded border p-3">
+              <summary className="cursor-pointer text-sm font-medium">
+                Optional: save a client file
+              </summary>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="text-xs font-medium" htmlFor="intake-client-name">
+                    Client name{" "}
+                    {intake.suggestedName
+                      ? "(detected from report)"
+                      : intake.nameConflict
+                        ? "(bureaus disagreed — enter manually)"
+                        : "(enter manually)"}
+                  </label>
+                  <Input
+                    id="intake-client-name"
+                    className="mt-1"
+                    placeholder="Full legal name"
+                    value={clientName}
+                    onChange={(e) => setClientName(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-medium" htmlFor="intake-client-email">
+                    Client email (optional)
+                  </label>
+                  <Input
+                    id="intake-client-email"
+                    className="mt-1"
+                    type="email"
+                    placeholder="client@example.com"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (e.target.value.trim()) setSendInvite(true);
+                    }}
+                  />
+                </div>
               </div>
-              <div>
-                <label className="text-xs font-medium" htmlFor="intake-client-email">
-                  Client email (optional)
-                </label>
-                <Input
-                  id="intake-client-email"
-                  className="mt-1"
-                  type="email"
-                  placeholder="client@example.com"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (e.target.value.trim()) setSendInvite(true);
-                  }}
-                />
-              </div>
-            </div>
 
-            <div className="space-y-2 text-sm">
-              {email.trim() && (
+              <div className="space-y-2 text-sm">
+                {email.trim() && (
+                  <label className="flex items-center gap-2">
+                    <Checkbox
+                      checked={sendInvite}
+                      onCheckedChange={(v) => setSendInvite(Boolean(v))}
+                    />
+                    Invite client to self-service portal (magic link / account signup)
+                  </label>
+                )}
                 <label className="flex items-center gap-2">
                   <Checkbox
-                    checked={sendInvite}
-                    onCheckedChange={(v) => setSendInvite(Boolean(v))}
+                    checked={confirmReconciled}
+                    disabled={
+                      !intake.crossFoot.eligibleForOneClickAccept || !me.perms.can_edit_extractions
+                    }
+                    onCheckedChange={(v) => setConfirmReconciled(Boolean(v))}
                   />
-                  Invite client to self-service portal (magic link / account signup)
+                  <span>Confirm reviewed report readings for internal matching</span>
                 </label>
-              )}
-              <label className="flex items-center gap-2">
-                <Checkbox
-                  checked={confirmReconciled}
-                  disabled={
-                    !intake.crossFoot.eligibleForOneClickAccept || !me.perms.can_edit_extractions
-                  }
-                  onCheckedChange={(v) => setConfirmReconciled(Boolean(v))}
-                />
-                <span>Confirm reviewed report readings for internal matching</span>
-              </label>
-              <label className="flex items-center gap-2">
-                <Checkbox
-                  checked={runInstantMatch}
-                  disabled={!me.perms.can_run_matching}
-                  onCheckedChange={(v) => setRunInstantMatch(Boolean(v))}
-                />
-                <span>
-                  Initialize default personal goal & run instant internal match (unpublished draft)
-                </span>
-              </label>
-              <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Checkbox checked={isDemo} onCheckedChange={(v) => setIsDemo(Boolean(v))} />
-                Mark as DEMO (synthetic testing only)
-              </label>
-            </div>
+                <label className="flex items-center gap-2">
+                  <Checkbox
+                    checked={runInstantMatch}
+                    disabled={!me.perms.can_run_matching}
+                    onCheckedChange={(v) => setRunInstantMatch(Boolean(v))}
+                  />
+                  <span>
+                    Initialize default personal goal & run instant internal match (unpublished
+                    draft)
+                  </span>
+                </label>
+                <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Checkbox checked={isDemo} onCheckedChange={(v) => setIsDemo(Boolean(v))} />
+                  Mark as DEMO (synthetic testing only)
+                </label>
+              </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <Button onClick={confirmAndCreate} disabled={submitting || !clientName.trim()}>
-                {submitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Creating & matching…
-                  </>
-                ) : confirmReconciled && runInstantMatch ? (
-                  "Confirm & Open Matches"
-                ) : (
-                  "Create Client & Review Report"
-                )}
-              </Button>
-              <Button variant="outline" onClick={reset} disabled={submitting}>
-                Cancel
-              </Button>
-            </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button onClick={confirmAndCreate} disabled={submitting || !clientName.trim()}>
+                  {submitting ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Creating & matching…
+                    </>
+                  ) : confirmReconciled && runInstantMatch ? (
+                    "Confirm & Open Matches"
+                  ) : (
+                    "Create Client & Review Report"
+                  )}
+                </Button>
+                <Button variant="outline" onClick={reset} disabled={submitting}>
+                  Cancel
+                </Button>
+              </div>
+            </details>
           </div>
         )}
       </CardContent>

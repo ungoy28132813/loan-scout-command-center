@@ -1,0 +1,3 @@
+# One-upload report recommendations
+
+Owner-approved objective, December 8, 2026: choose a credit report PDF and immediately see internal product comparisons, lender names, supported estimates, and reasons, without any mandatory questionnaire, client details, goals, or manual verification click. Reuse the existing parser and live underwriting catalog. Optional client saving and staff publishing controls remain distinct. Never fabricate model-specific score comparisons or personalized limits; separate published product ranges from supported estimates. Unknown facts remain unknown. Do not send real client reports to public repositories, CI or third-party testing. Test with synthetic fixtures, merge verified changes, sync Lovable and verify the published interface.

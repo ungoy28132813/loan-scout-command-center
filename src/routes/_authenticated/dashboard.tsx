@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMe } from "@/lib/use-me";
 import { OwnerCommandCenter, EmployeeCommandCenter } from "@/components/StaffDashboards";
 import { ClientDashboard } from "@/components/ClientDashboard";
+import { QuickReportIntake } from "@/components/QuickReportIntake";
 import { PageHeader } from "@/components/AppShell";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -29,7 +30,13 @@ function Dashboard() {
         body="Your access has been deactivated by the Loan Scout owner."
       />
     );
-  if (me.primary === "owner") return <OwnerCommandCenter me={me} />;
+  if (me.primary === "owner")
+    return (
+      <div className="space-y-4">
+        <QuickReportIntake me={me} />
+        <OwnerCommandCenter me={me} />
+      </div>
+    );
   if (me.primary === "employee") return <EmployeeCommandCenter me={me} />;
   if (me.primary === "client" && me.clientId) return <ClientDashboard me={me} />;
   return (
