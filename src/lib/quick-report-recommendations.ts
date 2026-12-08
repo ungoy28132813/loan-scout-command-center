@@ -113,7 +113,9 @@ export function quickReportRecommendations(
       ),
     );
     const currentNotes = notes.filter(
-      (c) => !evidencePriority(c).community && storedReferenceFreshness(c, now) === "within_review_window",
+      (c) =>
+        !evidencePriority(c).community &&
+        storedReferenceFreshness(c, now) === "within_review_window",
     );
     const storedReferences = currentNotes.flatMap((candidate) => {
       const reference =
