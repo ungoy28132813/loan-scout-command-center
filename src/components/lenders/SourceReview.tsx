@@ -108,7 +108,11 @@ export function CandidateRow({
                   ? "fail"
                   : "pending"
             }
-            label={routine ? "Automatically routed · reference only" : STATUS_LABEL[c.review_status] ?? c.review_status}
+            label={
+              routine
+                ? "Automatically routed · reference only"
+                : (STATUS_LABEL[c.review_status] ?? c.review_status)
+            }
           />
           <StatusBadge
             value={c.representable ? "verified" : "unknown"}
@@ -189,7 +193,12 @@ export function CandidateRow({
             </Button>
           )}
           {!routine && (
-            <Button size="sm" variant="secondary" disabled={busy} onClick={() => decide("keep_note")}>
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={busy}
+              onClick={() => decide("keep_note")}
+            >
               Keep as source note
             </Button>
           )}
@@ -220,7 +229,9 @@ export function SourceReviewQueue({
   const [selected, setSelected] = useState<Record<string, string>>({});
   const now = new Date();
   const routine = orderEvidence(candidates.filter((c) => isRoutineSourceNote(c, now)));
-  const pending = orderEvidence(candidates.filter((c) => c.review_status === "pending" && !isRoutineSourceNote(c, now)));
+  const pending = orderEvidence(
+    candidates.filter((c) => c.review_status === "pending" && !isRoutineSourceNote(c, now)),
+  );
   pending.sort((a, b) => Number(b.representable) - Number(a.representable));
   const eligible = pending.filter((c) => sourceActivationBlock(c, now, activeRules) === null);
   const selectedCandidates = eligible.filter((c) => selected[c.id] === sourceReviewKey(c));
@@ -257,21 +268,35 @@ export function SourceReviewQueue({
         <CardTitle className="label-caps">Underwriting source workflow</CardTitle>
         <p className="text-sm text-muted-foreground">
           Routine secondary notes are routed automatically for reference without changing their
-          review status or underwriting. Primary evidence and exceptions remain separate from
-          active rules. Only the owner can activate an executable rule.
+          review status or underwriting. Primary evidence and exceptions remain separate from active
+          rules. Only the owner can activate an executable rule.
         </p>
       </CardHeader>
       <CardContent className="space-y-2">
         {routine.length > 0 && (
           <details className="rounded border p-3">
-            <summary className="cursor-pointer font-medium">Routine research notes ({routine.length}) · no approval needed to read</summary>
-            <p className="my-2 text-xs text-muted-foreground">Automatically classified for reference only. Not verified, not activated, and no changes to recommendations.</p>
+            <summary className="cursor-pointer font-medium">
+              Routine research notes ({routine.length}) · no approval needed to read
+            </summary>
+            <p className="my-2 text-xs text-muted-foreground">
+              Automatically classified for reference only. Not verified, not activated, and no
+              changes to recommendations.
+            </p>
             {routine.map((c) => (
-              <CandidateRow key={c.id} c={c} productLabel={label(c.product_id)} isOwner={isOwner && !batchBusy} activeRules={activeRules} onDone={onDone} />
+              <CandidateRow
+                key={c.id}
+                c={c}
+                productLabel={label(c.product_id)}
+                isOwner={isOwner && !batchBusy}
+                activeRules={activeRules}
+                onDone={onDone}
+              />
             ))}
           </details>
         )}
-        <p className="text-sm font-medium">Rule activation and source exceptions ({pending.length})</p>
+        <p className="text-sm font-medium">
+          Rule activation and source exceptions ({pending.length})
+        </p>
         {isOwner && eligible.length > 0 && (
           <div className="space-y-2 rounded border p-3 text-sm">
             <p className="font-medium">Approve multiple reviewed rules</p>
