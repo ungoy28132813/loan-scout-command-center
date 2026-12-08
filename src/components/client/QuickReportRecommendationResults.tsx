@@ -4,6 +4,7 @@ import type { ParseResult } from "@/lib/credit-report-parser/types";
 import type { Rule } from "@/lib/match-engine";
 import { evidencePriority } from "@/lib/evidence-priority";
 import type { StoredResearchCandidate } from "@/lib/pending-research";
+import { ProductPreparationPlan } from "./StoredProductResearch";
 
 const families: [string, string[]][] = [
   ["Personal credit cards", ["credit_card"]],
@@ -290,6 +291,14 @@ export function QuickReportRecommendationResults({
                               Self-reported outcomes; not eligibility, approval odds or estimated
                               limits.
                             </p>
+                          </details>
+                        )}
+                        {row.preparationPlan.length > 0 && (
+                          <details className="mt-1 text-xs">
+                            <summary className="cursor-pointer">
+                              {row.preparationPlan.length} lender-specific preparation steps
+                            </summary>
+                            <ProductPreparationPlan entries={row.preparationPlan} />
                           </details>
                         )}
                         <div className="text-xs text-muted-foreground">
