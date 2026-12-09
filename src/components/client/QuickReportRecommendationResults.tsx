@@ -159,8 +159,8 @@ export function QuickReportRecommendationResults({
         </p>
       )}
       <p className="text-xs text-muted-foreground">
-        Planning estimates use the middle half of distinct historical accounts when four or more
-        are available, or the observed range for smaller samples. They use individual credit limits or
+        Planning estimates use the middle half of distinct historical accounts when four or more are
+        available, or the observed range for smaller samples. They use individual credit limits or
         explicitly reported unsecured loan high balances. Business scenarios require documented
         personal-credit context; they do not estimate business repayment capacity. Published product
         ranges remain separate.
