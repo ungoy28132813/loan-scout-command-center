@@ -1,7 +1,14 @@
 import { useState } from "react";
-import { principalForPayment } from "@/lib/loan-payment-scenario";
+import { loanBudgetComparison, principalForPayment } from "@/lib/loan-payment-scenario";
+import type { QuickProduct } from "@/lib/quick-report-recommendations";
 
-export function LoanPaymentScenario() {
+export function LoanPaymentScenario({
+  products,
+  now,
+}: {
+  products: QuickProduct[];
+  now: Date;
+}) {
   const [payment, setPayment] = useState("");
   const [apr, setApr] = useState("");
   const [months, setMonths] = useState("");
@@ -9,6 +16,15 @@ export function LoanPaymentScenario() {
     payment.trim() && apr.trim() && months.trim()
       ? principalForPayment(Number(payment), Number(apr), Number(months))
       : null;
+  const comparisons =
+    principal == null
+      ? []
+      : products.flatMap((product) => {
+          const comparison = loanBudgetComparison(product, principal, now);
+          return comparison ? [{ product, comparison }] : [];
+        });
+  const money = (amount: number) =>
+    amount.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
   return (
     <details className="rounded border p-3 text-sm">
       <summary className="cursor-pointer font-medium">
@@ -58,6 +74,21 @@ export function LoanPaymentScenario() {
           ? "Enter all three valid assumptions."
           : `Illustrative principal: ${principal.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 })}`}
       </p>
+      {comparisons.length > 0 && (
+        <div className="mt-2 space-y-1 border-t pt-2 text-xs">
+          <p className="font-medium">Comparison with current advertised loan ranges</p>
+          <p>Rate and term availability are unconfirmed for every listed lender.</p>
+          {comparisons.map(({ product, comparison }) => (
+            <p key={product.id}>
+              {product.name}:{" "}
+              {comparison.scenarioMaximum == null
+                ? "Scenario below advertised minimum"
+                : `Scenario maximum ${money(comparison.scenarioMaximum)}`}
+              {" "}(advertised {money(comparison.catalogMin)} to {money(comparison.catalogMax)})
+            </p>
+          ))}
+        </div>
+      )}
       <p className="text-xs text-muted-foreground">
         Not an estimated approval or suggested application amount. Actual lender terms, business
         cash flow and ability to repay must be verified. No inputs are saved or transmitted.

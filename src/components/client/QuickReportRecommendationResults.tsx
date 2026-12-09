@@ -102,9 +102,16 @@ export function QuickReportRecommendationResults({
         submitted or strategy published. A positive comparison is not approval.
       </p>
       <GeneralResearchContext />
-      <LoanPaymentScenario />
+      <LoanPaymentScenario
+        products={rows
+          .filter((row) => row.failures === 0 && !row.referenceConflict)
+          .map((row) => row.product)}
+        now={now}
+      />
       {report.warnings
-        .filter((warning) => /detail block\(s\)|account status or summary counts conflict|family disclosed/i.test(warning))
+        .filter((warning) =>
+          /detail block\(s\)|account status or summary counts conflict|family disclosed/i.test(warning),
+        )
         .map((warning) => (
           <p key={warning} className="text-xs text-muted-foreground">
             {warning}

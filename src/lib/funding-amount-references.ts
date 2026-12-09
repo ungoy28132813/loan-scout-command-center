@@ -72,10 +72,34 @@ export function happyMoneyAmountReference(product: Product, now: Date) {
 /** Scoped reported typical amounts are contextual, not lender approval limits. */
 export function personalLoanTypicalComparison(product: Product, planning: Planning | null, now: Date) {
   const references = [
-    { id: "bd4f1265-001b-457a-b2e9-03838b7f0965", source: "https://www.nerdwallet.com/personal-loans/reviews/best-egg-personal-loans", publishedOn: "2026-08-10", min: 10000, max: 20000 },
-    { id: "e74ec2bc-8d71-43da-997b-9a848c615c38", source: happyMoneySource, publishedOn: "2026-07-27", min: 10000, max: 20000 },
-    { id: "8f8fa2ae-17c0-42ec-a211-ddfc00f69686", source: "https://www.nerdwallet.com/personal-loans/reviews/prosper-personal-loans", publishedOn: "2026-07-27", min: 10000, max: 20000 },
-    { id: "88a93b69-7b1b-46bc-862d-0580079fe1f7", source: "https://www.nerdwallet.com/personal-loans/reviews/sofi-personal-loans", publishedOn: "2026-07-27", min: 20000, max: 29000 },
+    {
+      id: "bd4f1265-001b-457a-b2e9-03838b7f0965",
+      source: "https://www.nerdwallet.com/personal-loans/reviews/best-egg-personal-loans",
+      publishedOn: "2026-08-10",
+      min: 10000,
+      max: 20000,
+    },
+    {
+      id: "e74ec2bc-8d71-43da-997b-9a848c615c38",
+      source: happyMoneySource,
+      publishedOn: "2026-07-27",
+      min: 10000,
+      max: 20000,
+    },
+    {
+      id: "8f8fa2ae-17c0-42ec-a211-ddfc00f69686",
+      source: "https://www.nerdwallet.com/personal-loans/reviews/prosper-personal-loans",
+      publishedOn: "2026-07-27",
+      min: 10000,
+      max: 20000,
+    },
+    {
+      id: "88a93b69-7b1b-46bc-862d-0580079fe1f7",
+      source: "https://www.nerdwallet.com/personal-loans/reviews/sofi-personal-loans",
+      publishedOn: "2026-07-27",
+      min: 20000,
+      max: 29000,
+    },
   ];
   const reference = references.find((r) => r.id === product.id);
   if (
