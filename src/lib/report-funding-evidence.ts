@@ -1,3 +1,22 @@
+/** These exact catalog products require information not present in a credit report. */
+export function offerOnlyFundingContext(productId: string) {
+  if (productId === "daf0645a-23c0-40eb-98dd-27ca3be363ae") {
+    return {
+      explanation:
+        "Deposit-history decision. Confirm membership, direct deposits and any outstanding Quick Cash loan with AmeriCU. Advertised amounts are not an individual offer.",
+      source: "https://www.americu.org/quickcash/",
+    };
+  }
+  if (productId === "136335d3-b978-4a6a-ac59-b06fa6c16117") {
+    return {
+      explanation:
+        "Existing-card cash conversion only. Confirm an eligible offer (minimum $500) and available credit with Chase. Maximum is offer-specific; no additional credit capacity.",
+      source: "https://www.chase.com/personal/credit-cards/mychaseloan",
+    };
+  }
+  return null;
+}
+
 interface CatalogAmountFields {
   product_type: string;
   amount_kind: string;

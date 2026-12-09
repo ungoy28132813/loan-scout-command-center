@@ -3,6 +3,7 @@ import { quickReportRecommendations, type QuickProduct } from "@/lib/quick-repor
 import type { ParseResult } from "@/lib/credit-report-parser/types";
 import type { Rule } from "@/lib/match-engine";
 import { evidencePriority } from "@/lib/evidence-priority";
+import { offerOnlyFundingContext } from "@/lib/report-funding-evidence";
 import type { StoredResearchCandidate } from "@/lib/pending-research";
 import { ProductPreparationPlan } from "./StoredProductResearch";
 import {
@@ -420,8 +421,17 @@ function ProductAmountReferences({
 }) {
   const prosper = prosperAmountScenarios(product, planning, now);
   const happyMoney = happyMoneyAmountReference(product, now);
+  const offerOnly = offerOnlyFundingContext(product.id);
   return (
     <>
+      {offerOnly && (
+        <p className="mt-2 text-xs text-muted-foreground">
+          {offerOnly.explanation}{" "}
+          <a className="underline" href={offerOnly.source} target="_blank" rel="noreferrer">
+            Lender terms (confirm current offer)
+          </a>
+        </p>
+      )}
       {prosper && (
         <details className="mt-2 text-xs">
           <summary className="cursor-pointer font-medium">Conditional Prosper rating caps</summary>

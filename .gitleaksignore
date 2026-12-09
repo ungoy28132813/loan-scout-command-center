@@ -53,3 +53,11 @@ cffa151a35bfcf4f29e49b9e696396ba86b7a4c4:docs/lender-research-reference/2026-12-
 cffa151a35bfcf4f29e49b9e696396ba86b7a4c4:docs/lender-research-reference/2026-12-08/catalog-community-evidence.json:generic-api-key:227
 cffa151a35bfcf4f29e49b9e696396ba86b7a4c4:docs/lender-research-reference/2026-12-08/catalog-community-evidence.json:generic-api-key:241
 cffa151a35bfcf4f29e49b9e696396ba86b7a4c4:docs/lender-research-reference/2026-12-08/catalog-community-evidence.json:generic-api-key:255
+
+# Exact false positives: public NCUA ledger source-reference names, not API keys.
+# Each flagged value resolves to a primary_uploaded_regulator_category_data source in the same immutable JSON blob.
+c46c83d629ca161047b5926c15e731f615b2d410:docs/lender-research-reference/2026-12-08/borrower-profile-calibration-ledger.json:generic-api-key:344
+c46c83d629ca161047b5926c15e731f615b2d410:docs/lender-research-reference/2026-12-08/borrower-profile-calibration-ledger.json:generic-api-key:358
+c46c83d629ca161047b5926c15e731f615b2d410:docs/lender-research-reference/2026-12-08/borrower-profile-calibration-ledger.json:generic-api-key:372
+c46c83d629ca161047b5926c15e731f615b2d410:docs/lender-research-reference/2026-12-08/borrower-profile-calibration-ledger.json:generic-api-key:535
+c46c83d629ca161047b5926c15e731f615b2d410:docs/lender-research-reference/2026-12-08/borrower-profile-calibration-ledger.json:generic-api-key:549

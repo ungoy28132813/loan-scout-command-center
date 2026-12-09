@@ -679,3 +679,59 @@ describe("representative distinct-account funding ranges", () => {
     });
   });
 });
+
+describe("offer-dependent product funding safeguards", () => {
+  const quickCash = {
+    ...card,
+    id: "daf0645a-23c0-40eb-98dd-27ca3be363ae",
+    name: "AmeriCU Quick Cash",
+    product_type: "personal_loan",
+    amount_kind: "loan_cash",
+    published_min_amount: 300,
+    published_max_amount: 2000,
+    official_url: "https://www.americu.org/quickcash/",
+  };
+  const loanAccount = {
+    ...account(0),
+    accountType: "installment" as const,
+    metadata: {
+      ...account(0).metadata!,
+      unsecuredLoanHighBalance: 1500,
+      unsecuredLoanHighBalancePage: 2,
+    },
+  };
+  const input = { ...report, tradelines: [loanAccount, account(3000)] };
+
+  it("retains Quick Cash catalog bounds but suppresses historical loan analogs", () => {
+    const conventional = { ...quickCash, id: "synthetic-other-loan" };
+    expect(reportPlanningRange(input, conventional, now, false)).toMatchObject({
+      min: 1500,
+      max: 1500,
+    });
+    const row = quickReportRecommendations(input, [quickCash], [], [], now).rows[0];
+    expect(row?.planningRange).toBeNull();
+    expect(row?.funding.catalogBounds).toMatchObject({ min: 300, max: 2000 });
+    expect(row?.funding.approvalProbability).toBeNull();
+    expect(row?.funding.suggestedLoanRequest).toBeNull();
+  });
+
+  it("never treats My Chase Loan as newly available cash or credit", () => {
+    const chase = {
+      ...card,
+      id: "136335d3-b978-4a6a-ac59-b06fa6c16117",
+      name: "Chase My Chase Loan",
+      product_type: "credit_card_feature",
+      amount_kind: "available_credit",
+      published_min_amount: 500,
+      published_max_amount: null,
+      official_url: "https://www.chase.com/personal/credit-cards/mychaseloan",
+    };
+    expect(reportPlanningRange(input, chase, now, false)).toBeNull();
+    const row = quickReportRecommendations(input, [chase], [], [], now).rows[0];
+    expect(row?.planningRange).toBeNull();
+    expect(row?.funding.catalogBounds).toBeNull();
+    expect(row?.funding.approvalProbability).toBeNull();
+    expect(row?.funding.estimatedCreditLimit).toBeNull();
+    expect(row?.funding.suggestedLoanRequest).toBeNull();
+  });
+});

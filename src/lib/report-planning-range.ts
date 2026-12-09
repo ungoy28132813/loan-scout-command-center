@@ -1,5 +1,5 @@
 import type { ParseResult } from "./credit-report-parser/types";
-import { currentCatalogPlanningBounds } from "./report-funding-evidence";
+import { currentCatalogPlanningBounds, offerOnlyFundingContext } from "./report-funding-evidence";
 import type { QuickProduct } from "./quick-report-recommendations";
 import type { StoredResearchCandidate } from "./pending-research";
 import { storedReferenceFreshness } from "./stored-credit-reference";
@@ -53,6 +53,7 @@ export function reportPlanningRange(
   conflict: boolean,
   notes: readonly StoredResearchCandidate[] = [],
 ): Range | null {
+  if (offerOnlyFundingContext(product.id)) return null;
   const date = report.reportDate;
   if (
     conflict ||
