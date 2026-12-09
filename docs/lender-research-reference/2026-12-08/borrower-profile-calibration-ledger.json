@@ -999,7 +999,12 @@
       "scope": "Citizens Bank N.A., RSSD 3303298, secondary FFIEC RC-C Part II transcription. Domestic C&I loans to US addressees with original amounts <=$100k, including qualifying business card programs under reporting rules; no card-specific split or proof of individual card inclusion. Amount is outstanding, not initial limits. Raw source not independently reproduced; rounded amounts.",
       "count": 36363,
       "outstandingApproxDollars": 459900000,
-      "approxOutstandingPerReportedLoan": 12647
+      "approxOutstandingPerReportedLoan": 12647,
+      "independentVerification": {
+        "status": "primary_fdic_api_verified",
+        "referenceKey": "citizensSmallCIFDIC2026Q3",
+        "originalFFIECArchiveVerified": false
+      }
     },
     "zionsSmallCI2026Q3": {
       "periodEnd": "2026-09-30",
@@ -1010,7 +1015,12 @@
       "scope": "Zions Bancorporation N.A., RSSD 276579, all divisions combined, secondary FFIEC RC-C Part II transcription. Domestic C&I loans to US addressees with original amounts <=$100k, including qualifying business card programs under reporting rules; no card-specific split or proof of individual card inclusion. Outstanding balances, not initial limits. Raw source not independently reproduced; rounded amounts.",
       "count": 32455,
       "outstandingApproxDollars": 291300000,
-      "approxOutstandingPerReportedLoan": 8976
+      "approxOutstandingPerReportedLoan": 8976,
+      "independentVerification": {
+        "status": "primary_fdic_api_verified",
+        "referenceKey": "zionsSmallCIFDIC2026Q3",
+        "originalFFIECArchiveVerified": false
+      }
     },
     "fnboManagedCommercial2026": {
       "periodEnd": "2026-03-31",
@@ -1084,6 +1094,114 @@
       "kind": "exact_product_self_reported_offer_availability",
       "scope": "Two self-reports: one account displayed approval text but reported an error accessing offer, another reported no current offer despite higher credit limit. No funded amount or verified decision; anecdotal only, no rate inference.",
       "fundedAmount": null
+    },
+    "citizensSmallCIFDIC2026Q3": {
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "retrievedOn": "2026-12-08",
+      "url": "https://api.fdic.gov/banks/financials?filters=REPDTE%3A20260930%20AND%20CERT%3A57957&fields=CERT%2CREPDTE%2CLNCI1%2CLNCI1N%2CLNCI2%2CLNCI2N%2CLNCI3%2CLNCI3N&limit=1",
+      "kind": "primary_regulator_institution_category_context",
+      "scope": "Direct FDIC BankFind financials API, CERT and REPDTE matched; small domestic C&I loan size buckets, counts and outstanding amounts in USD thousands, not originations, individual cards, starting limits or approval rates. Primary API independently reconciled to third-party counts and rounded balances. Original FFIEC ZIP/PDF not retrieved.",
+      "institution": "Citizens Bank, N.A.",
+      "rssd": 3303298,
+      "index": "risview_20261119164126",
+      "indexCreated": "2026-11-19T16:41:28Z",
+      "rawFields": {
+        "CERT": 57957,
+        "REPDTE": "20260930",
+        "LNCI1N": 36363,
+        "LNCI1": 459852,
+        "LNCI2N": 3938,
+        "LNCI2": 299917,
+        "LNCI3N": 2315,
+        "LNCI3": 492587
+      },
+      "bucketLabels": [
+        "<=100000",
+        ">100000–250000",
+        ">250000–1000000"
+      ],
+      "countTotal": 42616,
+      "outstandingTotalDollars": 1252356000,
+      "outstandingFirstBucketDollars": 459852000,
+      "meanOutstandingFirstBucketDollars": 12646
+    },
+    "zionsSmallCIFDIC2026Q3": {
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "retrievedOn": "2026-12-08",
+      "url": "https://api.fdic.gov/banks/financials?filters=REPDTE%3A20260930%20AND%20CERT%3A2270&fields=CERT%2CREPDTE%2CLNCI1%2CLNCI1N%2CLNCI2%2CLNCI2N%2CLNCI3%2CLNCI3N&limit=1",
+      "kind": "primary_regulator_institution_category_context",
+      "scope": "Direct FDIC BankFind financials API, CERT and REPDTE matched; small domestic C&I loan size buckets, counts and outstanding amounts in USD thousands, not originations, individual cards, starting limits or approval rates. Primary API independently reconciled to third-party counts and rounded balances. Original FFIEC ZIP/PDF not retrieved.",
+      "institution": "Zions Bancorporation, N.A.",
+      "rssd": 276579,
+      "index": "risview_20261119164126",
+      "indexCreated": "2026-11-19T16:41:28Z",
+      "rawFields": {
+        "CERT": 2270,
+        "REPDTE": "20260930",
+        "LNCI1N": 32455,
+        "LNCI1": 291347,
+        "LNCI2N": 3734,
+        "LNCI2": 325561,
+        "LNCI3N": 3291,
+        "LNCI3": 857433
+      },
+      "bucketLabels": [
+        "<=100000",
+        ">100000–250000",
+        ">250000–1000000"
+      ],
+      "countTotal": 39480,
+      "outstandingTotalDollars": 1474341000,
+      "outstandingFirstBucketDollars": 291347000,
+      "meanOutstandingFirstBucketDollars": 8977
+    },
+    "chaseMyLoanEducationDiscovery": {
+      "url": "https://www.chase.com/personal/credit-cards/education/basics/my-chase-loan",
+      "kind": "undated_primary_product_discovery",
+      "scope": "Chase education page explicitly says offer is not currently available during first 180 days an account is open. Undated; discovery, not activated requirement. Actual in-account eligibility controls.",
+      "accountAgeDaysExample": 180
+    },
+    "chaseMyLoanDemoDiscovery": {
+      "url": "https://www.chase.com/content/chase-ux/en/personal/credit-cards/mychaseloan.transcript.html/6272331981001",
+      "kind": "illustrative_example_only",
+      "scope": "Official demonstration shows a $5,000 example, not a confirmed funded loan or representative amount. Undated; discovery only.",
+      "illustrativeAmount": 5000
+    },
+    "chaseHistoricalFailedDisbursement": {
+      "date": "2025-05-24",
+      "url": "https://ficoforums.myfico.com/t5/Business-Credit/My-Chase-Loan-for-Business-Review/td-p/6825176",
+      "kind": "out_of_window_self_reported_failed_disbursement",
+      "scope": "Business Ink user reported verification and subsequent failed processing. No funded amount or verified outcome. Outside current window, discovery only."
+    },
+    "ameriQuickCashExamplesDiscovery": {
+      "url": "https://www.americu.org/quickcash/",
+      "kind": "undated_primary_illustrative_examples",
+      "scope": "Lender payment examples; not actual funded accounts or distributions. Deposit history determines credit; no credit check. Undated, no rule activation.",
+      "examples": [
+        {
+          "amount": 300,
+          "months": 3,
+          "monthlyPayment": 102.26
+        },
+        {
+          "amount": 500,
+          "months": 3,
+          "monthlyPayment": 170.43
+        },
+        {
+          "amount": 1000,
+          "months": 6,
+          "monthlyPayment": 174.26
+        },
+        {
+          "amount": 2000,
+          "months": 12,
+          "monthlyPayment": 182.06
+        }
+      ],
+      "aprPct": 17.99
     }
   },
   "products": [
@@ -1187,7 +1305,8 @@
       "type": "personal_loan",
       "status": "not_established",
       "referenceKeys": [
-        "ameriQuickCashTerms2026"
+        "ameriQuickCashTerms2026",
+        "ameriQuickCashExamplesDiscovery"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1281,7 +1400,10 @@
       "referenceKeys": [
         "chaseMyLoanSF3A",
         "chaseMyLoanOffer2026",
-        "chaseMyLoanAvailability2026"
+        "chaseMyLoanAvailability2026",
+        "chaseMyLoanEducationDiscovery",
+        "chaseMyLoanDemoDiscovery",
+        "chaseHistoricalFailedDisbursement"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1308,7 +1430,8 @@
       "status": "institution_category_context_only",
       "referenceKeys": [
         "citizensSecondhand2026",
-        "citizensSmallCI2026Q3"
+        "citizensSmallCI2026Q3",
+        "citizensSmallCIFDIC2026Q3"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1322,7 +1445,8 @@
       "status": "institution_category_context_only",
       "referenceKeys": [
         "citizensSecondhand2026",
-        "citizensSmallCI2026Q3"
+        "citizensSmallCI2026Q3",
+        "citizensSmallCIFDIC2026Q3"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1894,7 +2018,8 @@
       "status": "institution_category_context_only",
       "referenceKeys": [
         "zions",
-        "zionsSmallCI2026Q3"
+        "zionsSmallCI2026Q3",
+        "zionsSmallCIFDIC2026Q3"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1908,7 +2033,8 @@
       "status": "institution_category_context_only",
       "referenceKeys": [
         "zions",
-        "zionsSmallCI2026Q3"
+        "zionsSmallCI2026Q3",
+        "zionsSmallCIFDIC2026Q3"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1922,7 +2048,8 @@
       "status": "institution_category_context_only",
       "referenceKeys": [
         "zions",
-        "zionsSmallCI2026Q3"
+        "zionsSmallCI2026Q3",
+        "zionsSmallCIFDIC2026Q3"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1937,7 +2064,7 @@
   "unmappedIssuerContextKeys": [
     "amexTrust"
   ],
-  "researchNotes": "Batch 133: 19 additional product rows gain institution/category or portfolio context, not exact product origination profiles. CRA is historical 2024 data compiled November 2026, not 2026 originations; raw data not independently reproduced. M&T FlexLine excluded from CRA mapping because the >$1m product scope is mostly outside CRA coverage. Citizens and Elan discoveries not counted. No model activation or approval prediction.\nBatch 134: Added eight new source records, ten formerly uncovered product rows mapped to category/portfolio context only. My Chase Loan offer mechanics retained without increasing profile coverage. Call-report transcriptions not independently reproduced; Huntington PDF screenshot failed, text and explicit footnote inspected. All five prior scope-limited profiles retained unchanged. No automated rule or prediction activation. Main/production unchanged.\nBatch 135: Reviewed all nine remaining rows, added eight source records and mapped seven to explicitly qualified institution/parent/portfolio context. Two exact product offer-only rows remain not_established for borrower/portfolio coverage. All 63 now have some context, 61 have prior-standard profile/portfolio/category evidence, five scope-limited established references unchanged. No funded distributions found for the nine products. FNBO trust explicitly excludes commercial cards; Elan Q3 parent context predates launch. No active underwriting rules or calibrated predictions changed.",
+  "researchNotes": "Batch 133: 19 additional product rows gain institution/category or portfolio context, not exact product origination profiles. CRA is historical 2024 data compiled November 2026, not 2026 originations; raw data not independently reproduced. M&T FlexLine excluded from CRA mapping because the >$1m product scope is mostly outside CRA coverage. Citizens and Elan discoveries not counted. No model activation or approval prediction.\nBatch 134: Added eight new source records, ten formerly uncovered product rows mapped to category/portfolio context only. My Chase Loan offer mechanics retained without increasing profile coverage. Call-report transcriptions not independently reproduced; Huntington PDF screenshot failed, text and explicit footnote inspected. All five prior scope-limited profiles retained unchanged. No automated rule or prediction activation. Main/production unchanged.\nBatch 135: Reviewed all nine remaining rows, added eight source records and mapped seven to explicitly qualified institution/parent/portfolio context. Two exact product offer-only rows remain not_established for borrower/portfolio coverage. All 63 now have some context, 61 have prior-standard profile/portfolio/category evidence, five scope-limited established references unchanged. No funded distributions found for the nine products. FNBO trust explicitly excludes commercial cards; Elan Q3 parent context predates launch. No active underwriting rules or calibrated predictions changed.\nBatch 136: Direct FDIC API verified 2/2 institution rows, all six C&I size buckets (counts and balances), matching prior rounded first-bucket data. Exact primary values retained in regulator-native thousands with CERT, report date, index timestamp and queries. Original FFIEC CDR PDF/ZIP remains inaccessible; official FDIC API independently resolves numeric verification. Additional Chase and AmeriCU research found no in-window observed funded amounts or distribution; lender illustrations and historical failed disbursement classified separately. No prediction or rule changes.",
   "researchCoverage": {
     "productsWithProfileOrPortfolioContext": 61,
     "productsWithOfferContextOnly": 2,
