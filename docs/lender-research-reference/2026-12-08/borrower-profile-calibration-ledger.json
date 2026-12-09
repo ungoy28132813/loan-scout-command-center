@@ -1564,6 +1564,37 @@
         "DEP",
         "LNLSNET"
       ]
+    },
+    "ameriAnnual2025NegativeSearch": {
+      "periodEnd": "2025-12-31",
+      "datePrecision": "2026-03 annual report; annual meeting 2026-03-09",
+      "url": "https://www.americu.org/wp-content/uploads/2026/03/2025AnnualReport_FINAL_Compressed.pdf",
+      "meetingUrl": "https://www.americu.org/annual-membership-meeting/",
+      "kind": "primary_annual_report_negative_disclosure_search",
+      "scope": "13 PDF pages, full text search for Quick Cash no match; financial statements printed pp16–17 visually checked. Unaudited consolidated loans and net loans only; no Quick Cash product origination distribution. Annual meeting held March 9 2026; exact PDF publication day not established.",
+      "grossLoansDollars": 2524762693,
+      "netLoansDollars": 2492291152
+    },
+    "chaseHistoricalFunded5000": {
+      "date": "2024-05-01",
+      "url": "https://www.reddit.com/r/ynab/comments/1ch98tx/correctly_entering_a_my_chase_loan/",
+      "duplicateUrl": "https://www.reddit.com/r/ynab/comments/1ch98u4/",
+      "kind": "out_of_window_self_reported_funded_observation",
+      "scope": "One first-person report describes $5,000 deposited and available in budget, with six payments of $849.95. Not independently authenticated; duplicate post counted once. Outside 2026 window; discovery only, no distribution, probability, or current amount inference.",
+      "reportedFundedAmount": 5000,
+      "termMonths": 6,
+      "reportedMonthlyPayment": 849.95
+    },
+    "chaseDatedPricing2026": {
+      "date": "2026-09-22",
+      "datePrecision": "prime rate reference date; exact publication/effective date not established",
+      "url": "https://www.chase.com/content/dam/pricingandterms/LGC59341.html",
+      "kind": "dated_rate_reference_discovery",
+      "scope": "Card-specific pricing table shows My Chase Loan APR 18.99–27.74%, referencing prime rate 7% as of Sep 22 2026. Not actual individual offer, not all cards, no funded distribution. Do not use rate as eligibility criterion.",
+      "aprRangePct": [
+        18.99,
+        27.74
+      ]
     }
   },
   "products": [
@@ -1672,7 +1703,8 @@
       "referenceKeys": [
         "ameriQuickCashTerms2026",
         "ameriQuickCashExamplesDiscovery",
-        "ameriPrimaryNCUA2026H1"
+        "ameriPrimaryNCUA2026H1",
+        "ameriAnnual2025NegativeSearch"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1769,7 +1801,9 @@
         "chaseMyLoanAvailability2026",
         "chaseMyLoanEducationDiscovery",
         "chaseMyLoanDemoDiscovery",
-        "chaseHistoricalFailedDisbursement"
+        "chaseHistoricalFailedDisbursement",
+        "chaseHistoricalFunded5000",
+        "chaseDatedPricing2026"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -2435,7 +2469,7 @@
   "unmappedIssuerContextKeys": [
     "amexTrust"
   ],
-  "researchNotes": "Batch 133: 19 additional product rows gain institution/category or portfolio context, not exact product origination profiles. CRA is historical 2024 data compiled November 2026, not 2026 originations; raw data not independently reproduced. M&T FlexLine excluded from CRA mapping because the >$1m product scope is mostly outside CRA coverage. Citizens and Elan discoveries not counted. No model activation or approval prediction.\nBatch 134: Added eight new source records, ten formerly uncovered product rows mapped to category/portfolio context only. My Chase Loan offer mechanics retained without increasing profile coverage. Call-report transcriptions not independently reproduced; Huntington PDF screenshot failed, text and explicit footnote inspected. All five prior scope-limited profiles retained unchanged. No automated rule or prediction activation. Main/production unchanged.\nBatch 135: Reviewed all nine remaining rows, added eight source records and mapped seven to explicitly qualified institution/parent/portfolio context. Two exact product offer-only rows remain not_established for borrower/portfolio coverage. All 63 now have some context, 61 have prior-standard profile/portfolio/category evidence, five scope-limited established references unchanged. No funded distributions found for the nine products. FNBO trust explicitly excludes commercial cards; Elan Q3 parent context predates launch. No active underwriting rules or calibrated predictions changed.\nBatch 136: Direct FDIC API verified 2/2 institution rows, all six C&I size buckets (counts and balances), matching prior rounded first-bucket data. Exact primary values retained in regulator-native thousands with CERT, report date, index timestamp and queries. Original FFIEC CDR PDF/ZIP remains inaccessible; official FDIC API independently resolves numeric verification. Additional Chase and AmeriCU research found no in-window observed funded amounts or distribution; lender illustrations and historical failed disbursement classified separately. No prediction or rule changes.\nBatch 137: Original uploaded NCUA 5300 Q1/Q2 archives independently reproduce the prior secondary figures for four credit union institutions; workbook extracts corroborate 10 shared fields per institution per quarter and two additional PAL outstanding fields in Q2. Exact charter, dates, file hashes, tables and raw fields retained. AmeriCU PAL fields are FCU-only and inapplicable; First Technology's reported PAL activity cannot be transferred to Quick Cash. Uploaded FDIC bank CSV filenames are reversed; actual REPDTE used. Neither export includes Q3 or LNCI size buckets. No product-level funded distributions identified; coverage status and prediction authorization unchanged. No private client records or owner marketing deck data uploaded.",
+  "researchNotes": "Batch 133: 19 additional product rows gain institution/category or portfolio context, not exact product origination profiles. CRA is historical 2024 data compiled November 2026, not 2026 originations; raw data not independently reproduced. M&T FlexLine excluded from CRA mapping because the >$1m product scope is mostly outside CRA coverage. Citizens and Elan discoveries not counted. No model activation or approval prediction.\nBatch 134: Added eight new source records, ten formerly uncovered product rows mapped to category/portfolio context only. My Chase Loan offer mechanics retained without increasing profile coverage. Call-report transcriptions not independently reproduced; Huntington PDF screenshot failed, text and explicit footnote inspected. All five prior scope-limited profiles retained unchanged. No automated rule or prediction activation. Main/production unchanged.\nBatch 135: Reviewed all nine remaining rows, added eight source records and mapped seven to explicitly qualified institution/parent/portfolio context. Two exact product offer-only rows remain not_established for borrower/portfolio coverage. All 63 now have some context, 61 have prior-standard profile/portfolio/category evidence, five scope-limited established references unchanged. No funded distributions found for the nine products. FNBO trust explicitly excludes commercial cards; Elan Q3 parent context predates launch. No active underwriting rules or calibrated predictions changed.\nBatch 136: Direct FDIC API verified 2/2 institution rows, all six C&I size buckets (counts and balances), matching prior rounded first-bucket data. Exact primary values retained in regulator-native thousands with CERT, report date, index timestamp and queries. Original FFIEC CDR PDF/ZIP remains inaccessible; official FDIC API independently resolves numeric verification. Additional Chase and AmeriCU research found no in-window observed funded amounts or distribution; lender illustrations and historical failed disbursement classified separately. No prediction or rule changes.\nBatch 137: Original uploaded NCUA 5300 Q1/Q2 archives independently reproduce the prior secondary figures for four credit union institutions; workbook extracts corroborate 10 shared fields per institution per quarter and two additional PAL outstanding fields in Q2. Exact charter, dates, file hashes, tables and raw fields retained. AmeriCU PAL fields are FCU-only and inapplicable; First Technology's reported PAL activity cannot be transferred to Quick Cash. Uploaded FDIC bank CSV filenames are reversed; actual REPDTE used. Neither export includes Q3 or LNCI size buckets. No product-level funded distributions identified; coverage status and prediction authorization unchanged. No private client records or owner marketing deck data uploaded.\nBatch 138: Targeted searches of annual reports, regulatory filings, rate tables and community experiences. AmeriCU annual report confirms institutional loans only, no Quick Cash split. One out-of-window historical self-reported $5,000 My Chase Loan deposit (May 2024), duplicate excluded; not a verified outcome or population distribution. Card-specific pricing table discovery not generalized. No in-window funded observations located for either product; coverage and calibration counts unchanged. No production changes.",
   "researchCoverage": {
     "productsWithProfileOrPortfolioContext": 61,
     "productsWithOfferContextOnly": 2,
