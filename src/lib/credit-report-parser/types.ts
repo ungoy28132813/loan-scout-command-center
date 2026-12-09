@@ -43,6 +43,8 @@ export interface AccountMetadata {
 export interface ExtractedTradeline {
   /** Supplemental PDF readings only; never automatically verified for matching. */
   metadata?: AccountMetadata;
+  /** Browser-local individual limit observation, not a verified or persisted account fact. */
+  partialPlanningLimit?: number;
   bureau: Bureau;
   creditor: string;
   last4: string | null;
@@ -63,6 +65,12 @@ export type ExtractionStatus =
 export interface ParseDiagnostics {
   layout: "classic_3b" | "ultra_4k_3b";
   accountBlocks: number;
+  accountPopulation?: {
+    bureau: Bureau;
+    printedTotal: number | null;
+    observedTotal: number;
+    mismatch: boolean;
+  }[];
   inquiryEntries: number;
   inquiriesReconciled: boolean;
   paymentCells: number;

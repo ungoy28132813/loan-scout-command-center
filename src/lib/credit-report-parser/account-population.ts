@@ -47,6 +47,7 @@ export function accountPopulationReconciliation(report: CoordinateReport) {
       (rawClosed != null && (closed == null || unknown > 0 || closed !== observedClosed));
     return {
       bureau,
+      total,
       observedTotal: accounts.length,
       observedOpen,
       observedClosed,

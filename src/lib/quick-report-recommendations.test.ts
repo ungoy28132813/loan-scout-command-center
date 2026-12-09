@@ -591,3 +591,61 @@ describe("stored preparation integration in the upload preview", () => {
     ).toEqual([]);
   });
 });
+
+describe("incomplete report individualized planning", () => {
+  const incomplete: ParseResult = {
+    ...report,
+    tradelines: [
+      { ...account(1200), needsReview: true, partialPlanningLimit: 1200 },
+      { ...account(6000), needsReview: true, partialPlanningLimit: 6000 },
+      { ...account(50000), needsReview: true },
+    ],
+    diagnostics: {
+      layout: "ultra_4k_3b",
+      accountBlocks: 3,
+      inquiryEntries: 0,
+      inquiriesReconciled: true,
+      paymentCells: 0,
+      paymentCellsClassified: 0,
+      geometryRetry: "agreement",
+      accountPopulation: [
+        { bureau: "transunion", printedTotal: 4, observedTotal: 3, mismatch: true },
+      ],
+    },
+  };
+  it("shows a partial observed revolving range without verifying account population", () => {
+    const range = reportPlanningRange(incomplete, card, now, false);
+    expect(range).toMatchObject({ min: 1200, max: 6000 });
+    expect(range?.basis).toContain("Partial report");
+    expect(
+      quickReportRecommendations(incomplete, [card], [], [], now).rows[0]?.planningRange,
+    ).toEqual(range);
+  });
+  it("does not use partial limits for cash loans, geometry conflicts, or unresolved geometry", () => {
+    expect(
+      reportPlanningRange(
+        incomplete,
+        { ...card, product_type: "personal_loan", amount_kind: "loan_cash" },
+        now,
+        false,
+      ),
+    ).toBeNull();
+    expect(
+      reportPlanningRange(
+        { ...incomplete, diagnostics: { ...incomplete.diagnostics!, geometryRetry: "conflict" } },
+        card,
+        now,
+        false,
+      ),
+    ).toBeNull();
+    expect(
+      reportPlanningRange(
+        { ...incomplete, diagnostics: { ...incomplete.diagnostics!, geometryRetry: "not_needed" } },
+        card,
+        now,
+        false,
+      ),
+    ).toBeNull();
+    expect(reportPlanningRange(incomplete, card, now, true)).toBeNull();
+  });
+});

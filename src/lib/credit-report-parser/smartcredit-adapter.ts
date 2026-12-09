@@ -231,15 +231,20 @@ export function coordinateToParseResult(
 
   // Tradelines (each block preserved distinctly; never merged by masked prefix)
   const tradelines: ExtractedTradeline[] = [];
+  const population = accountPopulationReconciliation(rep);
   const accountCountMismatch = new Set(
-    accountPopulationReconciliation(rep)
-      .filter((row) => row.mismatch)
-      .map((row) => row.bureau),
+    population.filter((row) => row.mismatch).map((row) => row.bureau),
   );
   if (accountCountMismatch.size)
     warnings.push(
       "Account blocks do not reconcile with printed total/open/closed counts; affected accounts require review.",
     );
+  for (const row of population) {
+    if (row.mismatch && row.total != null)
+      warnings.push(
+        `${row.bureau}: printed total ${row.total}, observed detailed accounts ${row.observedTotal}; obtain a complete report if the counts differ.`,
+      );
+  }
   const paymentCells = rep.tradelines.flatMap((tl) =>
     BUREAUS.flatMap((b) => tl.paymentHistory2Years[b] ?? []),
   );
@@ -340,7 +345,39 @@ export function coordinateToParseResult(
           metadata.reportedPage = reported?.page ?? null;
         }
       }
+      // A missing account population is not a reason to erase individually
+      // observed limits from a strictly advisory, browser-local scenario.
+      // Keep the ordinary metadata and needsReview checks unchanged.
+      const explicitLocation = (label: string) => {
+        const spans = locations(sourceKey("accounts", idx + 1, b, label));
+        const pages = new Set(spans.map((span) => span.page));
+        const page = spans[0]?.page;
+        return pages.size === 1 && page != null && page >= 1 && page <= opts.pageCount;
+      };
+      const partialPlanningLimit =
+        accountCountMismatch.has(b) &&
+        !headerOrderIssue &&
+        !summaryConflict &&
+        !accountConflict &&
+        !dateConflict &&
+        !opts.truncated &&
+        !gridConflicts &&
+        !isCollection &&
+        !isChargeoff &&
+        isOpen === true &&
+        tl.fields["Account Description"]?.[b]?.trim().toLowerCase() === "individual" &&
+        /^(?:credit card|flexible spending credit card|charge card|line of credit)$/i.test(
+          typeTxt?.trim() ?? "",
+        ) &&
+        creditLimit != null &&
+        creditLimit > 0 &&
+        ["Account Description", "Account Type", "Account Status", "Credit Limit"].every(
+          explicitLocation,
+        )
+          ? creditLimit
+          : undefined;
       tradelines.push({
+        ...(partialPlanningLimit != null ? { partialPlanningLimit } : {}),
         bureau: b,
         metadata,
         creditor,
@@ -408,6 +445,12 @@ export function coordinateToParseResult(
     diagnostics: {
       layout: rep.variant === "ultra_4k_3b" ? "ultra_4k_3b" : "classic_3b",
       accountBlocks: rep.tradelines.length,
+      accountPopulation: population.map((row) => ({
+        bureau: row.bureau,
+        printedTotal: row.total,
+        observedTotal: row.observedTotal,
+        mismatch: row.mismatch,
+      })),
       inquiryEntries: rep.inquiries.length,
       inquiriesReconciled: rep.inquiryAudit.pass,
       paymentCells: paymentCells.length,
