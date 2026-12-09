@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ProductHistory } from "./ProductHistory";
+import { CalibrationIntakePanel } from "./CalibrationIntakePanel";
 import { gatedPct, ruleCoverage, MIN_SAMPLE, type CoverageRule } from "@/lib/lender-intelligence";
 
 type L = { id: string; name: string };
@@ -111,6 +112,7 @@ export function IntelligencePanel({
   return (
     <div className="space-y-4">
       <ProductHistory lenders={lenders} products={products} />
+      {isOwner && <CalibrationIntakePanel products={products} ownerId={meId} />}
       <Card>
         <CardHeader>
           <CardTitle className="label-caps">Rule coverage by lender</CardTitle>

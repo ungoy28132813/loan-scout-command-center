@@ -1,0 +1,5 @@
+# Automatic calibration intake (Batch 146)
+
+All catalog products, existing applications and newly tracked applications participate in the derived owner-only readiness inventory. There is no manual enrollment flag or historical date cutoff. Existing RLS remains authoritative; the view reads only the fields needed for readiness, pages by primary key and caches aggregate counts, not applicant-level rows. Saving application or outcome evidence invalidates the intake query. Per-client staff readiness is visible even before an outcome exists.
+
+Public research, historical profiles without lender decisions and community observations are not application labels. Unknown products, unverified or conflicting evidence and incomplete records are counted as pending. A preliminary decision or amount label is not training-ready. The existing immutable snapshot and cohort validation requirements and release registry are unchanged. No production database records, model releases, lender rules or access permissions are changed. The intake view is assessed on demand, not a background job, and does not automatically import external records or generate predictions.
