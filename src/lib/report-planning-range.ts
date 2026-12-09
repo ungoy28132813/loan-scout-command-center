@@ -116,8 +116,7 @@ export function reportPlanningRange(
           )
           .map((account) => account.partialPlanningLimit)
           .filter(
-            (amount): amount is number =>
-              amount != null && Number.isFinite(amount) && amount > 0,
+            (amount): amount is number => amount != null && Number.isFinite(amount) && amount > 0,
           )
       : [];
   const observed = [...amounts, ...partialAmounts];
