@@ -109,7 +109,7 @@ const account = (creditLimit: number): ExtractedTradeline => ({
   lateCount: 0,
   isCollection: false,
   isChargeoff: false,
-  reconcileKey: "synthetic",
+  reconcileKey: `synthetic-${creditLimit}`,
   page: 2,
   needsReview: false,
   metadata: {
@@ -647,5 +647,35 @@ describe("incomplete report individualized planning", () => {
       ),
     ).toBeNull();
     expect(reportPlanningRange(incomplete, card, now, true)).toBeNull();
+  });
+});
+
+describe("representative distinct-account funding ranges", () => {
+  it("uses nearest-rank quartiles without weighting repeated bureau readings", () => {
+    const unique = [100, 500, 2000, 4000, 6000, 8000, 10000, 25000].map(account);
+    const input = {
+      ...report,
+      tradelines: [
+        ...unique,
+        ...unique.map((line) => ({ ...line, bureau: "equifax" as const })),
+        { ...unique[7]!, bureau: "experian" as const, creditLimit: 30000 },
+      ],
+    };
+    const product = { ...card, published_min_amount: null, published_max_amount: null };
+    expect(reportPlanningRange(input, product, now, false)).toMatchObject({
+      min: 500,
+      max: 8000,
+      observationCount: 8,
+      historicalMin: 100,
+      historicalMax: 25000,
+    });
+  });
+  it("preserves the observed range for a small sample", () => {
+    const input = { ...report, tradelines: [account(2000), account(7000)] };
+    expect(reportPlanningRange(input, card, now, false)).toMatchObject({
+      min: 2000,
+      max: 7000,
+      observationCount: 2,
+    });
   });
 });
