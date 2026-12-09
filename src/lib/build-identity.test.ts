@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BUILD_COMMIT, normalizeBuildCommit, RELEASE_MARKER } from "./build-identity";
+import { BUILD_COMMIT, normalizeBuildCommit, RELEASE_MARKER, SOURCE_TREE } from "./build-identity";
 
 describe("public build identity", () => {
   it("allows only an exact Git commit or the unknown marker", () => {
@@ -12,7 +12,8 @@ describe("public build identity", () => {
   });
 
   it("keeps the checkpoint identifier separate from an exact commit", () => {
-    expect(RELEASE_MARKER).toBe("2026-12-01-db-regression-checkpoint-1");
+    expect(RELEASE_MARKER).toBe("2026-12-08-research-context-141");
     expect(RELEASE_MARKER).not.toBe(BUILD_COMMIT);
+    expect(SOURCE_TREE).toMatch(/^(?:[a-f0-9]{40}|unknown)$/);
   });
 });

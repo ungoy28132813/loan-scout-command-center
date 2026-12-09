@@ -256,6 +256,31 @@ try {
   assert.match(recommendation, /\$5,000 – \$5,000/);
   assert.equal(external.size, 0, "No external requests in synthetic recommendation smoke");
   console.log("Synthetic PDF selection to recommendation output passed without extra input.");
+  await call("Page.navigate", {
+    url: origin + "/?synthetic-recommendation-smoke&catalog-context-check=1",
+  });
+  await until(
+    () => evaluate("document.querySelectorAll('input[type=file]').length"),
+    (n) => n === 1,
+  );
+  const { root: catalogDoc } = await call("DOM.getDocument");
+  const { nodeId: catalogInput } = await call("DOM.querySelector", {
+    nodeId: catalogDoc.nodeId,
+    selector: "input[type=file]",
+  });
+  await call("DOM.setFileInputFiles", { nodeId: catalogInput, files: [pdfPath] });
+  const catalog = await until(
+    () => evaluate("document.body.innerText"),
+    (value) => value.includes("63 products screened"),
+  );
+  assert.match(catalog, /82 sources/);
+  assert.match(catalog, /Historical lender research/);
+  const renderedRows = await evaluate(
+    "Array.from(document.querySelectorAll('summary')).filter(s=>s.textContent.includes('Historical lender research')).length",
+  );
+  assert.equal(renderedRows, 63);
+  assert.equal(external.size, 0, "No external requests in full catalog context smoke");
+  console.log("Synthetic PDF to all 63 catalog context rows passed; no external requests.");
   await copyFile("offline-audit/README.md", join(root, "README.md"));
   await copyFile(
     "docs/SMARTCREDIT_PDF_VERIFICATION.md",

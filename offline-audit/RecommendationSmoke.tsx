@@ -3,6 +3,7 @@ import { extractFileForIntake } from "@/lib/credit-report-parser/extract";
 import type { ParseResult } from "@/lib/credit-report-parser/types";
 import { QuickReportRecommendationResults } from "@/components/client/QuickReportRecommendationResults";
 import type { QuickProduct } from "@/lib/quick-report-recommendations";
+import snapshot from "@/lib/research-context-snapshot.json";
 
 const products: QuickProduct[] = [
   {
@@ -19,7 +20,26 @@ const products: QuickProduct[] = [
   },
 ];
 
+// Public catalog identity fixtures only. No active rules, applicant data or inferred bounds.
+const catalogFixtures: QuickProduct[] = snapshot.products.map((product) => ({
+  id: product.id,
+  name: product.name,
+  product_type: product.type,
+  research_status: null,
+  lenders: { name: product.lender },
+  amount_kind: ["personal_loan", "business_loan"].includes(product.type)
+    ? "loan_cash"
+    : product.type === "credit_card_feature"
+      ? "available_credit"
+      : "credit_limit",
+  published_min_amount: null,
+  published_max_amount: null,
+  official_url: null,
+  source_verified_on: null,
+}));
+
 export function RecommendationSmoke() {
+  const catalogCheck = new URLSearchParams(window.location.search).has("catalog-context-check");
   const [report, setReport] = useState<ParseResult | null>(null);
   const [status, setStatus] = useState("Choose a synthetic test PDF");
   return (
@@ -47,10 +67,10 @@ export function RecommendationSmoke() {
       {report && (
         <QuickReportRecommendationResults
           report={report}
-          products={products}
+          products={catalogCheck ? catalogFixtures : products}
           rules={[]}
           research={[]}
-          now={new Date("2026-07-01T12:00:00Z")}
+          now={new Date(catalogCheck ? "2026-12-08T12:00:00Z" : "2026-07-01T12:00:00Z")}
         />
       )}
     </main>

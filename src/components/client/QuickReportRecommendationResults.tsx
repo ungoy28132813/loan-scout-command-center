@@ -4,6 +4,7 @@ import type { ParseResult } from "@/lib/credit-report-parser/types";
 import type { Rule } from "@/lib/match-engine";
 import { evidencePriority } from "@/lib/evidence-priority";
 import { offerOnlyFundingContext } from "@/lib/report-funding-evidence";
+import { ProductResearchContext, GeneralResearchContext } from "./ProductResearchContext";
 import type { StoredResearchCandidate } from "@/lib/pending-research";
 import { ProductPreparationPlan } from "./StoredProductResearch";
 import {
@@ -99,6 +100,7 @@ export function QuickReportRecommendationResults({
         details, lender membership and missing score models remain unknown. No application is
         submitted or strategy published. A positive comparison is not approval.
       </p>
+      <GeneralResearchContext />
       <div className="grid gap-2 sm:grid-cols-3">
         {(["transunion", "experian", "equifax"] as const).map((bureau) => (
           <div key={bureau} className="rounded border p-2 text-sm">
@@ -351,6 +353,7 @@ export function QuickReportRecommendationResults({
                         ) : (
                           "Not estimable from report alone"
                         )}
+                        <ProductResearchContext product={row.product} />
                         <ProductAmountReferences
                           product={row.product}
                           planning={row.planningRange}
