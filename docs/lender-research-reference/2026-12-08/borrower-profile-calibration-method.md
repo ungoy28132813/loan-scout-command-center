@@ -2,7 +2,7 @@
 
 ## Coverage and boundaries
 
-See borrower-profile-calibration-ledger.json for the exact 63 catalog product IDs and retained public evidence. There are 24 lender identities, including My Apex Card without a product. Five products/programs have scope-limited profiles or amounts; one Note Channel row has a related marketplace aggregate; four credit card products have issuer-portfolio context only; 53 lack an established borrower profile from this pass. Do not treat these classes as equivalent. All predictions remain unauthorized by this research alone.
+See borrower-profile-calibration-ledger.json for the exact 63 catalog product IDs and retained public evidence. There are 24 lender identities, including My Apex Card without a product. Batch 134: 54 of 63 product rows have some borrower-profile or contextual evidence; 9 remain not established. Five scope-limited profile/program references are unchanged; one related channel aggregate, one matched-card reference, one anecdote plus category reference, 17 portfolio-context and 29 institution-category references make up the other 49 rows. Do not treat these classes as equivalent. No calibrated prediction is authorized by this research alone.
 
 ## Data acquisition sources
 
@@ -21,3 +21,13 @@ See borrower-profile-calibration-ledger.json for the exact 63 catalog product ID
 3. For each product, use a dated independent holdout, sufficient sample size and measured empirical interval coverage. Track absolute amount error and calibration of approval probabilities separately. If only public marginal aggregates exist, present a reference/benchmark, not a probability or an interval with claimed coverage. Do not infer Prosper grade from mean scores.
 4. Retain historical planning range independently of these public benchmarks; do not intersect unrelated populations' typical amounts and present the result as a predictive interval. Exact policy ceilings are conditional constraints, not statistical quantiles.
 5. No actual application, adverse decision, personal data upload or underwriting-rule activation in this research PR.
+
+## Batch 134 evidence boundary and remaining gaps
+
+- SoFi small business Q3 2026 origination volume is $27.051m; $14.7m is on behalf of third parties. Reported $37,702 is average loan balance, not mean original principal or a proposed individual amount. KeyBank commercial cards, M&T commercial revolving credit, Truist mixed consumer lending, and Huntington mixed small business lending are aggregate contexts only.
+- FNBO and Dollar Bank RC-C fields RCONB539 and RCONK207 are outstanding category balances from secondary transcriptions, not product originations. Preserve reporting period; obtain original FFIEC rows before using as validated statistics.
+- Huntington report footnote explicitly includes small business cards in mixed loan counts/balances, but the PDF screenshot request failed; text only was inspected. No Voice-specific statistic.
+- July 27 Chase SF-3/A verifies offer mechanics for My Chase Loan, not a borrower distribution. Do not count this as new credit capacity or an origination profile.
+- AmeriCU Quick Cash: NCUA June 2026 secondary transcription shows zero reported PAL I/II loans; this does not establish Quick Cash activity because PAL reporting applies to federal credit unions under specific program rules. Do not interpret zero as no Quick Cash funding. https://ncuso.org/credit-union/68433/financials/
+- Remaining gaps: AmeriCU Quick Cash, Chase My Chase Loan, Citizens Business Platinum and Everyday Points, Elan Unlimited Cash, FNBO Evergreen Business Edition, and Zions AmaZing Cash, Rate and Rewards Business Cards. Out-of-window anecdotes, different card products, undated offer ranges and consumer-only portfolio data do not close these gaps.
+- Research-only branch; no production rules, approval probabilities, funding estimates or personal data changed.
