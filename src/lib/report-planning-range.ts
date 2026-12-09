@@ -9,6 +9,9 @@ type Range = {
   max: number;
   basis: string;
   publishedBoundsApplied: boolean;
+  observationCount: number;
+  historicalMin: number;
+  historicalMax: number;
 };
 
 function personalGuaranteeContext(
@@ -90,16 +93,16 @@ export function reportPlanningRange(
         const amount = account.metadata?.unsecuredLoanHighBalance;
         const page = account.metadata?.unsecuredLoanHighBalancePage;
         return amount != null && page != null && page > 0 && page <= report.pageCount
-          ? [amount]
+          ? [{ account, amount }]
           : [];
       }
       return account.isOpen === true &&
         account.accountType === "revolving" &&
         account.creditLimit != null
-        ? [account.creditLimit]
+        ? [{ account, amount: account.creditLimit }]
         : [];
     })
-    .filter((amount) => Number.isFinite(amount) && amount > 0);
+    .filter(({ amount }) => Number.isFinite(amount) && amount > 0);
   const partialAmounts =
     revolving && report.diagnostics?.geometryRetry === "agreement"
       ? report.tradelines
@@ -114,19 +117,36 @@ export function reportPlanningRange(
                 (row) => row.bureau === account.bureau && row.mismatch,
               ),
           )
-          .map((account) => account.partialPlanningLimit)
-          .filter(
-            (amount): amount is number => amount != null && Number.isFinite(amount) && amount > 0,
-          )
+          .flatMap((account) => {
+            const amount = account.partialPlanningLimit;
+            return amount != null && Number.isFinite(amount) && amount > 0
+              ? [{ account, amount }]
+              : [];
+          })
       : [];
-  const observed = [...amounts, ...partialAmounts];
+  // One observation per reconciled account, never one vote per bureau.
+  // Use the lower documented amount if bureau readings differ.
+  const byAccount = new Map<string, number>();
+  for (const { account, amount } of [...amounts, ...partialAmounts]) {
+    const key = account.reconcileKey;
+    if (!key) continue;
+    byAccount.set(key, Math.min(byAccount.get(key) ?? amount, amount));
+  }
+  const observed = [...byAccount.values()].sort((a, b) => a - b);
   if (!observed.length) return null;
-  const min = Math.min(...observed);
-  const max = Math.max(...observed);
+  const representative = observed.length >= 4;
+  const percentile = (p: number) => observed[Math.ceil(observed.length * p) - 1]!;
+  const historicalMin = observed[0]!;
+  const historicalMax = observed[observed.length - 1]!;
+  const min = representative ? percentile(0.25) : historicalMin;
+  const max = representative ? percentile(0.75) : historicalMax;
   const published = currentCatalogPlanningBounds(product, now).bounds;
   const low = published?.min != null ? Math.max(min, published.min) : min;
   const high = published?.max != null ? Math.min(max, published.max) : max;
   if (low > high) return null;
+  const method = representative
+    ? `Middle 50% of ${observed.length} distinct historical accounts (nearest-rank quartiles).`
+    : `Full observed range from ${observed.length} distinct historical accounts; small sample.`;
   const basis = cash
     ? "Historical unsecured personal loan high balances, not repayment capacity."
     : partialAmounts.length
@@ -136,8 +156,11 @@ export function reportPlanningRange(
     min: low,
     max: high,
     basis: business
-      ? `Conditional personal-credit proxy only. ${basis} Business revenue and funding capacity unknown.`
-      : basis,
+      ? `Conditional personal-credit proxy only. ${method} ${basis} Business revenue and funding capacity unknown.`
+      : `${method} ${basis}`,
     publishedBoundsApplied: published != null,
+    observationCount: observed.length,
+    historicalMin,
+    historicalMax,
   };
 }
