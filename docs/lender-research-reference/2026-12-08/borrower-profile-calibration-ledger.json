@@ -8,10 +8,10 @@
   "catalogProducts": 63,
   "unmappedLender": "My Apex Card",
   "counts": {
-    "portfolio_context_only": 17,
+    "portfolio_context_only": 19,
     "matched_card_context_only": 1,
-    "institution_category_context_only": 29,
-    "not_established": 9,
+    "institution_category_context_only": 34,
+    "not_established": 2,
     "reported_profile_scope_limited": 3,
     "program_approval_aggregate": 1,
     "exact_product_anecdote_and_category_context": 1,
@@ -989,6 +989,101 @@
       "url": "https://www.sec.gov/Archives/edgar/data/1658982/000119312526317864/d138248dsf3a.htm",
       "kind": "exact_product_offer_context",
       "scope": "Printed p.63: eligibility depends on creditworthiness, limit and past account behavior; cash comes from accepted eligible offer with its own APR and repayment schedule. No feature-specific funding distribution. Keep as discovery, do not count as a borrower or portfolio profile."
+    },
+    "citizensSmallCI2026Q3": {
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.bankregreports.com/banks/citizens-bank-national-association-3303298/call-report/",
+      "definitionUrl": "https://www.federalreserve.gov/frrs/regulations/interagency-questions-and-answers-regarding-community-reinvestment.htm",
+      "kind": "institution_category_context",
+      "scope": "Citizens Bank N.A., RSSD 3303298, secondary FFIEC RC-C Part II transcription. Domestic C&I loans to US addressees with original amounts <=$100k, including qualifying business card programs under reporting rules; no card-specific split or proof of individual card inclusion. Amount is outstanding, not initial limits. Raw source not independently reproduced; rounded amounts.",
+      "count": 36363,
+      "outstandingApproxDollars": 459900000,
+      "approxOutstandingPerReportedLoan": 12648
+    },
+    "zionsSmallCI2026Q3": {
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.bankregreports.com/banks/zions-bancorporation-national-association-276579/call-report/",
+      "definitionUrl": "https://www.federalreserve.gov/frrs/regulations/interagency-questions-and-answers-regarding-community-reinvestment.htm",
+      "kind": "institution_category_context",
+      "scope": "Zions Bancorporation N.A., RSSD 276579, all divisions combined, secondary FFIEC RC-C Part II transcription. Domestic C&I loans to US addressees with original amounts <=$100k, including qualifying business card programs under reporting rules; no card-specific split or proof of individual card inclusion. Outstanding balances, not initial limits. Raw source not independently reproduced; rounded amounts.",
+      "count": 32455,
+      "outstandingApproxDollars": 291300000,
+      "approxOutstandingPerReportedLoan": 8976
+    },
+    "fnboManagedCommercial2026": {
+      "periodEnd": "2026-03-31",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.sec.gov/Archives/edgar/data/1396730/000110465926065213/tm2614387d4_424b5.htm",
+      "kind": "issuer_portfolio_context",
+      "scope": "Printed page 56, The Bank's Credit Card Activities: managed portfolio includes consumer and commercial cards, four primary marketing segments. Commercial card receivables explicitly excluded from securitized trust. Direct marketing approx 11%, agent/co-brand approx 81%; residual approximately 8 percentage points, only an arithmetic inference from rounded disclosed shares, NOT explicitly reported commercial share. Do not transfer consumer trust average limit or bureau underwriting criteria to Evergreen Business. No product split.",
+      "directMarketingSharePct": 11,
+      "agentAndCobrandSharePct": 81,
+      "commercialShareResidualApproxPct": 8,
+      "commercialExcludedFromTrust": true
+    },
+    "elanParentConsumer2026": {
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.sec.gov/Archives/edgar/data/36104/000003610426000058/usb-20260930.htm",
+      "linkageUrl": "https://www.elanfinancialservices.com/credit-card/index.html",
+      "linkageFilingUrl": "https://www.sec.gov/Archives/edgar/data/828944/000082894426000020/wsfs-20260605.htm",
+      "productLaunchUrl": "https://www.elanfinancialservices.com/credit-card/news-and-community/unlimited-cash-card.html",
+      "kind": "parent_issuer_portfolio_context",
+      "scope": "US Bancorp Q3 2026 consumer card balance-weighted updated credit score distribution, excluding loans serviced by others; includes broader channels, no Elan-only split. Snapshot predates October 5 Unlimited Cash launch, so it is historical parent context only, not a cohort of the new card. Score model not stated in cited table; not an underwriting threshold or borrower-count distribution.",
+      "scoreBands": [
+        "660+",
+        "below 660"
+      ],
+      "balanceSharePct": [
+        87,
+        13
+      ]
+    },
+    "elanGrowth2025": {
+      "date": "2026-01-08",
+      "periodEnd": "2025-12-31",
+      "url": "https://www.elanfinancialservices.com/credit-card/news-and-community/2025-growth.html",
+      "kind": "issuer_distribution_context",
+      "scope": "Elan reported expansion during 2025; potential reach, not approved or funded accounts. Not Unlimited Cash product data.",
+      "newPartners": 62,
+      "addedBranches": 1105,
+      "potentialNewCardmembers": 1800000
+    },
+    "ameriQuickCashTerms2026": {
+      "date": "2026-09-11",
+      "url": "https://www.lendmesh.com/news/personal/weekly/2026-09-11",
+      "primaryProductUrl": "https://www.americu.org/quickcash/",
+      "secondaryReviewUrl": "https://yourbestloanrates.com/lenders/americu-credit-union/",
+      "kind": "exact_product_offer_context",
+      "scope": "Dated September rate tracker corroborates 17.99% APR; primary current product page undated, not proof all terms effective on September 11. Advertised bounds $300-$2,000, deposit-history decision, monthly direct deposit, at least six months membership, no credit check, automatic payment, one outstanding Quick Cash loan, $20 application fee regardless of outcome, up to 12 months. Not a funded distribution; no eligibility/approval prediction activation.",
+      "advertisedAmountMin": 300,
+      "advertisedAmountMax": 2000,
+      "aprPct": 17.99,
+      "memberMonthsMin": 6,
+      "monthlyDirectDepositRequired": true,
+      "creditCheckRequired": false,
+      "feeDollars": 20,
+      "maxTermMonths": 12
+    },
+    "chaseMyLoanOffer2026": {
+      "date": "2026-11-18",
+      "url": "https://www.creditkarma.com/personal-loans/i/personal-loan-chase-alternatives",
+      "primaryProductUrl": "https://www.chase.com/personal/credit-cards/mychaseloan",
+      "kind": "exact_product_offer_context",
+      "scope": "Existing cardholders with eligible in-account offer may borrow from existing available card credit; minimum $500, individualized maximum based on Chase's offer. Not incremental new credit or a standalone personal loan; no funded distribution or applicant profile.",
+      "advertisedMinDollars": 500,
+      "maximum": "individualized offer and available existing credit"
+    },
+    "chaseMyLoanAvailability2026": {
+      "date": "2026-08-26",
+      "url": "https://www.reddit.com/r/Chase/comments/1vzdgh1/my_chase_loan/",
+      "secondObservationDate": "2026-05-02",
+      "secondObservationUrl": "https://www.reddit.com/r/sapphirereserve/comments/1t1vegw/my_chase_loan/",
+      "kind": "exact_product_self_reported_offer_availability",
+      "scope": "Two self-reports: one account displayed approval text but reported an error accessing offer, another reported no current offer despite higher credit limit. No funded amount or verified decision; anecdotal only, no rate inference.",
+      "fundedAmount": null
     }
   },
   "products": [
@@ -1091,7 +1186,9 @@
       "product": "AmeriCU Quick Cash",
       "type": "personal_loan",
       "status": "not_established",
-      "referenceKeys": [],
+      "referenceKeys": [
+        "ameriQuickCashTerms2026"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -1182,7 +1279,9 @@
       "type": "credit_card_feature",
       "status": "not_established",
       "referenceKeys": [
-        "chaseMyLoanSF3A"
+        "chaseMyLoanSF3A",
+        "chaseMyLoanOffer2026",
+        "chaseMyLoanAvailability2026"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1206,9 +1305,10 @@
       "lender": "Citizens",
       "product": "Citizens Business Platinum Mastercard",
       "type": "business_credit_card",
-      "status": "not_established",
+      "status": "institution_category_context_only",
       "referenceKeys": [
-        "citizensSecondhand2026"
+        "citizensSecondhand2026",
+        "citizensSmallCI2026Q3"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1219,9 +1319,10 @@
       "lender": "Citizens",
       "product": "Citizens Everyday Points Business Mastercard",
       "type": "business_credit_card",
-      "status": "not_established",
+      "status": "institution_category_context_only",
       "referenceKeys": [
-        "citizensSecondhand2026"
+        "citizensSecondhand2026",
+        "citizensSmallCI2026Q3"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1271,10 +1372,12 @@
       "lender": "Elan Financial Services",
       "product": "Elan Unlimited Cash Card",
       "type": "credit_card",
-      "status": "not_established",
+      "status": "portfolio_context_only",
       "referenceKeys": [
         "elan",
-        "elanAcquisition2026"
+        "elanAcquisition2026",
+        "elanParentConsumer2026",
+        "elanGrowth2025"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1351,8 +1454,10 @@
       "lender": "FNBO (First National Bank of Omaha)",
       "product": "FNBO Evergreen® Business Edition® Credit Card",
       "type": "business_credit_card",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "fnboManagedCommercial2026"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -1786,9 +1891,10 @@
       "lender": "Zions Bank",
       "product": "Zions AmaZing Cash Business Card",
       "type": "business_credit_card",
-      "status": "not_established",
+      "status": "institution_category_context_only",
       "referenceKeys": [
-        "zions"
+        "zions",
+        "zionsSmallCI2026Q3"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1799,9 +1905,10 @@
       "lender": "Zions Bank",
       "product": "Zions AmaZing Rate Business Card",
       "type": "business_credit_card",
-      "status": "not_established",
+      "status": "institution_category_context_only",
       "referenceKeys": [
-        "zions"
+        "zions",
+        "zionsSmallCI2026Q3"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1812,9 +1919,10 @@
       "lender": "Zions Bank",
       "product": "Zions AmaZing Rewards Business Card",
       "type": "business_credit_card",
-      "status": "not_established",
+      "status": "institution_category_context_only",
       "referenceKeys": [
-        "zions"
+        "zions",
+        "zionsSmallCI2026Q3"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1829,5 +1937,13 @@
   "unmappedIssuerContextKeys": [
     "amexTrust"
   ],
-  "researchNotes": "Batch 133: 19 additional product rows gain institution/category or portfolio context, not exact product origination profiles. CRA is historical 2024 data compiled November 2026, not 2026 originations; raw data not independently reproduced. M&T FlexLine excluded from CRA mapping because the >$1m product scope is mostly outside CRA coverage. Citizens and Elan discoveries not counted. No model activation or approval prediction.\nBatch 134: Added eight new source records, ten formerly uncovered product rows mapped to category/portfolio context only. My Chase Loan offer mechanics retained without increasing profile coverage. Call-report transcriptions not independently reproduced; Huntington PDF screenshot failed, text and explicit footnote inspected. All five prior scope-limited profiles retained unchanged. No automated rule or prediction activation. Main/production unchanged."
+  "researchNotes": "Batch 133: 19 additional product rows gain institution/category or portfolio context, not exact product origination profiles. CRA is historical 2024 data compiled November 2026, not 2026 originations; raw data not independently reproduced. M&T FlexLine excluded from CRA mapping because the >$1m product scope is mostly outside CRA coverage. Citizens and Elan discoveries not counted. No model activation or approval prediction.\nBatch 134: Added eight new source records, ten formerly uncovered product rows mapped to category/portfolio context only. My Chase Loan offer mechanics retained without increasing profile coverage. Call-report transcriptions not independently reproduced; Huntington PDF screenshot failed, text and explicit footnote inspected. All five prior scope-limited profiles retained unchanged. No automated rule or prediction activation. Main/production unchanged.\nBatch 135: Reviewed all nine remaining rows, added eight source records and mapped seven to explicitly qualified institution/parent/portfolio context. Two exact product offer-only rows remain not_established for borrower/portfolio coverage. All 63 now have some context, 61 have prior-standard profile/portfolio/category evidence, five scope-limited established references unchanged. No funded distributions found for the nine products. FNBO trust explicitly excludes commercial cards; Elan Q3 parent context predates launch. No active underwriting rules or calibrated predictions changed.",
+  "researchCoverage": {
+    "productsWithProfileOrPortfolioContext": 61,
+    "productsWithOfferContextOnly": 2,
+    "productsWithAnyContext": 63,
+    "productsWithoutAnyContext": 0,
+    "scopeLimitedEstablishedProfiles": 5,
+    "calibratedPredictionProducts": 0
+  }
 }
