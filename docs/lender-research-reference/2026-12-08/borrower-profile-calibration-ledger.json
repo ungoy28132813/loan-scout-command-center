@@ -338,7 +338,11 @@
       "scope": "NCUA 5300 secondary transcription accounts 396/993. All unsecured card loans, not GO REWARDS initial limits; rounded reported amount.",
       "outstanding": 33380000000,
       "accountCount": 5182587,
-      "approximateOutstandingPerLoan": 6441
+      "approximateOutstandingPerLoan": 6441,
+      "independentVerification": {
+        "status": "verified_against_uploaded_primary_ncua_archive",
+        "referenceKey": "navyPrimaryNCUA2026H1"
+      }
     },
     "nih5300": {
       "periodEnd": "2026-06-30",
@@ -348,7 +352,11 @@
       "scope": "NCUA 5300 accounts 397/994, all other unsecured loans/lines; rounded outstanding amount, no product split or origination amount.",
       "outstanding": 15200000,
       "accountCount": 3959,
-      "approximateOutstandingPerLoan": 3839
+      "approximateOutstandingPerLoan": 3839,
+      "independentVerification": {
+        "status": "verified_against_uploaded_primary_ncua_archive",
+        "referenceKey": "nihPrimaryNCUA2026H1"
+      }
     },
     "ameri5300": {
       "periodEnd": "2026-06-30",
@@ -358,7 +366,11 @@
       "scope": "Secondary transcription of NCUA 5300; searchable excerpt reports all other unsecured loans/lines including SBA PPP; not exact loan channel. Full source page inaccessible in this pass; raw rows not verified.",
       "outstanding": 334545476,
       "accountCount": 23542,
-      "approximateOutstandingPerLoan": 14211
+      "approximateOutstandingPerLoan": 14211,
+      "independentVerification": {
+        "status": "verified_against_uploaded_primary_ncua_archive",
+        "referenceKey": "ameriPrimaryNCUA2026H1"
+      }
     },
     "dcu5300": {
       "periodEnd": "2026-06-30",
@@ -369,7 +381,11 @@
       "scope": "First Technology Federal Credit Union combined with DCU January 1, 2026. Accounts 397/994; both divisions pooled. No DCU Signature product split; rounded balance.",
       "outstanding": 1350000000,
       "accountCount": 158121,
-      "approximateOutstandingPerLoan": 8538
+      "approximateOutstandingPerLoan": 8538,
+      "independentVerification": {
+        "status": "verified_against_uploaded_primary_ncua_archive",
+        "referenceKey": "firstTechPrimaryNCUA2026H1"
+      }
     },
     "keyConsumer": {
       "date": "2026-08-04",
@@ -513,7 +529,11 @@
       "scope": "Accounts 090C6/475C6 member commercial unsecured revolving lines granted or purchased YTD; NCUA definition includes commercial cards but also other qualifying lines and reporting thresholds. Rounded amount, not exact GO BIZ or all new accounts.",
       "count": 15,
       "total": 250000,
-      "approximateMean": 16667
+      "approximateMean": 16667,
+      "independentVerification": {
+        "status": "verified_against_uploaded_primary_ncua_archive",
+        "referenceKey": "navyPrimaryNCUA2026H1"
+      }
     },
     "ameriCard5300": {
       "periodEnd": "2026-06-30",
@@ -523,7 +543,11 @@
       "scope": "Search excerpt of secondary NCUA transcription for charter 68433. Full page inaccessible; raw data not independently verified. All unsecured cards, not AmeriCONNECT starting limits.",
       "outstanding": 112966839,
       "accountCount": 34040,
-      "approximateOutstandingPerLoan": 3319
+      "approximateOutstandingPerLoan": 3319,
+      "independentVerification": {
+        "status": "verified_against_uploaded_primary_ncua_archive",
+        "referenceKey": "ameriPrimaryNCUA2026H1"
+      }
     },
     "amexSmallBusinessPortfolio": {
       "periodEnd": "2026-09-30",
@@ -1202,6 +1226,344 @@
         }
       ],
       "aprPct": 17.99
+    },
+    "ameriPrimaryNCUA2026H1": {
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "kind": "primary_uploaded_regulator_category_data",
+      "url": "https://ncua.gov/analysis/credit-union-corporate-call-report-data",
+      "scope": "State-chartered credit union. FCU-only PAL fields are inapplicable and zero is not evidence of zero Quick Cash funding. Quick Cash not separately reported. Commercial revolving grants are mixed products. Owner-uploaded NCUA 5300 archives, FOICU identity and cycle date; Q1/Q2 workbooks cross-check core loan fields and commercial revolving fields. Dollar values in USD, counts in loans/lines; grants YTD include new advances and refinancings, not necessarily unique borrowers. Acct_994 label corroborated by workbook glossary; raw description incorrectly refers to used vehicles.",
+      "charter": 68433,
+      "cuType": 2,
+      "institution": "AMERICU",
+      "archiveSha256": {
+        "q1": "6d7fdf1e7eaf9078b33a498be966163e07e368949dbbdf3736527842c51f7567",
+        "q2": "9b67a6cf2ccc550a99db007fab157c23df4a66896c19c8cb71d15d9609d04cc3",
+        "workbookQ1": "08f8d2ced5319b62c8bb865b19a212c32e0a3af8da8529205330f1149cbc942a",
+        "workbookQ2": "e6c475e2629e0a54a1263eeec788e827e1f7a23481c4113aead71d10800eefbd"
+      },
+      "fieldTables": {
+        "396": "FS220A",
+        "397": "FS220A",
+        "993": "FS220B",
+        "994": "FS220B",
+        "031A": "FS220",
+        "031B": "FS220",
+        "031C": "FS220H",
+        "031D": "FS220H",
+        "397A": "FS220H",
+        "994A": "FS220H",
+        "090C6": "FS220L",
+        "475C6": "FS220L"
+      },
+      "q1": {
+        "396": 109521433,
+        "397": 342748046,
+        "993": 33339,
+        "994": 23617,
+        "031A": 5634,
+        "031B": 218210206,
+        "031C": 0,
+        "031D": 0,
+        "397A": 0,
+        "994A": 0,
+        "090C6": 6,
+        "475C6": 926000
+      },
+      "q2": {
+        "396": 112966839,
+        "397": 334545476,
+        "993": 34040,
+        "994": 23542,
+        "031A": 12972,
+        "031B": 497322133,
+        "031C": 0,
+        "031D": 0,
+        "397A": 0,
+        "994A": 0,
+        "090C6": 13,
+        "475C6": 1891000
+      },
+      "derived": {
+        "q2IncrementAllLoansGranted": 7338,
+        "q2IncrementAllLoanDollarsGranted": 279111927,
+        "q2MeanOtherUnsecuredOutstandingDollars": 14211,
+        "q2MeanCardOutstandingDollars": 3319
+      }
+    },
+    "navyPrimaryNCUA2026H1": {
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "kind": "primary_uploaded_regulator_category_data",
+      "url": "https://ncua.gov/analysis/credit-union-corporate-call-report-data",
+      "scope": "Commercial revolving grants include qualifying non-card lines; not GO BIZ-specific. Owner-uploaded NCUA 5300 archives, FOICU identity and cycle date; Q1/Q2 workbooks cross-check core loan fields and commercial revolving fields. Dollar values in USD, counts in loans/lines; grants YTD include new advances and refinancings, not necessarily unique borrowers. Acct_994 label corroborated by workbook glossary; raw description incorrectly refers to used vehicles.",
+      "charter": 5536,
+      "cuType": 1,
+      "institution": "NAVY FEDERAL CREDIT UNION",
+      "archiveSha256": {
+        "q1": "6d7fdf1e7eaf9078b33a498be966163e07e368949dbbdf3736527842c51f7567",
+        "q2": "9b67a6cf2ccc550a99db007fab157c23df4a66896c19c8cb71d15d9609d04cc3",
+        "workbookQ1": "08f8d2ced5319b62c8bb865b19a212c32e0a3af8da8529205330f1149cbc942a",
+        "workbookQ2": "e6c475e2629e0a54a1263eeec788e827e1f7a23481c4113aead71d10800eefbd"
+      },
+      "fieldTables": {
+        "396": "FS220A",
+        "397": "FS220A",
+        "993": "FS220B",
+        "994": "FS220B",
+        "031A": "FS220",
+        "031B": "FS220",
+        "031C": "FS220H",
+        "031D": "FS220H",
+        "397A": "FS220H",
+        "994A": "FS220H",
+        "090C6": "FS220L",
+        "475C6": "FS220L"
+      },
+      "q1": {
+        "396": 32686877484,
+        "397": 7486556252,
+        "993": 5070038,
+        "994": 1396627,
+        "031A": 873383,
+        "031B": 16120705154,
+        "031C": 0,
+        "031D": 0,
+        "397A": 0,
+        "994A": 0,
+        "090C6": 5,
+        "475C6": 90000
+      },
+      "q2": {
+        "396": 33376239590,
+        "397": 7548498982,
+        "993": 5182587,
+        "994": 1478554,
+        "031A": 1815063,
+        "031B": 34471815705,
+        "031C": 0,
+        "031D": 0,
+        "397A": 0,
+        "994A": 0,
+        "090C6": 15,
+        "475C6": 250000
+      },
+      "derived": {
+        "q2IncrementAllLoansGranted": 941680,
+        "q2IncrementAllLoanDollarsGranted": 18351110551,
+        "q2MeanOtherUnsecuredOutstandingDollars": 5105,
+        "q2MeanCardOutstandingDollars": 6440
+      }
+    },
+    "nihPrimaryNCUA2026H1": {
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "kind": "primary_uploaded_regulator_category_data",
+      "url": "https://ncua.gov/analysis/credit-union-corporate-call-report-data",
+      "scope": "All other unsecured accounts include multiple loan/line products; no exact product split. Owner-uploaded NCUA 5300 archives, FOICU identity and cycle date; Q1/Q2 workbooks cross-check core loan fields and commercial revolving fields. Dollar values in USD, counts in loans/lines; grants YTD include new advances and refinancings, not necessarily unique borrowers. Acct_994 label corroborated by workbook glossary; raw description incorrectly refers to used vehicles.",
+      "charter": 3601,
+      "cuType": 1,
+      "institution": "NATIONAL INSTITUTES OF HEALTH",
+      "archiveSha256": {
+        "q1": "6d7fdf1e7eaf9078b33a498be966163e07e368949dbbdf3736527842c51f7567",
+        "q2": "9b67a6cf2ccc550a99db007fab157c23df4a66896c19c8cb71d15d9609d04cc3",
+        "workbookQ1": "08f8d2ced5319b62c8bb865b19a212c32e0a3af8da8529205330f1149cbc942a",
+        "workbookQ2": "e6c475e2629e0a54a1263eeec788e827e1f7a23481c4113aead71d10800eefbd"
+      },
+      "fieldTables": {
+        "396": "FS220A",
+        "397": "FS220A",
+        "993": "FS220B",
+        "994": "FS220B",
+        "031A": "FS220",
+        "031B": "FS220",
+        "031C": "FS220H",
+        "031D": "FS220H",
+        "397A": "FS220H",
+        "994A": "FS220H",
+        "090C6": "FS220L",
+        "475C6": "FS220L"
+      },
+      "q1": {
+        "396": 11653811,
+        "397": 16393375,
+        "993": 8908,
+        "994": 4218,
+        "031A": 496,
+        "031B": 23673899,
+        "031C": 0,
+        "031D": 0,
+        "397A": 0,
+        "994A": 0,
+        "090C6": 0,
+        "475C6": 0
+      },
+      "q2": {
+        "396": 11675831,
+        "397": 15221732,
+        "993": 8637,
+        "994": 3959,
+        "031A": 1002,
+        "031B": 58520178,
+        "031C": 0,
+        "031D": 0,
+        "397A": 0,
+        "994A": 0,
+        "090C6": 0,
+        "475C6": 0
+      },
+      "derived": {
+        "q2IncrementAllLoansGranted": 506,
+        "q2IncrementAllLoanDollarsGranted": 34846279,
+        "q2MeanOtherUnsecuredOutstandingDollars": 3845,
+        "q2MeanCardOutstandingDollars": 1352
+      }
+    },
+    "firstTechPrimaryNCUA2026H1": {
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "kind": "primary_uploaded_regulator_category_data",
+      "url": "https://ncua.gov/analysis/credit-union-corporate-call-report-data",
+      "scope": "Combined institution following DCU merger; no division or Signature product split. PAL origination totals pertain to First Technology, not AmeriCU. Cannot use PAL averages as Quick Cash data. Owner-uploaded NCUA 5300 archives, FOICU identity and cycle date; Q1/Q2 workbooks cross-check core loan fields and commercial revolving fields. Dollar values in USD, counts in loans/lines; grants YTD include new advances and refinancings, not necessarily unique borrowers. Acct_994 label corroborated by workbook glossary; raw description incorrectly refers to used vehicles.",
+      "charter": 23521,
+      "cuType": 1,
+      "institution": "FIRST TECHNOLOGY",
+      "archiveSha256": {
+        "q1": "6d7fdf1e7eaf9078b33a498be966163e07e368949dbbdf3736527842c51f7567",
+        "q2": "9b67a6cf2ccc550a99db007fab157c23df4a66896c19c8cb71d15d9609d04cc3",
+        "workbookQ1": "08f8d2ced5319b62c8bb865b19a212c32e0a3af8da8529205330f1149cbc942a",
+        "workbookQ2": "e6c475e2629e0a54a1263eeec788e827e1f7a23481c4113aead71d10800eefbd"
+      },
+      "fieldTables": {
+        "396": "FS220A",
+        "397": "FS220A",
+        "993": "FS220B",
+        "994": "FS220B",
+        "031A": "FS220",
+        "031B": "FS220",
+        "031C": "FS220H",
+        "031D": "FS220H",
+        "397A": "FS220H",
+        "994A": "FS220H",
+        "090C6": "FS220L",
+        "475C6": "FS220L"
+      },
+      "q1": {
+        "396": 1042104389,
+        "397": 1407672554,
+        "993": 371773,
+        "994": 159890,
+        "031A": 49245,
+        "031B": 1165690489,
+        "031C": 10353,
+        "031D": 19203295,
+        "397A": 39531369,
+        "994A": 33419,
+        "090C6": 0,
+        "475C6": 0
+      },
+      "q2": {
+        "396": 1046149466,
+        "397": 1347589482,
+        "993": 355274,
+        "994": 158121,
+        "031A": 101945,
+        "031B": 2962556381,
+        "031C": 21309,
+        "031D": 39444825,
+        "397A": 38988140,
+        "994A": 33041,
+        "090C6": 0,
+        "475C6": 0
+      },
+      "derived": {
+        "q2IncrementAllLoansGranted": 52700,
+        "q2IncrementAllLoanDollarsGranted": 1796865892,
+        "q2MeanOtherUnsecuredOutstandingDollars": 8523,
+        "q2MeanCardOutstandingDollars": 2945
+      }
+    },
+    "bankUploadedH12026Identity": {
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "kind": "uploaded_fdic_bank_financial_export",
+      "url": "https://banks.data.fdic.gov/bankfind-suite/financialreporting",
+      "scope": "Owner-uploaded selected bank-level CSVs; filenames reversed relative to REPDTE. USD thousands for bank balance-sheet amounts. Fields LNCI1/1N/2/2N/3/3N absent; cannot independently reproduce Q3 small-C&I buckets from these exports. SZLNCI is not a substitute. No product-specific My Chase Loan fields. Bank identity and portfolio context only.",
+      "files": [
+        {
+          "filename": "Q1 Bank-level financial information.csv",
+          "reportDate": "2026-06-30",
+          "rows": 4247,
+          "sha256": "47ca5f0f017a0296739e7c41ceff67bc90ca916aa3256738e890b643ffd2d730"
+        },
+        {
+          "filename": "Q2 Bank-level financial information.csv",
+          "reportDate": "2026-03-31",
+          "rows": 4288,
+          "sha256": "8e50ac33c49b9ac2a0d7576cf150f7b6830ae17fc16549d8eedc98c033590830"
+        }
+      ],
+      "columns": [
+        "CERT",
+        "RSSDID",
+        "NAME",
+        "REPDTE",
+        "ASSET",
+        "DEP",
+        "LNLSNET"
+      ],
+      "institutions": [
+        {
+          "cert": 628,
+          "rssd": 852218,
+          "name": "JPMORGAN CHASE BANK NA",
+          "q1": [
+            4016571000,
+            2787994000,
+            1493977000
+          ],
+          "q2": [
+            4091315000,
+            2820284000,
+            1535635000
+          ]
+        },
+        {
+          "cert": 2270,
+          "rssd": 276579,
+          "name": "ZIONS BCORP N A",
+          "q1": [
+            87956932,
+            76926168,
+            60706991
+          ],
+          "q2": [
+            89041284,
+            76616434,
+            61895145
+          ]
+        },
+        {
+          "cert": 57957,
+          "rssd": 3303298,
+          "name": "CITIZENS BANK NATIONAL ASSN",
+          "q1": [
+            227134099,
+            186851400,
+            143563245
+          ],
+          "q2": [
+            232517438,
+            188731766,
+            147274768
+          ]
+        }
+      ],
+      "valueColumns": [
+        "ASSET",
+        "DEP",
+        "LNLSNET"
+      ]
     }
   },
   "products": [
@@ -1266,7 +1628,8 @@
       "type": "credit_card",
       "status": "institution_category_context_only",
       "referenceKeys": [
-        "ameriCard5300"
+        "ameriCard5300",
+        "ameriPrimaryNCUA2026H1"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1279,7 +1642,8 @@
       "type": "personal_line_of_credit",
       "status": "institution_category_context_only",
       "referenceKeys": [
-        "ameri5300"
+        "ameri5300",
+        "ameriPrimaryNCUA2026H1"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1292,7 +1656,8 @@
       "type": "personal_loan",
       "status": "institution_category_context_only",
       "referenceKeys": [
-        "ameri5300"
+        "ameri5300",
+        "ameriPrimaryNCUA2026H1"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1306,7 +1671,8 @@
       "status": "not_established",
       "referenceKeys": [
         "ameriQuickCashTerms2026",
-        "ameriQuickCashExamplesDiscovery"
+        "ameriQuickCashExamplesDiscovery",
+        "ameriPrimaryNCUA2026H1"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1459,7 +1825,8 @@
       "type": "personal_loan",
       "status": "institution_category_context_only",
       "referenceKeys": [
-        "dcu5300"
+        "dcu5300",
+        "firstTechPrimaryNCUA2026H1"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1804,7 +2171,8 @@
       "status": "exact_product_anecdote_and_category_context",
       "referenceKeys": [
         "navyBizJuly",
-        "navyBiz5300"
+        "navyBiz5300",
+        "navyPrimaryNCUA2026H1"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1818,7 +2186,8 @@
       "status": "institution_category_context_only",
       "referenceKeys": [
         "navy5300",
-        "navyMatched"
+        "navyMatched",
+        "navyPrimaryNCUA2026H1"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1831,7 +2200,8 @@
       "type": "personal_line_of_credit",
       "status": "institution_category_context_only",
       "referenceKeys": [
-        "nih5300"
+        "nih5300",
+        "nihPrimaryNCUA2026H1"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1844,7 +2214,8 @@
       "type": "personal_loan",
       "status": "institution_category_context_only",
       "referenceKeys": [
-        "nih5300"
+        "nih5300",
+        "nihPrimaryNCUA2026H1"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -2064,7 +2435,7 @@
   "unmappedIssuerContextKeys": [
     "amexTrust"
   ],
-  "researchNotes": "Batch 133: 19 additional product rows gain institution/category or portfolio context, not exact product origination profiles. CRA is historical 2024 data compiled November 2026, not 2026 originations; raw data not independently reproduced. M&T FlexLine excluded from CRA mapping because the >$1m product scope is mostly outside CRA coverage. Citizens and Elan discoveries not counted. No model activation or approval prediction.\nBatch 134: Added eight new source records, ten formerly uncovered product rows mapped to category/portfolio context only. My Chase Loan offer mechanics retained without increasing profile coverage. Call-report transcriptions not independently reproduced; Huntington PDF screenshot failed, text and explicit footnote inspected. All five prior scope-limited profiles retained unchanged. No automated rule or prediction activation. Main/production unchanged.\nBatch 135: Reviewed all nine remaining rows, added eight source records and mapped seven to explicitly qualified institution/parent/portfolio context. Two exact product offer-only rows remain not_established for borrower/portfolio coverage. All 63 now have some context, 61 have prior-standard profile/portfolio/category evidence, five scope-limited established references unchanged. No funded distributions found for the nine products. FNBO trust explicitly excludes commercial cards; Elan Q3 parent context predates launch. No active underwriting rules or calibrated predictions changed.\nBatch 136: Direct FDIC API verified 2/2 institution rows, all six C&I size buckets (counts and balances), matching prior rounded first-bucket data. Exact primary values retained in regulator-native thousands with CERT, report date, index timestamp and queries. Original FFIEC CDR PDF/ZIP remains inaccessible; official FDIC API independently resolves numeric verification. Additional Chase and AmeriCU research found no in-window observed funded amounts or distribution; lender illustrations and historical failed disbursement classified separately. No prediction or rule changes.",
+  "researchNotes": "Batch 133: 19 additional product rows gain institution/category or portfolio context, not exact product origination profiles. CRA is historical 2024 data compiled November 2026, not 2026 originations; raw data not independently reproduced. M&T FlexLine excluded from CRA mapping because the >$1m product scope is mostly outside CRA coverage. Citizens and Elan discoveries not counted. No model activation or approval prediction.\nBatch 134: Added eight new source records, ten formerly uncovered product rows mapped to category/portfolio context only. My Chase Loan offer mechanics retained without increasing profile coverage. Call-report transcriptions not independently reproduced; Huntington PDF screenshot failed, text and explicit footnote inspected. All five prior scope-limited profiles retained unchanged. No automated rule or prediction activation. Main/production unchanged.\nBatch 135: Reviewed all nine remaining rows, added eight source records and mapped seven to explicitly qualified institution/parent/portfolio context. Two exact product offer-only rows remain not_established for borrower/portfolio coverage. All 63 now have some context, 61 have prior-standard profile/portfolio/category evidence, five scope-limited established references unchanged. No funded distributions found for the nine products. FNBO trust explicitly excludes commercial cards; Elan Q3 parent context predates launch. No active underwriting rules or calibrated predictions changed.\nBatch 136: Direct FDIC API verified 2/2 institution rows, all six C&I size buckets (counts and balances), matching prior rounded first-bucket data. Exact primary values retained in regulator-native thousands with CERT, report date, index timestamp and queries. Original FFIEC CDR PDF/ZIP remains inaccessible; official FDIC API independently resolves numeric verification. Additional Chase and AmeriCU research found no in-window observed funded amounts or distribution; lender illustrations and historical failed disbursement classified separately. No prediction or rule changes.\nBatch 137: Original uploaded NCUA 5300 Q1/Q2 archives independently reproduce the prior secondary figures for four credit union institutions; workbook extracts corroborate 10 shared fields per institution per quarter and two additional PAL outstanding fields in Q2. Exact charter, dates, file hashes, tables and raw fields retained. AmeriCU PAL fields are FCU-only and inapplicable; First Technology's reported PAL activity cannot be transferred to Quick Cash. Uploaded FDIC bank CSV filenames are reversed; actual REPDTE used. Neither export includes Q3 or LNCI size buckets. No product-level funded distributions identified; coverage status and prediction authorization unchanged. No private client records or owner marketing deck data uploaded.",
   "researchCoverage": {
     "productsWithProfileOrPortfolioContext": 61,
     "productsWithOfferContextOnly": 2,
