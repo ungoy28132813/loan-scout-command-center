@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LocalAiWorkspace, localAiQuery } from "@/components/LocalAiWorkspace";
-import { benchmarkDiagnosisQuery } from "@/components/BenchmarkDiagnostics";
+import { LocalAiWorkspace } from "@/components/LocalAiWorkspace";
+import { benchmarkDiagnosisQuery, localAiQuery } from "@/lib/local-ai-queries";
 
 export const Route = createFileRoute("/_authenticated/local-ai")({
   head: () => ({

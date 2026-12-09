@@ -25,13 +25,13 @@ import { SourceReviewQueue, CandidateRow, type Candidate } from "@/components/le
 import {
   ProductResearchPanel,
   ProductResearchQueue,
-  isRoutineProductNote,
   type ProductResearch,
 } from "@/components/lenders/ProductResearch";
 import type { Tables } from "@/integrations/supabase/types";
 import { IntelligencePanel } from "@/components/lenders/IntelligencePanel";
 import { underwritingCriteria } from "@/lib/underwriting-criteria";
 import { isRoutineSourceNote } from "@/lib/source-review-integrity";
+import { isRoutineProductNote } from "@/lib/product-research-integrity";
 
 type Product = Tables<"lender_products">;
 

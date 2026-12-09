@@ -40,16 +40,17 @@ function PrintView() {
       return { name: c.data?.display_name, snap: s.data?.[0] };
     },
   });
+  const snapshotId = q.data?.snap?.id;
   useEffect(() => {
-    if (q.data?.snap)
+    if (snapshotId)
       supabase.rpc("log_event", {
         _action: "export_pdf",
         _entity: "published_snapshots",
-        _entity_id: q.data.snap.id,
+        _entity_id: snapshotId,
         _client_id: clientId,
         _meta: {},
       });
-  }, [q.data?.snap?.id]);
+  }, [clientId, snapshotId]);
   if (!q.data) return null;
   if (!q.data.snap) return <p>No published strategy to export.</p>;
   return (
