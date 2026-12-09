@@ -20,7 +20,6 @@ import { buildBenchmarkDownload } from "@/lib/ai-benchmark";
 import { BenchmarkDiagnostics } from "./BenchmarkDiagnostics";
 import { localAiQuery } from "@/lib/local-ai-queries";
 
-
 export function LocalAiWorkspace() {
   const { data } = useSuspenseQuery(localAiQuery);
   const qc = useQueryClient();
