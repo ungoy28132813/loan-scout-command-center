@@ -126,6 +126,22 @@ export function QuickReportRecommendationResults({
           </a>
         </p>
       )}
+      {report.diagnostics?.accountPopulation?.some((row) => row.mismatch) && (
+        <div className="rounded border p-3 text-sm">
+          <strong>Incomplete account population</strong>
+          {report.diagnostics.accountPopulation.map((row) => (
+            <div key={row.bureau} className="capitalize">
+              {row.bureau}: {row.observedTotal} detailed accounts found /{" "}
+              {row.printedTotal ?? "Unknown"} printed total
+            </div>
+          ))}
+          <p className="mt-1 text-xs text-muted-foreground">
+            Missing account details may be absent from the PDF itself. Re-export after the full
+            report loads. Partial planning estimates use only individually documented limits and
+            never verify the missing accounts.
+          </p>
+        </div>
+      )}
       {facts.criticalWarnings.map((warning) => (
         <p key={warning} className="text-xs text-muted-foreground">
           {warning}
