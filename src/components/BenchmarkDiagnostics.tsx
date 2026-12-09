@@ -6,7 +6,6 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  benchmarkDiagnosisHistory,
   confirmBenchmarkRecovery,
   resumeBenchmarkDiagnosis,
   stopBenchmarkDiagnosis,
@@ -28,6 +27,7 @@ import type {
   RecoveryObservation,
   Symptoms,
 } from "@/lib/benchmark-diagnostics";
+import { benchmarkDiagnosisQuery } from "@/lib/local-ai-queries";
 import { Button } from "./ui/button";
 import { Checkbox } from "./ui/checkbox";
 import { Input } from "./ui/input";
@@ -35,10 +35,6 @@ import { Label } from "./ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { Alert, AlertDescription } from "./ui/alert";
 
-export const benchmarkDiagnosisQuery = {
-  queryKey: ["benchmark-diagnostics"],
-  queryFn: () => benchmarkDiagnosisHistory(),
-};
 const eventSchema = z
   .object({
     type: z.string(),

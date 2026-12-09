@@ -10,7 +10,6 @@ import { Label } from "./ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { Alert, AlertDescription } from "./ui/alert";
 import {
-  localAiState,
   pairLocalAi,
   requestLocalAi,
   reviewLocalAi,
@@ -19,12 +18,7 @@ import {
 import { adviceSchema, inputSchema, LOCAL_AI_MODEL, workerIsOnline } from "@/lib/local-ai";
 import { buildBenchmarkDownload } from "@/lib/ai-benchmark";
 import { BenchmarkDiagnostics } from "./BenchmarkDiagnostics";
-
-export const localAiQuery = {
-  queryKey: ["local-ai"],
-  queryFn: () => localAiState(),
-  refetchInterval: 15_000,
-};
+import { localAiQuery } from "@/lib/local-ai-queries";
 
 export function LocalAiWorkspace() {
   const { data } = useSuspenseQuery(localAiQuery);

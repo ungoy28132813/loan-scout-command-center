@@ -23,7 +23,7 @@ import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
-export function applyTheme(t: "light" | "dark") {
+function applyTheme(t: "light" | "dark") {
   document.documentElement.classList.toggle("dark", t === "dark");
 }
 
@@ -34,9 +34,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const theme = me?.theme;
   useEffect(() => {
-    if (me) applyTheme(me.theme);
-  }, [me?.theme]);
+    if (theme) applyTheme(theme);
+  }, [theme]);
 
   const toggleTheme = async () => {
     if (!me) return;
