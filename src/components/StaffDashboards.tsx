@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge, DemoBadge } from "@/components/StatusBadge";
 import { APP_STATUSES, fmtDate } from "@/lib/labels";
 import { isStale } from "@/lib/match-engine";
+import { researchCoverage } from "@/lib/research-coverage";
 import { monthlyApplicationMetrics, shiftMonth } from "@/lib/application-pipeline";
 
 function Stat({
@@ -165,6 +166,34 @@ export function OwnerCommandCenter({ me }: { me: Me }) {
           .limit(8)
       ).data ?? [],
   });
+  const coverage = useQuery({
+    queryKey: ["owner-research-coverage"],
+    queryFn: async () => {
+      const [rules, notes] = await Promise.all([
+        supabase
+          .from("lender_rules")
+          .select("id, approval_status, verified_on, stale_after_days, effective_date", {
+            count: "exact",
+          })
+          .eq("approval_status", "active"),
+        supabase
+          .from("source_review_candidates")
+          .select(
+            "id, review_status, evidence_status, verified_on, stale_after_days, effective_date",
+            { count: "exact" },
+          )
+          .eq("review_status", "kept_as_note"),
+      ]);
+      if (
+        rules.error ||
+        notes.error ||
+        rules.count !== rules.data?.length ||
+        notes.count !== notes.data?.length
+      )
+        throw new Error("Coverage data incomplete");
+      return researchCoverage(rules.data ?? [], notes.data ?? []);
+    },
+  });
   const team = useQuery({
     queryKey: ["team-count"],
     queryFn: async () =>
@@ -198,6 +227,16 @@ export function OwnerCommandCenter({ me }: { me: Me }) {
           hint="New report uploaded since publish"
         />
         <Stat label="Employees" value={team.data ?? 0} to="/team" />
+        <Stat
+          label="Active underwriting evidence"
+          value={coverage.data ? `${coverage.data.total} / 64` : "Unavailable"}
+          to="/lenders"
+          hint={
+            coverage.data
+              ? `${coverage.data.enforced} enforced rules + ${coverage.data.primary} primary notes + ${coverage.data.secondary} secondary notes. Notes are advisory, not approval gates.`
+              : "Complete current evidence count required."
+          }
+        />
         <Stat
           label="Awaiting source review"
           value={data.pendingSources}
