@@ -5,6 +5,11 @@ import type { Rule } from "@/lib/match-engine";
 import { evidencePriority } from "@/lib/evidence-priority";
 import type { StoredResearchCandidate } from "@/lib/pending-research";
 import { ProductPreparationPlan } from "./StoredProductResearch";
+import {
+  currentCardOriginationReference,
+  happyMoneyAmountReference,
+  prosperAmountScenarios,
+} from "@/lib/funding-amount-references";
 
 const families: [string, string[]][] = [
   ["Personal credit cards", ["credit_card"]],
@@ -160,6 +165,7 @@ export function QuickReportRecommendationResults({
         personal-credit context; they do not estimate business repayment capacity. Published product
         ranges remain separate.
       </p>
+      <CardMarketReference now={now} />
       {groups.map(([label, types]) => {
         const items = rows.filter((row) => types.includes(row.product.product_type));
         if (!items.length) return null;
@@ -334,10 +340,21 @@ export function QuickReportRecommendationResults({
                               Full historical range: {money(row.planningRange.historicalMin)} –{" "}
                               {money(row.planningRange.historicalMax)}
                             </div>
+                            <div className="font-medium">
+                              Historical planning target: {money(row.planningRange.planningTarget)}
+                            </div>
+                            <div className="text-xs text-muted-foreground">
+                              Median-based reference, not a predicted approval or request to submit.
+                            </div>
                           </>
                         ) : (
                           "Not estimable from report alone"
                         )}
+                        <ProductAmountReferences
+                          product={row.product}
+                          planning={row.planningRange}
+                          now={now}
+                        />
                       </td>
                       <td className="p-2">
                         {row.funding.catalogBounds ? (
@@ -365,5 +382,76 @@ export function QuickReportRecommendationResults({
         );
       })}
     </section>
+  );
+}
+
+function CardMarketReference({ now }: { now: Date }) {
+  const reference = currentCardOriginationReference(now);
+  if (!reference) return null;
+  return (
+    <details className="rounded border p-3 text-sm">
+      <summary className="cursor-pointer font-medium">New personal card market benchmarks</summary>
+      <div className="mt-2 space-y-1">
+        {reference.medians.map((row) => (
+          <div key={row.scoreGroup}>
+            Reported score group {row.scoreGroup}: {money(row.amount)} median original credit line
+          </div>
+        ))}
+        <p className="text-xs text-muted-foreground">
+          Large-bank aggregates, Q2 2026, published October 7, 2026. Not lender-specific, and no
+          score model equivalence or applicant approval is assumed.
+        </p>
+        <a className="underline" href={reference.source} target="_blank" rel="noreferrer">
+          Federal Reserve source
+        </a>
+      </div>
+    </details>
+  );
+}
+
+function ProductAmountReferences({
+  product,
+  planning,
+  now,
+}: {
+  product: QuickProduct;
+  planning: Parameters<typeof prosperAmountScenarios>[1];
+  now: Date;
+}) {
+  const prosper = prosperAmountScenarios(product, planning, now);
+  const happyMoney = happyMoneyAmountReference(product, now);
+  return (
+    <>
+      {prosper && (
+        <details className="mt-2 text-xs">
+          <summary className="cursor-pointer font-medium">Conditional Prosper rating caps</summary>
+          <p className="my-1 text-muted-foreground">
+            September 2, 2026 prospectus. Actual proprietary rating is unknown. No grade is assigned
+            from the report.
+          </p>
+          {prosper.grades.map((row) => (
+            <div key={row.grade} className="my-1">
+              {row.grade}: cap {money(row.cap)}
+              {planning &&
+                (row.overlap
+                  ? ` · historical overlap ${money(row.overlap.min)} – ${money(row.overlap.max)}`
+                  : " · no historical overlap")}
+            </div>
+          ))}
+          <a className="underline" href={prosper.source} target="_blank" rel="noreferrer">
+            SEC prospectus
+          </a>
+        </details>
+      )}
+      {happyMoney && (
+        <div className="mt-2 text-xs">
+          Lender-reported typical loan: {money(happyMoney.min)} – {money(happyMoney.max)}. Not a
+          ceiling or applicant prediction.{" "}
+          <a className="underline" href={happyMoney.source} target="_blank" rel="noreferrer">
+            July 27, 2026 secondary source
+          </a>
+        </div>
+      )}
+    </>
   );
 }
