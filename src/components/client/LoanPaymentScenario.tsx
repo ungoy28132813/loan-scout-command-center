@@ -2,13 +2,7 @@ import { useState } from "react";
 import { loanBudgetComparison, principalForPayment } from "@/lib/loan-payment-scenario";
 import type { QuickProduct } from "@/lib/quick-report-recommendations";
 
-export function LoanPaymentScenario({
-  products,
-  now,
-}: {
-  products: QuickProduct[];
-  now: Date;
-}) {
+export function LoanPaymentScenario({ products, now }: { products: QuickProduct[]; now: Date }) {
   const [payment, setPayment] = useState("");
   const [apr, setApr] = useState("");
   const [months, setMonths] = useState("");
@@ -24,7 +18,11 @@ export function LoanPaymentScenario({
           return comparison ? [{ product, comparison }] : [];
         });
   const money = (amount: number) =>
-    amount.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+    amount.toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0,
+    });
   return (
     <details className="rounded border p-3 text-sm">
       <summary className="cursor-pointer font-medium">
@@ -83,8 +81,8 @@ export function LoanPaymentScenario({
               {product.name}:{" "}
               {comparison.scenarioMaximum == null
                 ? "Scenario below advertised minimum"
-                : `Scenario maximum ${money(comparison.scenarioMaximum)}`}
-              {" "}(advertised {money(comparison.catalogMin)} to {money(comparison.catalogMax)})
+                : `Scenario maximum ${money(comparison.scenarioMaximum)}`}{" "}
+              (advertised {money(comparison.catalogMin)} to {money(comparison.catalogMax)})
             </p>
           ))}
         </div>

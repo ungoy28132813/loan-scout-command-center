@@ -33,9 +33,9 @@ it("compares personal and business term-loan bounds without predicting funding",
   expect(loanBudgetComparison(product, 12000, now)?.scenarioMaximum).toBe(12000);
   expect(loanBudgetComparison(product, 40000, now)?.scenarioMaximum).toBe(25000);
   expect(loanBudgetComparison(product, 4000, now)?.scenarioMaximum).toBeNull();
-  expect(
-    loanBudgetComparison({ ...product, product_type: "personal_loan" }, 12000, now),
-  ).toEqual(loanBudgetComparison(product, 12000, now));
+  expect(loanBudgetComparison({ ...product, product_type: "personal_loan" }, 12000, now)).toEqual(
+    loanBudgetComparison(product, 12000, now),
+  );
   expect(
     loanBudgetComparison({ ...product, id: "daf0645a-23c0-40eb-98dd-27ca3be363ae" }, 12000, now),
   ).toBeNull();
