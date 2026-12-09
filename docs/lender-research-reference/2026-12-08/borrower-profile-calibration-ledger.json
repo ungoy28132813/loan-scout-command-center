@@ -1,0 +1,1040 @@
+{
+  "reviewedOn": "2026-12-08",
+  "researchWindow": [
+    "2026-01-01",
+    "2026-11-29"
+  ],
+  "catalogLenders": 24,
+  "catalogProducts": 63,
+  "unmappedLender": "My Apex Card",
+  "counts": {
+    "not_established": 53,
+    "portfolio_context_only": 4,
+    "reported_profile_scope_limited": 3,
+    "program_approval_aggregate": 1,
+    "reported_profile_and_originated_aggregate": 1,
+    "related_channel_aggregate_only": 1
+  },
+  "meaning": "Research inventory only; no unobserved values, no active eligibility rules or validated predictions. Not established means no adequate borrower profile captured in this pass; not proof of nondisclosure.",
+  "sources": {
+    "best": {
+      "date": "2026-08-10",
+      "url": "https://www.nerdwallet.com/personal-loans/reviews/best-egg-personal-loans",
+      "scope": "Best Egg personal-loan review; secured/unsecured mix not specified",
+      "kind": "reported_typical_profile",
+      "amount": [
+        10000,
+        20000
+      ],
+      "score": [
+        690,
+        719
+      ],
+      "income": [
+        100000,
+        null
+      ],
+      "dti": [
+        31,
+        50
+      ],
+      "termMonths": 60,
+      "apr": [
+        20,
+        24.99
+      ]
+    },
+    "bestPrime": {
+      "date": "2026-09-14",
+      "url": "https://www.privatecredit.kbra.com/publications/VxPmbVbp/kbra-affirms-and-upgrades-ratings-from-marlette-funding-trusts?format=web",
+      "scope": "Marlette Prime unsecured customers; not secured customers",
+      "kind": "rating_agency_profile",
+      "averageFico": 725,
+      "averageIncome": 130000
+    },
+    "happy": {
+      "date": "2026-07-27",
+      "url": "https://www.nerdwallet.com/personal-loans/reviews/happy-money-personal-loans",
+      "scope": "Happy Money personal loan lender response; funding partner split not supplied",
+      "kind": "reported_typical_profile",
+      "amount": [
+        10000,
+        20000
+      ],
+      "score": [
+        690,
+        719
+      ],
+      "income": [
+        100000,
+        null
+      ],
+      "dti": [
+        31,
+        50
+      ],
+      "termMonths": 48,
+      "apr": [
+        15,
+        19.99
+      ]
+    },
+    "prosper": {
+      "date": "2026-07-27",
+      "url": "https://www.nerdwallet.com/personal-loans/reviews/prosper-personal-loans",
+      "scope": "General Prosper personal loans; no Note Channel split",
+      "kind": "reported_typical_profile",
+      "amount": [
+        10000,
+        20000
+      ],
+      "score": [
+        690,
+        719
+      ],
+      "income": [
+        100000,
+        null
+      ],
+      "dti": [
+        31,
+        50
+      ],
+      "termMonths": 60,
+      "apr": [
+        20,
+        24.99
+      ]
+    },
+    "prosperSec": {
+      "date": "2026-09-02",
+      "url": "https://www.sec.gov/Archives/edgar/data/1416265/000141626526000038/prospectus-september2026.htm",
+      "scope": "Marketplace historical originations across programs, not Note Channel only; amount cohort July 2009–June 2026; credit characteristics Sept 2013–June 2026; different cohort periods",
+      "kind": "primary_originated_loan_aggregate",
+      "originations": 2142754,
+      "averageLoan": 13667,
+      "averageFico8": 708,
+      "averageCurrentDelinquencies": 0.14,
+      "averageOpenLines": 12,
+      "averageTotalLines": 23.4,
+      "grades": [
+        [
+          "AA",
+          14932,
+          765,
+          0.02,
+          11.7,
+          24.9
+        ],
+        [
+          "A",
+          15280,
+          727,
+          0.08,
+          12.2,
+          24.4
+        ],
+        [
+          "B",
+          14596,
+          710,
+          0.1,
+          11.5,
+          22.2
+        ],
+        [
+          "C",
+          14220,
+          697,
+          0.16,
+          11.8,
+          22.6
+        ],
+        [
+          "D",
+          12618,
+          686,
+          0.21,
+          12.1,
+          23.2
+        ],
+        [
+          "E",
+          9442,
+          672,
+          0.29,
+          12.9,
+          24.1
+        ],
+        [
+          "HR",
+          5408,
+          657,
+          0.44,
+          12.2,
+          23.1
+        ]
+      ],
+      "gradeColumns": [
+        "rating",
+        "averageLoan",
+        "averageFico8",
+        "averageCurrentDelinquencies",
+        "averageOpenLines",
+        "averageTotalLines"
+      ]
+    },
+    "prosperMonth": {
+      "periodEnd": "2026-09-30",
+      "datePrecision": "period_end_not_publication_date",
+      "url": "https://www.prosper.com/blog/prosper-performance-update-september-2026",
+      "scope": "September 2026 platform originations; exact publication date not visible; discovery until dated release verified",
+      "kind": "primary_origination_discovery",
+      "averageLoan": 16712,
+      "weightedAverageBorrowerRate": 15.9,
+      "medianMonthlyLoanPaymentToIncome": 5.1
+    },
+    "sofi": {
+      "date": "2026-07-27",
+      "url": "https://www.nerdwallet.com/personal-loans/reviews/sofi-personal-loans",
+      "scope": "SoFi lender response for personal loans; program split unknown",
+      "kind": "reported_typical_profile",
+      "amount": [
+        20000,
+        29000
+      ],
+      "score": [
+        720,
+        null
+      ],
+      "income": [
+        100000,
+        null
+      ],
+      "dti": null,
+      "termMonths": 60,
+      "apr": [
+        10,
+        14.99
+      ]
+    },
+    "sba": {
+      "date": "2026-11-21",
+      "periodEnd": "2026-09-30",
+      "url": "https://www.crowdfundedwealth.com/articles/sba-express-loan-lenders-fy2026-limits-rates-sba-data",
+      "rawSource": "https://data.sba.gov/dataset/7a-504-foia",
+      "scope": "First-Citizens Bank & Trust Company SBA Express program, FY2026 noncancelled records, source analyst calculation; assigned lender field not necessarily original lender; raw rows not independently recomputed",
+      "kind": "secondary_approved_program_aggregate",
+      "count": 81,
+      "medianLoan": 350000,
+      "grossApproval": 23836300,
+      "medianInitialRate": 9.75
+    },
+    "sbaEarlier": {
+      "periodEnd": "2026-06-30",
+      "datePrecision": "period_end_not_publication_date",
+      "url": "https://www.sbaexpress.loans/sba-express-lenders/first-citizens-bank-and-trust-company/",
+      "scope": "FY2025 and FY2026 through June, independent time window; publication date unknown; discovery only",
+      "kind": "secondary_program_discovery",
+      "count": 88,
+      "medianLoan": 350000,
+      "averageLoan": 327610,
+      "businessOlderThan2YearsPct": 93.2,
+      "loanAtLeast100kPct": 97.7
+    },
+    "chase": {
+      "date": "2026-11-10",
+      "periodEnd": "2026-09-30",
+      "url": "https://www.sec.gov/Archives/edgar/data/1658982/000119312526454911/d185854d8k.htm",
+      "scope": "Chase Issuance Trust mature card accounts, not Freedom Unlimited originations",
+      "kind": "issuer_portfolio_context",
+      "averageCurrentLimit": 16411,
+      "averageReceivable": 1796,
+      "averageAgeMonths": 299,
+      "aggregateUtilization": 10.95
+    },
+    "bofa": {
+      "periodEnd": "2026-07-01",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.sec.gov/Archives/edgar/data/1128250/000092963826003645/exhibit99-1.htm",
+      "scope": "BA Master Trust II mature card accounts, not Unlimited Cash Rewards originations",
+      "kind": "issuer_portfolio_context",
+      "averageCurrentLimit": 19754,
+      "averagePrincipalReceivable": 3053,
+      "averageAgeMonths": 315,
+      "aggregateUtilization": 15.9
+    },
+    "fnbo": {
+      "periodEnd": "2026-03-31",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.sec.gov/Archives/edgar/data/1396730/000110465926065213/tm2614387d4_424b5.htm",
+      "scope": "FNBO Visa/Mastercard designated trust pool, no Evergreen or business card split",
+      "kind": "issuer_portfolio_context",
+      "weightedAverageCurrentLimit": 20110,
+      "averageReceivable": 1113,
+      "weightedAverageAgeYears": 14.37,
+      "aggregateUtilization": 8.78
+    },
+    "fifth": {
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.sec.gov/Archives/edgar/data/35527/000003552726000229/fifththirdbancorppresent.htm",
+      "scope": "Fifth Third aggregate outstanding card portfolio, not Truly Simple originations",
+      "kind": "issuer_portfolio_context",
+      "weightedAverageFicoAtOrigination": 743
+    },
+    "wells": {
+      "url": "https://www.nerdwallet.com/personal-loans/reviews/wells-fargo-personal-loans",
+      "scope": "Review notes limited typical borrower disclosures; exact dated profile not found",
+      "kind": "negative_disclosure_search"
+    },
+    "elan": {
+      "date": "2026-10-05",
+      "url": "https://www.elanfinancialservices.com/credit-card/news-and-community/unlimited-cash-card.html",
+      "scope": "Product launch confirmation only, no approval distribution",
+      "kind": "product_identity_only"
+    },
+    "zions": {
+      "date": "2026-03-26",
+      "url": "https://s203.q4cdn.com/215756951/files/doc_downloads/2026/03/Business-Products-Grid.pdf",
+      "scope": "Page 3 product availability grid for all three named business cards; no borrower statistics",
+      "kind": "product_identity_only"
+    },
+    "mt": {
+      "url": "https://www.mtb.com/business/business-financing/small-business-lines-of-credit",
+      "scope": "Business Access Line of Credit expressly excludes SBA-guaranteed credit; do not transfer SBA Express cohort",
+      "kind": "scope_exclusion_discovery"
+    }
+  },
+  "products": [
+    {
+      "productId": "e8e69801-4126-43ef-a0f5-de1b6bb52eb8",
+      "lender": "American Express",
+      "product": "American Express Graphite Business Cash Unlimited Card",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "216c1d91-903e-4d57-8319-73347a56a9b4",
+      "lender": "American Express",
+      "product": "American Express® Business Line of Credit",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "29086b08-f3dc-48b9-ba73-d2cf28a8dc9b",
+      "lender": "American Express",
+      "product": "American Express® Personal Loans",
+      "type": "personal_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "398cc09d-c632-4344-bfbb-92ca6c115732",
+      "lender": "American Express",
+      "product": "The Blue Business Cash™ Card",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "38f0882e-e122-4e84-8bef-a5c76c010574",
+      "lender": "AmeriCU",
+      "product": "AmeriCU AmeriCONNECT Visa Signature Rewards Card",
+      "type": "credit_card",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "4f83773c-0064-468c-a89e-8281907f9975",
+      "lender": "AmeriCU",
+      "product": "AmeriCU Personal Line of Credit",
+      "type": "personal_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "de60a76f-80a7-460f-800c-e2e127a0d2a1",
+      "lender": "AmeriCU",
+      "product": "AmeriCU Personal Unsecured Loan",
+      "type": "personal_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "daf0645a-23c0-40eb-98dd-27ca3be363ae",
+      "lender": "AmeriCU",
+      "product": "AmeriCU Quick Cash",
+      "type": "personal_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "d977add7-50f8-4e22-9fea-7f3045f3a867",
+      "lender": "Bank of America",
+      "product": "Bank of America Business Advantage Credit Line",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "9f1a6690-4a9c-419f-8cc6-24765690f6d0",
+      "lender": "Bank of America",
+      "product": "Bank of America Business Advantage Term Loan",
+      "type": "business_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "6cbc5fc2-22f9-46f0-ab3e-9a2bef261c4f",
+      "lender": "Bank of America",
+      "product": "Bank of America® Unlimited Cash Rewards Credit Card",
+      "type": "credit_card",
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "bofa"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "bd4f1265-001b-457a-b2e9-03838b7f0965",
+      "lender": "Best Egg",
+      "product": "Best Egg Personal Loan",
+      "type": "personal_loan",
+      "status": "reported_profile_scope_limited",
+      "referenceKeys": [
+        "best",
+        "bestPrime"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "b9ebb396-2b8c-41f5-b660-679bc9cc7df0",
+      "lender": "Chase",
+      "product": "Chase Business Line of Credit",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "6856d793-59f5-44a1-9c15-631bc512fa46",
+      "lender": "Chase",
+      "product": "Chase Freedom Unlimited®",
+      "type": "credit_card",
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "chase"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "136335d3-b978-4a6a-ac59-b06fa6c16117",
+      "lender": "Chase",
+      "product": "Chase My Chase Loan®",
+      "type": "credit_card_feature",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "4bb750ae-5a90-49f4-9d16-0b666b263a1e",
+      "lender": "Chase",
+      "product": "Chase Term Loan",
+      "type": "business_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "835d9437-df3a-4fbe-b5ec-59418ec2e8ec",
+      "lender": "Citizens",
+      "product": "Citizens Business Platinum Mastercard",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "fc04799e-0668-4b39-b68e-3eae517155b9",
+      "lender": "Citizens",
+      "product": "Citizens Everyday Points Business Mastercard",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "cd46ee8c-b403-4ce6-a974-99279b5a385d",
+      "lender": "Digital Federal Credit Union (DCU)",
+      "product": "DCU Signature Personal Loan",
+      "type": "personal_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "72111d6d-3a97-4ada-8700-fb39307b997a",
+      "lender": "Dollar Bank",
+      "product": "Dollar Bank Personal Line of Credit",
+      "type": "personal_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "79929431-b9a8-4ad1-a889-655aa662b17d",
+      "lender": "Dollar Bank",
+      "product": "Dollar Bank Personal Term Loan",
+      "type": "personal_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "6b65e093-59c2-4219-ab1f-dcd6f30eb900",
+      "lender": "Elan Financial Services",
+      "product": "Elan Unlimited Cash Card",
+      "type": "credit_card",
+      "status": "not_established",
+      "referenceKeys": [
+        "elan"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "028cd1c2-d1a3-4322-9ce2-33944158fafe",
+      "lender": "Fifth Third Bank",
+      "product": "Fifth Third Truly Simple Credit Card",
+      "type": "credit_card",
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "fifth"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "418fb10b-d5a8-45aa-8171-b7d9a5f8a1c7",
+      "lender": "First Citizens Bank",
+      "product": "First Citizens Business EquityLine",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "fdc3a9d1-6443-4922-a33b-624f5353a6b2",
+      "lender": "First Citizens Bank",
+      "product": "First Citizens Capital Line",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "31cf3e98-8420-4811-ac90-12dfb4bde78b",
+      "lender": "First Citizens Bank",
+      "product": "First Citizens Capital Manager",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "e88ff23b-ab75-4130-ad9c-36a87b327f42",
+      "lender": "First Citizens Bank",
+      "product": "First Citizens SBA Express Loans",
+      "type": "business_loan",
+      "status": "program_approval_aggregate",
+      "referenceKeys": [
+        "sba",
+        "sbaEarlier"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "3143314c-a041-4e08-a751-4234720f32d3",
+      "lender": "FNBO (First National Bank of Omaha)",
+      "product": "FNBO Evergreen® Business Edition® Credit Card",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "ff496a06-d378-4554-965c-7d6f354461eb",
+      "lender": "FNBO (First National Bank of Omaha)",
+      "product": "FNBO Evergreen® Credit Card",
+      "type": "credit_card",
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "fnbo"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "236f6ddf-7522-4154-86a5-2f7ba5feadcc",
+      "lender": "FNBO (First National Bank of Omaha)",
+      "product": "FNBO Personal Line of Credit",
+      "type": "personal_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "29b9620e-d73d-45c6-8a67-ce988b5d2a33",
+      "lender": "FNBO (First National Bank of Omaha)",
+      "product": "FNBO Personal Loans",
+      "type": "personal_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "902dc96b-1cf4-4271-9963-a78164dbb3e9",
+      "lender": "FNBO (First National Bank of Omaha)",
+      "product": "FNBO Small Business Lines of Credit",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "5149158b-af88-4f3e-a367-e4b7917d832c",
+      "lender": "FNBO (First National Bank of Omaha)",
+      "product": "FNBO Small Business Loans",
+      "type": "business_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "e74ec2bc-8d71-43da-997b-9a848c615c38",
+      "lender": "Happy Money",
+      "product": "Happy Money The Payoff Loan",
+      "type": "personal_loan",
+      "status": "reported_profile_scope_limited",
+      "referenceKeys": [
+        "happy"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "099ffb21-ed02-4fcd-ba05-b09258607f82",
+      "lender": "Huntington Bank",
+      "product": "Huntington Business Line of Credit",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "d60d6a80-23a2-453f-b42d-14d5ba30df48",
+      "lender": "Huntington Bank",
+      "product": "Huntington Voice Business Credit Card",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "ea402b1e-d9bf-4805-b213-5d21f47c43b4",
+      "lender": "KeyBank",
+      "product": "KeyBank Business Cash Rewards Card",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "84152182-9c22-48f1-b630-de32e225d475",
+      "lender": "KeyBank",
+      "product": "KeyBank Business Rewards Card",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "99a2294a-0e01-4f60-a010-7777d35ffdb2",
+      "lender": "KeyBank",
+      "product": "KeyBank Lines of Credit",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "952a4995-75ef-433c-ae4d-99e8e29cd367",
+      "lender": "KeyBank",
+      "product": "KeyBank Personal Loan",
+      "type": "personal_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "0512d19e-e6bd-4157-9c09-0a8bce9927b1",
+      "lender": "KeyBank",
+      "product": "KeyBank Preferred Credit Line",
+      "type": "personal_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "c663fb90-1023-470c-8060-9d248d3d4f95",
+      "lender": "M&T Bank",
+      "product": "M&T Business Access Line of Credit",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [
+        "mt"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "bf61c519-2cb0-4360-9999-9f961c38ed6b",
+      "lender": "M&T Bank",
+      "product": "M&T FlexLine of Credit",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "1743e520-7b00-4d8d-86e2-63242fee8909",
+      "lender": "M&T Bank",
+      "product": "M&T Term Loans",
+      "type": "business_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "a3489c64-e3f8-4634-9e3c-beb97ac1bd90",
+      "lender": "Navy Federal Credit Union",
+      "product": "Navy Federal GO BIZ Rewards Visa Credit Card",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "5472c1e4-8b84-49dd-94e6-2233ba59164e",
+      "lender": "Navy Federal Credit Union",
+      "product": "Navy Federal GO REWARDS Credit Card",
+      "type": "credit_card",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "859e7ec7-b257-4b95-aec2-826d81461e52",
+      "lender": "NIH Federal Credit Union",
+      "product": "NIH FCU Personal Line of Credit",
+      "type": "personal_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "bb5508c1-ff0f-4edb-ab7c-2d19b9da03d3",
+      "lender": "NIH Federal Credit Union",
+      "product": "NIH FCU Personal Loan",
+      "type": "personal_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "8f8fa2ae-17c0-42ec-a211-ddfc00f69686",
+      "lender": "Prosper",
+      "product": "Prosper Personal Loan",
+      "type": "personal_loan",
+      "status": "reported_profile_and_originated_aggregate",
+      "referenceKeys": [
+        "prosper",
+        "prosperSec",
+        "prosperMonth"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "bcae0d72-ae30-4bec-8f61-b00d88055915",
+      "lender": "Prosper",
+      "product": "Prosper Personal Loan — Note Channel (individual borrower)",
+      "type": "personal_loan",
+      "status": "related_channel_aggregate_only",
+      "referenceKeys": [
+        "prosperSec"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "88a93b69-7b1b-46bc-862d-0580079fe1f7",
+      "lender": "SoFi",
+      "product": "SoFi Personal Loan",
+      "type": "personal_loan",
+      "status": "reported_profile_scope_limited",
+      "referenceKeys": [
+        "sofi"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "a4a67bc0-332e-4272-8688-30298ea040bb",
+      "lender": "SoFi",
+      "product": "SoFi Small Business Loan — offer-based working capital",
+      "type": "business_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "3de7896c-d471-4c96-8d37-3243babb2cea",
+      "lender": "Truist",
+      "product": "Truist Business Cash Rewards Credit Card",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "0748079d-f956-4210-9cd9-fc301c21aa5f",
+      "lender": "Truist",
+      "product": "Truist Business Premium Credit Card",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "d53a13c5-daea-493f-899f-462138066d22",
+      "lender": "Truist",
+      "product": "Truist Business Travel Rewards Credit Card",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "3ab83a50-ba1e-4f56-8cec-18bc12c129ba",
+      "lender": "Truist",
+      "product": "Truist Simple Business Loan",
+      "type": "business_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "d18aa212-77b3-4a89-8e4e-b677639de8aa",
+      "lender": "Truist",
+      "product": "Truist Small business line of credit",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "1a613854-4355-440d-bfa5-4f4da02f90ba",
+      "lender": "Truist",
+      "product": "Truist Unsecured Personal Loans",
+      "type": "personal_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "759d5708-4705-4494-97cb-0b847876e520",
+      "lender": "Wells Fargo",
+      "product": "Wells Fargo BusinessLine® line of credit",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "bb9e3830-ecf1-4bd8-924d-28ddafecaefe",
+      "lender": "Wells Fargo",
+      "product": "Wells Fargo Personal Loan",
+      "type": "personal_loan",
+      "status": "not_established",
+      "referenceKeys": [
+        "wells"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "728fc620-9611-4405-9800-91ff6fc098a5",
+      "lender": "Zions Bank",
+      "product": "Zions AmaZing Cash Business Card",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [
+        "zions"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "8bb6b4a9-a2ba-4300-a18c-8286649b6c07",
+      "lender": "Zions Bank",
+      "product": "Zions AmaZing Rate Business Card",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [
+        "zions"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "52fb197d-a48b-4266-aa31-a79f9d8e720f",
+      "lender": "Zions Bank",
+      "product": "Zions AmaZing Rewards Business Card",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [
+        "zions"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    }
+  ]
+}
