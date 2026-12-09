@@ -102,6 +102,7 @@ export async function extractFileForIntake(
         for (const account of result.tradelines) {
           account.needsReview = true;
           delete account.metadata;
+          delete account.partialPlanningLimit;
         }
         result.status = "partial";
       }
