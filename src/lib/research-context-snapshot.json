@@ -1,0 +1,1436 @@
+{
+  "snapshot": "2026-12-08",
+  "archiveBlob": "cc47888f38b675a1a8d0b5f11ee3b38ed8261054",
+  "products": [
+    {
+      "id": "e8e69801-4126-43ef-a0f5-de1b6bb52eb8",
+      "type": "business_credit_card",
+      "status": "portfolio_context_only",
+      "refs": [
+        "amexSmallBusinessPortfolio"
+      ]
+    },
+    {
+      "id": "216c1d91-903e-4d57-8319-73347a56a9b4",
+      "type": "business_line_of_credit",
+      "status": "portfolio_context_only",
+      "refs": [
+        "amexOtherRevolving2026"
+      ]
+    },
+    {
+      "id": "29086b08-f3dc-48b9-ba73-d2cf28a8dc9b",
+      "type": "personal_loan",
+      "status": "portfolio_context_only",
+      "refs": [
+        "amexPersonalOffer",
+        "amexOtherTerm2026"
+      ]
+    },
+    {
+      "id": "398cc09d-c632-4344-bfbb-92ca6c115732",
+      "type": "business_credit_card",
+      "status": "matched_card_context_only",
+      "refs": [
+        "amexMatched",
+        "amexSmallBusinessPortfolio"
+      ]
+    },
+    {
+      "id": "38f0882e-e122-4e84-8bef-a5c76c010574",
+      "type": "credit_card",
+      "status": "institution_category_context_only",
+      "refs": [
+        "ameriCard5300",
+        "ameriPrimaryNCUA2026H1"
+      ]
+    },
+    {
+      "id": "4f83773c-0064-468c-a89e-8281907f9975",
+      "type": "personal_line_of_credit",
+      "status": "institution_category_context_only",
+      "refs": [
+        "ameri5300",
+        "ameriPrimaryNCUA2026H1"
+      ]
+    },
+    {
+      "id": "de60a76f-80a7-460f-800c-e2e127a0d2a1",
+      "type": "personal_loan",
+      "status": "institution_category_context_only",
+      "refs": [
+        "ameri5300",
+        "ameriPrimaryNCUA2026H1"
+      ]
+    },
+    {
+      "id": "daf0645a-23c0-40eb-98dd-27ca3be363ae",
+      "type": "personal_loan",
+      "status": "not_established",
+      "refs": [
+        "ameriQuickCashTerms2026",
+        "ameriQuickCashExamplesDiscovery",
+        "ameriPrimaryNCUA2026H1",
+        "ameriAnnual2025NegativeSearch"
+      ]
+    },
+    {
+      "id": "d977add7-50f8-4e22-9fea-7f3045f3a867",
+      "type": "business_line_of_credit",
+      "status": "institution_category_context_only",
+      "refs": [
+        "craBofa2024"
+      ]
+    },
+    {
+      "id": "9f1a6690-4a9c-419f-8cc6-24765690f6d0",
+      "type": "business_loan",
+      "status": "institution_category_context_only",
+      "refs": [
+        "craBofa2024"
+      ]
+    },
+    {
+      "id": "6cbc5fc2-22f9-46f0-ab3e-9a2bef261c4f",
+      "type": "credit_card",
+      "status": "portfolio_context_only",
+      "refs": [
+        "bofa"
+      ]
+    },
+    {
+      "id": "bd4f1265-001b-457a-b2e9-03838b7f0965",
+      "type": "personal_loan",
+      "status": "reported_profile_scope_limited",
+      "refs": [
+        "best",
+        "bestPrime"
+      ]
+    },
+    {
+      "id": "b9ebb396-2b8c-41f5-b660-679bc9cc7df0",
+      "type": "business_line_of_credit",
+      "status": "institution_category_context_only",
+      "refs": [
+        "craChase2024"
+      ]
+    },
+    {
+      "id": "6856d793-59f5-44a1-9c15-631bc512fa46",
+      "type": "credit_card",
+      "status": "portfolio_context_only",
+      "refs": [
+        "chase"
+      ]
+    },
+    {
+      "id": "136335d3-b978-4a6a-ac59-b06fa6c16117",
+      "type": "credit_card_feature",
+      "status": "not_established",
+      "refs": [
+        "chaseMyLoanSF3A",
+        "chaseMyLoanOffer2026",
+        "chaseMyLoanAvailability2026",
+        "chaseMyLoanEducationDiscovery",
+        "chaseMyLoanDemoDiscovery",
+        "chaseHistoricalFailedDisbursement",
+        "chaseHistoricalFunded5000",
+        "chaseDatedPricing2026",
+        "chaseMay2026Prospectus",
+        "chaseBusinessFeatureDiscovery"
+      ]
+    },
+    {
+      "id": "4bb750ae-5a90-49f4-9d16-0b666b263a1e",
+      "type": "business_loan",
+      "status": "institution_category_context_only",
+      "refs": [
+        "craChase2024"
+      ]
+    },
+    {
+      "id": "835d9437-df3a-4fbe-b5ec-59418ec2e8ec",
+      "type": "business_credit_card",
+      "status": "institution_category_context_only",
+      "refs": [
+        "citizensSecondhand2026",
+        "citizensSmallCI2026Q3",
+        "citizensSmallCIFDIC2026Q3"
+      ]
+    },
+    {
+      "id": "fc04799e-0668-4b39-b68e-3eae517155b9",
+      "type": "business_credit_card",
+      "status": "institution_category_context_only",
+      "refs": [
+        "citizensSecondhand2026",
+        "citizensSmallCI2026Q3",
+        "citizensSmallCIFDIC2026Q3"
+      ]
+    },
+    {
+      "id": "cd46ee8c-b403-4ce6-a974-99279b5a385d",
+      "type": "personal_loan",
+      "status": "institution_category_context_only",
+      "refs": [
+        "dcu5300",
+        "firstTechPrimaryNCUA2026H1"
+      ]
+    },
+    {
+      "id": "72111d6d-3a97-4ada-8700-fb39307b997a",
+      "type": "personal_line_of_credit",
+      "status": "institution_category_context_only",
+      "refs": [
+        "dollarConsumerQ32026"
+      ]
+    },
+    {
+      "id": "79929431-b9a8-4ad1-a889-655aa662b17d",
+      "type": "personal_loan",
+      "status": "institution_category_context_only",
+      "refs": [
+        "dollarConsumerQ32026"
+      ]
+    },
+    {
+      "id": "6b65e093-59c2-4219-ab1f-dcd6f30eb900",
+      "type": "credit_card",
+      "status": "portfolio_context_only",
+      "refs": [
+        "elan",
+        "elanAcquisition2026",
+        "elanParentConsumer2026",
+        "elanGrowth2025"
+      ]
+    },
+    {
+      "id": "028cd1c2-d1a3-4322-9ce2-33944158fafe",
+      "type": "credit_card",
+      "status": "portfolio_context_only",
+      "refs": [
+        "fifth"
+      ]
+    },
+    {
+      "id": "418fb10b-d5a8-45aa-8171-b7d9a5f8a1c7",
+      "type": "business_line_of_credit",
+      "status": "institution_category_context_only",
+      "refs": [
+        "craFirstCitizens2024"
+      ]
+    },
+    {
+      "id": "fdc3a9d1-6443-4922-a33b-624f5353a6b2",
+      "type": "business_line_of_credit",
+      "status": "institution_category_context_only",
+      "refs": [
+        "craFirstCitizens2024"
+      ]
+    },
+    {
+      "id": "31cf3e98-8420-4811-ac90-12dfb4bde78b",
+      "type": "business_line_of_credit",
+      "status": "institution_category_context_only",
+      "refs": [
+        "craFirstCitizens2024"
+      ]
+    },
+    {
+      "id": "e88ff23b-ab75-4130-ad9c-36a87b327f42",
+      "type": "business_loan",
+      "status": "program_approval_aggregate",
+      "refs": [
+        "sba",
+        "sbaEarlier"
+      ]
+    },
+    {
+      "id": "3143314c-a041-4e08-a751-4234720f32d3",
+      "type": "business_credit_card",
+      "status": "portfolio_context_only",
+      "refs": [
+        "fnboManagedCommercial2026"
+      ]
+    },
+    {
+      "id": "ff496a06-d378-4554-965c-7d6f354461eb",
+      "type": "credit_card",
+      "status": "portfolio_context_only",
+      "refs": [
+        "fnbo"
+      ]
+    },
+    {
+      "id": "236f6ddf-7522-4154-86a5-2f7ba5feadcc",
+      "type": "personal_line_of_credit",
+      "status": "institution_category_context_only",
+      "refs": [
+        "fnboConsumerQ32026"
+      ]
+    },
+    {
+      "id": "29b9620e-d73d-45c6-8a67-ce988b5d2a33",
+      "type": "personal_loan",
+      "status": "institution_category_context_only",
+      "refs": [
+        "fnboConsumerQ32026"
+      ]
+    },
+    {
+      "id": "902dc96b-1cf4-4271-9963-a78164dbb3e9",
+      "type": "business_line_of_credit",
+      "status": "institution_category_context_only",
+      "refs": [
+        "craFnbo2024"
+      ]
+    },
+    {
+      "id": "5149158b-af88-4f3e-a367-e4b7917d832c",
+      "type": "business_loan",
+      "status": "institution_category_context_only",
+      "refs": [
+        "craFnbo2024"
+      ]
+    },
+    {
+      "id": "e74ec2bc-8d71-43da-997b-9a848c615c38",
+      "type": "personal_loan",
+      "status": "reported_profile_scope_limited",
+      "refs": [
+        "happy"
+      ]
+    },
+    {
+      "id": "099ffb21-ed02-4fcd-ba05-b09258607f82",
+      "type": "business_line_of_credit",
+      "status": "institution_category_context_only",
+      "refs": [
+        "huntingtonSmallBusinessProcess",
+        "huntingtonMicro2025"
+      ]
+    },
+    {
+      "id": "d60d6a80-23a2-453f-b42d-14d5ba30df48",
+      "type": "business_credit_card",
+      "status": "institution_category_context_only",
+      "refs": [
+        "huntingtonSmallBusinessCard2025"
+      ]
+    },
+    {
+      "id": "ea402b1e-d9bf-4805-b213-5d21f47c43b4",
+      "type": "business_credit_card",
+      "status": "portfolio_context_only",
+      "refs": [
+        "keyCommercialCardQ32026"
+      ]
+    },
+    {
+      "id": "84152182-9c22-48f1-b630-de32e225d475",
+      "type": "business_credit_card",
+      "status": "portfolio_context_only",
+      "refs": [
+        "keyCommercialCardQ32026"
+      ]
+    },
+    {
+      "id": "99a2294a-0e01-4f60-a010-7777d35ffdb2",
+      "type": "business_line_of_credit",
+      "status": "institution_category_context_only",
+      "refs": [
+        "craKey2024"
+      ]
+    },
+    {
+      "id": "952a4995-75ef-433c-ae4d-99e8e29cd367",
+      "type": "personal_loan",
+      "status": "portfolio_context_only",
+      "refs": [
+        "keyConsumer"
+      ]
+    },
+    {
+      "id": "0512d19e-e6bd-4157-9c09-0a8bce9927b1",
+      "type": "personal_line_of_credit",
+      "status": "portfolio_context_only",
+      "refs": [
+        "keyConsumer"
+      ]
+    },
+    {
+      "id": "c663fb90-1023-470c-8060-9d248d3d4f95",
+      "type": "business_line_of_credit",
+      "status": "institution_category_context_only",
+      "refs": [
+        "mt",
+        "craMt2024"
+      ]
+    },
+    {
+      "id": "bf61c519-2cb0-4360-9999-9f961c38ed6b",
+      "type": "business_line_of_credit",
+      "status": "portfolio_context_only",
+      "refs": [
+        "mtCommercialRevolvingQ32026"
+      ]
+    },
+    {
+      "id": "1743e520-7b00-4d8d-86e2-63242fee8909",
+      "type": "business_loan",
+      "status": "institution_category_context_only",
+      "refs": [
+        "craMt2024"
+      ]
+    },
+    {
+      "id": "a3489c64-e3f8-4634-9e3c-beb97ac1bd90",
+      "type": "business_credit_card",
+      "status": "exact_product_anecdote_and_category_context",
+      "refs": [
+        "navyBizJuly",
+        "navyBiz5300",
+        "navyPrimaryNCUA2026H1"
+      ]
+    },
+    {
+      "id": "5472c1e4-8b84-49dd-94e6-2233ba59164e",
+      "type": "credit_card",
+      "status": "institution_category_context_only",
+      "refs": [
+        "navy5300",
+        "navyMatched",
+        "navyPrimaryNCUA2026H1"
+      ]
+    },
+    {
+      "id": "859e7ec7-b257-4b95-aec2-826d81461e52",
+      "type": "personal_line_of_credit",
+      "status": "institution_category_context_only",
+      "refs": [
+        "nih5300",
+        "nihPrimaryNCUA2026H1"
+      ]
+    },
+    {
+      "id": "bb5508c1-ff0f-4edb-ab7c-2d19b9da03d3",
+      "type": "personal_loan",
+      "status": "institution_category_context_only",
+      "refs": [
+        "nih5300",
+        "nihPrimaryNCUA2026H1"
+      ]
+    },
+    {
+      "id": "8f8fa2ae-17c0-42ec-a211-ddfc00f69686",
+      "type": "personal_loan",
+      "status": "reported_profile_and_originated_aggregate",
+      "refs": [
+        "prosper",
+        "prosperSec",
+        "prosperMonth"
+      ]
+    },
+    {
+      "id": "bcae0d72-ae30-4bec-8f61-b00d88055915",
+      "type": "personal_loan",
+      "status": "related_channel_aggregate_only",
+      "refs": [
+        "prosperSec"
+      ]
+    },
+    {
+      "id": "88a93b69-7b1b-46bc-862d-0580079fe1f7",
+      "type": "personal_loan",
+      "status": "reported_profile_scope_limited",
+      "refs": [
+        "sofi"
+      ]
+    },
+    {
+      "id": "a4a67bc0-332e-4272-8688-30298ea040bb",
+      "type": "business_loan",
+      "status": "institution_category_context_only",
+      "refs": [
+        "sofiSmallBusinessQ32026"
+      ]
+    },
+    {
+      "id": "3de7896c-d471-4c96-8d37-3243babb2cea",
+      "type": "business_credit_card",
+      "status": "portfolio_context_only",
+      "refs": [
+        "truistCardPortfolio"
+      ]
+    },
+    {
+      "id": "0748079d-f956-4210-9cd9-fc301c21aa5f",
+      "type": "business_credit_card",
+      "status": "portfolio_context_only",
+      "refs": [
+        "truistCardPortfolio"
+      ]
+    },
+    {
+      "id": "d53a13c5-daea-493f-899f-462138066d22",
+      "type": "business_credit_card",
+      "status": "portfolio_context_only",
+      "refs": [
+        "truistCardPortfolio"
+      ]
+    },
+    {
+      "id": "3ab83a50-ba1e-4f56-8cec-18bc12c129ba",
+      "type": "business_loan",
+      "status": "institution_category_context_only",
+      "refs": [
+        "craTruist2024"
+      ]
+    },
+    {
+      "id": "d18aa212-77b3-4a89-8e4e-b677639de8aa",
+      "type": "business_line_of_credit",
+      "status": "institution_category_context_only",
+      "refs": [
+        "craTruist2024"
+      ]
+    },
+    {
+      "id": "1a613854-4355-440d-bfa5-4f4da02f90ba",
+      "type": "personal_loan",
+      "status": "portfolio_context_only",
+      "refs": [
+        "lightstreamHistorical",
+        "truistOtherConsumerQ32026"
+      ]
+    },
+    {
+      "id": "759d5708-4705-4494-97cb-0b847876e520",
+      "type": "business_line_of_credit",
+      "status": "institution_category_context_only",
+      "refs": [
+        "craWells2024"
+      ]
+    },
+    {
+      "id": "bb9e3830-ecf1-4bd8-924d-28ddafecaefe",
+      "type": "personal_loan",
+      "status": "portfolio_context_only",
+      "refs": [
+        "wells",
+        "wellsOtherTerm2026"
+      ]
+    },
+    {
+      "id": "728fc620-9611-4405-9800-91ff6fc098a5",
+      "type": "business_credit_card",
+      "status": "institution_category_context_only",
+      "refs": [
+        "zions",
+        "zionsSmallCI2026Q3",
+        "zionsSmallCIFDIC2026Q3"
+      ]
+    },
+    {
+      "id": "8bb6b4a9-a2ba-4300-a18c-8286649b6c07",
+      "type": "business_credit_card",
+      "status": "institution_category_context_only",
+      "refs": [
+        "zions",
+        "zionsSmallCI2026Q3",
+        "zionsSmallCIFDIC2026Q3"
+      ]
+    },
+    {
+      "id": "52fb197d-a48b-4266-aa31-a79f9d8e720f",
+      "type": "business_credit_card",
+      "status": "institution_category_context_only",
+      "refs": [
+        "zions",
+        "zionsSmallCI2026Q3",
+        "zionsSmallCIFDIC2026Q3"
+      ]
+    }
+  ],
+  "sources": {
+    "best": {
+      "kind": "reported_typical_profile",
+      "publicationDate": "2026-08-10",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.nerdwallet.com/personal-loans/reviews/best-egg-personal-loans",
+      "scope": "Best Egg personal-loan review; secured/unsecured mix not specified",
+      "metrics": [
+        "Reported typical amount: $10,000 to $20,000",
+        "Reported score band (model not specified): 690 to 719",
+        "Reported annual income: $100,000+",
+        "Reported DTI: 31% to 50%",
+        "Reported term: 60 months"
+      ]
+    },
+    "bestPrime": {
+      "kind": "rating_agency_profile",
+      "publicationDate": "2026-09-14",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.privatecredit.kbra.com/publications/VxPmbVbp/kbra-affirms-and-upgrades-ratings-from-marlette-funding-trusts?format=web",
+      "scope": "Marlette Prime unsecured customers; not secured customers",
+      "metrics": [
+        "Reported average FICO: 725",
+        "Average income: $130,000"
+      ]
+    },
+    "happy": {
+      "kind": "reported_typical_profile",
+      "publicationDate": "2026-07-27",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.nerdwallet.com/personal-loans/reviews/happy-money-personal-loans",
+      "scope": "Happy Money personal loan lender response; funding partner split not supplied",
+      "metrics": [
+        "Reported typical amount: $10,000 to $20,000",
+        "Reported score band (model not specified): 690 to 719",
+        "Reported annual income: $100,000+",
+        "Reported DTI: 31% to 50%",
+        "Reported term: 48 months"
+      ]
+    },
+    "prosper": {
+      "kind": "reported_typical_profile",
+      "publicationDate": "2026-07-27",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.nerdwallet.com/personal-loans/reviews/prosper-personal-loans",
+      "scope": "General Prosper personal loans; no Note Channel split",
+      "metrics": [
+        "Reported typical amount: $10,000 to $20,000",
+        "Reported score band (model not specified): 690 to 719",
+        "Reported annual income: $100,000+",
+        "Reported DTI: 31% to 50%",
+        "Reported term: 60 months"
+      ]
+    },
+    "prosperSec": {
+      "kind": "primary_originated_loan_aggregate",
+      "publicationDate": "2026-09-02",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.sec.gov/Archives/edgar/data/1416265/000141626526000038/prospectus-september2026.htm",
+      "scope": "Marketplace historical originations across programs, not Note Channel only; amount cohort July 2009–June 2026; credit characteristics Sept 2013–June 2026; different cohort periods",
+      "metrics": [
+        "Historical originations: 2,142,754",
+        "Mean originated amount: $13,667",
+        "Mean FICO 8: 708"
+      ]
+    },
+    "prosperMonth": {
+      "kind": "primary_origination_discovery",
+      "publicationDate": null,
+      "periodEnd": "2026-09-30",
+      "datePrecision": "period_end_not_publication_date",
+      "source": "https://www.prosper.com/blog/prosper-performance-update-september-2026",
+      "scope": "September 2026 platform originations; exact publication date not visible; discovery until dated release verified",
+      "metrics": []
+    },
+    "sofi": {
+      "kind": "reported_typical_profile",
+      "publicationDate": "2026-07-27",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.nerdwallet.com/personal-loans/reviews/sofi-personal-loans",
+      "scope": "SoFi lender response for personal loans; program split unknown",
+      "metrics": [
+        "Reported typical amount: $20,000 to $29,000",
+        "Reported score band (model not specified): 720+",
+        "Reported annual income: $100,000+",
+        "Reported term: 60 months"
+      ]
+    },
+    "sba": {
+      "kind": "secondary_approved_program_aggregate",
+      "publicationDate": "2026-11-21",
+      "periodEnd": "2026-09-30",
+      "datePrecision": null,
+      "source": "https://www.crowdfundedwealth.com/articles/sba-express-loan-lenders-fy2026-limits-rates-sba-data",
+      "scope": "First-Citizens Bank & Trust Company SBA Express program, FY2026 noncancelled records, source analyst calculation; assigned lender field not necessarily original lender; raw rows not independently recomputed",
+      "metrics": [
+        "Reported noncancelled records: 81",
+        "Reported median gross approval: $350,000"
+      ]
+    },
+    "sbaEarlier": {
+      "kind": "secondary_program_discovery",
+      "publicationDate": null,
+      "periodEnd": "2026-06-30",
+      "datePrecision": "period_end_not_publication_date",
+      "source": "https://www.sbaexpress.loans/sba-express-lenders/first-citizens-bank-and-trust-company/",
+      "scope": "FY2025 and FY2026 through June, independent time window; publication date unknown; discovery only",
+      "metrics": []
+    },
+    "chase": {
+      "kind": "issuer_portfolio_context",
+      "publicationDate": "2026-11-10",
+      "periodEnd": "2026-09-30",
+      "datePrecision": null,
+      "source": "https://www.sec.gov/Archives/edgar/data/1658982/000119312526454911/d185854d8k.htm",
+      "scope": "Chase Issuance Trust mature card accounts, not Freedom Unlimited originations",
+      "metrics": [
+        "Mean current portfolio limit, not starting limit: $16,411"
+      ]
+    },
+    "bofa": {
+      "kind": "issuer_portfolio_context",
+      "publicationDate": null,
+      "periodEnd": "2026-07-01",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.sec.gov/Archives/edgar/data/1128250/000092963826003645/exhibit99-1.htm",
+      "scope": "BA Master Trust II mature card accounts, not Unlimited Cash Rewards originations",
+      "metrics": [
+        "Mean current portfolio limit, not starting limit: $19,754"
+      ]
+    },
+    "fnbo": {
+      "kind": "issuer_portfolio_context",
+      "publicationDate": null,
+      "periodEnd": "2026-03-31",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.sec.gov/Archives/edgar/data/1396730/000110465926065213/tm2614387d4_424b5.htm",
+      "scope": "FNBO Visa/Mastercard designated trust pool, no Evergreen or business card split",
+      "metrics": [
+        "Mean current portfolio limit, not starting limit: $20,110"
+      ]
+    },
+    "fifth": {
+      "kind": "issuer_portfolio_context",
+      "publicationDate": null,
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.sec.gov/Archives/edgar/data/35527/000003552726000229/fifththirdbancorppresent.htm",
+      "scope": "Fifth Third aggregate outstanding card portfolio, not Truly Simple originations",
+      "metrics": []
+    },
+    "wells": {
+      "kind": "negative_disclosure_search",
+      "publicationDate": null,
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.nerdwallet.com/personal-loans/reviews/wells-fargo-personal-loans",
+      "scope": "Review notes limited typical borrower disclosures; exact dated profile not found",
+      "metrics": []
+    },
+    "elan": {
+      "kind": "product_identity_only",
+      "publicationDate": "2026-10-05",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.elanfinancialservices.com/credit-card/news-and-community/unlimited-cash-card.html",
+      "scope": "Product launch confirmation only, no approval distribution",
+      "metrics": []
+    },
+    "zions": {
+      "kind": "product_identity_only",
+      "publicationDate": "2026-03-26",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://s203.q4cdn.com/215756951/files/doc_downloads/2026/03/Business-Products-Grid.pdf",
+      "scope": "Page 3 product availability grid for all three named business cards; no borrower statistics",
+      "metrics": []
+    },
+    "mt": {
+      "kind": "scope_exclusion_discovery",
+      "publicationDate": null,
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.mtb.com/business/business-financing/small-business-lines-of-credit",
+      "scope": "Business Access Line of Credit expressly excludes SBA-guaranteed credit; do not transfer SBA Express cohort",
+      "metrics": []
+    },
+    "amexMatched": {
+      "kind": "matched_card_context",
+      "publicationDate": "2026-11-25",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.creditkarma.com/credit-cards/insights/the-american-express-blue-business-cash-card",
+      "scope": "Editorial updated November 25; member statistics refreshed daily, snapshot date not fixed; approved or self-matched named or similar cards, no origination cohort or sample size. Income may be estimated. Discovery only for amount prediction.",
+      "metrics": [
+        "Matched-card mean current limit: $10,298",
+        "Matched-card mean score (model not specified): 691"
+      ]
+    },
+    "navyMatched": {
+      "kind": "matched_card_discovery",
+      "publicationDate": "2025-12-04",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.creditkarma.com/credit-cards/insights/go-rewards-credit-card",
+      "scope": "Editorial outside research window; daily statistics undated, matched similar cards included.",
+      "metrics": []
+    },
+    "navy5300": {
+      "kind": "institution_category_context",
+      "publicationDate": null,
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.bankregreports.com/credit-unions/navy-federal-credit-union-5536/call-report/",
+      "scope": "NCUA 5300 secondary transcription accounts 396/993. All unsecured card loans, not GO REWARDS initial limits; rounded reported amount.",
+      "metrics": []
+    },
+    "nih5300": {
+      "kind": "institution_category_context",
+      "publicationDate": null,
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.bankregreports.com/credit-unions/national-institutes-of-health-federal-credit-union-3601/call-report/",
+      "scope": "NCUA 5300 accounts 397/994, all other unsecured loans/lines; rounded outstanding amount, no product split or origination amount.",
+      "metrics": []
+    },
+    "ameri5300": {
+      "kind": "institution_category_context",
+      "publicationDate": null,
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://ncuso.org/credit-union/68433/financials/",
+      "scope": "Secondary transcription of NCUA 5300; searchable excerpt reports all other unsecured loans/lines including SBA PPP; not exact loan channel. Full source page inaccessible in this pass; raw rows not verified.",
+      "metrics": []
+    },
+    "dcu5300": {
+      "kind": "combined_institution_category_context",
+      "publicationDate": null,
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.bankregreports.com/credit-unions/first-technology-federal-credit-union-23521/call-report/",
+      "scope": "First Technology Federal Credit Union combined with DCU January 1, 2026. Accounts 397/994; both divisions pooled. No DCU Signature product split; rounded balance.",
+      "metrics": []
+    },
+    "keyConsumer": {
+      "kind": "issuer_portfolio_context",
+      "publicationDate": "2026-08-04",
+      "periodEnd": "2026-06-30",
+      "datePrecision": null,
+      "source": "https://d18rn0p25nwr6d.cloudfront.net/CIK-0000091576/832ad666-cb3b-4909-91da-5ed8622b45ad.html",
+      "scope": "10-Q Other consumer loans, amortized cost millions by refreshed FICO; mixed products including term and revolving, not applicant counts or origination scores.",
+      "metrics": []
+    },
+    "amexTrust": {
+      "kind": "issuer_portfolio_context",
+      "publicationDate": null,
+      "periodEnd": "2026-07-31",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.sec.gov/Archives/edgar/data/1283434/000110465926106578/tm2621521-1_424h.htm",
+      "scope": "American Express Credit Account Master Trust, 12,312,055 accounts including Pay Over Time; refreshed FICO receivables share, not product-specific and not applicant share.",
+      "metrics": []
+    },
+    "lightstreamHistorical": {
+      "kind": "related_discontinued_channel",
+      "publicationDate": "2026-10-30",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.credible.com/personal-loan/lightstream-personal-loans-review",
+      "scope": "Credible historical closed-loan cohort for LightStream (not Truist in-branch loans); source states online originations ended October 2026. Exclude from Truist calibration.",
+      "metrics": []
+    },
+    "lendingTreeMarket": {
+      "kind": "market_closed_loan_reference",
+      "publicationDate": "2026-09-07",
+      "periodEnd": "2026-06-30",
+      "datePrecision": null,
+      "source": "https://www.lendingtree.com/personal/personal-loans-statistics/",
+      "scope": "Q2 2026 closed loans $5,000–$54,999 and terms 36–83 months, not individual lender, sample count not disclosed in table.",
+      "metrics": []
+    },
+    "credibleMarket": {
+      "kind": "market_closed_loan_reference",
+      "publicationDate": null,
+      "periodEnd": "2026-10-31",
+      "datePrecision": "rolling_snapshot_discovery",
+      "source": "https://www.credible.com/personal-loan/personal-loan-statistics",
+      "scope": "Search snapshot November 2025–October 2026, 75,158 closed loans; live page now rolls through November (77,071). Dynamic snapshot not fixed to publication date; discovery, no model activation. Successful prequalification distinct from approval.",
+      "metrics": []
+    },
+    "navyBizJuly": {
+      "kind": "exact_product_self_reported_approval",
+      "publicationDate": "2026-07-05",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://ficoforums.myfico.com/t5/Business-Credit/Approved-NFCU-GO-Biz-Credit-Card-15-000-CL/m-p/6868860/highlight/true",
+      "scope": "Single first-person report; no independent verification, no business revenue or complete adverse-credit history. No population or approval inference.",
+      "metrics": [
+        "Single self-reported starting limit: $15,000",
+        "Self-reported Experian FICO 8: 700"
+      ]
+    },
+    "navyBiz5300": {
+      "kind": "institution_category_granted_or_purchased_context",
+      "publicationDate": null,
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.bankregreports.com/credit-unions/navy-federal-credit-union-5536/call-report/",
+      "scope": "Accounts 090C6/475C6 member commercial unsecured revolving lines granted or purchased YTD; NCUA definition includes commercial cards but also other qualifying lines and reporting thresholds. Rounded amount, not exact GO BIZ or all new accounts.",
+      "metrics": []
+    },
+    "ameriCard5300": {
+      "kind": "institution_category_context",
+      "publicationDate": null,
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://ncuso.org/credit-union/68433/financials/",
+      "scope": "Search excerpt of secondary NCUA transcription for charter 68433. Full page inaccessible; raw data not independently verified. All unsecured cards, not AmeriCONNECT starting limits.",
+      "metrics": []
+    },
+    "amexSmallBusinessPortfolio": {
+      "kind": "issuer_portfolio_context",
+      "publicationDate": null,
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.sec.gov/Archives/edgar/data/4962/000000496226000409/axp-20260930.htm",
+      "scope": "Tables 2.1 and 2.4 aggregate small business card balances, not Graphite spending capacity or Blue Business Cash initial limits; dollar-weighted performance.",
+      "metrics": [
+        "Mixed portfolio outstanding balance: $57,315,000,000"
+      ]
+    },
+    "truistCardPortfolio": {
+      "kind": "issuer_portfolio_context",
+      "publicationDate": null,
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.sec.gov/Archives/edgar/data/92230/000009223026000129/tfc-20260930.htm",
+      "scope": "Combined commercial and consumer cards, no product split. Existing-client marketing strategy described in 2025 annual report filed February 2026; not a mandatory relationship requirement.",
+      "metrics": [
+        "Mixed portfolio average balance: $4,811,000,000"
+      ]
+    },
+    "amexPersonalOffer": {
+      "kind": "exact_product_offer_context",
+      "publicationDate": "2026-10-23",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.americanexpress.com/en-us/banking/personal-loans/terms-and-conditions/?searchresult=loan+account",
+      "scope": "Official terms indicate creditworthiness and other factors set individualized preapproved offer; no published typical score, income, DTI or approved amount distribution. Actual offer is needed to establish amount. Not a statistical profile.",
+      "metrics": []
+    },
+    "huntingtonSmallBusinessProcess": {
+      "kind": "institution_underwriting_process_context",
+      "publicationDate": "2026-02-13",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://ir.huntington.com/regulatory-sec-filings/all-sec-filings/content/0000049196-26-000015/hban-20251231.htm",
+      "scope": "Small business loan decisions excepted from ordinary regional credit-officer authority; centralized portfolio monitoring. No exact product borrower or loan-size profile. Process context only, not used to elevate statistical coverage.",
+      "metrics": []
+    },
+    "cra2025Release": {
+      "kind": "market_origination_and_acquisition_source",
+      "publicationDate": "2026-11-05",
+      "periodEnd": "2025-12-31",
+      "datePrecision": null,
+      "source": "https://www.ffiec.gov/news/press-releases/2026/pr-11-05",
+      "scope": "Actual 2025 origination counts and dollars by institution/size bucket, not exact product. ZIP downloads failed; do not claim lender-level extraction. National aggregates: 94.6% of small business originations by count <=$100k; 52.4% of originations by count and 34.1% by dollars to firms with revenue <=$1m.",
+      "metrics": []
+    },
+    "craChase2024": {
+      "kind": "institution_historical_origination_context",
+      "publicationDate": null,
+      "periodEnd": "2024-12-31",
+      "datePrecision": "dated_2026_compilation_of_historical_CRA_data",
+      "source": "https://lender.report/lender/jpmorgan-chase-bank-oh/",
+      "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only.",
+      "metrics": [
+        "Reported historical institution originations: 2,219,044",
+        "Reported total originated amount: $27,770,683,000"
+      ]
+    },
+    "craBofa2024": {
+      "kind": "institution_historical_origination_context",
+      "publicationDate": null,
+      "periodEnd": "2024-12-31",
+      "datePrecision": "dated_2026_compilation_of_historical_CRA_data",
+      "source": "https://lender.report/lender/bank-of-america-nc/",
+      "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only.",
+      "metrics": [
+        "Reported historical institution originations: 555,227",
+        "Reported total originated amount: $12,616,622,000"
+      ]
+    },
+    "craFnbo2024": {
+      "kind": "institution_historical_origination_context",
+      "publicationDate": null,
+      "periodEnd": "2024-12-31",
+      "datePrecision": "dated_2026_compilation_of_historical_CRA_data",
+      "source": "https://lender.report/lender/first-national-bank-of-omaha-ne/",
+      "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only.",
+      "metrics": [
+        "Reported historical institution originations: 11,962",
+        "Reported total originated amount: $569,986,000"
+      ]
+    },
+    "craFirstCitizens2024": {
+      "kind": "institution_historical_origination_context",
+      "publicationDate": null,
+      "periodEnd": "2024-12-31",
+      "datePrecision": "dated_2026_compilation_of_historical_CRA_data",
+      "source": "https://lender.report/lender/first-citizens-bank-and-trust-nc/",
+      "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only.",
+      "metrics": [
+        "Reported historical institution originations: 44,540",
+        "Reported total originated amount: $5,106,091,000"
+      ]
+    },
+    "craKey2024": {
+      "kind": "institution_historical_origination_context",
+      "publicationDate": null,
+      "periodEnd": "2024-12-31",
+      "datePrecision": "dated_2026_compilation_of_historical_CRA_data",
+      "source": "https://lender.report/lender/keybank-oh/",
+      "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only.",
+      "metrics": [
+        "Reported historical institution originations: 11,453",
+        "Reported total originated amount: $745,667,000"
+      ]
+    },
+    "craMt2024": {
+      "kind": "institution_historical_origination_context",
+      "publicationDate": null,
+      "periodEnd": "2024-12-31",
+      "datePrecision": "dated_2026_compilation_of_historical_CRA_data",
+      "source": "https://lender.report/lender/manufacturers-and-traders-trust-ny/",
+      "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only.",
+      "metrics": [
+        "Reported historical institution originations: 12,403",
+        "Reported total originated amount: $1,230,032,000"
+      ]
+    },
+    "craTruist2024": {
+      "kind": "institution_historical_origination_context",
+      "publicationDate": null,
+      "periodEnd": "2024-12-31",
+      "datePrecision": "dated_2026_compilation_of_historical_CRA_data",
+      "source": "https://lender.report/lender/truist-bank-nc/",
+      "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only.",
+      "metrics": [
+        "Reported historical institution originations: 85,145",
+        "Reported total originated amount: $3,475,280,000"
+      ]
+    },
+    "craWells2024": {
+      "kind": "institution_historical_origination_context",
+      "publicationDate": null,
+      "periodEnd": "2024-12-31",
+      "datePrecision": "dated_2026_compilation_of_historical_CRA_data",
+      "source": "https://lender.report/lender/wells-fargo-bank-sd/",
+      "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only.",
+      "metrics": [
+        "Reported historical institution originations: 132,555",
+        "Reported total originated amount: $6,263,750,000"
+      ]
+    },
+    "amexOtherRevolving2026": {
+      "kind": "issuer_portfolio_context",
+      "publicationDate": null,
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.sec.gov/Archives/edgar/data/4962/000000496226000409/axp-20260930.htm",
+      "scope": "Table 2.3 other revolving loans consist primarily of small-business lines. Includes $5m converted to term. Outstanding amounts, not approved limits or application outcomes.",
+      "metrics": [
+        "Mixed portfolio outstanding balance: $2,762,000,000"
+      ]
+    },
+    "amexOtherTerm2026": {
+      "kind": "issuer_portfolio_context",
+      "publicationDate": null,
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.sec.gov/Archives/edgar/data/4962/000000496226000409/axp-20260930.htm",
+      "scope": "Table 2.3 nonrevolving other loans primarily consumer installment, not guaranteed exact Personal Loans offer. Subtract revolving from total to obtain outstanding term amount; no initial amounts, count, or scores.",
+      "metrics": [
+        "Mixed portfolio outstanding balance: $9,317,000,000"
+      ]
+    },
+    "wellsOtherTerm2026": {
+      "kind": "issuer_portfolio_context",
+      "publicationDate": null,
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.sec.gov/Archives/edgar/data/72971/000007297126000327/wfc-20260930.htm",
+      "scope": "Table 3.12 2026-originated Other Consumer term loans only; mixed loan types, refreshed FICO, dollar exposure not applicant share. Excludes revolving securities-backed balances by selecting term vintage only. No exact personal loan cohort.",
+      "metrics": [
+        "Mixed portfolio outstanding balance: $2,068,000,000"
+      ]
+    },
+    "huntingtonMicro2025": {
+      "kind": "issuer_small_business_origination_and_renewal_context",
+      "publicationDate": null,
+      "periodEnd": "2025-12-31",
+      "datePrecision": "2026_published_report_historical_data",
+      "source": "https://financialfilings.com/filings/huntington-bancshares-inc-md/environmental-social-information/2026/74201620/",
+      "scope": "2025 Corporate Responsibility & Sustainability Report published in 2026. Microfinance new originations AND renewals, no specific product, collateral, approval rate, scores or new-only count. PDF screenshot unavailable; HTML transcription checked.",
+      "metrics": []
+    },
+    "citizensSecondhand2026": {
+      "kind": "secondary_republished_anecdote_discovery",
+      "publicationDate": "2026-06-26",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://courses.calbartoncashback.com/blog/0-apr-business-credit-cards-new-llc-low-docs",
+      "scope": "Affiliate blog republishes two reports; original approval dates not established and similar $25k report exists in 2022. Do not assume 2026 outcomes, no sample inference. Discovery only.",
+      "metrics": []
+    },
+    "elanAcquisition2026": {
+      "kind": "issuer_channel_discovery",
+      "publicationDate": "2026-06-05",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.sec.gov/Archives/edgar/data/828944/000082894426000020/wsfs-20260605.htm",
+      "scope": "WSFS agreement to sell $36.3m existing card book to Elan and issue WSFS branded cards. No Unlimited Cash origination profile or per-account amount. Not counted as profile context.",
+      "metrics": []
+    },
+    "sofiSmallBusinessQ32026": {
+      "kind": "primary_originated_loan_aggregate",
+      "publicationDate": null,
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.sec.gov/Archives/edgar/data/1818874/000181887426000070/sofi-20260930.htm",
+      "scope": "Q3 small business loans; includes third-party originations and servicing populations. Average balance is not average initial amount; no borrower score, income, revenue, approval rate or partner-specific split.",
+      "metrics": [
+        "Reported quarterly originations: $27,051,000",
+        "Mean outstanding loan balance: $37,702"
+      ]
+    },
+    "keyCommercialCardQ32026": {
+      "kind": "issuer_portfolio_context",
+      "publicationDate": null,
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.sec.gov/Archives/edgar/data/91576/000009157626000023/key-20260930.htm",
+      "scope": "KeyCorp commercial credit card balances included in commercial and industrial loans. No product split, applicant statistics, starting limits or borrower count.",
+      "metrics": [
+        "Commercial card outstanding balances: $203,000,000"
+      ]
+    },
+    "fnboConsumerQ32026": {
+      "kind": "institution_category_context",
+      "publicationDate": null,
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.mdrmiq.com/institutions/5452/call-report",
+      "scope": "Secondary FFIEC RC-C transcription, FNBO; amounts in thousands, other revolving plans RCONB539 and other consumer installment/single payment including student loans RCONK207. Not exact product; original raw call report not independently downloaded.",
+      "metrics": [
+        "Other revolving balances: $70,518,000",
+        "Other consumer balances: $2,066,619,000"
+      ]
+    },
+    "dollarConsumerQ32026": {
+      "kind": "institution_category_context",
+      "publicationDate": null,
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.bankregreports.com/banks/dollar-bank-federal-savings-bank-961624/call-report/",
+      "scope": "Secondary FFIEC 041 RC-C transcription RSSD 961624; rounded RCONB539 other revolving and RCONK207 other consumer balances. No product breakdown, borrower count, origination amount; underlying raw report not independently downloaded. Dynamic page.",
+      "metrics": [
+        "Other revolving balances: $99,100,000",
+        "Other consumer balances: $114,400,000"
+      ]
+    },
+    "truistOtherConsumerQ32026": {
+      "kind": "issuer_portfolio_context",
+      "publicationDate": null,
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.sec.gov/Archives/edgar/data/92230/000009223026000129/tfc-20260930.htm",
+      "scope": "Other consumer includes branch secured/unsecured lending, LightStream, recreational/point-of-sale and legacy partner loans. Q3 average outstanding balance, not exact branch personal loan statistics. Do not transfer LightStream borrower profiles to Truist branch.",
+      "metrics": [
+        "Mixed portfolio average balance: $33,360,000,000"
+      ]
+    },
+    "mtCommercialRevolvingQ32026": {
+      "kind": "issuer_portfolio_context",
+      "publicationDate": null,
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.sec.gov/Archives/edgar/data/36270/000003627026000060/mtb-20260930.htm",
+      "scope": "Note 4 C&I revolving loans including large commercial borrowers, not FlexLine-specific. Dollar-weighted internal loan grades; no starting line or score. Unlike CRA small-loan categories, this has no $1m size restriction.",
+      "metrics": [
+        "Mixed commercial revolving balances: $30,260,000,000"
+      ]
+    },
+    "huntingtonSmallBusinessCard2025": {
+      "kind": "institution_category_context",
+      "publicationDate": null,
+      "periodEnd": "2025-12-31",
+      "datePrecision": "2025 report published 2026; exact day not established",
+      "source": "https://d1io3yog0oux5.cloudfront.net/_7e778f1ec769ab648b9305e93280fae5/huntington/db/2873/28680/file/2025HuntingtonCRSReport.pdf#page=64",
+      "scope": "SASB FN-CB-000.B table; footnote says loans and balances include small business credit cards. Mixed small-business lending, not Voice-specific. Extracted text inspected; PDF screenshot request failed. Not an origination cohort.",
+      "metrics": [
+        "Reported mixed small business loan count: 110,017",
+        "Reported mixed loan outstanding balances: $9,867,759,109"
+      ]
+    },
+    "chaseMyLoanSF3A": {
+      "kind": "exact_product_offer_context",
+      "publicationDate": "2026-07-27",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.sec.gov/Archives/edgar/data/1658982/000119312526317864/d138248dsf3a.htm",
+      "scope": "Printed p.63: eligibility depends on creditworthiness, limit and past account behavior; cash comes from accepted eligible offer with its own APR and repayment schedule. No feature-specific funding distribution. Keep as discovery, do not count as a borrower or portfolio profile.",
+      "metrics": []
+    },
+    "citizensSmallCI2026Q3": {
+      "kind": "institution_category_context",
+      "publicationDate": null,
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.bankregreports.com/banks/citizens-bank-national-association-3303298/call-report/",
+      "scope": "Citizens Bank N.A., RSSD 3303298, secondary FFIEC RC-C Part II transcription. Domestic C&I loans to US addressees with original amounts <=$100k, including qualifying business card programs under reporting rules; no card-specific split or proof of individual card inclusion. Amount is outstanding, not initial limits. Raw source not independently reproduced; rounded amounts.",
+      "metrics": []
+    },
+    "zionsSmallCI2026Q3": {
+      "kind": "institution_category_context",
+      "publicationDate": null,
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.bankregreports.com/banks/zions-bancorporation-national-association-276579/call-report/",
+      "scope": "Zions Bancorporation N.A., RSSD 276579, all divisions combined, secondary FFIEC RC-C Part II transcription. Domestic C&I loans to US addressees with original amounts <=$100k, including qualifying business card programs under reporting rules; no card-specific split or proof of individual card inclusion. Outstanding balances, not initial limits. Raw source not independently reproduced; rounded amounts.",
+      "metrics": []
+    },
+    "fnboManagedCommercial2026": {
+      "kind": "issuer_portfolio_context",
+      "publicationDate": null,
+      "periodEnd": "2026-03-31",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.sec.gov/Archives/edgar/data/1396730/000110465926065213/tm2614387d4_424b5.htm",
+      "scope": "Printed page 56, The Bank's Credit Card Activities: managed portfolio includes consumer and commercial cards, four primary marketing segments. Commercial card receivables explicitly excluded from securitized trust. Direct marketing approx 11%, agent/co-brand approx 81%; residual approximately 8 percentage points, only an arithmetic inference from rounded disclosed shares, NOT explicitly reported commercial share. Do not transfer consumer trust average limit or bureau underwriting criteria to Evergreen Business. No product split.",
+      "metrics": []
+    },
+    "elanParentConsumer2026": {
+      "kind": "parent_issuer_portfolio_context",
+      "publicationDate": null,
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://www.sec.gov/Archives/edgar/data/36104/000003610426000058/usb-20260930.htm",
+      "scope": "US Bancorp Q3 2026 consumer card balance-weighted updated credit score distribution, excluding loans serviced by others; includes broader channels, no Elan-only split. Snapshot predates October 5 Unlimited Cash launch, so it is historical parent context only, not a cohort of the new card. Score model not stated in cited table; not an underwriting threshold or borrower-count distribution.",
+      "metrics": [
+        "Parent balance share by refreshed score band: 660+: 87%; below 660: 13%"
+      ]
+    },
+    "elanGrowth2025": {
+      "kind": "issuer_distribution_context",
+      "publicationDate": "2026-01-08",
+      "periodEnd": "2025-12-31",
+      "datePrecision": null,
+      "source": "https://www.elanfinancialservices.com/credit-card/news-and-community/2025-growth.html",
+      "scope": "Elan reported expansion during 2025; potential reach, not approved or funded accounts. Not Unlimited Cash product data.",
+      "metrics": []
+    },
+    "ameriQuickCashTerms2026": {
+      "kind": "exact_product_offer_context",
+      "publicationDate": "2026-09-11",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.lendmesh.com/news/personal/weekly/2026-09-11",
+      "scope": "Dated September rate tracker corroborates 17.99% APR; primary current product page undated, not proof all terms effective on September 11. Advertised bounds $300-$2,000, deposit-history decision, monthly direct deposit, at least six months membership, no credit check, automatic payment, one outstanding Quick Cash loan, $20 application fee regardless of outcome, up to 12 months. Not a funded distribution; no eligibility/approval prediction activation.",
+      "metrics": [
+        "Advertised range: $300 to $2,000"
+      ]
+    },
+    "chaseMyLoanOffer2026": {
+      "kind": "exact_product_offer_context",
+      "publicationDate": "2026-11-18",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.creditkarma.com/personal-loans/i/personal-loan-chase-alternatives",
+      "scope": "Existing cardholders with eligible in-account offer may borrow from existing available card credit; minimum $500, individualized maximum based on Chase's offer. Not incremental new credit or a standalone personal loan; no funded distribution or applicant profile.",
+      "metrics": [
+        "Advertised minimum: $500",
+        "Maximum: Individual offer"
+      ]
+    },
+    "chaseMyLoanAvailability2026": {
+      "kind": "exact_product_self_reported_offer_availability",
+      "publicationDate": "2026-08-26",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.reddit.com/r/Chase/comments/1vzdgh1/my_chase_loan/",
+      "scope": "Two self-reports: one account displayed approval text but reported an error accessing offer, another reported no current offer despite higher credit limit. No funded amount or verified decision; anecdotal only, no rate inference.",
+      "metrics": []
+    },
+    "citizensSmallCIFDIC2026Q3": {
+      "kind": "primary_regulator_institution_category_context",
+      "publicationDate": null,
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://api.fdic.gov/banks/financials?filters=REPDTE%3A20260930%20AND%20CERT%3A57957&fields=CERT%2CREPDTE%2CLNCI1%2CLNCI1N%2CLNCI2%2CLNCI2N%2CLNCI3%2CLNCI3N&limit=1",
+      "scope": "Direct FDIC BankFind financials API, CERT and REPDTE matched; small domestic C&I loan size buckets, counts and outstanding amounts in USD thousands, not originations, individual cards, starting limits or approval rates. Primary API independently reconciled to third-party counts and rounded balances. Original FFIEC ZIP/PDF not retrieved.",
+      "metrics": [
+        "Outstanding loans across size buckets: 42,616",
+        "Outstanding balances across size buckets: $1,252,356,000",
+        "Original amount $100K or less: outstanding count: 36,363",
+        "Original amount $100K or less: outstanding balance: $459,852,000"
+      ]
+    },
+    "zionsSmallCIFDIC2026Q3": {
+      "kind": "primary_regulator_institution_category_context",
+      "publicationDate": null,
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://api.fdic.gov/banks/financials?filters=REPDTE%3A20260930%20AND%20CERT%3A2270&fields=CERT%2CREPDTE%2CLNCI1%2CLNCI1N%2CLNCI2%2CLNCI2N%2CLNCI3%2CLNCI3N&limit=1",
+      "scope": "Direct FDIC BankFind financials API, CERT and REPDTE matched; small domestic C&I loan size buckets, counts and outstanding amounts in USD thousands, not originations, individual cards, starting limits or approval rates. Primary API independently reconciled to third-party counts and rounded balances. Original FFIEC ZIP/PDF not retrieved.",
+      "metrics": [
+        "Outstanding loans across size buckets: 39,480",
+        "Outstanding balances across size buckets: $1,474,341,000",
+        "Original amount $100K or less: outstanding count: 32,455",
+        "Original amount $100K or less: outstanding balance: $291,347,000"
+      ]
+    },
+    "chaseMyLoanEducationDiscovery": {
+      "kind": "undated_primary_product_discovery",
+      "publicationDate": null,
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.chase.com/personal/credit-cards/education/basics/my-chase-loan",
+      "scope": "Chase education page explicitly says offer is not currently available during first 180 days an account is open. Undated; discovery, not activated requirement. Actual in-account eligibility controls.",
+      "metrics": []
+    },
+    "chaseMyLoanDemoDiscovery": {
+      "kind": "illustrative_example_only",
+      "publicationDate": null,
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.chase.com/content/chase-ux/en/personal/credit-cards/mychaseloan.transcript.html/6272331981001",
+      "scope": "Official demonstration shows a $5,000 example, not a confirmed funded loan or representative amount. Undated; discovery only.",
+      "metrics": []
+    },
+    "chaseHistoricalFailedDisbursement": {
+      "kind": "out_of_window_self_reported_failed_disbursement",
+      "publicationDate": "2025-05-24",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://ficoforums.myfico.com/t5/Business-Credit/My-Chase-Loan-for-Business-Review/td-p/6825176",
+      "scope": "Business Ink user reported verification and subsequent failed processing. No funded amount or verified outcome. Outside current window, discovery only.",
+      "metrics": []
+    },
+    "ameriQuickCashExamplesDiscovery": {
+      "kind": "undated_primary_illustrative_examples",
+      "publicationDate": null,
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.americu.org/quickcash/",
+      "scope": "Lender payment examples; not actual funded accounts or distributions. Deposit history determines credit; no credit check. Undated, no rule activation.",
+      "metrics": []
+    },
+    "ameriPrimaryNCUA2026H1": {
+      "kind": "primary_uploaded_regulator_category_data",
+      "publicationDate": null,
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://ncua.gov/analysis/credit-union-corporate-call-report-data",
+      "scope": "State-chartered credit union. FCU-only PAL fields are inapplicable and zero is not evidence of zero Quick Cash funding. Quick Cash not separately reported. Commercial revolving grants are mixed products. Owner-uploaded NCUA 5300 archives, FOICU identity and cycle date; Q1/Q2 workbooks cross-check core loan fields and commercial revolving fields. Dollar values in USD, counts in loans/lines; grants YTD include new advances and refinancings, not necessarily unique borrowers. Acct_994 label corroborated by workbook glossary; raw description incorrectly refers to used vehicles.",
+      "metrics": [
+        "Q2 unsecured card outstanding balance: $112,966,839",
+        "Q2 other unsecured outstanding balance: $334,545,476",
+        "Q2 other unsecured account count: 23,542"
+      ]
+    },
+    "navyPrimaryNCUA2026H1": {
+      "kind": "primary_uploaded_regulator_category_data",
+      "publicationDate": null,
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://ncua.gov/analysis/credit-union-corporate-call-report-data",
+      "scope": "Commercial revolving grants include qualifying non-card lines; not GO BIZ-specific. Owner-uploaded NCUA 5300 archives, FOICU identity and cycle date; Q1/Q2 workbooks cross-check core loan fields and commercial revolving fields. Dollar values in USD, counts in loans/lines; grants YTD include new advances and refinancings, not necessarily unique borrowers. Acct_994 label corroborated by workbook glossary; raw description incorrectly refers to used vehicles.",
+      "metrics": [
+        "Q2 unsecured card outstanding balance: $33,376,239,590",
+        "Q2 other unsecured outstanding balance: $7,548,498,982",
+        "Q2 other unsecured account count: 1,478,554"
+      ]
+    },
+    "nihPrimaryNCUA2026H1": {
+      "kind": "primary_uploaded_regulator_category_data",
+      "publicationDate": null,
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://ncua.gov/analysis/credit-union-corporate-call-report-data",
+      "scope": "All other unsecured accounts include multiple loan/line products; no exact product split. Owner-uploaded NCUA 5300 archives, FOICU identity and cycle date; Q1/Q2 workbooks cross-check core loan fields and commercial revolving fields. Dollar values in USD, counts in loans/lines; grants YTD include new advances and refinancings, not necessarily unique borrowers. Acct_994 label corroborated by workbook glossary; raw description incorrectly refers to used vehicles.",
+      "metrics": [
+        "Q2 unsecured card outstanding balance: $11,675,831",
+        "Q2 other unsecured outstanding balance: $15,221,732",
+        "Q2 other unsecured account count: 3,959"
+      ]
+    },
+    "firstTechPrimaryNCUA2026H1": {
+      "kind": "primary_uploaded_regulator_category_data",
+      "publicationDate": null,
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://ncua.gov/analysis/credit-union-corporate-call-report-data",
+      "scope": "Combined institution following DCU merger; no division or Signature product split. PAL origination totals pertain to First Technology, not AmeriCU. Cannot use PAL averages as Quick Cash data. Owner-uploaded NCUA 5300 archives, FOICU identity and cycle date; Q1/Q2 workbooks cross-check core loan fields and commercial revolving fields. Dollar values in USD, counts in loans/lines; grants YTD include new advances and refinancings, not necessarily unique borrowers. Acct_994 label corroborated by workbook glossary; raw description incorrectly refers to used vehicles.",
+      "metrics": [
+        "Q2 unsecured card outstanding balance: $1,046,149,466",
+        "Q2 other unsecured outstanding balance: $1,347,589,482",
+        "Q2 other unsecured account count: 158,121"
+      ]
+    },
+    "bankUploadedH12026Identity": {
+      "kind": "uploaded_fdic_bank_financial_export",
+      "publicationDate": null,
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "source": "https://banks.data.fdic.gov/bankfind-suite/financialreporting",
+      "scope": "Owner-uploaded selected bank-level CSVs; filenames reversed relative to REPDTE. USD thousands for bank balance-sheet amounts. Fields LNCI1/1N/2/2N/3/3N absent; cannot independently reproduce Q3 small-C&I buckets from these exports. SZLNCI is not a substitute. No product-specific My Chase Loan fields. Bank identity and portfolio context only.",
+      "metrics": []
+    },
+    "ameriAnnual2025NegativeSearch": {
+      "kind": "primary_annual_report_negative_disclosure_search",
+      "publicationDate": null,
+      "periodEnd": "2025-12-31",
+      "datePrecision": "2026-03 annual report; annual meeting 2026-03-09",
+      "source": "https://www.americu.org/wp-content/uploads/2026/03/2025AnnualReport_FINAL_Compressed.pdf",
+      "scope": "13 PDF pages, full text search for Quick Cash no match; financial statements printed pp16–17 visually checked. Unaudited consolidated loans and net loans only; no Quick Cash product origination distribution. Annual meeting held March 9 2026; exact PDF publication day not established.",
+      "metrics": []
+    },
+    "chaseHistoricalFunded5000": {
+      "kind": "out_of_window_self_reported_funded_observation",
+      "publicationDate": "2024-05-01",
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.reddit.com/r/ynab/comments/1ch98tx/correctly_entering_a_my_chase_loan/",
+      "scope": "One first-person report describes $5,000 deposited and available in budget, with six payments of $849.95. Not independently authenticated; duplicate post counted once. Outside 2026 window; discovery only, no distribution, probability, or current amount inference.",
+      "metrics": [
+        "Historical self-reported deposit (out of window): $5,000"
+      ]
+    },
+    "chaseDatedPricing2026": {
+      "kind": "dated_rate_reference_discovery",
+      "publicationDate": "2026-09-22",
+      "periodEnd": null,
+      "datePrecision": "prime rate reference date; exact publication/effective date not established",
+      "source": "https://www.chase.com/content/dam/pricingandterms/LGC59341.html",
+      "scope": "Card-specific pricing table shows My Chase Loan APR 18.99–27.74%, referencing prime rate 7% as of Sep 22 2026. Not actual individual offer, not all cards, no funded distribution. Do not use rate as eligibility criterion.",
+      "metrics": []
+    },
+    "chaseMay2026Prospectus": {
+      "kind": "primary_dated_product_mechanics_and_mixed_portfolio",
+      "publicationDate": "2026-05-21",
+      "periodEnd": "2026-03-31",
+      "datePrecision": null,
+      "source": "https://www.sec.gov/Archives/edgar/data/1174821/000119312526236451/d53666d424b5.htm",
+      "scope": "Chase Issuance Trust prospectus dated May 21, 2026, printed pp56–57 Billing and Payments and pp65–66 Composition. My Chase Loan is separately described as conditional existing-card cash deposit with individualized APR/term; required scheduled installments are included in minimum card payment. Trust-wide 6,648,090 accounts and $11,882,685,348 receivables, mean current limit $16,324, mean current balance $1,787, aggregate utilization 10.95%; no isolated My Chase Loan originations or funded amount distribution. Never use trust mean limits to predict feature offers.",
+      "metrics": [
+        "Mean current portfolio limit, not starting limit: $16,324"
+      ]
+    },
+    "chaseBusinessFeatureDiscovery": {
+      "kind": "undated_primary_product_channel_discovery",
+      "publicationDate": null,
+      "periodEnd": null,
+      "datePrecision": null,
+      "source": "https://www.chase.com/business/credit-cards/mychaseloan",
+      "scope": "Official business-card feature confirms individualized maximum, $500 minimum, no new account/check, existing available credit, fixed repayment terms. Distinct business channel; not new credit and not an independent business term-loan offer. Undated, no activation.",
+      "metrics": []
+    }
+  },
+  "unmapped": [
+    "amexTrust",
+    "lendingTreeMarket",
+    "credibleMarket",
+    "cra2025Release",
+    "bankUploadedH12026Identity"
+  ]
+}
