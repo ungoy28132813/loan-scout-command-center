@@ -100,16 +100,39 @@ export function reportPlanningRange(
         : [];
     })
     .filter((amount) => Number.isFinite(amount) && amount > 0);
-  if (!amounts.length) return null;
-  const min = Math.min(...amounts);
-  const max = Math.max(...amounts);
+  const partialAmounts =
+    revolving && report.diagnostics?.geometryRetry === "agreement"
+      ? report.tradelines
+          .filter(
+            (account) =>
+              account.needsReview &&
+              account.isOpen === true &&
+              account.accountType === "revolving" &&
+              !account.isCollection &&
+              !account.isChargeoff &&
+              report.diagnostics?.accountPopulation?.some(
+                (row) => row.bureau === account.bureau && row.mismatch,
+              ),
+          )
+          .map((account) => account.partialPlanningLimit)
+          .filter(
+            (amount): amount is number =>
+              amount != null && Number.isFinite(amount) && amount > 0,
+          )
+      : [];
+  const observed = [...amounts, ...partialAmounts];
+  if (!observed.length) return null;
+  const min = Math.min(...observed);
+  const max = Math.max(...observed);
   const published = currentCatalogPlanningBounds(product, now).bounds;
   const low = published?.min != null ? Math.max(min, published.min) : min;
   const high = published?.max != null ? Math.min(max, published.max) : max;
   if (low > high) return null;
   const basis = cash
     ? "Historical unsecured personal loan high balances, not repayment capacity."
-    : "Observed open individual revolving limits; no lender-specific prediction.";
+    : partialAmounts.length
+      ? "Partial report: observed open individual revolving limits only. Account population is incomplete; not total credit, an approval estimate or a lender-specific prediction."
+      : "Observed open individual revolving limits; no lender-specific prediction.";
   return {
     min: low,
     max: high,
