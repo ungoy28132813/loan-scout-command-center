@@ -62,13 +62,18 @@ export function CalibrationIntakePanel({
       <CardHeader>
         <CardTitle className="label-caps">Automatic calibration intake</CardTitle>
         <p className="text-sm text-muted-foreground">
-          All catalog products and tracked applications enter this assessment automatically, with
-          no historical date cutoff. Preliminary labels are not training samples. Public research,
+          All catalog products and tracked applications enter this assessment automatically, with no
+          historical date cutoff. Preliminary labels are not training samples. Public research,
           self-reports and unlinked profiles are context, not verified decisions.
         </p>
       </CardHeader>
       <CardContent className="space-y-3">
-        <Button size="sm" variant="outline" disabled={q.isFetching} onClick={() => void q.refetch()}>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={q.isFetching}
+          onClick={() => void q.refetch()}
+        >
           Refresh readiness
         </Button>
         {q.isError ? (
@@ -82,8 +87,8 @@ export function CalibrationIntakePanel({
             <p className="text-sm">
               {q.data.products.length} catalog products · {q.data.totals.enrolled} enrolled
               applications · {q.data.totals.preliminaryDecisions} preliminary decision labels ·{" "}
-              {q.data.totals.preliminaryAmounts} preliminary amounts ·{" "}
-              {q.data.totals.trainingReady} training-ready
+              {q.data.totals.preliminaryAmounts} preliminary amounts · {q.data.totals.trainingReady}{" "}
+              training-ready
             </p>
             <p className="text-xs text-muted-foreground">
               Unmapped applications: {q.data.unmapped.enrolled}. Unlinked outcome records:{" "}
