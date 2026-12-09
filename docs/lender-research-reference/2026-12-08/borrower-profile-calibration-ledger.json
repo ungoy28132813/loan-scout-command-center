@@ -8,10 +8,10 @@
   "catalogProducts": 63,
   "unmappedLender": "My Apex Card",
   "counts": {
-    "portfolio_context_only": 13,
+    "portfolio_context_only": 17,
     "matched_card_context_only": 1,
-    "institution_category_context_only": 23,
-    "not_established": 19,
+    "institution_category_context_only": 29,
+    "not_established": 9,
     "reported_profile_scope_limited": 3,
     "program_approval_aggregate": 1,
     "exact_product_anecdote_and_category_context": 1,
@@ -918,6 +918,77 @@
       "kind": "issuer_channel_discovery",
       "scope": "WSFS agreement to sell $36.3m existing card book to Elan and issue WSFS branded cards. No Unlimited Cash origination profile or per-account amount. Not counted as profile context.",
       "outstanding": 36300000
+    },
+    "sofiSmallBusinessQ32026": {
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.sec.gov/Archives/edgar/data/1818874/000181887426000070/sofi-20260930.htm",
+      "kind": "primary_originated_loan_aggregate",
+      "scope": "Q3 small business loans; includes third-party originations and servicing populations. Average balance is not average initial amount; no borrower score, income, revenue, approval rate or partner-specific split.",
+      "originationsDollars": 27051000,
+      "thirdPartyOriginationsApproxDollars": 14700000,
+      "averageLoanBalance": 37702
+    },
+    "keyCommercialCardQ32026": {
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.sec.gov/Archives/edgar/data/91576/000009157626000023/key-20260930.htm",
+      "kind": "issuer_portfolio_context",
+      "scope": "KeyCorp commercial credit card balances included in commercial and industrial loans. No product split, applicant statistics, starting limits or borrower count.",
+      "outstandingMillions": 203
+    },
+    "fnboConsumerQ32026": {
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.mdrmiq.com/institutions/5452/call-report",
+      "kind": "institution_category_context",
+      "scope": "Secondary FFIEC RC-C transcription, FNBO; amounts in thousands, other revolving plans RCONB539 and other consumer installment/single payment including student loans RCONK207. Not exact product; original raw call report not independently downloaded.",
+      "otherRevolvingDollars": 70518000,
+      "otherConsumerDollars": 2066619000
+    },
+    "dollarConsumerQ32026": {
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.bankregreports.com/banks/dollar-bank-federal-savings-bank-961624/call-report/",
+      "kind": "institution_category_context",
+      "scope": "Secondary FFIEC 041 RC-C transcription RSSD 961624; rounded RCONB539 other revolving and RCONK207 other consumer balances. No product breakdown, borrower count, origination amount; underlying raw report not independently downloaded. Dynamic page.",
+      "otherRevolvingApproxDollars": 99100000,
+      "otherConsumerApproxDollars": 114400000
+    },
+    "truistOtherConsumerQ32026": {
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.sec.gov/Archives/edgar/data/92230/000009223026000129/tfc-20260930.htm",
+      "definitionUrl": "https://www.sec.gov/Archives/edgar/data/92230/000009223026000030/tfc-20251231.htm",
+      "kind": "issuer_portfolio_context",
+      "scope": "Other consumer includes branch secured/unsecured lending, LightStream, recreational/point-of-sale and legacy partner loans. Q3 average outstanding balance, not exact branch personal loan statistics. Do not transfer LightStream borrower profiles to Truist branch.",
+      "averageBalanceMillions": 33360
+    },
+    "mtCommercialRevolvingQ32026": {
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.sec.gov/Archives/edgar/data/36270/000003627026000060/mtb-20260930.htm",
+      "kind": "issuer_portfolio_context",
+      "scope": "Note 4 C&I revolving loans including large commercial borrowers, not FlexLine-specific. Dollar-weighted internal loan grades; no starting line or score. Unlike CRA small-loan categories, this has no $1m size restriction.",
+      "revolvingOutstandingMillions": 30260,
+      "passMillions": 28830,
+      "criticizedAccrualMillions": 1280,
+      "criticizedNonaccrualMillions": 150
+    },
+    "huntingtonSmallBusinessCard2025": {
+      "periodEnd": "2025-12-31",
+      "datePrecision": "2025 report published 2026; exact day not established",
+      "url": "https://d1io3yog0oux5.cloudfront.net/_7e778f1ec769ab648b9305e93280fae5/huntington/db/2873/28680/file/2025HuntingtonCRSReport.pdf#page=64",
+      "kind": "institution_category_context",
+      "scope": "SASB FN-CB-000.B table; footnote says loans and balances include small business credit cards. Mixed small-business lending, not Voice-specific. Extracted text inspected; PDF screenshot request failed. Not an origination cohort.",
+      "smallBusinessLoanCount": 110017,
+      "smallBusinessLoanBalanceDollars": 9867759109
+    },
+    "chaseMyLoanSF3A": {
+      "date": "2026-07-27",
+      "url": "https://www.sec.gov/Archives/edgar/data/1658982/000119312526317864/d138248dsf3a.htm",
+      "kind": "exact_product_offer_context",
+      "scope": "Printed p.63: eligibility depends on creditworthiness, limit and past account behavior; cash comes from accepted eligible offer with its own APR and repayment schedule. No feature-specific funding distribution. Keep as discovery, do not count as a borrower or portfolio profile."
     }
   },
   "products": [
@@ -1110,7 +1181,9 @@
       "product": "Chase My Chase Loan®",
       "type": "credit_card_feature",
       "status": "not_established",
-      "referenceKeys": [],
+      "referenceKeys": [
+        "chaseMyLoanSF3A"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -1172,8 +1245,10 @@
       "lender": "Dollar Bank",
       "product": "Dollar Bank Personal Line of Credit",
       "type": "personal_line_of_credit",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "institution_category_context_only",
+      "referenceKeys": [
+        "dollarConsumerQ32026"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -1183,8 +1258,10 @@
       "lender": "Dollar Bank",
       "product": "Dollar Bank Personal Term Loan",
       "type": "personal_loan",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "institution_category_context_only",
+      "referenceKeys": [
+        "dollarConsumerQ32026"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -1298,8 +1375,10 @@
       "lender": "FNBO (First National Bank of Omaha)",
       "product": "FNBO Personal Line of Credit",
       "type": "personal_line_of_credit",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "institution_category_context_only",
+      "referenceKeys": [
+        "fnboConsumerQ32026"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -1309,8 +1388,10 @@
       "lender": "FNBO (First National Bank of Omaha)",
       "product": "FNBO Personal Loans",
       "type": "personal_loan",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "institution_category_context_only",
+      "referenceKeys": [
+        "fnboConsumerQ32026"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -1373,8 +1454,10 @@
       "lender": "Huntington Bank",
       "product": "Huntington Voice Business Credit Card",
       "type": "business_credit_card",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "institution_category_context_only",
+      "referenceKeys": [
+        "huntingtonSmallBusinessCard2025"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -1384,8 +1467,10 @@
       "lender": "KeyBank",
       "product": "KeyBank Business Cash Rewards Card",
       "type": "business_credit_card",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "keyCommercialCardQ32026"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -1395,8 +1480,10 @@
       "lender": "KeyBank",
       "product": "KeyBank Business Rewards Card",
       "type": "business_credit_card",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "keyCommercialCardQ32026"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -1459,8 +1546,10 @@
       "lender": "M&T Bank",
       "product": "M&T FlexLine of Credit",
       "type": "business_line_of_credit",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "mtCommercialRevolvingQ32026"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -1578,8 +1667,10 @@
       "lender": "SoFi",
       "product": "SoFi Small Business Loan — offer-based working capital",
       "type": "business_loan",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "institution_category_context_only",
+      "referenceKeys": [
+        "sofiSmallBusinessQ32026"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -1654,9 +1745,10 @@
       "lender": "Truist",
       "product": "Truist Unsecured Personal Loans",
       "type": "personal_loan",
-      "status": "not_established",
+      "status": "portfolio_context_only",
       "referenceKeys": [
-        "lightstreamHistorical"
+        "lightstreamHistorical",
+        "truistOtherConsumerQ32026"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -1737,5 +1829,5 @@
   "unmappedIssuerContextKeys": [
     "amexTrust"
   ],
-  "researchNotes": "Batch 133: 19 additional product rows gain institution/category or portfolio context, not exact product origination profiles. CRA is historical 2024 data compiled November 2026, not 2026 originations; raw data not independently reproduced. M&T FlexLine excluded from CRA mapping because the >$1m product scope is mostly outside CRA coverage. Citizens and Elan discoveries not counted. No model activation or approval prediction."
+  "researchNotes": "Batch 133: 19 additional product rows gain institution/category or portfolio context, not exact product origination profiles. CRA is historical 2024 data compiled November 2026, not 2026 originations; raw data not independently reproduced. M&T FlexLine excluded from CRA mapping because the >$1m product scope is mostly outside CRA coverage. Citizens and Elan discoveries not counted. No model activation or approval prediction.\nBatch 134: Added eight new source records, ten formerly uncovered product rows mapped to category/portfolio context only. My Chase Loan offer mechanics retained without increasing profile coverage. Call-report transcriptions not independently reproduced; Huntington PDF screenshot failed, text and explicit footnote inspected. All five prior scope-limited profiles retained unchanged. No automated rule or prediction activation. Main/production unchanged."
 }
