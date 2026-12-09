@@ -12,6 +12,7 @@ type Range = {
   observationCount: number;
   historicalMin: number;
   historicalMax: number;
+  planningTarget: number;
 };
 
 function personalGuaranteeContext(
@@ -144,6 +145,10 @@ export function reportPlanningRange(
   const low = published?.min != null ? Math.max(min, published.min) : min;
   const high = published?.max != null ? Math.min(max, published.max) : max;
   if (low > high) return null;
+  const middle = Math.floor(observed.length / 2);
+  const median =
+    observed.length % 2 ? observed[middle]! : (observed[middle - 1]! + observed[middle]!) / 2;
+  const planningTarget = Math.max(low, Math.min(high, Math.round(median / 500) * 500));
   const method = representative
     ? `Middle 50% of ${observed.length} distinct historical accounts (nearest-rank quartiles).`
     : `Full observed range from ${observed.length} distinct historical accounts; small sample.`;
@@ -162,5 +167,6 @@ export function reportPlanningRange(
     observationCount: observed.length,
     historicalMin,
     historicalMax,
+    planningTarget,
   };
 }
