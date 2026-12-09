@@ -51,7 +51,8 @@ export function ProductResearchContext({
         {context.status === "not_established"
           ? "Product-specific funded distribution not established."
           : context.status.replaceAll("_", " ") + "."}{" "}
-        Archived context only; not current eligibility, a predicted approval or an individual amount.
+        Archived context only; not current eligibility, a predicted approval or an individual
+        amount.
       </p>
       <EvidenceRows sources={context.sources} />
     </details>
@@ -67,7 +68,8 @@ export function GeneralResearchContext() {
       </summary>
       <p className="mt-1 text-muted-foreground">
         Snapshot {researchContextSummary.snapshot}. Product-specific references appear in each row.
-        These additional references are not mapped to individual products and do not affect rankings.
+        These additional references are not mapped to individual products and do not affect
+        rankings.
       </p>
       <EvidenceRows sources={generalResearchContext()} />
     </details>
