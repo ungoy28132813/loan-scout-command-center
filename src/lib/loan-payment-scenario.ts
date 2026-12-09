@@ -12,6 +12,7 @@ export function principalForPayment(payment: number, apr: number, months: number
   )
     return null;
   const rate = apr / 1200;
-  const principal = rate === 0 ? payment * months : (payment * -Math.expm1(-months * Math.log1p(rate))) / rate;
+  const principal =
+    rate === 0 ? payment * months : (payment * -Math.expm1(-months * Math.log1p(rate))) / rate;
   return Number.isFinite(principal) ? Math.floor(principal) : null;
 }

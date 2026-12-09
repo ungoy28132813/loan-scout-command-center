@@ -11,7 +11,9 @@ export function LoanPaymentScenario() {
       : null;
   return (
     <details className="rounded border p-3 text-sm">
-      <summary className="cursor-pointer font-medium">Optional personal or business loan payment scenario</summary>
+      <summary className="cursor-pointer font-medium">
+        Optional personal or business loan payment scenario
+      </summary>
       <p className="my-2 text-xs text-muted-foreground">
         Enter an affordable monthly payment after existing obligations, and a hypothetical fixed
         annual interest rate and term. These are your assumptions, not lender offers or report-derived
@@ -20,15 +22,35 @@ export function LoanPaymentScenario() {
       <div className="grid gap-2 sm:grid-cols-3">
         <label>
           Monthly payment budget ($)
-          <input className="w-full rounded border bg-background p-1" type="number" min="0" value={payment} onChange={(e) => setPayment(e.target.value)} />
+          <input
+            className="w-full rounded border bg-background p-1"
+            type="number"
+            min="0"
+            value={payment}
+            onChange={(e) => setPayment(e.target.value)}
+          />
         </label>
         <label>
           Annual interest rate (%)
-          <input className="w-full rounded border bg-background p-1" type="number" min="0" max="100" value={apr} onChange={(e) => setApr(e.target.value)} />
+          <input
+            className="w-full rounded border bg-background p-1"
+            type="number"
+            min="0"
+            max="100"
+            value={apr}
+            onChange={(e) => setApr(e.target.value)}
+          />
         </label>
         <label>
           Term (months)
-          <input className="w-full rounded border bg-background p-1" type="number" min="1" max="360" value={months} onChange={(e) => setMonths(e.target.value)} />
+          <input
+            className="w-full rounded border bg-background p-1"
+            type="number"
+            min="1"
+            max="360"
+            value={months}
+            onChange={(e) => setMonths(e.target.value)}
+          />
         </label>
       </div>
       <p className="mt-2 font-medium">

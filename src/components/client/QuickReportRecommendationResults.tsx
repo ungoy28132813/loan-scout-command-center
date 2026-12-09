@@ -10,7 +10,7 @@ import type { StoredResearchCandidate } from "@/lib/pending-research";
 import { ProductPreparationPlan } from "./StoredProductResearch";
 import {
   currentCardOriginationReference,
-  happyMoneyAmountReference,
+  personalLoanTypicalComparison,
   prosperAmountScenarios,
 } from "@/lib/funding-amount-references";
 
@@ -432,7 +432,7 @@ function ProductAmountReferences({
   now: Date;
 }) {
   const prosper = prosperAmountScenarios(product, planning, now);
-  const happyMoney = happyMoneyAmountReference(product, now);
+  const typicalLoan = personalLoanTypicalComparison(product, planning, now);
   const offerOnly = offerOnlyFundingContext(product.id);
   return (
     <>
@@ -465,13 +465,22 @@ function ProductAmountReferences({
           </a>
         </details>
       )}
-      {happyMoney && (
+      {typicalLoan && (
         <div className="mt-2 text-xs">
-          Lender-reported typical loan: {money(happyMoney.min)} – {money(happyMoney.max)}. Not a
+          Reported typical loan: {money(typicalLoan.min)} to {money(typicalLoan.max)}. Not a
           ceiling or applicant prediction.{" "}
-          <a className="underline" href={happyMoney.source} target="_blank" rel="noreferrer">
-            July 27, 2026 secondary source
+          <a className="underline" href={typicalLoan.source} target="_blank" rel="noreferrer">
+            Secondary source ({typicalLoan.publishedOn})
           </a>
+          {planning && (
+            <p className="text-muted-foreground">
+              Historical amount overlap:{" "}
+              {typicalLoan.overlap
+                ? `${money(typicalLoan.overlap.min)} to ${money(typicalLoan.overlap.max)}`
+                : "None. The two references differ."}
+              {" "}This is a comparison only, not a funding estimate.
+            </p>
+          )}
         </div>
       )}
     </>
