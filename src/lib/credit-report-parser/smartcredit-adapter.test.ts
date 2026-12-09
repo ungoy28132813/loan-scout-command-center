@@ -267,12 +267,10 @@ describe("partial account population planning observations", () => {
     input.tradelines[0]!.fields["Account Description"]!.experian = "Authorized User";
     input.sourceLocations = Object.fromEntries(
       ["transunion", "experian"].flatMap((bureau) =>
-        ["Account Description", "Account Type", "Account Status", "Credit Limit"].map(
-          (label) => [
-            `accounts/1/${bureau}/${label}`,
-            [{ page: 2, x: 220, y: 100, width: 20 }],
-          ],
-        ),
+        ["Account Description", "Account Type", "Account Status", "Credit Limit"].map((label) => [
+          `accounts/1/${bureau}/${label}`,
+          [{ page: 2, x: 220, y: 100, width: 20 }],
+        ]),
       ),
     );
     const result = coordinateToParseResult(input, { pageCount: 2 });
