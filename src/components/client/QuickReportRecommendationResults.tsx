@@ -154,7 +154,7 @@ export function QuickReportRecommendationResults({
         </p>
       )}
       <p className="text-xs text-muted-foreground">
-        Planning estimates use historical individual credit limits or explicitly reported unsecured
+        Planning estimates use the middle half of distinct historical accounts when four or more are available, or the observed range for smaller samples. They use individual credit limits or explicitly reported unsecured
         loan high balances. Business scenarios require documented personal-credit context; they do
         not estimate business repayment capacity. Published product ranges remain separate.
       </p>
@@ -327,6 +327,10 @@ export function QuickReportRecommendationResults({
                             {money(row.planningRange.min)} – {money(row.planningRange.max)}
                             <div className="text-xs text-muted-foreground">
                               {row.planningRange.basis}
+                            </div>
+                            <div className="text-xs text-muted-foreground">
+                              Full historical range: {money(row.planningRange.historicalMin)} –{" "}
+                              {money(row.planningRange.historicalMax)}
                             </div>
                           </>
                         ) : (
