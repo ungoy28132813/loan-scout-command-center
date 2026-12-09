@@ -8,7 +8,9 @@
       "status": "portfolio_context_only",
       "refs": [
         "amexSmallBusinessPortfolio"
-      ]
+      ],
+      "name": "American Express Graphite Business Cash Unlimited Card",
+      "lender": "American Express"
     },
     {
       "id": "216c1d91-903e-4d57-8319-73347a56a9b4",
@@ -16,7 +18,9 @@
       "status": "portfolio_context_only",
       "refs": [
         "amexOtherRevolving2026"
-      ]
+      ],
+      "name": "American Express® Business Line of Credit",
+      "lender": "American Express"
     },
     {
       "id": "29086b08-f3dc-48b9-ba73-d2cf28a8dc9b",
@@ -25,7 +29,9 @@
       "refs": [
         "amexPersonalOffer",
         "amexOtherTerm2026"
-      ]
+      ],
+      "name": "American Express® Personal Loans",
+      "lender": "American Express"
     },
     {
       "id": "398cc09d-c632-4344-bfbb-92ca6c115732",
@@ -34,7 +40,9 @@
       "refs": [
         "amexMatched",
         "amexSmallBusinessPortfolio"
-      ]
+      ],
+      "name": "The Blue Business Cash™ Card",
+      "lender": "American Express"
     },
     {
       "id": "38f0882e-e122-4e84-8bef-a5c76c010574",
@@ -43,7 +51,9 @@
       "refs": [
         "ameriCard5300",
         "ameriPrimaryNCUA2026H1"
-      ]
+      ],
+      "name": "AmeriCU AmeriCONNECT Visa Signature Rewards Card",
+      "lender": "AmeriCU"
     },
     {
       "id": "4f83773c-0064-468c-a89e-8281907f9975",
@@ -52,7 +62,9 @@
       "refs": [
         "ameri5300",
         "ameriPrimaryNCUA2026H1"
-      ]
+      ],
+      "name": "AmeriCU Personal Line of Credit",
+      "lender": "AmeriCU"
     },
     {
       "id": "de60a76f-80a7-460f-800c-e2e127a0d2a1",
@@ -61,7 +73,9 @@
       "refs": [
         "ameri5300",
         "ameriPrimaryNCUA2026H1"
-      ]
+      ],
+      "name": "AmeriCU Personal Unsecured Loan",
+      "lender": "AmeriCU"
     },
     {
       "id": "daf0645a-23c0-40eb-98dd-27ca3be363ae",
@@ -72,7 +86,9 @@
         "ameriQuickCashExamplesDiscovery",
         "ameriPrimaryNCUA2026H1",
         "ameriAnnual2025NegativeSearch"
-      ]
+      ],
+      "name": "AmeriCU Quick Cash",
+      "lender": "AmeriCU"
     },
     {
       "id": "d977add7-50f8-4e22-9fea-7f3045f3a867",
@@ -80,7 +96,9 @@
       "status": "institution_category_context_only",
       "refs": [
         "craBofa2024"
-      ]
+      ],
+      "name": "Bank of America Business Advantage Credit Line",
+      "lender": "Bank of America"
     },
     {
       "id": "9f1a6690-4a9c-419f-8cc6-24765690f6d0",
@@ -88,7 +106,9 @@
       "status": "institution_category_context_only",
       "refs": [
         "craBofa2024"
-      ]
+      ],
+      "name": "Bank of America Business Advantage Term Loan",
+      "lender": "Bank of America"
     },
     {
       "id": "6cbc5fc2-22f9-46f0-ab3e-9a2bef261c4f",
@@ -96,7 +116,9 @@
       "status": "portfolio_context_only",
       "refs": [
         "bofa"
-      ]
+      ],
+      "name": "Bank of America® Unlimited Cash Rewards Credit Card",
+      "lender": "Bank of America"
     },
     {
       "id": "bd4f1265-001b-457a-b2e9-03838b7f0965",
@@ -105,7 +127,9 @@
       "refs": [
         "best",
         "bestPrime"
-      ]
+      ],
+      "name": "Best Egg Personal Loan",
+      "lender": "Best Egg"
     },
     {
       "id": "b9ebb396-2b8c-41f5-b660-679bc9cc7df0",
@@ -113,7 +137,9 @@
       "status": "institution_category_context_only",
       "refs": [
         "craChase2024"
-      ]
+      ],
+      "name": "Chase Business Line of Credit",
+      "lender": "Chase"
     },
     {
       "id": "6856d793-59f5-44a1-9c15-631bc512fa46",
@@ -121,7 +147,9 @@
       "status": "portfolio_context_only",
       "refs": [
         "chase"
-      ]
+      ],
+      "name": "Chase Freedom Unlimited®",
+      "lender": "Chase"
     },
     {
       "id": "136335d3-b978-4a6a-ac59-b06fa6c16117",
@@ -138,7 +166,9 @@
         "chaseDatedPricing2026",
         "chaseMay2026Prospectus",
         "chaseBusinessFeatureDiscovery"
-      ]
+      ],
+      "name": "Chase My Chase Loan®",
+      "lender": "Chase"
     },
     {
       "id": "4bb750ae-5a90-49f4-9d16-0b666b263a1e",
@@ -146,7 +176,9 @@
       "status": "institution_category_context_only",
       "refs": [
         "craChase2024"
-      ]
+      ],
+      "name": "Chase Term Loan",
+      "lender": "Chase"
     },
     {
       "id": "835d9437-df3a-4fbe-b5ec-59418ec2e8ec",
@@ -156,7 +188,9 @@
         "citizensSecondhand2026",
         "citizensSmallCI2026Q3",
         "citizensSmallCIFDIC2026Q3"
-      ]
+      ],
+      "name": "Citizens Business Platinum Mastercard",
+      "lender": "Citizens"
     },
     {
       "id": "fc04799e-0668-4b39-b68e-3eae517155b9",
@@ -166,7 +200,9 @@
         "citizensSecondhand2026",
         "citizensSmallCI2026Q3",
         "citizensSmallCIFDIC2026Q3"
-      ]
+      ],
+      "name": "Citizens Everyday Points Business Mastercard",
+      "lender": "Citizens"
     },
     {
       "id": "cd46ee8c-b403-4ce6-a974-99279b5a385d",
@@ -175,7 +211,9 @@
       "refs": [
         "dcu5300",
         "firstTechPrimaryNCUA2026H1"
-      ]
+      ],
+      "name": "DCU Signature Personal Loan",
+      "lender": "Digital Federal Credit Union (DCU)"
     },
     {
       "id": "72111d6d-3a97-4ada-8700-fb39307b997a",
@@ -183,7 +221,9 @@
       "status": "institution_category_context_only",
       "refs": [
         "dollarConsumerQ32026"
-      ]
+      ],
+      "name": "Dollar Bank Personal Line of Credit",
+      "lender": "Dollar Bank"
     },
     {
       "id": "79929431-b9a8-4ad1-a889-655aa662b17d",
@@ -191,7 +231,9 @@
       "status": "institution_category_context_only",
       "refs": [
         "dollarConsumerQ32026"
-      ]
+      ],
+      "name": "Dollar Bank Personal Term Loan",
+      "lender": "Dollar Bank"
     },
     {
       "id": "6b65e093-59c2-4219-ab1f-dcd6f30eb900",
@@ -202,7 +244,9 @@
         "elanAcquisition2026",
         "elanParentConsumer2026",
         "elanGrowth2025"
-      ]
+      ],
+      "name": "Elan Unlimited Cash Card",
+      "lender": "Elan Financial Services"
     },
     {
       "id": "028cd1c2-d1a3-4322-9ce2-33944158fafe",
@@ -210,7 +254,9 @@
       "status": "portfolio_context_only",
       "refs": [
         "fifth"
-      ]
+      ],
+      "name": "Fifth Third Truly Simple Credit Card",
+      "lender": "Fifth Third Bank"
     },
     {
       "id": "418fb10b-d5a8-45aa-8171-b7d9a5f8a1c7",
@@ -218,7 +264,9 @@
       "status": "institution_category_context_only",
       "refs": [
         "craFirstCitizens2024"
-      ]
+      ],
+      "name": "First Citizens Business EquityLine",
+      "lender": "First Citizens Bank"
     },
     {
       "id": "fdc3a9d1-6443-4922-a33b-624f5353a6b2",
@@ -226,7 +274,9 @@
       "status": "institution_category_context_only",
       "refs": [
         "craFirstCitizens2024"
-      ]
+      ],
+      "name": "First Citizens Capital Line",
+      "lender": "First Citizens Bank"
     },
     {
       "id": "31cf3e98-8420-4811-ac90-12dfb4bde78b",
@@ -234,7 +284,9 @@
       "status": "institution_category_context_only",
       "refs": [
         "craFirstCitizens2024"
-      ]
+      ],
+      "name": "First Citizens Capital Manager",
+      "lender": "First Citizens Bank"
     },
     {
       "id": "e88ff23b-ab75-4130-ad9c-36a87b327f42",
@@ -243,7 +295,9 @@
       "refs": [
         "sba",
         "sbaEarlier"
-      ]
+      ],
+      "name": "First Citizens SBA Express Loans",
+      "lender": "First Citizens Bank"
     },
     {
       "id": "3143314c-a041-4e08-a751-4234720f32d3",
@@ -251,7 +305,9 @@
       "status": "portfolio_context_only",
       "refs": [
         "fnboManagedCommercial2026"
-      ]
+      ],
+      "name": "FNBO Evergreen® Business Edition® Credit Card",
+      "lender": "FNBO (First National Bank of Omaha)"
     },
     {
       "id": "ff496a06-d378-4554-965c-7d6f354461eb",
@@ -259,7 +315,9 @@
       "status": "portfolio_context_only",
       "refs": [
         "fnbo"
-      ]
+      ],
+      "name": "FNBO Evergreen® Credit Card",
+      "lender": "FNBO (First National Bank of Omaha)"
     },
     {
       "id": "236f6ddf-7522-4154-86a5-2f7ba5feadcc",
@@ -267,7 +325,9 @@
       "status": "institution_category_context_only",
       "refs": [
         "fnboConsumerQ32026"
-      ]
+      ],
+      "name": "FNBO Personal Line of Credit",
+      "lender": "FNBO (First National Bank of Omaha)"
     },
     {
       "id": "29b9620e-d73d-45c6-8a67-ce988b5d2a33",
@@ -275,7 +335,9 @@
       "status": "institution_category_context_only",
       "refs": [
         "fnboConsumerQ32026"
-      ]
+      ],
+      "name": "FNBO Personal Loans",
+      "lender": "FNBO (First National Bank of Omaha)"
     },
     {
       "id": "902dc96b-1cf4-4271-9963-a78164dbb3e9",
@@ -283,7 +345,9 @@
       "status": "institution_category_context_only",
       "refs": [
         "craFnbo2024"
-      ]
+      ],
+      "name": "FNBO Small Business Lines of Credit",
+      "lender": "FNBO (First National Bank of Omaha)"
     },
     {
       "id": "5149158b-af88-4f3e-a367-e4b7917d832c",
@@ -291,7 +355,9 @@
       "status": "institution_category_context_only",
       "refs": [
         "craFnbo2024"
-      ]
+      ],
+      "name": "FNBO Small Business Loans",
+      "lender": "FNBO (First National Bank of Omaha)"
     },
     {
       "id": "e74ec2bc-8d71-43da-997b-9a848c615c38",
@@ -299,7 +365,9 @@
       "status": "reported_profile_scope_limited",
       "refs": [
         "happy"
-      ]
+      ],
+      "name": "Happy Money The Payoff Loan",
+      "lender": "Happy Money"
     },
     {
       "id": "099ffb21-ed02-4fcd-ba05-b09258607f82",
@@ -308,7 +376,9 @@
       "refs": [
         "huntingtonSmallBusinessProcess",
         "huntingtonMicro2025"
-      ]
+      ],
+      "name": "Huntington Business Line of Credit",
+      "lender": "Huntington Bank"
     },
     {
       "id": "d60d6a80-23a2-453f-b42d-14d5ba30df48",
@@ -316,7 +386,9 @@
       "status": "institution_category_context_only",
       "refs": [
         "huntingtonSmallBusinessCard2025"
-      ]
+      ],
+      "name": "Huntington Voice Business Credit Card",
+      "lender": "Huntington Bank"
     },
     {
       "id": "ea402b1e-d9bf-4805-b213-5d21f47c43b4",
@@ -324,7 +396,9 @@
       "status": "portfolio_context_only",
       "refs": [
         "keyCommercialCardQ32026"
-      ]
+      ],
+      "name": "KeyBank Business Cash Rewards Card",
+      "lender": "KeyBank"
     },
     {
       "id": "84152182-9c22-48f1-b630-de32e225d475",
@@ -332,7 +406,9 @@
       "status": "portfolio_context_only",
       "refs": [
         "keyCommercialCardQ32026"
-      ]
+      ],
+      "name": "KeyBank Business Rewards Card",
+      "lender": "KeyBank"
     },
     {
       "id": "99a2294a-0e01-4f60-a010-7777d35ffdb2",
@@ -340,7 +416,9 @@
       "status": "institution_category_context_only",
       "refs": [
         "craKey2024"
-      ]
+      ],
+      "name": "KeyBank Lines of Credit",
+      "lender": "KeyBank"
     },
     {
       "id": "952a4995-75ef-433c-ae4d-99e8e29cd367",
@@ -348,7 +426,9 @@
       "status": "portfolio_context_only",
       "refs": [
         "keyConsumer"
-      ]
+      ],
+      "name": "KeyBank Personal Loan",
+      "lender": "KeyBank"
     },
     {
       "id": "0512d19e-e6bd-4157-9c09-0a8bce9927b1",
@@ -356,7 +436,9 @@
       "status": "portfolio_context_only",
       "refs": [
         "keyConsumer"
-      ]
+      ],
+      "name": "KeyBank Preferred Credit Line",
+      "lender": "KeyBank"
     },
     {
       "id": "c663fb90-1023-470c-8060-9d248d3d4f95",
@@ -365,7 +447,9 @@
       "refs": [
         "mt",
         "craMt2024"
-      ]
+      ],
+      "name": "M&T Business Access Line of Credit",
+      "lender": "M&T Bank"
     },
     {
       "id": "bf61c519-2cb0-4360-9999-9f961c38ed6b",
@@ -373,7 +457,9 @@
       "status": "portfolio_context_only",
       "refs": [
         "mtCommercialRevolvingQ32026"
-      ]
+      ],
+      "name": "M&T FlexLine of Credit",
+      "lender": "M&T Bank"
     },
     {
       "id": "1743e520-7b00-4d8d-86e2-63242fee8909",
@@ -381,7 +467,9 @@
       "status": "institution_category_context_only",
       "refs": [
         "craMt2024"
-      ]
+      ],
+      "name": "M&T Term Loans",
+      "lender": "M&T Bank"
     },
     {
       "id": "a3489c64-e3f8-4634-9e3c-beb97ac1bd90",
@@ -391,7 +479,9 @@
         "navyBizJuly",
         "navyBiz5300",
         "navyPrimaryNCUA2026H1"
-      ]
+      ],
+      "name": "Navy Federal GO BIZ Rewards Visa Credit Card",
+      "lender": "Navy Federal Credit Union"
     },
     {
       "id": "5472c1e4-8b84-49dd-94e6-2233ba59164e",
@@ -401,7 +491,9 @@
         "navy5300",
         "navyMatched",
         "navyPrimaryNCUA2026H1"
-      ]
+      ],
+      "name": "Navy Federal GO REWARDS Credit Card",
+      "lender": "Navy Federal Credit Union"
     },
     {
       "id": "859e7ec7-b257-4b95-aec2-826d81461e52",
@@ -410,7 +502,9 @@
       "refs": [
         "nih5300",
         "nihPrimaryNCUA2026H1"
-      ]
+      ],
+      "name": "NIH FCU Personal Line of Credit",
+      "lender": "NIH Federal Credit Union"
     },
     {
       "id": "bb5508c1-ff0f-4edb-ab7c-2d19b9da03d3",
@@ -419,7 +513,9 @@
       "refs": [
         "nih5300",
         "nihPrimaryNCUA2026H1"
-      ]
+      ],
+      "name": "NIH FCU Personal Loan",
+      "lender": "NIH Federal Credit Union"
     },
     {
       "id": "8f8fa2ae-17c0-42ec-a211-ddfc00f69686",
@@ -429,7 +525,9 @@
         "prosper",
         "prosperSec",
         "prosperMonth"
-      ]
+      ],
+      "name": "Prosper Personal Loan",
+      "lender": "Prosper"
     },
     {
       "id": "bcae0d72-ae30-4bec-8f61-b00d88055915",
@@ -437,7 +535,9 @@
       "status": "related_channel_aggregate_only",
       "refs": [
         "prosperSec"
-      ]
+      ],
+      "name": "Prosper Personal Loan — Note Channel (individual borrower)",
+      "lender": "Prosper"
     },
     {
       "id": "88a93b69-7b1b-46bc-862d-0580079fe1f7",
@@ -445,7 +545,9 @@
       "status": "reported_profile_scope_limited",
       "refs": [
         "sofi"
-      ]
+      ],
+      "name": "SoFi Personal Loan",
+      "lender": "SoFi"
     },
     {
       "id": "a4a67bc0-332e-4272-8688-30298ea040bb",
@@ -453,7 +555,9 @@
       "status": "institution_category_context_only",
       "refs": [
         "sofiSmallBusinessQ32026"
-      ]
+      ],
+      "name": "SoFi Small Business Loan — offer-based working capital",
+      "lender": "SoFi"
     },
     {
       "id": "3de7896c-d471-4c96-8d37-3243babb2cea",
@@ -461,7 +565,9 @@
       "status": "portfolio_context_only",
       "refs": [
         "truistCardPortfolio"
-      ]
+      ],
+      "name": "Truist Business Cash Rewards Credit Card",
+      "lender": "Truist"
     },
     {
       "id": "0748079d-f956-4210-9cd9-fc301c21aa5f",
@@ -469,7 +575,9 @@
       "status": "portfolio_context_only",
       "refs": [
         "truistCardPortfolio"
-      ]
+      ],
+      "name": "Truist Business Premium Credit Card",
+      "lender": "Truist"
     },
     {
       "id": "d53a13c5-daea-493f-899f-462138066d22",
@@ -477,7 +585,9 @@
       "status": "portfolio_context_only",
       "refs": [
         "truistCardPortfolio"
-      ]
+      ],
+      "name": "Truist Business Travel Rewards Credit Card",
+      "lender": "Truist"
     },
     {
       "id": "3ab83a50-ba1e-4f56-8cec-18bc12c129ba",
@@ -485,7 +595,9 @@
       "status": "institution_category_context_only",
       "refs": [
         "craTruist2024"
-      ]
+      ],
+      "name": "Truist Simple Business Loan",
+      "lender": "Truist"
     },
     {
       "id": "d18aa212-77b3-4a89-8e4e-b677639de8aa",
@@ -493,7 +605,9 @@
       "status": "institution_category_context_only",
       "refs": [
         "craTruist2024"
-      ]
+      ],
+      "name": "Truist Small business line of credit",
+      "lender": "Truist"
     },
     {
       "id": "1a613854-4355-440d-bfa5-4f4da02f90ba",
@@ -502,7 +616,9 @@
       "refs": [
         "lightstreamHistorical",
         "truistOtherConsumerQ32026"
-      ]
+      ],
+      "name": "Truist Unsecured Personal Loans",
+      "lender": "Truist"
     },
     {
       "id": "759d5708-4705-4494-97cb-0b847876e520",
@@ -510,7 +626,9 @@
       "status": "institution_category_context_only",
       "refs": [
         "craWells2024"
-      ]
+      ],
+      "name": "Wells Fargo BusinessLine® line of credit",
+      "lender": "Wells Fargo"
     },
     {
       "id": "bb9e3830-ecf1-4bd8-924d-28ddafecaefe",
@@ -519,7 +637,9 @@
       "refs": [
         "wells",
         "wellsOtherTerm2026"
-      ]
+      ],
+      "name": "Wells Fargo Personal Loan",
+      "lender": "Wells Fargo"
     },
     {
       "id": "728fc620-9611-4405-9800-91ff6fc098a5",
@@ -529,7 +649,9 @@
         "zions",
         "zionsSmallCI2026Q3",
         "zionsSmallCIFDIC2026Q3"
-      ]
+      ],
+      "name": "Zions AmaZing Cash Business Card",
+      "lender": "Zions Bank"
     },
     {
       "id": "8bb6b4a9-a2ba-4300-a18c-8286649b6c07",
@@ -539,7 +661,9 @@
         "zions",
         "zionsSmallCI2026Q3",
         "zionsSmallCIFDIC2026Q3"
-      ]
+      ],
+      "name": "Zions AmaZing Rate Business Card",
+      "lender": "Zions Bank"
     },
     {
       "id": "52fb197d-a48b-4266-aa31-a79f9d8e720f",
@@ -549,7 +673,9 @@
         "zions",
         "zionsSmallCI2026Q3",
         "zionsSmallCIFDIC2026Q3"
-      ]
+      ],
+      "name": "Zions AmaZing Rewards Business Card",
+      "lender": "Zions Bank"
     }
   ],
   "sources": {

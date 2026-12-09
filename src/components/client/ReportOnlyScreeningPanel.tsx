@@ -7,6 +7,7 @@ import { coreCreditCompatibility, isCoreCreditRule } from "@/lib/report-only-scr
 import { creditEvidenceMetrics } from "@/lib/report-recommendation-comparisons";
 import { hasVerifiedApplicationUrl } from "@/lib/application-pipeline";
 import { StoredProductResearch } from "./StoredProductResearch";
+import { ProductResearchContext, GeneralResearchContext } from "./ProductResearchContext";
 import { ReportEstimationSummary } from "./ReportEstimationSummary";
 import { recommendationOrdering, type RecommendationOrder } from "@/lib/recommendation-ordering";
 import {
@@ -94,6 +95,7 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
         <CardTitle className="label-caps">Credit report only</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
+        <GeneralResearchContext />
         <p>
           Screen the latest staff-verified tri-merge against documented lender conditions without a
           funding goal, questionnaire or business profile. Business eligibility and all facts not
@@ -344,6 +346,7 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                       {(row.product.lenders as { name: string } | null)?.name ?? "Lender unknown"} ·{" "}
                       {row.product.name}
                     </p>
+                    <ProductResearchContext product={row.product} />
                     <p className="text-xs">{tier}</p>
                     {reasons.map((reason) => (
                       <p key={reason}>{reason}</p>
@@ -427,6 +430,7 @@ export function ReportOnlyScreeningPanel({ clientId }: { clientId: string }) {
                   {(row.product.lenders as { name: string } | null)?.name ?? "Lender unknown"} ·{" "}
                   {row.product.name}
                 </p>
+                <ProductResearchContext product={row.product} />
                 {row.advisoryContext?.map((context) => (
                   <p key={context} className="text-xs">
                     {context}
