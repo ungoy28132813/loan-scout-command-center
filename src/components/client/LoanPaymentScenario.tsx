@@ -32,8 +32,8 @@ export function LoanPaymentScenario({
       </summary>
       <p className="my-2 text-xs text-muted-foreground">
         Enter an affordable monthly payment after existing obligations, and a hypothetical fixed
-        annual interest rate and term. These are your assumptions, not lender offers or report-derived
-        income. Fees, taxes and other charges are excluded.
+        annual interest rate and term. These are your assumptions, not lender offers or
+        report-derived income. Fees, taxes and other charges are excluded.
       </p>
       <div className="grid gap-2 sm:grid-cols-3">
         <label>

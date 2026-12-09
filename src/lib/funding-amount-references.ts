@@ -70,7 +70,11 @@ export function happyMoneyAmountReference(product: Product, now: Date) {
 }
 
 /** Scoped reported typical amounts are contextual, not lender approval limits. */
-export function personalLoanTypicalComparison(product: Product, planning: Planning | null, now: Date) {
+export function personalLoanTypicalComparison(
+  product: Product,
+  planning: Planning | null,
+  now: Date,
+) {
   const references = [
     {
       id: "bd4f1265-001b-457a-b2e9-03838b7f0965",

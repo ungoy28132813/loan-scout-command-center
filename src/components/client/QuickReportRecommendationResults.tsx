@@ -110,7 +110,9 @@ export function QuickReportRecommendationResults({
       />
       {report.warnings
         .filter((warning) =>
-          /detail block\(s\)|account status or summary counts conflict|family disclosed/i.test(warning),
+          /detail block\(s\)|account status or summary counts conflict|family disclosed/i.test(
+            warning,
+          ),
         )
         .map((warning) => (
           <p key={warning} className="text-xs text-muted-foreground">
@@ -474,8 +476,8 @@ function ProductAmountReferences({
       )}
       {typicalLoan && (
         <div className="mt-2 text-xs">
-          Reported typical loan: {money(typicalLoan.min)} to {money(typicalLoan.max)}. Not a
-          ceiling or applicant prediction.{" "}
+          Reported typical loan: {money(typicalLoan.min)} to {money(typicalLoan.max)}. Not a ceiling
+          or applicant prediction.{" "}
           <a className="underline" href={typicalLoan.source} target="_blank" rel="noreferrer">
             Secondary source ({typicalLoan.publishedOn})
           </a>
@@ -484,8 +486,8 @@ function ProductAmountReferences({
               Historical amount overlap:{" "}
               {typicalLoan.overlap
                 ? `${money(typicalLoan.overlap.min)} to ${money(typicalLoan.overlap.max)}`
-                : "None. The two references differ."}
-              {" "}This is a comparison only, not a funding estimate.
+                : "None. The two references differ."}{" "}
+              This is a comparison only, not a funding estimate.
             </p>
           )}
         </div>

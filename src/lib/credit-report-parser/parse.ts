@@ -505,7 +505,9 @@ export function parseReportText(rawPages: PageText[], opts: ParseOptions = {}): 
   if (scores.some((score) => !score.model)) {
     const family = scoreFamilyDisclosure(pages.flatMap((page) => page.lines));
     if (family)
-      warnings.push(`${family} family disclosed, but exact score version not established; matching stays unavailable.`);
+      warnings.push(
+        `${family} family disclosed, but exact score version not established; matching stays unavailable.`,
+      );
   }
 
   const anything = scores.length + fields.length + tradelines.length > 0;

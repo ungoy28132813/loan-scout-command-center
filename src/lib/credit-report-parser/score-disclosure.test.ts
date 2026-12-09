@@ -8,7 +8,8 @@ describe("score disclosure provenance", () => {
     expect(explicitModels("VantageScore version 3.1")).toEqual([]);
   });
   it("preserves a family-only disclosure separately from the matching model", () => {
-    const text = "The credit score provided here uses a proprietary credit model designed by VantageScore.";
+    const text =
+      "The credit score provided here uses a proprietary credit model designed by VantageScore.";
     expect(scoreFamilyDisclosure([text])).toBe("VantageScore");
     expect(explicitModels(text)).toEqual([]);
     expect(scoreFamilyDisclosure(["Lenders may use FICO"])).toBeNull();
