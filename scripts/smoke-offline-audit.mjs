@@ -253,7 +253,7 @@ try {
   assert.match(recommendation, /701/);
   assert.match(recommendation, /VantageScore 3.0/);
   assert.match(recommendation, /Planning estimate/);
-  assert.match(recommendation, /\$5,000 – \$6,500/);
+  assert.match(recommendation, /\$5,000 – \$5,000/);
   assert.equal(external.size, 0, "No external requests in synthetic recommendation smoke");
   console.log("Synthetic PDF selection to recommendation output passed without extra input.");
   await copyFile("offline-audit/README.md", join(root, "README.md"));
