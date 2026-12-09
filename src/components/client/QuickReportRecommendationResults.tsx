@@ -6,6 +6,7 @@ import { evidencePriority } from "@/lib/evidence-priority";
 import { offerOnlyFundingContext } from "@/lib/report-funding-evidence";
 import { ProductResearchContext, GeneralResearchContext } from "./ProductResearchContext";
 import { LoanPaymentScenario } from "./LoanPaymentScenario";
+import { ResearchPlanningReference } from "./ResearchPlanningReference";
 import type { StoredResearchCandidate } from "@/lib/pending-research";
 import { ProductPreparationPlan } from "./StoredProductResearch";
 import {
@@ -100,6 +101,19 @@ export function QuickReportRecommendationResults({
         Internal, provisional report-only results. No extra questions are required. Income, business
         details, lender membership and missing score models remain unknown. No application is
         submitted or strategy published. A positive comparison is not approval.
+      </p>
+      <p className="text-xs text-muted-foreground">
+        Within otherwise equal credit-comparison groups, stronger amount-planning evidence appears
+        first. This is research usability, not approval likelihood. Original applications are not
+        required for this planning view.
+      </p>
+      <p className="text-sm">
+        {rows.filter((row) => row.researchPlanning.individualized).length} applicant-history
+        scenarios ·{" "}
+        {rows.filter((row) => row.researchPlanning.basis === "reported_typical").length} typical
+        ranges without individual history ·{" "}
+        {rows.filter((row) => row.researchPlanning.referenceCount > 0).length} products with
+        archived context
       </p>
       <GeneralResearchContext />
       <LoanPaymentScenario
@@ -371,6 +385,7 @@ export function QuickReportRecommendationResults({
                         ) : (
                           "Not estimable from report alone"
                         )}
+                        <ResearchPlanningReference planning={row.researchPlanning} />
                         <ProductResearchContext product={row.product} />
                         <ProductAmountReferences
                           product={row.product}

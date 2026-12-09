@@ -7,7 +7,7 @@ export function normalizeBuildCommit(value: unknown): string {
 
 // A release marker establishes presence of this code, not the exact deployed Git revision.
 // Update deliberately for future release checkpoints.
-export const RELEASE_MARKER = "2026-12-09-calibration-intake-146";
+export const RELEASE_MARKER = "2026-12-09-research-planning-147";
 
 declare const __LOAN_SCOUT_BUILD_COMMIT__: string;
 
