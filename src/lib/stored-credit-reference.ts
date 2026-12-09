@@ -35,7 +35,7 @@ export function storedReferenceFreshness(
 }
 
 /** Published FICO floors retained in primary-source records, with no model inferred. */
-function publishedFicoFloor(criterion: string): number | null {
+export function publishedFicoFloor(criterion: string): number | null {
   for (const pattern of [
     /^FICO score of (\d+) or higher \(FICO version not disclosed\)$/i,
     /^FICO score at least (\d+)\.$/i,
