@@ -241,6 +241,17 @@ describe("missing score model conditional exploration", () => {
     expect(result.rows[0]?.tier).toBe(2);
     expect(result.rows[0]?.modelUnknownReasons).toHaveLength(1);
   });
+  it("does not prioritize a numerical threshold that conflicts with the retained source text", () => {
+    for (const criterion of [
+      "FICO score at least 660.",
+      "FICO score of 620 or higher (FICO version not disclosed)",
+    ]) {
+      expect(
+        unknownModelScoreReferences(input, [{ ...note, criterion, threshold: 600 }], now),
+      ).toEqual([]);
+    }
+    expect(unknownModelScoreReferences(input, [{ ...note, threshold: null }], now)).toEqual([]);
+  });
   it("does not use conflicts, secondary sources, stale notes or a favorable bureau only", () => {
     expect(
       unknownModelScoreReferences(
