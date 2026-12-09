@@ -1,6 +1,6 @@
 import type { ParseResult } from "./credit-report-parser/types";
 import type { StoredResearchCandidate } from "./pending-research";
-import { storedReferenceFreshness } from "./stored-credit-reference";
+import { publishedFicoFloor, storedReferenceFreshness } from "./stored-credit-reference";
 
 /** Numeric sensitivity only. Never passes a lender rule or identifies a score model. */
 export function unknownModelScoreReferences(
@@ -54,9 +54,8 @@ export function unknownModelScoreReferences(
     const floor =
       note.rule_key === "min_score" &&
       !note.score_model &&
-      /^FICO score (?:of \d+ or higher \(FICO version not disclosed\)|at least \d+\.)$|^Published minimum FICO score \d+; higher thresholds may apply\.$/i.test(
-        note.criterion,
-      )
+      note.threshold != null &&
+      publishedFicoFloor(note.criterion) === Number(note.threshold)
         ? Number(note.threshold)
         : note.seed_key === "prosper-general-score-reference-20261130" &&
             note.product_id === "8f8fa2ae-17c0-42ec-a211-ddfc00f69686" &&
