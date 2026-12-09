@@ -12,7 +12,7 @@ describe("public build identity", () => {
   });
 
   it("keeps the checkpoint identifier separate from an exact commit", () => {
-    expect(RELEASE_MARKER).toBe("2026-12-08-lint-boundaries-144");
+    expect(RELEASE_MARKER).toBe("2026-12-09-calibration-intake-146");
     expect(RELEASE_MARKER).not.toBe(BUILD_COMMIT);
     expect(SOURCE_TREE).toMatch(/^(?:[a-f0-9]{40}|unknown)$/);
   });

@@ -97,7 +97,10 @@ export function ApplicationsPanel({ clientId, me }: { clientId: string; me: Me }
   const [goalId, setGoalId] = useState("none");
   const [matchId, setMatchId] = useState("none");
   const [label, setLabel] = useState("");
-  const refresh = () => qc.invalidateQueries({ queryKey: ["guided-applications", clientId] });
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: ["calibration-intake"] });
+    return qc.invalidateQueries({ queryKey: ["guided-applications", clientId] });
+  };
   const lenderName = (id: string) =>
     q.data?.lenders.find((lender) => lender.id === id)?.name ?? "Lender";
   const chooseProduct = (id: string) => {
@@ -648,9 +651,9 @@ function ApplicationCard({
           can edit them.
         </p>
       )}
-      {outcome && (
+      {can && (
         <div className="rounded border p-2 text-xs">
-          <p className="font-medium">Prediction evidence readiness</p>
+          <p className="font-medium">Automatically enrolled in calibration intake</p>
           <p>Decision label: {readiness.labelReady ? "Preliminary checks passed" : "Not ready"}</p>
           <p>
             Approved amount: {readiness.amountReady ? "Preliminary checks passed" : "Not ready"}
@@ -658,7 +661,7 @@ function ApplicationCard({
           {readiness.reasons.map((reason) => (
             <p key={reason}>{reason}</p>
           ))}
-          <p>Not eligible for model training: {readiness.trainingBlocker}</p>
+          <p>Training pending: {readiness.trainingBlocker}</p>
         </div>
       )}
       {outcome && (
