@@ -258,3 +258,44 @@ describe("printed total account population evidence", () => {
     expect(totals[0]).toMatchObject({ bureau: "transunion", value: 1, page: 2 });
   });
 });
+
+describe("partial account population planning observations", () => {
+  it("retains an explicitly located individual revolving limit without verifying the population", () => {
+    const input = report();
+    input.summary["Total Accounts"] = triple(() => "2");
+    input.tradelines[0]!.fields["Account Description"] = triple(() => "Individual");
+    input.tradelines[0]!.fields["Account Description"]!.experian = "Authorized User";
+    input.sourceLocations = Object.fromEntries(
+      ["transunion", "experian"].flatMap((bureau) =>
+        ["Account Description", "Account Type", "Account Status", "Credit Limit"].map(
+          (label) => [
+            `accounts/1/${bureau}/${label}`,
+            [{ page: 2, x: 220, y: 100, width: 20 }],
+          ],
+        ),
+      ),
+    );
+    const result = coordinateToParseResult(input, { pageCount: 2 });
+    expect(result.diagnostics?.accountPopulation?.[0]).toEqual({
+      bureau: "transunion",
+      printedTotal: 2,
+      observedTotal: 1,
+      mismatch: true,
+    });
+    expect(result.tradelines[0]).toMatchObject({
+      needsReview: true,
+      partialPlanningLimit: 500000,
+      metadata: { ownership: null },
+    });
+    expect(result.tradelines[1]?.partialPlanningLimit).toBeUndefined();
+    expect(result.tradelines[2]?.partialPlanningLimit).toBeUndefined();
+    expect(
+      coordinateToParseResult(input, { pageCount: 2, truncated: true }).tradelines[0]
+        ?.partialPlanningLimit,
+    ).toBeUndefined();
+    input.warnings.push("Repeated account field values disagree");
+    expect(
+      coordinateToParseResult(input, { pageCount: 2 }).tradelines[0]?.partialPlanningLimit,
+    ).toBeUndefined();
+  });
+});
