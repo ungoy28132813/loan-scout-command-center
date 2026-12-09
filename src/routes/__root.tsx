@@ -12,7 +12,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { authCacheMustReset } from "@/lib/auth-session-boundary";
-import { BUILD_COMMIT, RELEASE_MARKER } from "@/lib/build-identity";
+import { BUILD_COMMIT, RELEASE_MARKER, SOURCE_TREE } from "@/lib/build-identity";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -93,6 +93,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "robots", content: "noindex, nofollow" },
       { name: "loan-scout-release", content: RELEASE_MARKER },
       { name: "loan-scout-build-commit", content: BUILD_COMMIT },
+      { name: "loan-scout-source-tree", content: SOURCE_TREE },
     ],
     links: [
       {

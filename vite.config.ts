@@ -9,6 +9,8 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { execFileSync } from "node:child_process";
+import { resolve } from "node:path";
+import { sourceTreeFingerprint } from "./scripts/source-tree-fingerprint";
 import { normalizeBuildCommit } from "./src/lib/build-identity";
 
 function checkoutRevision(): string {
@@ -27,7 +29,10 @@ function checkoutRevision(): string {
 
 export default defineConfig({
   vite: {
-    define: { __LOAN_SCOUT_BUILD_COMMIT__: JSON.stringify(checkoutRevision()) },
+    define: {
+      __LOAN_SCOUT_BUILD_COMMIT__: JSON.stringify(checkoutRevision()),
+      __LOAN_SCOUT_SOURCE_TREE__: JSON.stringify(sourceTreeFingerprint(resolve("src"))),
+    },
   },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
