@@ -1,7 +1,7 @@
 import { detectBureaus, detectProvider, bureausIn, hasTextLayer, headerOrder } from "./detect";
 import { fieldsFromDatedInquiries } from "./inquiries";
 import { readFormatSummaries } from "./formats";
-import { modelIn } from "./models";
+import { modelIn, scoreFamilyDisclosure } from "./models";
 import { datesIn, last4, maskSensitive, normalizeLine, parseDate, rowValues } from "./text";
 import type {
   Bureau,
@@ -501,6 +501,12 @@ export function parseReportText(rawPages: PageText[], opts: ParseOptions = {}): 
     warnings.push(
       "Some scores did not state their exact model; they are saved for review but not used in matching.",
     );
+
+  if (scores.some((score) => !score.model)) {
+    const family = scoreFamilyDisclosure(pages.flatMap((page) => page.lines));
+    if (family)
+      warnings.push(`${family} family disclosed, but exact score version not established; matching stays unavailable.`);
+  }
 
   const anything = scores.length + fields.length + tradelines.length > 0;
   const review =
