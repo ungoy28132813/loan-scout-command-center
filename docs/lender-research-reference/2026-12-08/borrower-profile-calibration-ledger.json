@@ -999,7 +999,7 @@
       "scope": "Citizens Bank N.A., RSSD 3303298, secondary FFIEC RC-C Part II transcription. Domestic C&I loans to US addressees with original amounts <=$100k, including qualifying business card programs under reporting rules; no card-specific split or proof of individual card inclusion. Amount is outstanding, not initial limits. Raw source not independently reproduced; rounded amounts.",
       "count": 36363,
       "outstandingApproxDollars": 459900000,
-      "approxOutstandingPerReportedLoan": 12648
+      "approxOutstandingPerReportedLoan": 12647
     },
     "zionsSmallCI2026Q3": {
       "periodEnd": "2026-09-30",
