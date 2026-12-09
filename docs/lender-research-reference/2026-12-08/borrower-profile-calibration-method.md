@@ -2,7 +2,7 @@
 
 ## Coverage and boundaries
 
-See borrower-profile-calibration-ledger.json for the exact 63 catalog product IDs and retained public evidence. There are 24 lender identities, including My Apex Card without a product. Batch 134: 54 of 63 product rows have some borrower-profile or contextual evidence; 9 remain not established. Five scope-limited profile/program references are unchanged; one related channel aggregate, one matched-card reference, one anecdote plus category reference, 17 portfolio-context and 29 institution-category references make up the other 49 rows. Do not treat these classes as equivalent. No calibrated prediction is authorized by this research alone.
+See borrower-profile-calibration-ledger.json for all 63 catalog product IDs and retained public evidence. Batch 135: 63/63 have some contextual evidence, 61/63 have profile, portfolio, category, or comparable outcome context, and two have offer-only evidence. Five scope-limited established profile/program references remain unchanged. No calibrated predictions are authorized. The 24 lender identities include My Apex Card without a product.
 
 ## Data acquisition sources
 
@@ -31,3 +31,12 @@ See borrower-profile-calibration-ledger.json for the exact 63 catalog product ID
 - AmeriCU Quick Cash: NCUA June 2026 secondary transcription shows zero reported PAL I/II loans; this does not establish Quick Cash activity because PAL reporting applies to federal credit unions under specific program rules. Do not interpret zero as no Quick Cash funding. https://ncuso.org/credit-union/68433/financials/
 - Remaining gaps: AmeriCU Quick Cash, Chase My Chase Loan, Citizens Business Platinum and Everyday Points, Elan Unlimited Cash, FNBO Evergreen Business Edition, and Zions AmaZing Cash, Rate and Rewards Business Cards. Out-of-window anecdotes, different card products, undated offer ranges and consumer-only portfolio data do not close these gaps.
 - Research-only branch; no production rules, approval probabilities, funding estimates or personal data changed.
+
+## Batch 135 — final nine product research
+
+- Citizens and Zions: 2026 Q3 RC-C Part II commercial/industrial loans with original amounts <=$100k are category context, not isolated commercial card balances. Qualifying business-card accounts can fall in the category under FFIEC reporting rules. Citizens: 36,363 reported loans, ~$459.9m outstanding; Zions: 32,455, ~$291.3m outstanding. Secondary call-report transcriptions, raw figures not independently reproduced. Do not use outstanding-per-loan ratios as initial limits.
+- FNBO Evergreen Business: SEC prospectus printed page 56 explicitly excludes commercial card receivables from the trust. Managed portfolio covers both consumer and business accounts; approximately 11% direct marketing and 81% agent/co-brand are reported. The residual of approximately 8 percentage points is inferred, not directly disclosed. Do not transfer consumer trust limits or scoring criteria to this business card.
+- Elan Unlimited Cash: parent U.S. Bancorp Q3 consumer card portfolio updated-score balance distribution 87% at 660 or above, 13% below 660. This is not applicant counts, minimum score or an Elan-only split. Snapshot precedes October 5 product launch. Elan's January 8 distribution growth announcement is not funded accounts.
+- AmeriCU Quick Cash: exact product offer range $300–$2,000; no credit check, deposit-history based, membership and recurring direct deposit requirements. Dated September 11 secondary rate tracker only corroborates APR. Primary product terms are undated. No observed amount distribution or verified funding sample.
+- My Chase Loan: November 18 dated secondary review and official product page confirm existing-credit conditional offer with $500 minimum. Dated user reports distinguish displayed offers from actual funding. No verified funded amount. No incremental capacity; do not double-count card limit.
+- Coverage is 100% for any contextual reference, 96.8% for previous profile/portfolio/category standard, 5/63 scope-limited established profile references, and 0/63 calibrated approval models. AmeriCU Quick Cash and My Chase Loan remain not_established for the narrower coverage metric. All evidence remains research-only; no client data or production rule changes.
