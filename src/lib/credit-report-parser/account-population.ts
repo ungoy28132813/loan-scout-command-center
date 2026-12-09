@@ -45,8 +45,19 @@ export function accountPopulationReconciliation(report: CoordinateReport) {
       (total != null && total !== accounts.length) ||
       (open != null && (unknown > 0 || open !== observedOpen)) ||
       (rawClosed != null && (closed == null || unknown > 0 || closed !== observedClosed));
+    const populationIssue =
+      total != null && accounts.length < total
+        ? "missing_detail"
+        : total != null && accounts.length > total
+          ? "excess_detail"
+          : mismatch
+            ? "status_or_summary_conflict"
+            : total == null || open == null || unknown > 0
+              ? "insufficient_detail"
+              : null;
     return {
       bureau,
+      populationIssue,
       total,
       observedTotal: accounts.length,
       observedOpen,

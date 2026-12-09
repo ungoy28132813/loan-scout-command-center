@@ -5,11 +5,12 @@ import type { Rule } from "@/lib/match-engine";
 import { evidencePriority } from "@/lib/evidence-priority";
 import { offerOnlyFundingContext } from "@/lib/report-funding-evidence";
 import { ProductResearchContext, GeneralResearchContext } from "./ProductResearchContext";
+import { LoanPaymentScenario } from "./LoanPaymentScenario";
 import type { StoredResearchCandidate } from "@/lib/pending-research";
 import { ProductPreparationPlan } from "./StoredProductResearch";
 import {
   currentCardOriginationReference,
-  happyMoneyAmountReference,
+  personalLoanTypicalComparison,
   prosperAmountScenarios,
 } from "@/lib/funding-amount-references";
 
@@ -101,6 +102,23 @@ export function QuickReportRecommendationResults({
         submitted or strategy published. A positive comparison is not approval.
       </p>
       <GeneralResearchContext />
+      <LoanPaymentScenario
+        products={rows
+          .filter((row) => row.failures === 0 && !row.referenceConflict)
+          .map((row) => row.product)}
+        now={now}
+      />
+      {report.warnings
+        .filter((warning) =>
+          /detail block\(s\)|account status or summary counts conflict|family disclosed/i.test(
+            warning,
+          ),
+        )
+        .map((warning) => (
+          <p key={warning} className="text-xs text-muted-foreground">
+            {warning}
+          </p>
+        ))}
       <div className="grid gap-2 sm:grid-cols-3">
         {(["transunion", "experian", "equifax"] as const).map((bureau) => (
           <div key={bureau} className="rounded border p-2 text-sm">
@@ -423,7 +441,7 @@ function ProductAmountReferences({
   now: Date;
 }) {
   const prosper = prosperAmountScenarios(product, planning, now);
-  const happyMoney = happyMoneyAmountReference(product, now);
+  const typicalLoan = personalLoanTypicalComparison(product, planning, now);
   const offerOnly = offerOnlyFundingContext(product.id);
   return (
     <>
@@ -456,13 +474,22 @@ function ProductAmountReferences({
           </a>
         </details>
       )}
-      {happyMoney && (
+      {typicalLoan && (
         <div className="mt-2 text-xs">
-          Lender-reported typical loan: {money(happyMoney.min)} – {money(happyMoney.max)}. Not a
-          ceiling or applicant prediction.{" "}
-          <a className="underline" href={happyMoney.source} target="_blank" rel="noreferrer">
-            July 27, 2026 secondary source
+          Reported typical loan: {money(typicalLoan.min)} to {money(typicalLoan.max)}. Not a ceiling
+          or applicant prediction.{" "}
+          <a className="underline" href={typicalLoan.source} target="_blank" rel="noreferrer">
+            Secondary source ({typicalLoan.publishedOn})
           </a>
+          {planning && (
+            <p className="text-muted-foreground">
+              Historical amount overlap:{" "}
+              {typicalLoan.overlap
+                ? `${money(typicalLoan.overlap.min)} to ${money(typicalLoan.overlap.max)}`
+                : "None. The two references differ."}{" "}
+              This is a comparison only, not a funding estimate.
+            </p>
+          )}
         </div>
       )}
     </>

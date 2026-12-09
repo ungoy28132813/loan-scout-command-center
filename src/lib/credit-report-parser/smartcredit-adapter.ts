@@ -245,6 +245,20 @@ export function coordinateToParseResult(
         `${row.bureau}: printed total ${row.total}, observed detailed accounts ${row.observedTotal}; obtain a complete report if the counts differ.`,
       );
   }
+  for (const row of population) {
+    if (row.populationIssue === "missing_detail")
+      warnings.push(
+        `${row.bureau}: ${row.total! - row.observedTotal} account detail block(s) missing. Re-export the complete PDF; no missing accounts are inferred.`,
+      );
+    if (row.populationIssue === "excess_detail")
+      warnings.push(
+        `${row.bureau}: ${row.observedTotal - row.total!} extra account detail block(s). Review duplicates or summary discrepancies before accepting.`,
+      );
+    if (row.populationIssue === "status_or_summary_conflict")
+      warnings.push(
+        `${row.bureau}: account status or summary counts conflict; do not change account states to force agreement.`,
+      );
+  }
   const paymentCells = rep.tradelines.flatMap((tl) =>
     BUREAUS.flatMap((b) => tl.paymentHistory2Years[b] ?? []),
   );
