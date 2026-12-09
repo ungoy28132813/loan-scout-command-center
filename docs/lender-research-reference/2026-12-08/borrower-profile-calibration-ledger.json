@@ -8,12 +8,13 @@
   "catalogProducts": 63,
   "unmappedLender": "My Apex Card",
   "counts": {
-    "not_established": 44,
+    "portfolio_context_only": 10,
+    "not_established": 38,
     "matched_card_context_only": 1,
-    "institution_category_context_only": 6,
-    "portfolio_context_only": 6,
+    "institution_category_context_only": 7,
     "reported_profile_scope_limited": 3,
     "program_approval_aggregate": 1,
+    "exact_product_anecdote_and_category_context": 1,
     "reported_profile_and_originated_aggregate": 1,
     "related_channel_aggregate_only": 1
   },
@@ -485,6 +486,92 @@
         697,
         709
       ]
+    },
+    "navyBizJuly": {
+      "date": "2026-07-05",
+      "followupDate": "2026-07-12",
+      "url": "https://ficoforums.myfico.com/t5/Business-Credit/Approved-NFCU-GO-Biz-Credit-Card-15-000-CL/m-p/6868860/highlight/true",
+      "kind": "exact_product_self_reported_approval",
+      "scope": "Single first-person report; no independent verification, no business revenue or complete adverse-credit history. No population or approval inference.",
+      "startingLimit": 15000,
+      "reportedFico8": 700,
+      "reportedPullBureau": "experian",
+      "reportedInterestRate": 17.65,
+      "businessYears": 3,
+      "existingPersonalNavyLimits": [
+        28000,
+        23000
+      ],
+      "existingDepositRelationship": true
+    },
+    "navyBiz5300": {
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.bankregreports.com/credit-unions/navy-federal-credit-union-5536/call-report/",
+      "definitionUrl": "https://ncua.gov/files/publications/regulations/call-report-instructions-september-2025.pdf",
+      "kind": "institution_category_granted_or_purchased_context",
+      "scope": "Accounts 090C6/475C6 member commercial unsecured revolving lines granted or purchased YTD; NCUA definition includes commercial cards but also other qualifying lines and reporting thresholds. Rounded amount, not exact GO BIZ or all new accounts.",
+      "count": 15,
+      "total": 250000,
+      "approximateMean": 16667
+    },
+    "ameriCard5300": {
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://ncuso.org/credit-union/68433/financials/",
+      "kind": "institution_category_context",
+      "scope": "Search excerpt of secondary NCUA transcription for charter 68433. Full page inaccessible; raw data not independently verified. All unsecured cards, not AmeriCONNECT starting limits.",
+      "outstanding": 112966839,
+      "accountCount": 34040,
+      "approximateOutstandingPerLoan": 3319
+    },
+    "amexSmallBusinessPortfolio": {
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.sec.gov/Archives/edgar/data/4962/000000496226000409/axp-20260930.htm",
+      "kind": "issuer_portfolio_context",
+      "scope": "Tables 2.1 and 2.4 aggregate small business card balances, not Graphite spending capacity or Blue Business Cash initial limits; dollar-weighted performance.",
+      "outstandingMillions": 57315,
+      "principalNetWriteOffPct": 2.3,
+      "days30PlusPastDuePct": 1.3
+    },
+    "truistCardPortfolio": {
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.sec.gov/Archives/edgar/data/92230/000009223026000129/tfc-20260930.htm",
+      "scopeDefinitionUrl": "https://www.sec.gov/Archives/edgar/data/92230/000009223026000030/tfc-20251231.htm",
+      "kind": "issuer_portfolio_context",
+      "scope": "Combined commercial and consumer cards, no product split. Existing-client marketing strategy described in 2025 annual report filed February 2026; not a mandatory relationship requirement.",
+      "averageBalanceMillions": 4811
+    },
+    "amexPersonalOffer": {
+      "date": "2026-10-23",
+      "url": "https://www.americanexpress.com/en-us/banking/personal-loans/terms-and-conditions/?searchresult=loan+account",
+      "negativeDisclosureUrl": "https://www.nerdwallet.com/personal-loans/reviews/american-express-personal-loans",
+      "kind": "exact_product_offer_context",
+      "scope": "Official terms indicate creditworthiness and other factors set individualized preapproved offer; no published typical score, income, DTI or approved amount distribution. Actual offer is needed to establish amount. Not a statistical profile.",
+      "minRequest": 3500
+    },
+    "huntingtonSmallBusinessProcess": {
+      "date": "2026-02-13",
+      "url": "https://ir.huntington.com/regulatory-sec-filings/all-sec-filings/content/0000049196-26-000015/hban-20251231.htm",
+      "kind": "institution_underwriting_process_context",
+      "scope": "Small business loan decisions excepted from ordinary regional credit-officer authority; centralized portfolio monitoring. No exact product borrower or loan-size profile. Process context only, not used to elevate statistical coverage."
+    },
+    "cra2025Release": {
+      "date": "2026-11-05",
+      "periodEnd": "2025-12-31",
+      "url": "https://www.ffiec.gov/news/press-releases/2026/pr-11-05",
+      "flatFilesUrl": "https://www.ffiec.gov/data/cra/flat-files",
+      "transmittalUrl": "https://www.ffiec.gov/sites/default/files/data/cra/flat-files/CRA2025_Transmittal.zip",
+      "disclosureUrl": "https://www.ffiec.gov/sites/default/files/data/cra/flat-files/cra2025_Discl_D5.zip",
+      "specUrl": "https://www.ffiec.gov/sites/default/files/data/cra/flat-files/25FlatDiscSpecs.pdf",
+      "transmittalSpecUrl": "https://www.ffiec.gov/sites/default/files/data/cra/flat-files/25FlatTransSpecs.pdf",
+      "kind": "market_origination_and_acquisition_source",
+      "scope": "Actual 2025 origination counts and dollars by institution/size bucket, not exact product. ZIP downloads failed; do not claim lender-level extraction. National aggregates: 94.6% of small business originations by count <=$100k; 52.4% of originations by count and 34.1% by dollars to firms with revenue <=$1m.",
+      "shareCountAtMost100k": 94.6,
+      "shareCountRevenueAtMost1m": 52.4,
+      "shareDollarsRevenueAtMost1m": 34.1
     }
   },
   "products": [
@@ -493,8 +580,10 @@
       "lender": "American Express",
       "product": "American Express Graphite Business Cash Unlimited Card",
       "type": "business_credit_card",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "amexSmallBusinessPortfolio"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -516,7 +605,9 @@
       "product": "American Express® Personal Loans",
       "type": "personal_loan",
       "status": "not_established",
-      "referenceKeys": [],
+      "referenceKeys": [
+        "amexPersonalOffer"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -528,7 +619,8 @@
       "type": "business_credit_card",
       "status": "matched_card_context_only",
       "referenceKeys": [
-        "amexMatched"
+        "amexMatched",
+        "amexSmallBusinessPortfolio"
       ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
@@ -539,8 +631,10 @@
       "lender": "AmeriCU",
       "product": "AmeriCU AmeriCONNECT Visa Signature Rewards Card",
       "type": "credit_card",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "institution_category_context_only",
+      "referenceKeys": [
+        "ameriCard5300"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -894,7 +988,9 @@
       "product": "Huntington Business Line of Credit",
       "type": "business_line_of_credit",
       "status": "not_established",
-      "referenceKeys": [],
+      "referenceKeys": [
+        "huntingtonSmallBusinessProcess"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -1009,8 +1105,11 @@
       "lender": "Navy Federal Credit Union",
       "product": "Navy Federal GO BIZ Rewards Visa Credit Card",
       "type": "business_credit_card",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "exact_product_anecdote_and_category_context",
+      "referenceKeys": [
+        "navyBizJuly",
+        "navyBiz5300"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -1112,8 +1211,10 @@
       "lender": "Truist",
       "product": "Truist Business Cash Rewards Credit Card",
       "type": "business_credit_card",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "truistCardPortfolio"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -1123,8 +1224,10 @@
       "lender": "Truist",
       "product": "Truist Business Premium Credit Card",
       "type": "business_credit_card",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "truistCardPortfolio"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -1134,8 +1237,10 @@
       "lender": "Truist",
       "product": "Truist Business Travel Rewards Credit Card",
       "type": "business_credit_card",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "truistCardPortfolio"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -1241,10 +1346,11 @@
   ],
   "marketReferenceKeys": [
     "lendingTreeMarket",
-    "credibleMarket"
+    "credibleMarket",
+    "cra2025Release"
   ],
   "unmappedIssuerContextKeys": [
     "amexTrust"
   ],
-  "researchNotes": "Expansion: new context references are not exact product approval cohorts. No change to the five established scope-limited product/program references. Raw NCUA data not independently reproduced. Dynamic and out-of-window observations preserved as discovery only."
+  "researchNotes": "New context: one exact product anecdote plus commercial category data, one unsecured card category, and four mixed portfolio card mappings. Five scope-limited product/program profiles remain unchanged. No prediction, automatic denial, or approval rule. CRA 2025 public ZIP access failed; exact extraction plan retained."
 }
