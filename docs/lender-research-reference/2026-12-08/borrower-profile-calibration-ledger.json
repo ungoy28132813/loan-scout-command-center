@@ -8,8 +8,10 @@
   "catalogProducts": 63,
   "unmappedLender": "My Apex Card",
   "counts": {
-    "not_established": 53,
-    "portfolio_context_only": 4,
+    "not_established": 44,
+    "matched_card_context_only": 1,
+    "institution_category_context_only": 6,
+    "portfolio_context_only": 6,
     "reported_profile_scope_limited": 3,
     "program_approval_aggregate": 1,
     "reported_profile_and_originated_aggregate": 1,
@@ -304,6 +306,185 @@
       "url": "https://www.mtb.com/business/business-financing/small-business-lines-of-credit",
       "scope": "Business Access Line of Credit expressly excludes SBA-guaranteed credit; do not transfer SBA Express cohort",
       "kind": "scope_exclusion_discovery"
+    },
+    "amexMatched": {
+      "date": "2026-11-25",
+      "url": "https://www.creditkarma.com/credit-cards/insights/the-american-express-blue-business-cash-card",
+      "kind": "matched_card_context",
+      "scope": "Editorial updated November 25; member statistics refreshed daily, snapshot date not fixed; approved or self-matched named or similar cards, no origination cohort or sample size. Income may be estimated. Discovery only for amount prediction.",
+      "averageCurrentLimit": 10298,
+      "modeCurrentLimit": 5000,
+      "averageScore": 691,
+      "averageUtilization": 28,
+      "averageEstimatedIncome": 111879
+    },
+    "navyMatched": {
+      "date": "2025-12-04",
+      "url": "https://www.creditkarma.com/credit-cards/insights/go-rewards-credit-card",
+      "kind": "matched_card_discovery",
+      "scope": "Editorial outside research window; daily statistics undated, matched similar cards included.",
+      "averageCurrentLimit": 10013,
+      "modeCurrentLimit": 1000,
+      "averageScore": 697,
+      "averageUtilization": 42.2,
+      "averageEstimatedIncome": 103120
+    },
+    "navy5300": {
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.bankregreports.com/credit-unions/navy-federal-credit-union-5536/call-report/",
+      "kind": "institution_category_context",
+      "scope": "NCUA 5300 secondary transcription accounts 396/993. All unsecured card loans, not GO REWARDS initial limits; rounded reported amount.",
+      "outstanding": 33380000000,
+      "accountCount": 5182587,
+      "approximateOutstandingPerLoan": 6441
+    },
+    "nih5300": {
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.bankregreports.com/credit-unions/national-institutes-of-health-federal-credit-union-3601/call-report/",
+      "kind": "institution_category_context",
+      "scope": "NCUA 5300 accounts 397/994, all other unsecured loans/lines; rounded outstanding amount, no product split or origination amount.",
+      "outstanding": 15200000,
+      "accountCount": 3959,
+      "approximateOutstandingPerLoan": 3839
+    },
+    "ameri5300": {
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://ncuso.org/credit-union/68433/financials/",
+      "kind": "institution_category_context",
+      "scope": "Secondary transcription of NCUA 5300; searchable excerpt reports all other unsecured loans/lines including SBA PPP; not exact loan channel. Full source page inaccessible in this pass; raw rows not verified.",
+      "outstanding": 334545476,
+      "accountCount": 23542,
+      "approximateOutstandingPerLoan": 14211
+    },
+    "dcu5300": {
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.bankregreports.com/credit-unions/first-technology-federal-credit-union-23521/call-report/",
+      "mergerSource": "https://www.dcu.org/content/dam/dcu/global/generic/documents/digitalbankingagreement.html",
+      "kind": "combined_institution_category_context",
+      "scope": "First Technology Federal Credit Union combined with DCU January 1, 2026. Accounts 397/994; both divisions pooled. No DCU Signature product split; rounded balance.",
+      "outstanding": 1350000000,
+      "accountCount": 158121,
+      "approximateOutstandingPerLoan": 8538
+    },
+    "keyConsumer": {
+      "date": "2026-08-04",
+      "periodEnd": "2026-06-30",
+      "url": "https://d18rn0p25nwr6d.cloudfront.net/CIK-0000091576/832ad666-cb3b-4909-91da-5ed8622b45ad.html",
+      "kind": "issuer_portfolio_context",
+      "scope": "10-Q Other consumer loans, amortized cost millions by refreshed FICO; mixed products including term and revolving, not applicant counts or origination scores.",
+      "scoreBands": [
+        "750+",
+        "660–749",
+        "Below 660",
+        "No score"
+      ],
+      "balancesMillions": [
+        2831,
+        952,
+        240,
+        326
+      ],
+      "totalMillions": 4349
+    },
+    "amexTrust": {
+      "periodEnd": "2026-07-31",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.sec.gov/Archives/edgar/data/1283434/000110465926106578/tm2621521-1_424h.htm",
+      "kind": "issuer_portfolio_context",
+      "scope": "American Express Credit Account Master Trust, 12,312,055 accounts including Pay Over Time; refreshed FICO receivables share, not product-specific and not applicant share.",
+      "scoreBands": [
+        "Below 560",
+        "560–659",
+        "660–699",
+        "700–759",
+        "760+",
+        "Unavailable"
+      ],
+      "receivablesPct": [
+        0.82,
+        4.59,
+        7.99,
+        29.75,
+        56.81,
+        0.03
+      ]
+    },
+    "lightstreamHistorical": {
+      "date": "2026-10-30",
+      "url": "https://www.credible.com/personal-loan/lightstream-personal-loans-review",
+      "kind": "related_discontinued_channel",
+      "scope": "Credible historical closed-loan cohort for LightStream (not Truist in-branch loans); source states online originations ended October 2026. Exclude from Truist calibration.",
+      "averageFico": 772
+    },
+    "lendingTreeMarket": {
+      "date": "2026-09-07",
+      "periodEnd": "2026-06-30",
+      "url": "https://www.lendingtree.com/personal/personal-loans-statistics/",
+      "kind": "market_closed_loan_reference",
+      "scope": "Q2 2026 closed loans $5,000–$54,999 and terms 36–83 months, not individual lender, sample count not disclosed in table.",
+      "scoreBands": [
+        "Below 560",
+        "560–579",
+        "580–619",
+        "620–639",
+        "640–659",
+        "660–679",
+        "680–719",
+        "720+"
+      ],
+      "averageAmounts": [
+        11850,
+        11516,
+        12218,
+        12942,
+        13900,
+        15291,
+        17670,
+        20121
+      ],
+      "averageApr": [
+        30.44,
+        31.58,
+        31.01,
+        29.65,
+        28.28,
+        26.64,
+        22.86,
+        15.69
+      ]
+    },
+    "credibleMarket": {
+      "url": "https://www.credible.com/personal-loan/personal-loan-statistics",
+      "datePrecision": "rolling_snapshot_discovery",
+      "kind": "market_closed_loan_reference",
+      "scope": "Search snapshot November 2025–October 2026, 75,158 closed loans; live page now rolls through November (77,071). Dynamic snapshot not fixed to publication date; discovery, no model activation. Successful prequalification distinct from approval.",
+      "closedCount": 75158,
+      "periodEnd": "2026-10-31",
+      "incomeBands": [
+        "Below 20k",
+        "20–39,999",
+        "40–59,999",
+        "60–89,999",
+        "90k+"
+      ],
+      "averageAmounts": [
+        4771,
+        7009,
+        10159,
+        14506,
+        27900
+      ],
+      "averageFico": [
+        686,
+        692,
+        691,
+        697,
+        709
+      ]
     }
   },
   "products": [
@@ -345,8 +526,10 @@
       "lender": "American Express",
       "product": "The Blue Business Cash™ Card",
       "type": "business_credit_card",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "matched_card_context_only",
+      "referenceKeys": [
+        "amexMatched"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -367,8 +550,10 @@
       "lender": "AmeriCU",
       "product": "AmeriCU Personal Line of Credit",
       "type": "personal_line_of_credit",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "institution_category_context_only",
+      "referenceKeys": [
+        "ameri5300"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -378,8 +563,10 @@
       "lender": "AmeriCU",
       "product": "AmeriCU Personal Unsecured Loan",
       "type": "personal_loan",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "institution_category_context_only",
+      "referenceKeys": [
+        "ameri5300"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -517,8 +704,10 @@
       "lender": "Digital Federal Credit Union (DCU)",
       "product": "DCU Signature Personal Loan",
       "type": "personal_loan",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "institution_category_context_only",
+      "referenceKeys": [
+        "dcu5300"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -759,8 +948,10 @@
       "lender": "KeyBank",
       "product": "KeyBank Personal Loan",
       "type": "personal_loan",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "keyConsumer"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -770,8 +961,10 @@
       "lender": "KeyBank",
       "product": "KeyBank Preferred Credit Line",
       "type": "personal_line_of_credit",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "keyConsumer"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -827,8 +1020,11 @@
       "lender": "Navy Federal Credit Union",
       "product": "Navy Federal GO REWARDS Credit Card",
       "type": "credit_card",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "institution_category_context_only",
+      "referenceKeys": [
+        "navy5300",
+        "navyMatched"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -838,8 +1034,10 @@
       "lender": "NIH Federal Credit Union",
       "product": "NIH FCU Personal Line of Credit",
       "type": "personal_line_of_credit",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "institution_category_context_only",
+      "referenceKeys": [
+        "nih5300"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -849,8 +1047,10 @@
       "lender": "NIH Federal Credit Union",
       "product": "NIH FCU Personal Loan",
       "type": "personal_loan",
-      "status": "not_established",
-      "referenceKeys": [],
+      "status": "institution_category_context_only",
+      "referenceKeys": [
+        "nih5300"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -968,7 +1168,9 @@
       "product": "Truist Unsecured Personal Loans",
       "type": "personal_loan",
       "status": "not_established",
-      "referenceKeys": [],
+      "referenceKeys": [
+        "lightstreamHistorical"
+      ],
       "calibratedPredictionAuthorized": false,
       "approvalProbability": null,
       "predictiveAmountInterval": null
@@ -1036,5 +1238,13 @@
       "approvalProbability": null,
       "predictiveAmountInterval": null
     }
-  ]
+  ],
+  "marketReferenceKeys": [
+    "lendingTreeMarket",
+    "credibleMarket"
+  ],
+  "unmappedIssuerContextKeys": [
+    "amexTrust"
+  ],
+  "researchNotes": "Expansion: new context references are not exact product approval cohorts. No change to the five established scope-limited product/program references. Raw NCUA data not independently reproduced. Dynamic and out-of-window observations preserved as discovery only."
 }
