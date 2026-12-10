@@ -14,6 +14,7 @@ import { evidencePriority, orderEvidence } from "./evidence-priority";
 import { guidanceReasons, hasScoreReferenceConflict } from "./recommendation-shortlist";
 import { reportPlanningRange } from "./report-planning-range";
 import { researchPlanning } from "./research-planning";
+import { cardPlanningContext } from "./card-planning-context";
 import { productPreparationPlan } from "./preparation-plan";
 import { unknownModelScoreReferences } from "./report-score-exploration";
 
@@ -194,6 +195,13 @@ export function quickReportRecommendations(
         planningRange,
         now,
         row.failures > 0 || referenceConflict,
+      ),
+      cardPlanning: cardPlanningContext(
+        row.product,
+        planningRange,
+        now,
+        row.failures > 0 || referenceConflict,
+        currentNotes,
       ),
       preparationPlan: productPreparationPlan(row.product.id, research, now),
       researchCount: notes.length,

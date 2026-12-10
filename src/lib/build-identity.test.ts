@@ -12,7 +12,7 @@ describe("public build identity", () => {
   });
 
   it("keeps the checkpoint identifier separate from an exact commit", () => {
-    expect(RELEASE_MARKER).toBe("2026-12-09-research-planning-147");
+    expect(RELEASE_MARKER).toBe("2026-12-09-card-planning-148");
     expect(RELEASE_MARKER).not.toBe(BUILD_COMMIT);
     expect(SOURCE_TREE).toMatch(/^(?:[a-f0-9]{40}|unknown)$/);
   });
