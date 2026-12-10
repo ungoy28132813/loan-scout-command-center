@@ -20,7 +20,9 @@ export function noncardPlanningContext(
   notes: readonly StoredResearchCandidate[] = [],
 ) {
   const cash = ["personal_loan", "business_loan"].includes(product.product_type);
-  const line = ["personal_line_of_credit", "business_line_of_credit"].includes(product.product_type);
+  const line = ["personal_line_of_credit", "business_line_of_credit"].includes(
+    product.product_type,
+  );
   if ((!cash && !line) || product.amount_kind !== (cash ? "loan_cash" : "credit_limit"))
     return null;
   if (offerOnlyFundingContext(product.id)) return null;
@@ -28,10 +30,12 @@ export function noncardPlanningContext(
   const entry = data.products.find(
     (row) => row.id === product.id && row.type === product.product_type,
   );
-  const points = (entry?.refs ?? []).flatMap((key) => sources[key] ?? []).filter((point) => {
-    const date = Date.parse(point.date);
-    return Number.isFinite(date) && date <= now.getTime();
-  });
+  const points = (entry?.refs ?? [])
+    .flatMap((key) => sources[key] ?? [])
+    .filter((point) => {
+      const date = Date.parse(point.date);
+      return Number.isFinite(date) && date <= now.getTime();
+    });
   const bounds = currentCatalogPlanningBounds(product, now).bounds;
   const retainedCap = notes.find(
     (note) =>
@@ -55,8 +59,7 @@ export function noncardPlanningContext(
     businessProxy: product.product_type.startsWith("business_") && target != null,
     points,
     cap,
-    capComparison:
-      cap && target != null ? (target > cap.amount ? "above" : "at_or_below") : null,
+    capComparison: cap && target != null ? (target > cap.amount ? "above" : "at_or_below") : null,
     bounds,
     approvalProbability: null,
     estimatedFundingAmount: null,

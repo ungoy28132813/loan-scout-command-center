@@ -76,7 +76,9 @@ describe("noncard funding context", () => {
 
   it("does not transfer data between products, amount kinds, cards or special offer channels", () => {
     expect(noncardPlanningContext(product(ameri.id), null, now, false)?.points).toHaveLength(0);
-    expect(noncardPlanningContext(product("synthetic", "credit_card"), null, now, false)).toBeNull();
+    expect(
+      noncardPlanningContext(product("synthetic", "credit_card"), null, now, false),
+    ).toBeNull();
     expect(
       noncardPlanningContext(product("daf0645a-23c0-40eb-98dd-27ca3be363ae"), null, now, false),
     ).toBeNull();
