@@ -3,8 +3,40 @@ import {
   productResearchContext,
   researchContextSummary,
 } from "@/lib/research-context";
+import { communityResearch, communityResearchCount } from "@/lib/community-research";
 
 type Reference = ReturnType<typeof generalResearchContext>[number];
+
+function CommunityRows({ productId }: { productId: string | null }) {
+  const rows = communityResearch(productId);
+  if (!rows.length) return null;
+  return (
+    <details className="mt-2 text-xs">
+      <summary className="cursor-pointer font-medium">
+        {rows.length} archived community observations (unverified)
+      </summary>
+      <p className="text-muted-foreground">
+        Reported events, not independent or representative samples. Dates are publication or
+        follow-up dates. No approval-rate or amount inference.
+      </p>
+      {rows.map((row, index) => (
+        <div key={index} className="mt-2 border-t pt-2">
+          <p>
+            {row.issuer} · {row.product} · {row.outcome.replaceAll("_", " ")} · {row.published}
+          </p>
+          {row.startingLimit != null && (
+            <p>Reported starting limit: ${row.startingLimit.toLocaleString("en-US")}</p>
+          )}
+          <p>{row.scoreDisclosure}</p>
+          <p>{row.context}</p>
+          <a className="underline" href={row.source} target="_blank" rel="noreferrer noopener">
+            Original report
+          </a>
+        </div>
+      ))}
+    </details>
+  );
+}
 
 function EvidenceRows({ sources }: { sources: Reference[] }) {
   return (
@@ -55,6 +87,7 @@ export function ProductResearchContext({
         amount.
       </p>
       <EvidenceRows sources={context.sources} />
+      <CommunityRows productId={product.id} />
     </details>
   );
 }
@@ -72,6 +105,11 @@ export function GeneralResearchContext() {
         rankings.
       </p>
       <EvidenceRows sources={generalResearchContext()} />
+      <p className="mt-2 text-muted-foreground">
+        {communityResearchCount} archived community events; only unambiguous catalog matches appear
+        under individual products. All others remain unassigned.
+      </p>
+      <CommunityRows productId={null} />
     </details>
   );
 }

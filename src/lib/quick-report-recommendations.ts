@@ -13,6 +13,7 @@ import type { StoredResearchCandidate } from "./pending-research";
 import { evidencePriority, orderEvidence } from "./evidence-priority";
 import { guidanceReasons, hasScoreReferenceConflict } from "./recommendation-shortlist";
 import { reportPlanningRange } from "./report-planning-range";
+import { researchPlanning } from "./research-planning";
 import { productPreparationPlan } from "./preparation-plan";
 import { unknownModelScoreReferences } from "./report-score-exploration";
 
@@ -170,6 +171,13 @@ export function quickReportRecommendations(
     const relevantNotes = currentNotes.filter((n) =>
       /\b(?:fico|credit score|collections?|charge.off[s]?)\b/i.test(n.criterion),
     );
+    const planningRange = reportPlanningRange(
+      report,
+      row.product,
+      now,
+      row.failures > 0 || referenceConflict,
+      planningNotes,
+    );
     return {
       ...row,
       tier,
@@ -180,12 +188,12 @@ export function quickReportRecommendations(
       modelUnknownReasons,
       referenceConflict,
       publishedMinimum,
-      planningRange: reportPlanningRange(
-        report,
+      planningRange,
+      researchPlanning: researchPlanning(
         row.product,
+        planningRange,
         now,
         row.failures > 0 || referenceConflict,
-        planningNotes,
       ),
       preparationPlan: productPreparationPlan(row.product.id, research, now),
       researchCount: notes.length,
@@ -204,6 +212,7 @@ export function quickReportRecommendations(
         ? Number(b.modelUnknownReasons.length > 0) - Number(a.modelUnknownReasons.length > 0)
         : 0) ||
       (a.tier === 2 ? Number(a.referenceConflict) - Number(b.referenceConflict) : 0) ||
+      b.researchPlanning.priority - a.researchPlanning.priority ||
       (a.product.lenders?.name ?? "").localeCompare(b.product.lenders?.name ?? "") ||
       a.product.name.localeCompare(b.product.name) ||
       a.product.id.localeCompare(b.product.id),
