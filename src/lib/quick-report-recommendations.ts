@@ -15,6 +15,7 @@ import { guidanceReasons, hasScoreReferenceConflict } from "./recommendation-sho
 import { reportPlanningRange } from "./report-planning-range";
 import { researchPlanning } from "./research-planning";
 import { cardPlanningContext } from "./card-planning-context";
+import { noncardPlanningContext } from "./noncard-planning-context";
 import { productPreparationPlan } from "./preparation-plan";
 import { unknownModelScoreReferences } from "./report-score-exploration";
 
@@ -197,6 +198,13 @@ export function quickReportRecommendations(
         row.failures > 0 || referenceConflict,
       ),
       cardPlanning: cardPlanningContext(
+        row.product,
+        planningRange,
+        now,
+        row.failures > 0 || referenceConflict,
+        currentNotes,
+      ),
+      noncardPlanning: noncardPlanningContext(
         row.product,
         planningRange,
         now,

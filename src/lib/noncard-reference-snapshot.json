@@ -1,0 +1,400 @@
+{
+  "sources": {
+    "craChase2024": [
+      {
+        "kind": "mixed_origination_mean",
+        "label": "Historical institution-wide CRA mean originated amount",
+        "amount": 12515,
+        "count": 2219044,
+        "date": "2024-12-31",
+        "source": "https://lender.report/lender/jpmorgan-chase-bank-oh/",
+        "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only."
+      },
+      {
+        "kind": "mixed_origination_mean",
+        "label": "CRA mean for firms reporting revenue of $1M or less",
+        "amount": 10438,
+        "count": 1681304,
+        "date": "2024-12-31",
+        "source": "https://lender.report/lender/jpmorgan-chase-bank-oh/",
+        "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only."
+      }
+    ],
+    "craBofa2024": [
+      {
+        "kind": "mixed_origination_mean",
+        "label": "Historical institution-wide CRA mean originated amount",
+        "amount": 22723,
+        "count": 555227,
+        "date": "2024-12-31",
+        "source": "https://lender.report/lender/bank-of-america-nc/",
+        "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only."
+      },
+      {
+        "kind": "mixed_origination_mean",
+        "label": "CRA mean for firms reporting revenue of $1M or less",
+        "amount": 15198,
+        "count": 385565,
+        "date": "2024-12-31",
+        "source": "https://lender.report/lender/bank-of-america-nc/",
+        "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only."
+      }
+    ],
+    "craFnbo2024": [
+      {
+        "kind": "mixed_origination_mean",
+        "label": "Historical institution-wide CRA mean originated amount",
+        "amount": 47650,
+        "count": 11962,
+        "date": "2024-12-31",
+        "source": "https://lender.report/lender/first-national-bank-of-omaha-ne/",
+        "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only."
+      },
+      {
+        "kind": "mixed_origination_mean",
+        "label": "CRA mean for firms reporting revenue of $1M or less",
+        "amount": 23884,
+        "count": 7873,
+        "date": "2024-12-31",
+        "source": "https://lender.report/lender/first-national-bank-of-omaha-ne/",
+        "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only."
+      }
+    ],
+    "craFirstCitizens2024": [
+      {
+        "kind": "mixed_origination_mean",
+        "label": "Historical institution-wide CRA mean originated amount",
+        "amount": 114641,
+        "count": 44540,
+        "date": "2024-12-31",
+        "source": "https://lender.report/lender/first-citizens-bank-and-trust-nc/",
+        "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only."
+      },
+      {
+        "kind": "mixed_origination_mean",
+        "label": "CRA mean for firms reporting revenue of $1M or less",
+        "amount": 79154,
+        "count": 22450,
+        "date": "2024-12-31",
+        "source": "https://lender.report/lender/first-citizens-bank-and-trust-nc/",
+        "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only."
+      }
+    ],
+    "craKey2024": [
+      {
+        "kind": "mixed_origination_mean",
+        "label": "Historical institution-wide CRA mean originated amount",
+        "amount": 65107,
+        "count": 11453,
+        "date": "2024-12-31",
+        "source": "https://lender.report/lender/keybank-oh/",
+        "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only."
+      },
+      {
+        "kind": "mixed_origination_mean",
+        "label": "CRA mean for firms reporting revenue of $1M or less",
+        "amount": 25364,
+        "count": 8539,
+        "date": "2024-12-31",
+        "source": "https://lender.report/lender/keybank-oh/",
+        "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only."
+      }
+    ],
+    "craMt2024": [
+      {
+        "kind": "mixed_origination_mean",
+        "label": "Historical institution-wide CRA mean originated amount",
+        "amount": 99172,
+        "count": 12403,
+        "date": "2024-12-31",
+        "source": "https://lender.report/lender/manufacturers-and-traders-trust-ny/",
+        "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only."
+      },
+      {
+        "kind": "mixed_origination_mean",
+        "label": "CRA mean for firms reporting revenue of $1M or less",
+        "amount": 56620,
+        "count": 8604,
+        "date": "2024-12-31",
+        "source": "https://lender.report/lender/manufacturers-and-traders-trust-ny/",
+        "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only."
+      }
+    ],
+    "craTruist2024": [
+      {
+        "kind": "mixed_origination_mean",
+        "label": "Historical institution-wide CRA mean originated amount",
+        "amount": 40816,
+        "count": 85145,
+        "date": "2024-12-31",
+        "source": "https://lender.report/lender/truist-bank-nc/",
+        "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only."
+      },
+      {
+        "kind": "mixed_origination_mean",
+        "label": "CRA mean for firms reporting revenue of $1M or less",
+        "amount": 19017,
+        "count": 70513,
+        "date": "2024-12-31",
+        "source": "https://lender.report/lender/truist-bank-nc/",
+        "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only."
+      }
+    ],
+    "craWells2024": [
+      {
+        "kind": "mixed_origination_mean",
+        "label": "Historical institution-wide CRA mean originated amount",
+        "amount": 47254,
+        "count": 132555,
+        "date": "2024-12-31",
+        "source": "https://lender.report/lender/wells-fargo-bank-sd/",
+        "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only."
+      },
+      {
+        "kind": "mixed_origination_mean",
+        "label": "CRA mean for firms reporting revenue of $1M or less",
+        "amount": 25086,
+        "count": 68567,
+        "date": "2024-12-31",
+        "source": "https://lender.report/lender/wells-fargo-bank-sd/",
+        "scope": "Secondary compilation of 2024 CRA reported small business originations, dated source compilation November 2026; includes qualifying C&I and nonfarm nonresidential secured loans up to $1m, possibly cards. No exact product, collateral, channel, applicant score or decision denominator. Not independently reproduced from raw files. Original source reporting period predates research window; 2026 compilation is contextual only."
+      }
+    ],
+    "ameriPrimaryNCUA2026H1": [
+      {
+        "kind": "mixed_outstanding_mean",
+        "label": "Other unsecured loans/lines: mean outstanding balance per account",
+        "amount": 14211,
+        "count": 23542,
+        "date": "2026-06-30",
+        "source": "https://ncua.gov/analysis/credit-union-corporate-call-report-data",
+        "scope": "State-chartered credit union. FCU-only PAL fields are inapplicable and zero is not evidence of zero Quick Cash funding. Quick Cash not separately reported. Commercial revolving grants are mixed products. Owner-uploaded NCUA 5300 archives, FOICU identity and cycle date; Q1/Q2 workbooks cross-check core loan fields and commercial revolving fields. Dollar values in USD, counts in loans/lines; grants YTD include new advances and refinancings, not necessarily unique borrowers. Acct_994 label corroborated by workbook glossary; raw description incorrectly refers to used vehicles."
+      }
+    ],
+    "firstTechPrimaryNCUA2026H1": [
+      {
+        "kind": "mixed_outstanding_mean",
+        "label": "Other unsecured loans/lines: mean outstanding balance per account",
+        "amount": 8523,
+        "count": 158121,
+        "date": "2026-06-30",
+        "source": "https://ncua.gov/analysis/credit-union-corporate-call-report-data",
+        "scope": "Combined institution following DCU merger; no division or Signature product split. PAL origination totals pertain to First Technology, not AmeriCU. Cannot use PAL averages as Quick Cash data. Owner-uploaded NCUA 5300 archives, FOICU identity and cycle date; Q1/Q2 workbooks cross-check core loan fields and commercial revolving fields. Dollar values in USD, counts in loans/lines; grants YTD include new advances and refinancings, not necessarily unique borrowers. Acct_994 label corroborated by workbook glossary; raw description incorrectly refers to used vehicles."
+      }
+    ],
+    "nihPrimaryNCUA2026H1": [
+      {
+        "kind": "mixed_outstanding_mean",
+        "label": "Other unsecured loans/lines: mean outstanding balance per account",
+        "amount": 3845,
+        "count": 3959,
+        "date": "2026-06-30",
+        "source": "https://ncua.gov/analysis/credit-union-corporate-call-report-data",
+        "scope": "All other unsecured accounts include multiple loan/line products; no exact product split. Owner-uploaded NCUA 5300 archives, FOICU identity and cycle date; Q1/Q2 workbooks cross-check core loan fields and commercial revolving fields. Dollar values in USD, counts in loans/lines; grants YTD include new advances and refinancings, not necessarily unique borrowers. Acct_994 label corroborated by workbook glossary; raw description incorrectly refers to used vehicles."
+      }
+    ],
+    "huntingtonMicro2025": [
+      {
+        "kind": "mixed_origination_renewal_mean",
+        "label": "Historical microfinance mean origination or renewal amount",
+        "amount": 85080,
+        "count": 7493,
+        "date": "2025-12-31",
+        "source": "https://financialfilings.com/filings/huntington-bancshares-inc-md/environmental-social-information/2026/74201620/",
+        "scope": "2025 Corporate Responsibility & Sustainability Report published in 2026. Microfinance new originations AND renewals, no specific product, collateral, approval rate, scores or new-only count. PDF screenshot unavailable; HTML transcription checked."
+      }
+    ],
+    "prosperSec": [
+      {
+        "kind": "platform_originated_mean",
+        "label": "Marketplace historical mean originated loan",
+        "amount": 13667,
+        "count": 2142754,
+        "date": "2026-09-02",
+        "source": "https://www.sec.gov/Archives/edgar/data/1416265/000141626526000038/prospectus-september2026.htm",
+        "scope": "Marketplace historical originations across programs, not Note Channel only; amount cohort July 2009–June 2026; credit characteristics Sept 2013–June 2026; different cohort periods"
+      }
+    ],
+    "sofiSmallBusinessQ32026": [
+      {
+        "kind": "mixed_outstanding_mean",
+        "label": "Small-business portfolio mean outstanding balance",
+        "amount": 37702,
+        "count": null,
+        "date": "2026-09-30",
+        "source": "https://www.sec.gov/Archives/edgar/data/1818874/000181887426000070/sofi-20260930.htm",
+        "scope": "Q3 small business loans; includes third-party originations and servicing populations. Average balance is not average initial amount; no borrower score, income, revenue, approval rate or partner-specific split."
+      }
+    ]
+  },
+  "products": [
+    {
+      "id": "4f83773c-0064-468c-a89e-8281907f9975",
+      "type": "personal_line_of_credit",
+      "refs": [
+        "ameriPrimaryNCUA2026H1"
+      ]
+    },
+    {
+      "id": "de60a76f-80a7-460f-800c-e2e127a0d2a1",
+      "type": "personal_loan",
+      "refs": [
+        "ameriPrimaryNCUA2026H1"
+      ]
+    },
+    {
+      "id": "d977add7-50f8-4e22-9fea-7f3045f3a867",
+      "type": "business_line_of_credit",
+      "refs": [
+        "craBofa2024"
+      ]
+    },
+    {
+      "id": "9f1a6690-4a9c-419f-8cc6-24765690f6d0",
+      "type": "business_loan",
+      "refs": [
+        "craBofa2024"
+      ]
+    },
+    {
+      "id": "b9ebb396-2b8c-41f5-b660-679bc9cc7df0",
+      "type": "business_line_of_credit",
+      "refs": [
+        "craChase2024"
+      ]
+    },
+    {
+      "id": "4bb750ae-5a90-49f4-9d16-0b666b263a1e",
+      "type": "business_loan",
+      "refs": [
+        "craChase2024"
+      ]
+    },
+    {
+      "id": "cd46ee8c-b403-4ce6-a974-99279b5a385d",
+      "type": "personal_loan",
+      "refs": [
+        "firstTechPrimaryNCUA2026H1"
+      ]
+    },
+    {
+      "id": "418fb10b-d5a8-45aa-8171-b7d9a5f8a1c7",
+      "type": "business_line_of_credit",
+      "refs": [
+        "craFirstCitizens2024"
+      ]
+    },
+    {
+      "id": "fdc3a9d1-6443-4922-a33b-624f5353a6b2",
+      "type": "business_line_of_credit",
+      "refs": [
+        "craFirstCitizens2024"
+      ]
+    },
+    {
+      "id": "31cf3e98-8420-4811-ac90-12dfb4bde78b",
+      "type": "business_line_of_credit",
+      "refs": [
+        "craFirstCitizens2024"
+      ]
+    },
+    {
+      "id": "902dc96b-1cf4-4271-9963-a78164dbb3e9",
+      "type": "business_line_of_credit",
+      "refs": [
+        "craFnbo2024"
+      ]
+    },
+    {
+      "id": "5149158b-af88-4f3e-a367-e4b7917d832c",
+      "type": "business_loan",
+      "refs": [
+        "craFnbo2024"
+      ]
+    },
+    {
+      "id": "099ffb21-ed02-4fcd-ba05-b09258607f82",
+      "type": "business_line_of_credit",
+      "refs": [
+        "huntingtonMicro2025"
+      ]
+    },
+    {
+      "id": "99a2294a-0e01-4f60-a010-7777d35ffdb2",
+      "type": "business_line_of_credit",
+      "refs": [
+        "craKey2024"
+      ]
+    },
+    {
+      "id": "c663fb90-1023-470c-8060-9d248d3d4f95",
+      "type": "business_line_of_credit",
+      "refs": [
+        "craMt2024"
+      ]
+    },
+    {
+      "id": "1743e520-7b00-4d8d-86e2-63242fee8909",
+      "type": "business_loan",
+      "refs": [
+        "craMt2024"
+      ]
+    },
+    {
+      "id": "859e7ec7-b257-4b95-aec2-826d81461e52",
+      "type": "personal_line_of_credit",
+      "refs": [
+        "nihPrimaryNCUA2026H1"
+      ]
+    },
+    {
+      "id": "bb5508c1-ff0f-4edb-ab7c-2d19b9da03d3",
+      "type": "personal_loan",
+      "refs": [
+        "nihPrimaryNCUA2026H1"
+      ]
+    },
+    {
+      "id": "8f8fa2ae-17c0-42ec-a211-ddfc00f69686",
+      "type": "personal_loan",
+      "refs": [
+        "prosperSec"
+      ]
+    },
+    {
+      "id": "bcae0d72-ae30-4bec-8f61-b00d88055915",
+      "type": "personal_loan",
+      "refs": [
+        "prosperSec"
+      ]
+    },
+    {
+      "id": "a4a67bc0-332e-4272-8688-30298ea040bb",
+      "type": "business_loan",
+      "refs": [
+        "sofiSmallBusinessQ32026"
+      ]
+    },
+    {
+      "id": "3ab83a50-ba1e-4f56-8cec-18bc12c129ba",
+      "type": "business_loan",
+      "refs": [
+        "craTruist2024"
+      ]
+    },
+    {
+      "id": "d18aa212-77b3-4a89-8e4e-b677639de8aa",
+      "type": "business_line_of_credit",
+      "refs": [
+        "craTruist2024"
+      ]
+    },
+    {
+      "id": "759d5708-4705-4494-97cb-0b847876e520",
+      "type": "business_line_of_credit",
+      "refs": [
+        "craWells2024"
+      ]
+    }
+  ]
+}
