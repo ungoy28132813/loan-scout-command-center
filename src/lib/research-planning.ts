@@ -38,8 +38,7 @@ export function researchPlanning(
     approvalProbability: null,
   };
   if (conflict) return { ...base, basis: "reported_condition_conflict" as const };
-  if (offer)
-    return { ...base, basis: "offer_only" as const, range: bounds, source: offer.source };
+  if (offer) return { ...base, basis: "offer_only" as const, range: bounds, source: offer.source };
   if (history && typical) {
     if (!typical.overlap)
       return { ...base, basis: "conflicting_references" as const, source: typical.source };

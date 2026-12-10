@@ -109,9 +109,8 @@ export function QuickReportRecommendationResults({
       </p>
       <p className="text-sm">
         {rows.filter((row) => row.researchPlanning.individualized).length} applicant-history
-        scenarios ·{" "}
-        {rows.filter((row) => row.researchPlanning.basis === "reported_typical").length} typical
-        ranges without individual history ·{" "}
+        scenarios · {rows.filter((row) => row.researchPlanning.basis === "reported_typical").length}{" "}
+        typical ranges without individual history ·{" "}
         {rows.filter((row) => row.researchPlanning.referenceCount > 0).length} products with
         archived context
       </p>
