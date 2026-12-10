@@ -8,6 +8,7 @@ import { ProductResearchContext, GeneralResearchContext } from "./ProductResearc
 import { LoanPaymentScenario } from "./LoanPaymentScenario";
 import { ResearchPlanningReference } from "./ResearchPlanningReference";
 import { CardPlanningReference } from "./CardPlanningReference";
+import { NoncardPlanningReference } from "./NoncardPlanningReference";
 import type { StoredResearchCandidate } from "@/lib/pending-research";
 import { ProductPreparationPlan } from "./StoredProductResearch";
 import {
@@ -387,6 +388,7 @@ export function QuickReportRecommendationResults({
                         )}
                         <ResearchPlanningReference planning={row.researchPlanning} />
                         <CardPlanningReference context={row.cardPlanning} />
+                        <NoncardPlanningReference context={row.noncardPlanning} />
                         <ProductResearchContext product={row.product} />
                         <ProductAmountReferences
                           product={row.product}
