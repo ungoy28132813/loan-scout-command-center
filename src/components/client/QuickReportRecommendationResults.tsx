@@ -7,6 +7,7 @@ import { offerOnlyFundingContext } from "@/lib/report-funding-evidence";
 import { ProductResearchContext, GeneralResearchContext } from "./ProductResearchContext";
 import { LoanPaymentScenario } from "./LoanPaymentScenario";
 import { ResearchPlanningReference } from "./ResearchPlanningReference";
+import { CardPlanningReference } from "./CardPlanningReference";
 import type { StoredResearchCandidate } from "@/lib/pending-research";
 import { ProductPreparationPlan } from "./StoredProductResearch";
 import {
@@ -385,6 +386,7 @@ export function QuickReportRecommendationResults({
                           "Not estimable from report alone"
                         )}
                         <ResearchPlanningReference planning={row.researchPlanning} />
+                        <CardPlanningReference context={row.cardPlanning} />
                         <ProductResearchContext product={row.product} />
                         <ProductAmountReferences
                           product={row.product}
