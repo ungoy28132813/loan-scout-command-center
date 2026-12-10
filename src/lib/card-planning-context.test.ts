@@ -62,7 +62,9 @@ describe("card-specific numerical planning context", () => {
     const chase = card("6856d793-59f5-44a1-9c15-631bc512fa46");
     const context = cardPlanningContext(chase, history, now, false);
     expect(
-      context?.points.filter((point) => point.kind === "reported_starting_limit").map((p) => p.amount),
+      context?.points
+        .filter((point) => point.kind === "reported_starting_limit")
+        .map((p) => p.amount),
     ).toEqual([1000, 5000]);
     expect(context?.points.find((point) => point.kind === "existing_portfolio_mean")?.amount).toBe(
       16411,

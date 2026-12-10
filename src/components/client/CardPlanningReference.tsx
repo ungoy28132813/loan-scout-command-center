@@ -19,8 +19,8 @@ export function CardPlanningReference({
         Card amount comparisons ({context.points.length} reference points)
       </summary>
       <p className="mt-1 text-muted-foreground">
-        These are comparison points, not an expected approval range. No score band is assigned
-        and no new limit is inferred.
+        These are comparison points, not an expected approval range. No score band is assigned and
+        no new limit is inferred.
       </p>
       {context.target != null && (
         <p className="mt-1">

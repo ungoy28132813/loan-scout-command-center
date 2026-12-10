@@ -126,7 +126,8 @@ export function cardPlanningContext(
       amount: 50000,
       date: cap.verified_on,
       source: cap.source_url,
-      scope: "Undated offer checked on the stated date; confirm current channel and location. Not a predicted limit.",
+      scope:
+        "Undated offer checked on the stated date; confirm current channel and location. Not a predicted limit.",
     });
   }
   const target = !conflict && history ? history.planningTarget : null;
