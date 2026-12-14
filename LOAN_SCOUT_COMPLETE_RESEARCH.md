@@ -6094,3 +6094,74 @@ Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967
 
 Implementation: one conservative observation per reconciled account; central nearest-rank quartiles for at least four accounts, full range for fewer. Add a rounded median historical planning target constrained to the displayed range and product bounds. Preserve full historical endpoints. The three current references expire from active display after 180 days. No approval odds, underwriting activation, or issuer-specific predictions are inferred from aggregate figures. No real borrower data is included.
 
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-08/personal-lending-source-followup.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-08/personal-lending-source-followup.md
+
+# Targeted primary-source follow-up — 2026-12-08
+
+Existing 63-product catalog; no client data or newly activated criteria.
+
+## New corroborating source
+
+- Best Egg, *What Factors Affect My Credit Scores?*, published January 22, 2026, section "Factors that don't affect your credit score": https://www.bestegg.com/blog/what-factors-affect-my-credit-scores/ . Best Egg describes a hard inquiry at offer acceptance rather than initial application. This supports the already registered prequalification preparation step, not a guarantee for every channel. The article is educational; it does not establish a lender-specific numerical score floor, collection or charge-off tolerance. Do not use its general scoring weights as the lender's underwriting weights.
+
+## Previously retained findings / discovery only
+
+- SoFi Q3 2026 Form 10-Q, https://www.sec.gov/Archives/edgar/data/1818874/000181887426000070/sofi-20260930.htm : existing SEC research; portfolio statistics and multi-factor decisioning are not applicant eligibility thresholds.
+- Happy Money, https://happymoney.com/getting-approved : current main site repeats the published 620 FICO floor without identifying version or bureau. Current delinquency language describes zero as ideal rather than an absolute cutoff. The alternate host https://ue1-prod.happymoney.com/getting-approved uses more qualified wording. Neither establishes a dated policy change, collections maximum or charge-off maximum. Rates' July 8, 2026 as-of date is not the underwriting policy date.
+- Truist, https://www.truist.com/loans/personal-loans/unsecured-personal-loans : public page describes LightStream good-to-excellent credit characteristics and multiple criteria, not a numerical minimum. Pricing performance dates do not date underwriting policy. Confirm channel before using any qualitative reference.
+- Citizens disclosures, https://www.citizensbank.com/disclosures/credit-cards.aspx : generic consumer card prequalification and underwriting disclosures are not transferable to the two business cards in scope.
+
+The existing preparation registry is now integrated into the one-upload report workflow. This reuses source-bound, current references without promoting advisory notes to underwriting rules.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-08/regulatory-and-score-model-reference.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-08/regulatory-and-score-model-reference.md
+
+# Regulatory and score-model reference (checked December 8, 2026)
+
+Scope: the existing 24 lenders / 63 products. These are cross-catalog interpretation sources, not product eligibility policies. No customer records.
+
+## Newly archived dated sources
+
+| Publication or version | Source | Finding | Engine use |
+| --- | --- | --- | --- |
+| January 2026, letter 26-CU-01 | [NCUA 2026 Supervisory Priorities](https://ncua.gov/regulation-supervision/letters-credit-unions-other-guidance/ncuas-2026-supervisory-priorities) | Lending examinations consider institution-specific underwriting, loss mitigation, and charge-off practices. | Do not infer universal credit union approval thresholds from supervisory guidance. |
+| July 21, 2026 version, comment 9(b)(2) | [CFPB Regulation B official interpretation](https://www.consumerfinance.gov/rules-policy/regulations/1002/2026-07-21/interp-9/) | Actual creditor decision factors and score factors are distinct; adverse-action reasons must reflect the actual decision. | Display exact documented comparison explanations, distinguish conflicts from unknowns. Loan Scout previews are not creditor adverse-action notices. |
+| August 10, 2026 | [Experian: VantageScore vs. FICO](https://www.experian.com/blogs/ask-experian/the-difference-between-vantage-scores-and-fico-scores/) | The models differ in scoreability, collection handling, and other characteristics. | Never substitute VantageScore for a FICO requirement. |
+| November 6, 2026 | [Experian: collections and scores](https://www.experian.com/blogs/ask-experian/can-paying-off-collections-raise-your-credit-score/) | Paid collections can still affect FICO 8; newer FICO and VantageScore models can disregard paid collections. | Explain model-dependent collection handling without deleting reported counts, predicting point changes, or treating scoring treatment as lender policy. |
+
+## Previously archived / discovery only
+
+- Federal Reserve/OCC/FDIC SR 26-2 (April 17, 2026), already indexed in the November 29 supplemental research: https://www.federalreserve.gov/supervisionreg/srletters/SR2602.htm
+- Navy Federal official card FAQ, 90-day opening restriction: already indexed, no new policy publication date established.
+- Prosper September 2026 SEC prospectus and SoFi September 2026 SEC filing: already archived; no cross-channel transfer.
+- Undated FICO and Equifax education pages remain discovery, not new dated rule evidence.
+
+No newly established exact-product numerical minimum score, maximum collections, or maximum charge-off cutoff in this batch. Preserve all existing rules and owner review controls.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-08/research-context-integration.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-08/research-context-integration.md
+
+# Batch 141: research context and source identity
+
+The report-upload and staff report-only recommendation views display archived context separately from ranking, eligibility, and applicant funding estimates. The 63 public catalog product IDs and types map to 77 retained references; the five remaining references are displayed separately, without product assignment. All 82 records include their original scope limitations, source URLs and retained dates. Selected numeric metrics are descriptive only. The exact original archive is retained on research/borrower-profile-cra-context-20261208 at blob cc47888f38b675a1a8d0b5f11ee3b38ed8261054. The production snapshot is a presentation projection, not a model or underwriting-rule import.
+
+The offline synthetic audit has an additional catalog-context-check query mode. It uses public identity fixtures (no live rules or inferred product terms), the same production report parser and recommendation component, and the fixed December 8 review date. Private reports may be tested on a local-only copy; never upload them to GitHub Actions, record their text or identifiers in logs, or treat a rendered preview as independent field-by-field verification.
+
+The public release includes a source-tree fingerprint computed from the actual src directory using Git tree object encoding. It verifies source content independently from a full commit identifier, which may be unavailable in Lovable's builder. It does not identify build dependencies, generated assets, environment configuration, database state, or authenticated behavior. A source-tree match is not a full Git commit match. No calibrated probabilities or approved lender policies are changed.
+
