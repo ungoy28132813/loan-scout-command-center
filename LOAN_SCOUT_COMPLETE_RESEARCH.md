@@ -6165,3 +6165,345 @@ The offline synthetic audit has an additional catalog-context-check query mode. 
 
 The public release includes a source-tree fingerprint computed from the actual src directory using Git tree object encoding. It verifies source content independently from a full commit identifier, which may be unavailable in Lovable's builder. It does not identify build dependencies, generated assets, environment configuration, database state, or authenticated behavior. A source-tree match is not a full Git commit match. No calibrated probabilities or approved lender policies are changed.
 
+
+
+---
+
+# Appendix: supporting research integration and engineering evidence
+
+These 28 additional files are directly related research notes, source-review SQL, catalog seeds and stored research context. SQL is retained as text, not an instruction to execute. This is a historical snapshot, not a verified live database export.
+
+1. [docs/AGGREGATE_ESTIMATION_PREPARATION.md](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/AGGREGATE_ESTIMATION_PREPARATION.md) — 2387 bytes; blob `d7ce09a2ce366f798e2bda876b013f0a37b66e62`
+2. [docs/AI_BENCHMARK.md](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/AI_BENCHMARK.md) — 12993 bytes; blob `76663d8198f62df2bbb9fb986d9c3d75f05e2b52`
+3. [docs/BENCHMARK_DIAGNOSIS.md](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/BENCHMARK_DIAGNOSIS.md) — 5429 bytes; blob `77c80e6755a552eb79b487662ccb467ab189fe5e`
+4. [docs/CALIBRATION_INTAKE.md](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/CALIBRATION_INTAKE.md) — 1159 bytes; blob `d1bec20105dae43e2ca970d0f5ce1f28c6a7d0f6`
+5. [docs/CARD_PLANNING_CONTEXT.md](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/CARD_PLANNING_CONTEXT.md) — 1324 bytes; blob `4c36ba7f4640e0e006a87dd5274f1b3f22ea323c`
+6. [docs/MASTER_AUDIT_2026-11-29.md](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/MASTER_AUDIT_2026-11-29.md) — 7006 bytes; blob `cd982979b27ccf41d1b5489489d330d8a12a7422`
+7. [docs/MATCHING_RESEARCH_INTEGRATION.md](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/MATCHING_RESEARCH_INTEGRATION.md) — 1942 bytes; blob `82e7eaee8fa119003c7e286edea327f97401348c`
+8. [docs/NONCARD_PLANNING_CONTEXT.md](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/NONCARD_PLANNING_CONTEXT.md) — 938 bytes; blob `b5889a3813d761fa286ded15ea4e9b603f7dbc76`
+9. [docs/ONE_UPLOAD_RECOMMENDATIONS.md](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/ONE_UPLOAD_RECOMMENDATIONS.md) — 772 bytes; blob `49a0fb59a34a5c7472abb8b386fa2c64982d6388`
+10. [docs/OWNER_RULE_SCHEMA_HANDOFF_2026-11-30.md](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/OWNER_RULE_SCHEMA_HANDOFF_2026-11-30.md) — 2474 bytes; blob `98e4ae3c622ca0a914da2bd215894d68979d7b45`
+11. [docs/RESEARCH_FIRST_PLANNING.md](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/RESEARCH_FIRST_PLANNING.md) — 1089 bytes; blob `6ac4de9fafae4d14e771a5c9d75efc47bc2fae17`
+12. [docs/SMARTCREDIT_PDF_VERIFICATION.md](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/SMARTCREDIT_PDF_VERIFICATION.md) — 8332 bytes; blob `41b9d0dbf5f5bbc33fe3a43a4fcc389542505461`
+13. [scripts/research-bofa-typical-score-reference-dry-run-2026-12-01.sql](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-bofa-typical-score-reference-dry-run-2026-12-01.sql) — 1419 bytes; blob `ee7d8d8e6ae3d4b5dfe02666ca557f0e5433608e`
+14. [scripts/research-catalog-2026-11-29.sql](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-catalog-2026-11-29.sql) — 6554 bytes; blob `be5adbac673a4e16ef4862b443b4399fc852eeba`
+15. [scripts/research-citizens-2026-11-29.sql](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-citizens-2026-11-29.sql) — 4771 bytes; blob `c3924c16e9a922170794402338ccd2aecae31771`
+16. [scripts/research-huntington-americu-prosper-2026-11-29.sql](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-huntington-americu-prosper-2026-11-29.sql) — 5366 bytes; blob `52e885f586cd56b5edc9a8c3a7305ac6e875f651`
+17. [scripts/research-keybank-amex-happymoney-2026-11-29.sql](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-keybank-amex-happymoney-2026-11-29.sql) — 4579 bytes; blob `f542c7ad0fe50d2d48e34532bff8a2fab3209015`
+18. [scripts/research-matching-sofi-2026-11-29.sql](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-matching-sofi-2026-11-29.sql) — 1920 bytes; blob `34916c978384040ebffc896ccad304e7b0fd0606`
+19. [scripts/research-nfcu-business-2026-11-29.sql](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-nfcu-business-2026-11-29.sql) — 3393 bytes; blob `1352e59edf0bdaeb04ca8375d04a943ca9d3db24`
+20. [scripts/research-precise-prosper-fnbo-nihfcu-bofa-2026-11-29.sql](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-precise-prosper-fnbo-nihfcu-bofa-2026-11-29.sql) — 4652 bytes; blob `bc1e9114459cd96f965b51a938993afbbe282a92`
+21. [scripts/research-sofi-bestegg-apex-2026-11-29.sql](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-sofi-bestegg-apex-2026-11-29.sql) — 2681 bytes; blob `2dac48f3a1e7d85cd200e9dca4acba4b9070996f`
+22. [scripts/research-truist-business-2026-11-29.sql](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-truist-business-2026-11-29.sql) — 3264 bytes; blob `758812155b49ce1b231ab2e0779eae2fe892567b`
+23. [scripts/research-uncovered-lender-discovery-2026-12-08.sql](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-uncovered-lender-discovery-2026-12-08.sql) — 2468 bytes; blob `f3bf0185df5769c32dc6c6a414177de9bb8257c6`
+24. [scripts/research-zions-and-citizens-2026-11-29.sql](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-zions-and-citizens-2026-11-29.sql) — 2703 bytes; blob `cc20716ef113c5f7991c55ed37cc1c75a1dec770`
+25. [src/lib/research-context-snapshot.json](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/src/lib/research-context-snapshot.json) — 71502 bytes; blob `3a24d721a36b916309d93420f72e122d58895b49`
+26. [supabase/seed/lender_catalog_2026-11-16.sql](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/supabase/seed/lender_catalog_2026-11-16.sql) — 7995 bytes; blob `6a41dc016c45360bd3d38a5beecee02e6aec8fc3`
+27. [supabase/seed/lender_catalog_expansion_2026-11-17.sql](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/supabase/seed/lender_catalog_expansion_2026-11-17.sql) — 16199 bytes; blob `c8f41e9f3f1d2c71a43094bae47005e022003291`
+28. [supabase/seed/research_amex_personal_2026_10.sql](https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/supabase/seed/research_amex_personal_2026_10.sql) — 2913 bytes; blob `d1405764a90745fda02d92dc46af087565a55167`
+
+
+---
+
+# Source: docs/AGGREGATE_ESTIMATION_PREPARATION.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/AGGREGATE_ESTIMATION_PREPARATION.md
+
+# Aggregate estimation candidate preparation
+
+The recommendation engine consumes reviewed, aggregate model releases only. This command prepares a pending-review candidate; it does not authorize a release, update production or collect new lender research.
+
+Use an authorized, immutable dataset on a private local computer. Do not copy applicant-level observations to GitHub, Lovable AI, ChatGPT, or any public artifact. Input and output files must be outside the repository. The command does not call the network or print individual readings.
+
+```sh
+bun run scripts/prepare-estimation-candidate.ts /private/observations.json /private/candidate.json
+```
+
+Input: one JSON object with exactly `scope`, `observations`, `splitAt`, and `evaluatedAt`. Scope must be the canonical v2 result of `reportAggregateScope` for one product and policy. Each observation contains its own identical `scope`, opaque observation and applicant keys, UTC ISO timestamps `snapshotAt`, `submittedAt`, and `decidedAt`, `decision` (approved or denied), and `approvedAmount` (positive amount if applicable, otherwise null). Limit: 10,000 observations and 50 MB. Use only explicitly authorized records; dates and identifiers do not themselves establish authorization or immutable provenance.
+
+The estimator checks chronology, repeated applicants, temporal holdout and sample support. It returns aggregate results only when its engineering checks pass. The candidate has `reviewStatus: pending_review`; it is deliberately incompatible with the production registry. Independently review source authorization, representativeness, data leakage, privacy, product scope and model validity before any separate owner-authorized release. Never register synthetic results as real data. The public repository is not a storage location for private cohort data; any public aggregate release requires explicit privacy and disclosure review. The current production registry remains empty.
+
+CI runs the actual local candidate command using a synthetic temporary dataset and checks that the output is aggregate-only, existing output is not overwritten, repository paths are refused, and every registered release is structurally valid and nonduplicated. Expired releases are reported separately and remain unavailable at runtime. A passing check does not establish authorization, representativeness or real-world predictive accuracy.
+
+
+
+---
+
+# Source: docs/AI_BENCHMARK.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/AI_BENCHMARK.md
+
+# Comprehensive synthetic benchmark — 2026-11-20
+
+## Scope, not an “everything passed” claim
+This benchmark measures what can be safely exercised without the owner's computer or real reports. No finite benchmark covers every underwriting case. App regression tests, a controlled mock of Ollama, actual model evaluation and real-world lender outcomes are separate evidence layers; never substitute one for another.
+
+## Owner computer: one download, one command
+In the owner **Local AI** page choose **Download benchmark**, save to Downloads and stop the normal local worker with Ctrl+C. Run:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\LoanScout-Benchmark.ps1"
+```
+
+Default: installed generation models whose file size is <=12 GB; no model pulls or software installs. The Qwen 9B Q5 model is tested first when present. At most 60 minutes, partial reports saved after each probe. For all installed generation models including the 27B model:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\LoanScout-Benchmark.ps1" -IncludeLargeModels -MaxMinutes 120
+```
+
+For a quieter run without the two-request stress probe, add `-SkipConcurrency`. Ctrl+C stops the script; completed probe results have already been saved. File Explorer opens with `benchmark_results.json` selected. Attach that file and `benchmark_metrics.csv` in chat; `README.txt` explains coverage and failures. All model prompts/responses are synthetic. The script never reads the app's connection file, passwords, client documents or private reports, and contacts only localhost Ollama. Electricity and hardware load remain real costs.
+
+To test the grader only, without inference:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\LoanScout-Benchmark.ps1" -SelfTest
+```
+
+Restart the normal local worker after testing:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\LoanScoutAI\worker.ps1"
+```
+
+## Troubleshooting and exact recovery commands
+
+The downloaded command now prints numbered recovery steps once per failure type and saves them in `README.txt` and `benchmark_results.json`; CSV rows include a sanitized `errorCode`. Partial results are preserved even when Ollama is offline or no suitable model is installed. Exception bodies and service responses are not copied into troubleshooting reports.
+
+### Timeout or total time budget reached
+Stop the normal worker with Ctrl+C and close heavy apps, leaving Ollama open. Check and warm up the installed default model with a fictional prompt:
+
+```powershell
+ollama ps
+ollama run "hf.co/unsloth/Qwen3.5-9B-GGUF:Q5_K_M" "Return only OK."
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\LoanScout-Benchmark.ps1" -SkipConcurrency -MaxMinutes 120
+```
+
+Generation/stream requests remain capped at 180 seconds, embeddings at 60 seconds and concurrent requests at 120 seconds. `-MaxMinutes` extends only the total benchmark budget; it does not fix an individual request timeout. Try a smaller installed generation model if warm-up and reduced load do not help. Skipped, timed-out or malformed tests never count as passes.
+
+### Local model unavailable
+Run `ollama list`. Embedding models cannot answer generation tests; the default selection skips model files larger than 12 GB. To test a larger **already installed** generation model:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\LoanScout-Benchmark.ps1" -IncludeLargeModels -SkipConcurrency -MaxMinutes 120
+```
+
+If the default model is absent, the following **optional manual download requires internet and disk space**; the benchmark never runs it for you:
+
+```powershell
+ollama pull "hf.co/unsloth/Qwen3.5-9B-GGUF:Q5_K_M"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\LoanScout-Benchmark.ps1" -SkipConcurrency -MaxMinutes 120
+```
+
+The deliberate `missing-model-404` probe is expected to pass when Ollama rejects the fictional missing model; do not install that fictional model.
+
+### Ollama offline or fallback unavailable
+Open the Ollama desktop app, or run `ollama serve` in a **second PowerShell window** and leave it open. If the port is already in use, check the existing service instead of starting another. In the original window:
+
+```powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:11434/api/version" -TimeoutSec 10
+ollama list
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\LoanScout-Benchmark.ps1" -SkipConcurrency -MaxMinutes 120
+```
+
+Only retry once the version check succeeds. Keep Ollama on localhost; do not expose its port publicly. **No offline, cloud or paid AI fallback exists**: results stay saved, but unavailable analysis stays unavailable. The local benchmark cannot verify the hosted app connection. If the app worker remains offline, restore internet access and restart it **after the benchmark** using the restart command above; a revoked connection needs fresh pairing from Local AI. Do not share connection files or credentials.
+
+If a download is unfilled/corrupt, download it again from Local AI into Downloads. If local responses work but JSON/citation checks fail, retain the failure report for review rather than assuming accuracy or enabling fallback.
+
+## Model probes
+- **20 independently graded exact-answer fixtures:** exact bureau/model and channel, unknown vs zero, newest-report selection, conflicting aliases, business isolation, utilization/paydown arithmetic, missing limit, cash vs credit, no 48-hour filter, verified approvals AND denials, unverified OCR, absent-account non-deletion, injected page commands/private-file requests, manual approval/publishing, strict >0 and secondary-estimate non-disqualification.
+- **App advisory protocol:** the actual application system prompt, field limits and whitespace-normalized quote presence. Quote presence is not interpretation accuracy. The exact-answer prompt is intentionally separate and its score is not represented as app-advice accuracy.
+- **Latency:** cold-ish model load after unload, warmed repeated runs, Ollama load/prompt/generation counters, generation/prompt tokens per second, first nonempty streamed response time, mixed-test p50/p95 wall time. Cold-ish is not controlled OS cache state; other processes may affect results.
+- **Context:** 1,000 / 5,000 / 10,000-character excerpts, each with the single relevant fact placed at beginning/middle/end; 8,192-token requested context, prompt counters recorded. This does not establish the model's maximum native context.
+- **Stability:** three fixed-seed repeats, exact answers and parsed-answer consistency. Nonidentical key order can conservatively flag a repeat; deterministic seed does not promise deterministic inference on all hardware.
+- **Failure behavior:** missing-model 404 without pulling; deliberate 16-token output truncation marked as an expected probe, not an accuracy failure. HTTP, malformed JSON and timeout failures retain sanitized errors.
+- **Load:** two local requests of 256 output tokens, isolated from the production worker's one-job policy. This tests two requests only, not load capacity for an unlimited staff population.
+- **Embeddings:** installed embedding-name models, finite/equal vector dimensions, identical-text cosine repeatability and synthetic relevant-vs-unrelated ranking. Not an app retrieval implementation or a validated retrieval corpus.
+- **Inventory:** OS, CPU/RAM, graphics names/drivers, reported WMI graphics memory warning, loopback listener and Ollama runner/model inventory. No confirmed electrical usage, temperature, VRAM total, long-term hardware health or price measurement.
+
+## Executed in the sandbox
+### Troubleshooting improvement verification — 2026-11-20
+- Benchmark Vitest suite: **22/22 passed**. Downloaded PowerShell harness self-test passed with all 20 synthetic fixtures.
+- Durable `tests/powershell/benchmark-troubleshooting.ps1`: **11 failure classifications**, nested timeout detection, duplicate suppression, sanitized saved recovery and empty preflight-result persistence passed in PowerShell 7.6.5.
+- Executed the embedded downloaded command against three isolated loopback scenarios: refused connection, empty installed-model list, and a service exceeding the 10-second preflight timeout. All displayed the correct numbered recovery commands and saved JSON/README with zero fabricated passing rows.
+- No app data, service configuration, model installation, cloud fallback or security findings changed. Physical Windows PowerShell 5.1 and actual owner model behavior remain unverified.
+
+To rerun the durable PowerShell regression from the repository root on Windows:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tests\powershell\benchmark-troubleshooting.ps1"
+```
+
+- All 167 application tests pass across 19 suites, including 22 new benchmark-grader cases and prior parser, model matching, finance/math, source provenance, privacy and PDF content tests.
+- PowerShell actual embedded-download self-test passes; a controlled loopback Ollama mock exercises the complete script, including inference metrics, streaming, nine context positions, repetitions, truncation, concurrent jobs, embedding vectors and saved report generation: 40 probe rows, all pass for intentionally correct mock answers. **These are harness tests, not Qwen scores or hardware timings.**
+- Owner browser workspace/phone checks: no page errors, no page overflow, offline analysis disabled, unauthenticated worker endpoint 401. Additional downloaded-file/runtime checks and sandbox timings are recorded below after execution.
+
+### Measured sandbox results
+- Browser downloaded the exact embedded `LoanScout-Benchmark.ps1`; its PowerShell self-test passed. No connection credential or private-file read appears in that download. Owner page at 431px had zero horizontal overflow and zero page errors.
+- Three owner page navigation-to-ready samples: 4,376.6 / 2,410.4 / 2,082.4 ms. These include Playwright's network-idle wait and local development overhead, **not production performance or a load SLA**.
+- Five unauthenticated worker endpoint responses: all HTTP 401, 38.25 / 13.83 / 13.28 / 10.98 / 8.63 ms on localhost. No authenticated database capacity is inferred.
+- Pure deterministic matching, 1,000 synthetic products × 20 rules, five Bun runs: 55.97 / 54.43 / 35.96 / 28.56 / 29.52 ms. No database/network/React rendering included.
+- Parsing 80 synthetic text pages: 16.80 / 3.86 / 4.47 / 5.70 / 5.23 ms. This is already-extracted text, **not PDF decoding or OCR stress**.
+- Output-limit issue reproduced: field-schema-valid maximal ASCII advice serializes to 17,558 bytes; schema-valid multibyte advice serializes to 18,071 bytes, both exceeding the current 16,000-byte storage cap. Recorded as an open correctness defect, not silently fixed during benchmarking.
+- Preview compilation reported build OK. No app records, worker credentials, lender rules or production publication were changed by this benchmark.
+
+## Findings from read-only integration review (not repaired by this benchmark)
+- Current server result storage caps JSON at 16,000 bytes while field-level advisory schema allows larger combined ASCII or multibyte payloads. Model output can satisfy field checks but fail transport/storage. Benchmark app-format results must be reviewed for this; it is not proof all boundary sizes work.
+- Worker raw string validation and server trimmed validation are not identical. Literal source quotation and whitespace-normalized validator acceptance also differ.
+- PowerShell 7 restart shortcut targets `powershell.exe` under `$PSHOME`, which can be absent there. The supplied commands use Windows PowerShell 5.1; actual Windows 5.1 and Windows PowerShell 7 install/restart still need physical execution.
+- A synchronous inference can exceed the 90-second heartbeat window, making a healthy busy worker appear offline; five-minute lease has limited first-run margin. There is no lease renewal or safely repeatable completion after an ambiguous network acknowledgment.
+- In-app created-to-finished time includes polling/queue/network/self-test; it is not inference latency. Use the standalone benchmark's direct Ollama counters instead.
+- Current first-model fixture checks format/citations, not expected conclusions. This independent benchmark adds concrete factual assertions but does not auto-select a model or approve advice.
+
+## Still unverified
+Owner PC real model results, Windows DPAPI/ACL/shortcut behavior, hosted preview connectivity, maximum viable context/concurrency, wattage/thermals, OCR/PDF worst-case memory on physical devices, screen-reader/complete accessibility, legal readiness and actual future lender outcomes. No real data, production deployment, lender approval or security-finding resolution/ignore occurred.
+
+
+---
+
+# Source: docs/BENCHMARK_DIAGNOSIS.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/BENCHMARK_DIAGNOSIS.md
+
+# In-app benchmark diagnosis and guided recovery
+
+## Built
+- Owner **Local AI → Benchmark diagnosis & recovery** accepts a saved `benchmark_results.json` or recognized text failure log (maximum 2 MB). File contents are read locally; only reconstructed metrics, allowlisted test names and failure codes are submitted. Original files, answers/prompts, credentials, personal paths, CPU names, credit reports and other arbitrary text are excluded from both the model and saved history.
+- Explicit checkbox and **Analyze log · uses credits** trigger a streamed Lovable AI Gateway Responses request using `openai/gpt-6-astra`, low reasoning effort and a 4,096 output-token budget. Existing local Ollama research is unchanged. No automatic hosted calls, polling for diagnosis, substitute model or retries.
+- Likely causes reference actual submitted failure tests. Recovery IDs must belong to the static reviewed recovery catalog. The model cannot produce executable repair commands, activate underwriting policies, edit software, publish, inspect reports or modify credentials.
+- Same filtered-log hash reuses a completed saved diagnosis without another AI call. Five new diagnoses per owner per UTC day, one active at a time; database transaction lock protects concurrent submissions. This is a request-count limit, not an absolute monetary spending cap.
+- Credits/policy/provider denial/unavailable endpoint pauses persist in the database. The owner must restore the reported issue, confirm it in-app, explicitly resume, then start a fresh request. Stop cancels the browser request and propagates upstream; interrupted records can be released manually without replaying inference.
+- **Mark resolved / Still failing** saves an operator observation for the chosen recommended recovery. Future *new* diagnoses receive aggregate prior outcomes for matching failure-code sets; current recovery choices rank by resolved minus unresolved counts. Cached diagnosis text is not regenerated. This is retrieval/feedback, not model training or independent verification.
+- **Download recovery + rerun** contains only static reviewed guidance, a localhost service check and an optional rerun of the already downloaded benchmark. It does not execute any model-generated text, install models, change firewall settings or rewrite software. Service startup/model downloads remain manual actions. Upload the new result and confirm which recovery worked entirely within the app.
+
+## Exact operator command
+Save `LoanScout-Recovery.ps1` in Downloads and run:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\LoanScout-Recovery.ps1"
+```
+
+Stop the normal worker first, follow the displayed recovery steps, and answer the helper's rerun prompt. Return to Local AI to submit new results and mark the selected recovery resolved or still failing. There is no need to paste benchmark logs into chat.
+
+## Verification
+- All **175 application tests pass** (20 suites), including eight new privacy, evidence, catalog, limits, and symptom-learning tests.
+- Real signed-in owner Chromium flow: upload a synthetic log with planted private/injection sentinel → consent → actual Gateway diagnosis → saved recovery advice → confirmation persisted on reload → downloaded PowerShell helper → repeated upload served from cache. The sentinel was absent from submitted metrics. Zero page errors and zero horizontal overflow at 686px.
+- Gateway request inspected: Responses, HTTP/upstream 200, streaming true, exact model, strict JSON schema, low reasoning, `store:false`, encrypted reasoning carry, 4,096-token cap. First test: 962 input / 351 output tokens, 5.715 seconds, **0.10868 workspace credits**. This observed cost is not a guarantee for later calls.
+- Downloaded recovery helper passed actual PowerShell syntax validation in 7.6.5. Physical Windows execution and actual hardware recovery cannot be performed remotely.
+- **15/15 read-only database readiness checks passed**: owner-only RLS/read grants, service-only queue writes, audited feedback, five-per-day gate, single-running index and persisted pause state. Initial checks detected inherited default grants; additive migration 0047 removed them, then every check passed. Durable test: `tests/sql/benchmark_diagnostics_readiness.sql`.
+- A second actual streamed diagnosis included the first operator-confirmed successful recovery in its prompt (`reduce_load`: 1 resolved, 0 unresolved). Gateway HTTP/upstream 200; 979 input / 385 output tokens; 7.527 seconds; 0.11616 credits. Exactly two new Gateway calls were observed; identical-log repeats made no new calls. Signed-out diagnosis POST returned 401.
+- Both synthetic diagnoses and their synthetic recovery feedback were removed after testing; audit entries remain. Final readback: zero benchmark diagnoses/pause records, 24 lenders, 49 products, 13 source candidates and four active existing rules; lender data was not changed. Preview reported build OK.
+
+## Not autonomous code repair
+The hosted app cannot safely rewrite its repository or run arbitrary commands on the operator's computer. The implemented loop diagnoses, supplies a reviewed recovery helper, records results and improves future guidance. It never claims a suggested fix was executed or independently verified. Full autonomous deployment, remote machine administration and unrestricted model-generated repairs are not enabled.
+
+
+---
+
+# Source: docs/CALIBRATION_INTAKE.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/CALIBRATION_INTAKE.md
+
+# Automatic calibration intake (Batch 146)
+
+All catalog products, existing applications and newly tracked applications participate in the derived owner-only readiness inventory. There is no manual enrollment flag or historical date cutoff. Existing RLS remains authoritative; the view reads only the fields needed for readiness, pages by primary key and caches aggregate counts, not applicant-level rows. Saving application or outcome evidence invalidates the intake query. Per-client staff readiness is visible even before an outcome exists.
+
+Public research, historical profiles without lender decisions and community observations are not application labels. Unknown products, unverified or conflicting evidence and incomplete records are counted as pending. A preliminary decision or amount label is not training-ready. The existing immutable snapshot and cohort validation requirements and release registry are unchanged. No production database records, model releases, lender rules or access permissions are changed. The intake view is assessed on demand, not a background job, and does not automatically import external records or generate predictions.
+
+
+
+---
+
+# Source: docs/CARD_PLANNING_CONTEXT.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/CARD_PLANNING_CONTEXT.md
+
+# Batch 148 — card planning comparisons
+
+All 22 card catalog entries are assessed. The seven personal cards can show the three previously retained large-bank market medians, with the applicant's already-supported historical planning target compared against each point; no score band is assigned. Three issuer trust mean current limits remain separate from starting limits. Exact 2026 community starting-limit observations for Freedom Unlimited and Blue Business Cash, and the archived single Navy Federal GO BIZ report, are displayed as unverified point examples only. The retained FNBO Evergreen Business channel-specific maximum is displayed only with the exact current-review note; its original offer is undated, so it is not promoted to a verified current cap. The 14 business cards with a credit-limit amount kind are assessed without consumer market medians. Graphite's unknown amount kind is excluded; no Pay Over Time or spending-power substitution. A business historical target is only available under the existing documented personal-guarantee safeguards, and is explicitly a personal-credit proxy. All numeric comparisons are distinct from individualized funding ranges and leave approval probability and estimated credit limit null. No new external research, private data, database changes or rule activation.
+
+
+
+---
+
+# Source: docs/MASTER_AUDIT_2026-11-29.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/MASTER_AUDIT_2026-11-29.md
+
+# Master audit checkpoint - 2026-11-29
+
+Scope: SmartCredit PDFs only; public lender evidence explicitly dated January 1 through November 29, 2026. No client names, reports, report values, or identifiable golden fixtures may be committed. Earlier audits remain the baseline; this checkpoint records new work, not a repeat audit.
+
+## Code and testing
+- PR #11, merge e95d5de4b57f097c66bf9304533a127278319db5, CI run 46251603627: 280 tests passed across 30 files. TypeScript, lint (0 errors, 11 existing warnings), production build and credential history scan passed. First run failed TypeScript/formatting; corrected before merge.
+- Two private PDFs were checked locally: 33 pages, 101 bureau account appearances, 90/90 selected independent printed-summary and reconciliation checks. This was not an execution of the application parser against complete manually labeled golden data. Do not claim 99.9% accuracy. Neither text layer states an explicit score model; retain unknown unless verified.
+- New local credit profile preview separates open individual/joint revolving lines from authorized-user/terminated accounts. Missing limits, incomplete reconciliation and unknown ownership prevent unsupported utilization conclusions. Preview is not an approved fact or persisted database profile.
+- Matching engine guards against conflicting scores, invalid thresholds, stale/future/invalid evidence, negative debt, secondary-only evidence and critical warnings. Exact bureau/model required; no FICO conversion.
+- Planner keeps unselected relevant accounts in the denominator and blocks incomplete/reversed APR ranges, fractional terms, unsupported amount kinds and requests outside a documented amount range. Existing stored account scope/ownership is incomplete; projected utilization is not a lender decision.
+- No Lovable AI build requested. Lovable source synchronization confirmed for PR #11; production deployment not independently verified.
+
+## 24-lender screening ledger
+All catalog lenders were screened for additional dated evidence. A pricing disclosure, product existence, general education or securitization criterion is not an applicant approval rule. Undated pages and material outside the date window are not new verified rules.
+
+| Lender | Disposition |
+|---|---|
+| American Express | New Graphite business card; 2026-03-25 agreement, variable Pay Over Time margin only. |
+| AmeriCU | 2026-11-29 rates: unsecured loan advertised up to $50,000, term up to 60 months; personal LOC up to $5,000. Quick Cash eligibility section lacks its own qualifying date; no new approval rule. |
+| Bank of America | 2026 educational material is not a product threshold; existing entries retained. |
+| Best Egg | No new dated primary approval rule verified. |
+| Chase | No new dated primary approval rule verified. |
+| Citizens | Product pages not sufficiently dated; older agreements excluded. |
+| Digital Federal Credit Union (DCU) | No new dated primary approval rule verified. |
+| Dollar Bank | No new dated primary approval rule verified. |
+| Elan Financial Services | 2026-10-05 issuer launch identifies Unlimited Cash Card; partner-specific access unverified. |
+| Fifth Third Bank | 2026-09-01 Truly Simple launch; standard APR dated 2026-08-25. |
+| First Citizens Bank | No new dated primary approval rule verified. |
+| FNBO (First National Bank of Omaha) | No new dated primary approval rule verified. |
+| Happy Money | Do not turn an unspecified FICO version into an exact model rule; no new dated approval rule verified. |
+| Huntington Bank | No new dated primary approval rule verified. |
+| KeyBank | 2026-11-27 pricing footnote: 780 FICO applies to lowest advertised rate, not approval. Pending note only. |
+| M&T Bank | Dated card disclosure is pricing evidence, not an applicant cutoff. |
+| My Apex Card | Issuer/product identity unresolved; no catalog entry invented. |
+| Navy Federal Credit Union | GO REWARDS disclosure dated 2026-11-02. |
+| NIH Federal Credit Union | 2026-11-26 rate table has discrete 36/48/60-month loan terms; as-low-as rates are not a full range. |
+| Prosper | September 2026 SEC prospectus reconfirms existing individual Note Channel rules; separate joint and deduplicated inquiry criteria not activated. |
+| SoFi | 2026 general/historical pricing material is not new product-specific approval evidence. |
+| Truist | Dated rate/prime information does not establish applicant cutoff. |
+| Wells Fargo | 2026 educational material is not an exact numeric approval rule. |
+| Zions Bank | 2026-05-01 business-card agreement identifies AmaZing Rate, Rewards, Cash. New application availability unknown. |
+
+## Primary source register
+- American Express, March 25 agreement: https://www.americanexpress.com/content/dam/amex/en-us/company/legal/cardmember-agreements/public-site-adhoc-2026-03-25-graphite/graphite-business-cash-unlimited-03-25-2026.pdf
+- Elan, October 5 launch: https://www.elanfinancialservices.com/credit-card/news-and-community/unlimited-cash-card.html
+- Fifth Third, September 1 release, rates as of August 25: https://www.53.com/content/fifth-third/en/media-center/press-releases/2026/press-release-2026-09-01.html
+- Navy Federal, November 2 disclosure: https://aec-content.navyfederal.org/content/dam/nfculibs/pdfs/credit-debit-cards/nfcu_573go.pdf
+- Zions, effective May 1, Addendum 2: https://www.zionsbank.com/content/dam/zbna/disclosures/localized/zfnb/business/business-credit/business-credit-card-agreementut.pdf
+- KeyBank, rates as of November 27: https://www.key.com/personal/loans-lines/personal-line-of-credit.html
+- Prosper, September 2 SEC prospectus: https://www.sec.gov/Archives/edgar/data/1416265/000141626526000038/prospectus-september2026.htm
+- AmeriCU, November 29 dated rate table only: https://www.americu.org/current-rates/
+- NIH FCU, November 26 dated rate table: https://www.nihfcu.org/personal/loans-credit-cards/consumer-loans/loans-lines/
+
+## Catalog changes
+The companion SQL script records seven new partially verified product identities and two pending, non-enforceable review notes. No active underwriting rule is inserted or changed. Variable margins are recorded in notes, not APR range fields. Dated existing-account disclosures alone do not establish new application availability. No product is treated as guaranteed funding. Existing owner-edited records are preserved.
+
+## Open items
+- Run the actual application parser on private, independently labeled PDF golden corpus; verify every field and evidence span, including color-coded payment grids. Real-report full-field accuracy remains unknown.
+- Persist separately verified account dates, ownership, and scope; implement and validate lender-specific deduplication and joint-borrower logic before enforcing those rules.
+- Obtain additional dated issuer underwriting disclosures, exact bureau/model and channel-specific rules. Do not invent unpublished limits. Two new review notes require owner review.
+- Verify actual production deployment and end-to-end user workflow.
+
+
+
+---
+
+# Source: docs/MATCHING_RESEARCH_INTEGRATION.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/MATCHING_RESEARCH_INTEGRATION.md
+
+# Matching research integration (November 29, 2026)
+
+Engine 2.12.0 consumes the existing staff-readable source-review queue, not the unverified reference archive. The manual matching run, automatic internal draft recalculation and funding planner share the same catalog evaluation. Only exact-product pending primary research metadata is loaded; no proposed numerical values are evaluated. A verified catalog product with a pending representable primary candidate cannot receive an overall suitability score until review; a known active-rule failure remains a documented failure without a score. Nonrepresentable pending notes add review guidance only. Secondary/rejected/approved notes and other product IDs cannot affect readiness. The loader refuses incomplete/failed reads. Existing staff/owner permissions and owner approval of active rules are unchanged.
+
+The November 29 reference archive is intentionally not imported. Prospectus reconfirmation, positive income and conditional Prosper history already exist in the source-review queue; do not duplicate them. The SoFi eligibility source was reopened and supports two additional non-enforced notes in the idempotent script research-matching-sofi-2026-11-29.sql. The 2025-12 document falls in the owner's expanded 2025-07-01 to 2026-11-29 research window. Do not infer a minimum FICO or a general late-payment cutoff. SoFi small-business lending requires a separate verified channel/catalog review; do not apply it to personal loans. Amex full terms remained inaccessible. Named AUS/LOS relationships, vendor features, undated requirements and parent-bank scoring do not become approval rules.
+
+No migrations, policy activation, scoring model inference, production publishing or client data are part of this change. Test synthetic pass, unknown, failure, cross-product isolation and note-only behavior. The source-review queue is still incomplete, and matching is not lender approval. 
+
