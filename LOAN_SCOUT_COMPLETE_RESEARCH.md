@@ -3561,3 +3561,228 @@ TinyFish completed the Navy Federal and Happy Money research runs. Verify dates 
 
 No source met all activation requirements during this pass. Prioritize a different product or exact dated primary evidence next, not repeated searches of these same undated FAQs. Do not change the coverage denominator or treat pending code as activation.
 
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-01/coverage-70-first-citizens.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-01/coverage-70-first-citizens.md
+
+# Enforced lender coverage: 70% milestone
+Baseline: 8 of 24 catalog lenders, 28 active rules across 12 products. At least 17 of 24 lenders (70.83%) must have an active, exact, source-backed rule to reach 70%. Nine additional distinct lenders are required. More rules at an already-covered lender do not advance this metric.
+
+## First Citizens candidate (not active)
+- Product: First Citizens SBA Express Loans, e88ff23b-ab75-4130-ad9c-36a87b327f42.
+- Exact primary authority: 2026 annual edition of 13 CFR 120.110(a), https://www.govinfo.gov/content/pkg/CFR-2026-title13-vol1/xhtml/CFR-2026-title13-vol1-part120-subpartA-subjectgroup-id663.html, locator §120.110(a). Annual edition as of January 1, 2026; not a claim that the provision first took effect on that date.
+- Program corroboration: SBA 7(a) eligibility, https://legacy.sba.gov/funding-programs/loans/7a-loans, last updated March 26, 2026, "Am I eligible?".
+- Lender-specific connection: First Citizens, October 26, 2026, https://www.firstcitizens.com/small-business/insights/finance/sba-express-loans-for-growing-businesses, "What is an SBA Express loan?" identifies SBA Express as a 7(a) program and "Requirements and eligibility" identifies for-profit operation. Do not turn the typical one-year operating-history guidance into an enforced minimum.
+- Scope: only the actual borrowing business for this specific SBA Express request. For-profit subsidiaries of nonprofit parents are eligible under §120.110(a); evaluate the borrower, not parent ownership. Verified yes/no evidence, not inferred from a name, an individual's identity, or a general credit report.
+- Candidate key sba_express_for_profit, input sba_for_profit_e88ff23bab754130ad9c36a87b327f42, threshold 1, text_threshold sba_13cfr120110a_2026_01, mode any, verified facts required, null bureau/model/window. Proposed source-check date 2026-12-01, 180-day review window; effective date not asserted.
+- Program eligibility is distinct from proprietary credit underwriting. No approval, approved amount, pricing, or general SBA eligibility inferred.
+- Engine and questionnaire support only. Before staging, managed schema reconciliation, precise allowlist and scope constraints, isolated SQL regression, current source recheck, and owner review are required. No live database changes or activation in this PR.
+
+## Nine distinct lender targets
+These are discovery priorities, not approved rules or predictions of activation:
+| Lender | Product / evidence target | Unresolved activation condition |
+|---|---|---|
+| First Citizens | SBA Express for-profit borrowing entity | Engine candidate; managed migration and source review |
+| Navy Federal | GO REWARDS repeat-card timing and open card count, https://www.navyfederal.org/loans-cards/credit-cards/faqs.html | Obtain a dated policy, exact 90-day counting convention, exclusions and complete issuer history; do not transfer to GO BIZ |
+| Chase | Business Line of Credit, https://www.chase.com/business/support/banking/bloc-faqs | Exact dated revenue, ownership and operating-history conditions; score model/bureau unresolved |
+| Happy Money | The Payoff Loan, https://happymoney.com/getting-approved | Exact dated lender/channel policy for verifiable income or credit condition; do not infer score model or use a shared dated pricing footer to date a policy |
+| Truist | Simple Business Loan, https://www.truist.com/small-business/loans/simple-business-loan | Dated policy for revenue-based request cap and startup/nonprofit scope, distinct from approval amount |
+| KeyBank | Preferred Credit Line, https://www.key.com/personal/loans-lines/personal-line-of-credit.html | Date and scope of online relationship requirement; pricing cutoff is not approval |
+| DCU | Signature Personal Loan, https://www.dcu.org/borrow/personal-loans/signature-personal-loans.html | Exact dated eligibility condition; direct deposit discount and another product's Quick Loan membership duration are not transferable |
+| NIH FCU | Personal Loan, https://www.nihfcu.org/apply-for-loan/ | Dated product-specific application eligibility, distinct from disbursement membership prerequisite |
+| M&T | Business Access Line, https://www.mtb.com/business/business-financing/small-business-lines-of-credit | Exact dated objective condition; discretionary group exposure review is not an automatic cap |
+
+These targets are an initial work queue, not an exhaustive commitment to these specific lenders. Replace a target if better primary evidence becomes available. A lender counts only once the exact active rule is verified in production. Do not count preparation guidance, pending candidates, code support, or funding-stage checks as newly activated underwriting rules.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-01/coverage-70-managed-release-package.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-01/coverage-70-managed-release-package.md
+
+# Coverage expansion: two-candidate managed release package
+
+Production build e34ac7e2a68511505dffd844f02b887ef1d0bac0 was independently verified on the public sign-in page on December 1, 2026. Engine support for both the American Express requested-principal floor and First Citizens SBA Express borrowing-entity condition is deployed. Neither rule is active.
+
+This package combines the exact new keys, retaining the original validated allowlist expression and all preexisting scope constraints. It is a managed migration candidate, not a migration applied to production.
+
+1. Reconcile the 48/56 recorded journal state through the official managed mechanism. Do not manually edit the journal.
+2. Recheck the exact retained primary sources, currently November 30 (Amex) and December 1 (SBA). The Amex source did not load in the latest web retrieval; the previous retained verification is not replaced by a claim of successful new retrieval. The 2026 CFR section and October 26 First Citizens program description were retrieved again.
+3. Apply the tested scoped-key change through the managed migration mechanism, then the tested source-review transaction safeguard. Verify exact schema and ACLs.
+4. Stage the two precise source candidates through the managed source-staging process. The separate candidate script preserves original notes, validates the staged rows, is idempotent before review, and never creates active rules. Owner review remains authoritative.
+5. Verify the product-specific questionnaire, review workflow and synthetic authenticated outcomes. Read back the actual production approved active rules.
+
+CI uses a network-isolated synthetic PostgreSQL 17 database, existing schema-only fixture, synthetic retained notes and synthetic authorization identities. Tests cover scope rejection in both candidate and rule tables, exact staging, duplicate staging, and owner-only review. This is not authenticated production testing.
+
+The SBA check is program eligibility rather than private lender credit underwriting. If activated, it would add one distinct lender (9/24, 37.5%) under the existing metric of at least one approved active product condition. The Amex rule adds no distinct lender. No pending rule or code-only evaluator is counted toward 70%.
+
+Other target leads remain unapproved: Navy Federal's 90-day and three-card policy, Chase's $100k revenue and management criteria, Happy Money's reapplication/score claims, KeyBank online relationship, and Truist's revenue cap are published but lack a qualifying dated exact policy in the retrieved evidence. DCU and NIH FCU membership language concerns opening or disbursement, not a proprietary underwriting cutoff. Do not change the metric to include advisory steps.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-01/managed-migration-reconciliation.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-01/managed-migration-reconciliation.md
+
+# Managed migration reconciliation checkpoint, December 1, 2026
+
+## Confirmed live state
+
+The repository Drizzle journal contains 56 entries. The live `drizzle.__drizzle_migrations` table contains 48 rows, with all 48 timestamps matching exactly and no unexpected timestamps. Entries 0048 through 0055 are not recorded. This is a **journal reconciliation problem, not proof those migrations are absent**.
+
+Read-only inspection confirmed all 12 current scoped rule/allowlist constraints are validated; the established owner-review RPC hash matches the previous audited value. RLS is enabled on both rule/source tables. The current live schema has 28 active rules and no candidate for the new Amex request evaluator.
+
+| Unrecorded migration | Observed schema evidence |
+|---|---|
+| 0048 | Both guarantee-scope constraints are validated. Later allowlists supersede this migration's original list. |
+| 0049 | Metadata ownership and page constraints exist; import and auto-accept function bodies exactly match the repository. Validator superseded by 0051. |
+| 0050 | Review table has RLS, authenticated SELECT and security-invoker view; confirm/invalidate function bodies match. |
+| 0051 | Validator function body exactly matches. |
+| 0052 | Atomic save/publish function bodies exactly match and both are security-invoker. |
+| 0053 | Population review table has RLS; both scoped constraints validated; evidence and confirmation function bodies match. |
+| 0054 | Both Prosper history scope constraints validated; later 32-key allowlists include the Prosper key. |
+| 0055 | Application-link guard function body exactly matches. |
+
+Ten current SQL function bodies were compared byte-for-byte against the repository (the earlier validator definition in 0049 was superseded). This is partial reconciliation evidence, not a claim that every historical DDL/data operation, grant, index or trigger has been reconciled. Do not replay non-idempotent migrations or manually populate the migration journal.
+
+## New Amex minimum request
+
+Engine PR #79 passed CI, merged and synchronized. The exact dated source record remains a note, not an activated criterion. Its requested principal must be at least $3,500; the evaluator requires verified individual goal-specific evidence and cannot reuse a verified amount for different hypothetical requests.
+
+- `scripts/owner-schema-migrations/20261201-amex-request-preflight.sql`: read-only report, executed against live database; journal_ready=false.
+- `scripts/owner-schema-migrations/20261201-amex-request-dry-run.sql`: 37 synthetic assertions proposed for an isolated schema-only PostgreSQL environment. No direct production apply path. Static repository test ensures exact old 32 keys plus one new key, scopes, and journal/security boundaries.
+- No live DDL, journal writes, candidate staging, source activation or private applicant data used.
+
+## Required release order
+
+1. Reconcile the eight missing entries through the official managed migration mechanism, including object definitions, triggers, grants, constraints and any data backfills. Obtain a clean schema-only test environment.
+2. Rerun the exact preflight. It must show 56 unique timestamp matches and no unexpected journal entries, plus current validated scope constraints and owner RPC.
+3. Run the isolated SQL package; verify every asserted rejection and legacy compatibility. Do not infer execution from static CI.
+4. Introduce the new scope constraints before expanding the two allowlists in an official managed migration. Preserve all older restrictions. Do not activate any rule in that migration.
+5. Use the existing review workflow to stage the exact retained candidate after current source verification and deployed-engine confirmation. Existing source note is retained unchanged.
+6. Test authenticated questionnaire and scoped evaluation with synthetic inputs; owner review remains authoritative.
+
+This checkpoint records structural evidence only, no client identifiers or private report information.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-01/public-role-privilege-checkpoint.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-01/public-role-privilege-checkpoint.md
+
+# Public role privilege checkpoint (2026-12-01)
+
+Read-only PostgreSQL metadata inspection found 45 public ordinary/partitioned tables, all with RLS enabled and owned by postgres.
+
+| Effective privilege | anon | authenticated |
+| --- | ---: | ---: |
+| TRUNCATE | 35 | 35 |
+| TRIGGER | 35 | 37 |
+| REFERENCES | 35 | 37 |
+
+RLS does not govern TRUNCATE. These privileges are not evidence that an anonymous HTTP caller can execute DDL or truncate a table; do not attempt any destructive exploit. The observed grants warrant review of least privilege and database connectivity. No applicant data was accessed or modified.
+
+## Managed remediation
+
+1. Reconcile the existing migration journal discrepancy before schema or ACL deployment.
+2. Inventory direct, inherited and default grants, application dependencies and any legitimate non-DML role use.
+3. On a disposable schema-only environment, test revoking unnecessary TRUNCATE, TRIGGER and REFERENCES for web roles, including the source-review tables. Preserve service and owner capabilities, RLS policies, normal permitted DML, and existing triggers.
+4. Verify effective privileges rather than assuming that direct revocation removes inherited access. Check the owner/staff/client workflows with synthetic records, and confirm the migration does not remove application-required grants.
+5. Release through the managed mechanism and rerun the read-only inventory. Do not issue production TRUNCATE or alter grants through the ad hoc SQL connector.
+
+Reproducible read-only query: `scripts/owner-schema-migrations/20261201-public-role-privilege-audit.sql`.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-01/public-role-privilege-remediation.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-01/public-role-privilege-remediation.md
+
+# Non-DML privilege migration candidate, December 1, 2026
+
+Observed current state: 45 public ordinary/partitioned tables, all RLS enabled and owned by postgres. Anonymous/authenticated have direct grants of TRUNCATE on 35/35 tables, TRIGGER on 35/37, REFERENCES on 35/37 and MAINTAIN on 35/37. The two web roles have no role-membership entries, login, superuser, BYPASSRLS or schema CREATE privilege. All observed direct non-DML grants were granted by postgres; none was grantable. Existing column ACLs on profiles and local_ai_workers contain only authenticated UPDATE or SELECT, not REFERENCES.
+
+Both postgres and supabase_admin have per-schema default grants of these four privileges on future tables in public. The SQL connector runs as postgres, not as supabase_admin. The candidate changes only postgres-owned table ACLs and postgres's public table defaults. It deliberately does not change platform-owned role defaults; those require separate platform-managed remediation.
+
+## Exact candidate
+- scripts/owner-schema-migrations/20261201-public-role-privilege-candidate.sql
+- Revokes four non-DML privileges for anon and authenticated, checks effective privileges including inherited access, preserves other table grants, column grants, RLS, policies, triggers and non-target default ACLs.
+- Rejects unexpected column REFERENCES grants, role/ownership drift and inherited/global residual grants. Single DO statement is atomic on failure.
+- Synthetic PostgreSQL 17 CI fixture checks idempotence, normal authenticated DML, existing trigger behavior, future table defaults, untouched other schema, service privileges, and rollback when inherited privilege remains.
+- No credentials or production data used for CI. The fixture is not a complete replica of production role policies or schema.
+
+Release remains gated by the eight missing Drizzle journal entries, a current preflight, and the platform-managed migration path. This candidate is intentionally outside the managed journal and has not been applied to production.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-01/structural-reconciliation-checkpoint.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-01/structural-reconciliation-checkpoint.md
+
+# Unrecorded migration structural reconciliation, 2026-12-01
+
+This is additional evidence for the existing 48-of-56 migration journal finding. All 48 recorded SHA-256 checksums match the repository. No journal entries or live schema were modified.
+
+The read-only query `scripts/owner-schema-migrations/20261201-unrecorded-migration-structural-check.sql` returned:
+
+| Category | Matched / checked |
+|---|---:|
+| Column names, types, nullability | 18 / 18 |
+| Named validated constraints | 20 / 20 |
+| Function signatures, execution privileges, security mode, search path | 10 / 10 |
+| Enabled triggers, event mask, function identity | 5 / 5 |
+| Review-table RLS, policy and DML access | 2 / 2 |
+| Metadata-review indexes | 2 / 2 |
+| Security-invoker view access | 1 / 1 |
+| Historical Prosper seed metadata | 1 / 2 |
+| Total | 59 / 60 |
+
+The original 0054 seed specified an effective date of 2026-09-02. The current approved_active candidate and active rule both have effective_date=null; the source version remains 2026-09-02. Treat this as a historical metadata difference requiring source review, not proof of an incorrect lender rule. Do not use a migration replay to overwrite subsequent reviewed data.
+
+The query checks named constraint presence/validation, not byte-for-byte equivalence of every constraint expression; it checks trigger type/function identity, not every trigger WHEN expression. Earlier comparisons verified ten current function bodies. The read-only query does not verify every backfill or all historical DDL, and passing the checks is not sufficient authority to backfill the journal. Managed reconciliation remains required. The Amex minimum-request and privilege candidates have passed isolated PostgreSQL CI; neither is active in production.
+
+## Production release check
+
+PR #88 passed CI, merged, and Lovable reported the same source commit. Production publish was requested. A read-only browser inspection initially reported an unexpected release marker and commit that could not be found in GitHub. A subsequent independent, fresh raw HTML fetch of the public sign-in route returned HTTP 200 and both expected meta tags: release marker `2026-12-01-db-regression-checkpoint-1` and exact build SHA `291235258f3987a7104e8070c276053e1d06e0e1`. Production identity of that build is verified. The first browser observation was inconsistent and is not evidence of a development environment. Authenticated role and workflow testing remains separate.
+
+No real client records, secrets, or production data changes were involved.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-01/three-credit-factor-focus.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-01/three-credit-factor-focus.md
+
+# Three-factor credit report screening
+User scope change: credit score, collections, and charge-offs only. Other active requirements remain available in full underwriting and the optional full report-screening view. The focused ranking excludes them, without asserting the lender waives them.
+
+Live database baseline (December 1, 2026): one active rule in the three selected categories, Prosper Note Channel individual borrower, TransUnion FICO 8 >=600. No active max_collections or max_chargeoffs rules. The 28 all-category active rules and eight covered lenders remain unchanged.
+
+Retained official score references, separately labeled and compared numerically against each verified compatible FICO reading:
+- Amex Business Line of Credit: 660 minimum; higher minimums can apply. https://www.americanexpress.com/en-us/business/business-line-of-credit/
+- Chase Business Line of Credit: 660. https://www.chase.com/business/support/banking/bloc-faqs
+- Chase Term Loan: 660 standard published business-financing reference; exceptions and exact term-loan applicability remain unresolved. https://www.chase.com/business/banking/loans
+- Happy Money Payoff Loan: 620; issuer language describes a broader credit picture, not a guarantee. https://happymoney.com/getting-approved
+
+The four retained structured records have unknown exact scoring model/bureau or policy dates. The UI displays their existing verified-source review window and limitations and compares the numeric threshold separately to actual modeled FICO readings. This is not a new owner-approved rule, approval status, or substitute for the lender's actual score. No VantageScore conversion. The focused view keeps missing collections and charge-off thresholds unknown; never assume zero is required. A Prosper-specific repeat-loan charge-off policy is not a report-wide charge-off maximum.
+
+Other findings: Best Egg's current calculator page says there is no single minimum credit score (https://www.bestegg.com/personal-loan-calculator/); KeyBank's FICO 780 is a lowest-rate condition, not general eligibility; AmeriCU Quick Cash advertises no credit check (https://www.americu.org/personal-loans/), not a zero-score cutoff. These are not counted as enforced three-factor rules. No new source qualifies for hard activation in this change.
+
+No schema migration, database writes, or deletion of existing underwriting rules. No new private applicant data. Synthetic tests exercise focused compatibility and retained threshold comparisons. Preserve original funding-estimate evidence and full-mode behavior.
+
