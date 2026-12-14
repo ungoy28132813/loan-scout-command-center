@@ -6507,3 +6507,213 @@ The November 29 reference archive is intentionally not imported. Prospectus reco
 
 No migrations, policy activation, scoring model inference, production publishing or client data are part of this change. Test synthetic pass, unknown, failure, cross-product isolation and note-only behavior. The source-review queue is still incomplete, and matching is not lender approval. 
 
+
+
+---
+
+# Source: docs/NONCARD_PLANNING_CONTEXT.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/NONCARD_PLANNING_CONTEXT.md
+
+# Batch 149: Non-card amount research
+
+Review all 41 non-card catalog entries; new arithmetic projections cover the exact archive mappings for 24 personal and business loan/line products (39 contextual points). Historical CRA means are computed from the retained secondary institution origination counts and dollars, not independently verified product cohorts. NCUA means are outstanding balance per account, never starting limits or disbursements. Prosper marketplace and SoFi portfolio references are labeled with original scope. Exclude SBA-specific expansion, Quick Cash and My Chase Loan. Add one exact retained AmeriCU $5,000 marketed personal-line cap, gated on current-review note and compared to already-supported history only. No numerical funding prediction, underwriting change, or new research. Unmapped or unsupported products retain unknown amounts. Historical comparisons do not establish eligibility or ability to repay.
+
+
+
+---
+
+# Source: docs/ONE_UPLOAD_RECOMMENDATIONS.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/ONE_UPLOAD_RECOMMENDATIONS.md
+
+# One-upload report recommendations
+
+Owner-approved objective, December 8, 2026: choose a credit report PDF and immediately see internal product comparisons, lender names, supported estimates, and reasons, without any mandatory questionnaire, client details, goals, or manual verification click. Reuse the existing parser and live underwriting catalog. Optional client saving and staff publishing controls remain distinct. Never fabricate model-specific score comparisons or personalized limits; separate published product ranges from supported estimates. Unknown facts remain unknown. Do not send real client reports to public repositories, CI or third-party testing. Test with synthetic fixtures, merge verified changes, sync Lovable and verify the published interface.
+
+
+
+---
+
+# Source: docs/OWNER_RULE_SCHEMA_HANDOFF_2026-11-30.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/OWNER_RULE_SCHEMA_HANDOFF_2026-11-30.md
+
+# Owner rule activation: schema handoff
+
+This is a proposal for the Lovable-managed database change, not an applied migration or active lender policy. Do not edit migration files manually. Preserve owner authentication, RLS, audit attribution and the existing review RPC.
+
+## One schema change enables two additional products
+
+Extend the existing allowed rule-key constraints in both lender_rules and source_review_candidates to admit the six exact keys below. Add equivalent scope constraints to the existing Prosper history scope checks. A representable candidate or active primary rule must match its exact product, source URL, threshold, version, input key, individual mode, verified-facts requirement, and null bureau/model/lookback. Reject mismatches. Preserve all existing rules, indexes, RLS and review procedures. Do not enable SoFi checking history until its source is resolved.
+
+| Product | Rule key | Threshold | Version |
+|---|---|---:|---|
+| SoFi Personal Loan | sofi_personal_repeat_history | 3 | sofi_personal_2025_12 |
+| SoFi Personal Loan | sofi_personal_employment | 90 | sofi_personal_2025_12 |
+| SoFi Small Business Loan | sofi_business_bank_account | 1 | sofi_business_2026_06 |
+| Amex Personal Loans | amex_personal_active_card | 1 | amex_personal_2026_10_23 |
+| Amex Personal Loans | amex_personal_offer | 1 | amex_personal_2026_10_23 |
+| Amex Personal Loans | amex_personal_combined_exposure | 2 | amex_personal_2026_10_23 |
+
+Exact identifiers, input keys and source URLs are in src/lib/sofi-requirements.ts and src/lib/amex-personal-requirements.ts. SoFi code is already merged; Amex code must pass CI and be merged. Regenerate database types through Lovable. Do not silently recast these predicates as unrelated numeric rule types.
+
+After the managed schema change, stage superseding pending candidates from the retained source notes for owner approval, preserving the prior reviewed records. Use new unique seed keys. Keep the Amex 60-day repeat-application restriction, request amount and purpose as notes pending their own exact evaluator. The Amex combined count includes the proposed new loan and may not assume any payoff. No automatic applicant approval or denial.
+
+The owner batch interface can submit individually selected candidates through the existing owner-only RPC. It must not activate notes or stale candidates, and must report partial failures. Actual live coverage is determined only by active rules and their distinct products.
+
+
+
+---
+
+# Source: docs/RESEARCH_FIRST_PLANNING.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/RESEARCH_FIRST_PLANNING.md
+
+# Research-first planning (Batch 147)
+
+No original application records are required for report-only planning. Existing approved credit criteria retain precedence. Within otherwise equal credit-comparison groups, report-history/typical-range overlap, report history, and reported typical ranges break ties in that order. This is planning evidence, not probability. Conflicting references produce no combined range. Published bounds and offer-only context remain distinct; institutional portfolio balances and self-reports cannot establish amounts or improve eligibility rank. Four dated typical personal-loan references and all 82 archived sources remain available. All 35 archived public community events are exposed separately, with seven exact Freedom Unlimited and three exact Blue Business Cash matches; 25 remain unassigned, including ambiguous product shorthand. No client records, identifiers or new underwriting rules are included. No private historical profiles have been used as verified outcomes or published. Future application intake and model validation gates are unchanged.
+
+
+
+---
+
+# Source: docs/SMARTCREDIT_PDF_VERIFICATION.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/SMARTCREDIT_PDF_VERIFICATION.md
+
+# SmartCredit PDF extraction verification (Priority 1)
+
+Scope: original SmartCredit Classic 3B and Ultra 4K 3B PDFs, with a readable text layer. IdentityIQ and native SmartCredit HTML validation are excluded by owner direction. Existing other-format paths are untouched. No remote AI, no changes to lender matching, no database migrations.
+
+## Local evidence and retries
+
+The coordinate parser captures original PDF page, x position, text baseline y and width for each recognized source span. These are not invented glyph bounding boxes. Multi-line and repeated readings retain their original spans. The owner-only audit keeps the full source index in browser memory for the selected read. Existing staff score/summary source refs include the first span; existing tradeline persistence still stores its original account page. Full persisted per-field tradeline geometry is not part of this schema-free change. Report conflicts remain review-required.
+
+When printed date, score, balance, account, payment or inquiry checks fail, the text-layer path performs at most one alternate geometry grouping (2.5 points vs 3.8). It compares the original and alternate readings without choosing the more favorable values. A conflict marks every mapped fact for review. Agreement never cures failed checks. Payment-grid render failures receive one fresh-buffer retry; repeated failure clears all classifications. A successful retry still blocks quick acceptance.
+
+## Independent golden benchmark
+
+Open the owner dashboard and use **SmartCredit PDF accuracy audit (local only)**. Select the original PDF and its independently prepared JSON labels. No label generation from parser output: a human must transcribe from the source document without seeing parser output, including omitted source fields and unexpected account blocks. Use a second reviewer on a representative sample. Keep both files outside this public repository, including in Git history, GitHub Actions, issues and logs.
+
+Compute the exact PDF SHA-256 locally, for example in Windows PowerShell:
+
+    (Get-FileHash -Algorithm SHA256 -LiteralPath 'C:\private\report.pdf').Hash.ToLower()
+
+Prepare a private JSON file in this schema (example values only; not a complete report):
+
+    {
+      "schemaVersion": 1,
+      "pdfSha256": "<64 lowercase hex characters>",
+      "independentlyLabeled": true,
+      "readings": {
+        "scoreModel": "VantageScore 3.0",
+        "scores/transunion": 701,
+        "reportDate/transunion": "2026-06-15",
+        "summary/transunion/Open Accounts": "1",
+        "accounts/1/section": "Revolving",
+        "accounts/1/creditor": "SYNTHETIC BANK",
+        "accounts/1/transunion/Account Number": "1111",
+        "accounts/1/transunion/Balance Owed": "$100",
+        "accounts/1/transunion/Days Late/d30": 0,
+        "accounts/1/transunion/payment/2026-01/1": "OK",
+        "inquiries/1/bureau": "transunion",
+        "inquiries/1/date": "2026-01-01",
+        "inquiries/1/creditor": "SYNTHETIC BANK",
+        "result/reportDate": "2026-06-15",
+        "result/reportType": "tri_merge"
+      }
+    }
+
+Keys: use printed account-block order (1-based), printed inquiry order, exact canonical row labels in coordinates.ts, bureau slugs transunion/experian/equifax, month ISO YYYY-MM and occurrence number (usually 1). Raw printed values are strings except scores, late counts and normalized dates; explicit unknowns are null. Account Number is last four visible digits only. Include all recognized printed summary/account fields, all three bureau cells including unknowns, late count slots, all individual payment cells, and every dated inquiry. For match-facing facts, include all result/scores/N/{bureau,value,model,scoreDate}, result/fields/N/{bureau,key,value}, result/accounts/N/{bureau,creditor,last4,accountType,balance,creditLimit,isOpen,lateCount,isCollection,isChargeoff,ownership,openedOn,reportedOn}, result/reportDate and result/reportType in the documented output order (see golden-audit.ts). Label source omissions even if the parser does not emit them. Do not include SSNs, full account numbers, addresses, name, date of birth or employers. Identity fields, detailed public record sections not yet extracted, full account number and non-underwriting pages are outside this benchmark's measured scope.
+
+The panel rejects a PDF hash mismatch, truncated/OCR/non-coordinate reads, and invalid label format. Repeated runs of the same PDF replace rather than inflate the sample. No raw values, file names, labels, hash or report content are exported or saved. Only session counts, timing and source-span counts are shown.
+
+Known accuracy = correct known values / (correct known values + mismatches + missing + unexpected). Correctly matching unknowns are reported separately and never increase accuracy. A corpus target requires at least two distinct PDFs, at least 1,000 scored checks, zero missing and unexpected entries, and measured accuracy >= 99.9%. These are operational minimums, not a statistical guarantee. The application cannot establish whether a human genuinely labeled every source field; independent review is mandatory. Report performance and correctness separately. Do not call the gate satisfied without real independent labels and recorded counts; synthetic tests are not a real-report benchmark.
+
+## Status
+
+- Prior verified boundary fixes: PR #9, 251 passing tests.
+- Native SmartCredit HTML and IdentityIQ validation removed from Priority 1 scope.
+- Real-report full-field accuracy: unverified until independently labeled PDFs are available.
+- This is a narrower underwriting-field accuracy benchmark, not a claim that every item in a consumer credit disclosure is extracted.
+
+## Supplemental account metadata (v9)
+
+The SmartCredit coordinate adapter preserves explicit individual, joint, authorized-user and terminated ownership labels, plus exact printed opening and reporting dates and separate source-page references. Unknown values remain null. A missing or conflicting source location prevents persistence of that reading. Dates must be valid, no later than the reconciled snapshot, and chronologically consistent. Supplemental values are not independently verified by ordinary report acceptance and are not used as matching facts. Existing reports are not backfilled. The private golden label set now includes result/accounts/N/{ownership,openedOn,reportedOn}; re-label independently from the PDF, never from parser output.
+
+## Printed population count (v10)
+
+Preserve the printed Total Accounts summary as `total_tradelines` only if an original PDF source location exists. Add its exact page to the audit evidence mapping. The owner/staff metadata panel compares verified, source-backed printed total and open counts with the independently reviewed observed account set; ambiguous or duplicate fields and absent sources block count reconciliation. Equal counts do not prove that every identity and field matches the original PDF, so populationComplete remains false and derived characteristics never feed eligibility automatically. Older reports require independently entered source-backed counts or fresh extraction; no silent backfill. Client validation accepts the new count and rejects fractional source-page numbers. Golden label files must be independently updated for the new output.
+
+## Standalone local verification build
+
+The same production extraction code now lives in `src/lib/credit-report-parser/extract.ts`, with database persistence remaining in `save.ts`. The owner audit and standalone page both call that exact module in text-only audit mode. The standalone build refuses non-loopback hosts, uses a local-only Content Security Policy, and has no authentication/database dependency. Build with `bunx vite build --config vite.offline-audit.config.ts`; CI packages the static build after a synthetic Chrome smoke test that compares ten independently specified source readings. Extract the `offline-smartcredit-audit` artifact, serve it with Python on loopback as described in its README, and select private PDFs and independent labels only from a local folder outside the repository. No source documents or labels are included in CI. Counts-only export excludes filenames, hashes, raw readings and source-location keys. Synthetic smoke does not replace the actual private full-field benchmark.
+
+
+
+---
+
+# Source: scripts/research-bofa-typical-score-reference-dry-run-2026-12-01.sql
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-bofa-typical-score-reference-dry-run-2026-12-01.sql
+
+````sql
+-- Reference notes only. Dry-run by default; never activates a lender rule.
+BEGIN;
+WITH evidence(product_id,product_name,seed_key,url) AS (VALUES
+ ('d977add7-50f8-4e22-9fea-7f3045f3a867'::uuid,'Bank of America Business Advantage Credit Line','bofa-unsecured-line-typical-fico','https://business.bankofamerica.com/en/business-loans/unsecured-line-of-credit'),
+ ('9f1a6690-4a9c-419f-8cc6-24765690f6d0'::uuid,'Bank of America Business Advantage Term Loan','bofa-term-typical-fico','https://business.bankofamerica.com/en/business-loans/unsecured-loan')
+)
+INSERT INTO public.source_review_candidates
+(product_id,seed_key,criterion,scope,representable,not_enforced_reason,source_title,source_url,source_locator,verified_on,version_label,evidence_status,stale_after_days)
+SELECT p.id,e.seed_key,'Personal FICO above 700 is typically required.',
+ e.product_name || '; unsecured product only; personal score guidance.',false,
+ 'Typical profile, not an absolute cutoff. Policy date, bureau and model version not established.',
+ e.product_name,e.url,'Qualifications',DATE '2026-12-01','Official page checked 2026-12-01; policy date unknown','primary_source_pending_owner',90
+FROM evidence e
+JOIN public.lender_products p ON p.id=e.product_id AND p.name=e.product_name
+JOIN public.lenders l ON l.id=p.lender_id AND l.name='Bank of America'
+ON CONFLICT(seed_key) DO NOTHING RETURNING seed_key,review_status,representable;
+ROLLBACK;
+
+````
+
+
+---
+
+# Source: scripts/research-catalog-2026-11-29.sql
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-catalog-2026-11-29.sql
+
+````sql
+-- Dated primary evidence only. No eligibility rules, no client information.
+-- Idempotent: do not overwrite owner-edited products.
+WITH evidence(lender_name,product_name,product_type,url,amount_kind,scope,apr_min,apr_max,apr_date,note) AS (VALUES
+  ('American Express', 'American Express Graphite Business Cash Unlimited Card', 'business_credit_card', 'https://www.americanexpress.com/content/dam/amex/en-us/company/legal/cardmember-agreements/public-site-adhoc-2026-03-25-graphite/graphite-business-cash-unlimited-03-25-2026.pdf', 'unknown', 'Business card; Pay Over Time terms; new application availability must be checked', NULL, NULL, NULL, 'Agreement dated 2026-03-25. Pay Over Time pricing is variable Prime + 10.99 to 21.74 percentage points; not a fixed APR or fixed credit limit. Annual fee $295. No published minimum score verified.'),
+  ('Elan Financial Services', 'Elan Unlimited Cash Card', 'credit_card', 'https://www.elanfinancialservices.com/credit-card/news-and-community/unlimited-cash-card.html', 'credit_limit', 'Consumer card distributed through Elan financial institution partners', NULL, NULL, NULL, 'Issuer launch dated 2026-10-05. Partner-specific access, pricing, limit and underwriting criteria remain unverified.'),
+  ('Fifth Third Bank', 'Fifth Third Truly Simple Credit Card', 'credit_card', 'https://www.53.com/content/fifth-third/en/media-center/press-releases/2026/press-release-2026-09-01.html', 'credit_limit', 'Consumer credit card; dated issuer launch', 18.49, 29.49, '2026-08-25', 'Launch 2026-09-01. Variable standard purchase APR as of 2026-08-25; 0% introductory purchase and balance transfer APR for 18 months at launch. No approval cutoff or credit limit published.'),
+  ('Navy Federal Credit Union', 'Navy Federal GO REWARDS Credit Card', 'credit_card', 'https://aec-content.navyfederal.org/content/dam/nfculibs/pdfs/credit-debit-cards/nfcu_573go.pdf', 'credit_limit', 'Consumer credit union card; membership and current availability must be confirmed', 13.74, 18, '2026-11-02', 'Issuer disclosure dated 2026-11-02. Standard variable purchase APR range; promotional purchase APR not included in standard range. No score threshold or credit limit verified.'),
+  ('Zions Bank', 'Zions AmaZing Rate Business Card', 'business_credit_card', 'https://www.zionsbank.com/content/dam/zbna/disclosures/localized/zfnb/business/business-credit/business-credit-card-agreementut.pdf', 'credit_limit', 'Business card terms documented; new application availability not verified', NULL, NULL, NULL, 'Issuer agreement effective 2026-05-01, Addendum 2. Variable purchase APR is Prime + 6.99 percentage points. Margin is not absolute APR. No annual account fee in this agreement. New application availability, score threshold and credit limit remain unverified.'),
+  ('Zions Bank', 'Zions AmaZing Rewards Business Card', 'business_credit_card', 'https://www.zionsbank.com/content/dam/zbna/disclosures/localized/zfnb/business/business-credit/business-credit-card-agreementut.pdf', 'credit_limit', 'Business card terms documented; new application availability not verified', NULL, NULL, NULL, 'Issuer agreement effective 2026-05-01, Addendum 2. Variable purchase APR is Prime + 10.99 percentage points. Margin is not absolute APR. No annual account fee in this agreement. New application availability, score threshold and credit limit remain unverified.'),
+  ('Zions Bank', 'Zions AmaZing Cash Business Card', 'business_credit_card', 'https://www.zionsbank.com/content/dam/zbna/disclosures/localized/zfnb/business/business-credit/business-credit-card-agreementut.pdf', 'credit_limit', 'Business card terms documented; new application availability not verified', NULL, NULL, NULL, 'Issuer agreement effective 2026-05-01, Addendum 2. Variable purchase APR is Prime + 10.99 percentage points. Margin is not absolute APR. No annual account fee in this agreement. New application availability, score threshold and credit limit remain unverified.')
+)
+INSERT INTO public.lender_products
+(lender_id,name,product_type,official_url,amount_kind,pull_type,research_status,channel_scope,source_verified_on,published_apr_min,published_apr_max,apr_source_url,apr_as_of,product_note)
+SELECT l.id,e.product_name,e.product_type,e.url,e.amount_kind,'unknown','partially_verified',e.scope,DATE '2026-11-29',e.apr_min,e.apr_max,CASE WHEN e.apr_min IS NOT NULL THEN e.url ELSE NULL END,e.apr_date::date,e.note
+FROM evidence e JOIN public.lenders l ON l.name=e.lender_name
+WHERE NOT EXISTS (SELECT 1 FROM public.lender_products p WHERE p.lender_id=l.id AND p.name=e.product_name)
+RETURNING name,research_status;
+
+-- Evidence notes only. No new active matching rules.
+WITH evidence(seed_key,lender_name,product_name,criterion,scope,reason,title,url,locator,version_label) AS (VALUES
+('audit-2026-11-29-keybank-pricing-780','KeyBank','KeyBank Preferred Credit Line','780 FICO is a lowest-rate pricing condition, not a general approval cutoff.','Pricing only; rate disclosure dated 2026-11-27','FICO model/version and bureau are not stated. Cannot use VantageScore or turn a pricing condition into approval eligibility.','KeyBank Preferred Credit Line rate disclosure','https://www.key.com/personal/loans-lines/personal-line-of-credit.html','Rate disclosure footnote, as of 2026-11-27','2026-11-27'),
+('audit-2026-11-29-prosper-september-recheck','Prosper','Prosper Personal Loan — Note Channel (individual borrower)','September 2026 prospectus reconfirms individual Note Channel minimum criteria. Inquiry count excludes duplicates; income must be positive. Joint criteria differ.','Individual Note Channel only; SEC prospectus dated 2026-09-02','Existing active rules are not duplicated or replaced. No verified lender-specific inquiry deduplication or joint-income implementation; retain these distinctions for review.','Prosper September 2026 prospectus','https://www.sec.gov/Archives/edgar/data/1416265/000141626526000038/prospectus-september2026.htm','Minimum eligibility criteria, Note Channel; credit bureau score','2026-09-02')
+)
+INSERT INTO public.source_review_candidates (product_id,seed_key,criterion,scope,representable,not_enforced_reason,source_title,source_url,source_locator,verified_on,version_label)
+SELECT p.id,e.seed_key,e.criterion,e.scope,false,e.reason,e.title,e.url,e.locator,DATE '2026-11-29',e.version_label
+FROM evidence e JOIN public.lenders l ON l.name=e.lender_name JOIN public.lender_products p ON p.lender_id=l.id AND p.name=e.product_name
+ON CONFLICT (seed_key) DO NOTHING
+RETURNING seed_key,review_status,representable;
+
+````
