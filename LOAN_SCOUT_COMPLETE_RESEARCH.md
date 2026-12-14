@@ -3245,3 +3245,319 @@ Reported Florida SSBCI leads: collateral support up to 80%, loan guarantee up to
 
 The prior conversation reported 23/24 broader technology relationships including 2 corroborated relationships, NOT 23 verified decision engines or 23 fully researched products. See lender-technology-reference.json. Dollar Bank is the outstanding named current technology relationship; its personal and business loans/cards remain unverified at product scope. Apex's app/servicing relationship is a lead; exact personal/business card decisioning is unresolved. For every other lender, named platform evidence is not comprehensive product-level underwriting evidence. Prior website timeouts, full-page access errors, missing URLs and source dates must remain visible. No policies activated.
 
+
+
+---
+
+# Source: docs/lender-research-reference/2026-11-30/catalog-execution-ledger.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-11-30/catalog-execution-ledger.md
+
+# Catalog execution and evidence ledger
+
+Snapshot: 2026-11-30, before PR merge and additional Prosper candidate staging. This is a reconciliation of live database records, not a policy source or a certification of complete underwriting coverage.
+
+## Coverage by lender
+
+| Lender | Products | With findings | With active rule | With pending representable rule |
+|---|---:|---:|---:|---:|
+| American Express | 4 | 2 | 0 | 1 |
+| AmeriCU | 4 | 3 | 0 | 0 |
+| Bank of America | 3 | 2 | 0 | 0 |
+| Best Egg | 1 | 1 | 0 | 0 |
+| Chase | 4 | 3 | 0 | 0 |
+| Citizens | 2 | 2 | 2 | 0 |
+| Digital Federal Credit Union (DCU) | 1 | 1 | 0 | 0 |
+| Dollar Bank | 2 | 0 | 0 | 0 |
+| Elan Financial Services | 1 | 0 | 0 | 0 |
+| Fifth Third Bank | 1 | 0 | 0 | 0 |
+| First Citizens Bank | 4 | 0 | 0 | 0 |
+| FNBO (First National Bank of Omaha) | 6 | 1 | 0 | 0 |
+| Happy Money | 1 | 1 | 0 | 0 |
+| Huntington Bank | 2 | 1 | 0 | 0 |
+| KeyBank | 5 | 4 | 0 | 0 |
+| M&T Bank | 3 | 0 | 0 | 0 |
+| My Apex Card | 0 | 0 | 0 | 0 |
+| Navy Federal Credit Union | 2 | 1 | 0 | 0 |
+| NIH Federal Credit Union | 2 | 2 | 0 | 0 |
+| Prosper | 2 | 1 | 1 | 0 |
+| SoFi | 2 | 2 | 1 | 2 |
+| Truist | 6 | 4 | 0 | 0 |
+| Wells Fargo | 2 | 2 | 0 | 0 |
+| Zions Bank | 3 | 3 | 0 | 0 |
+
+## Product-level execution worklist
+
+| Lender | Exact product | Active rules | Pending representable | Findings | Next action |
+|---|---|---:|---:|---:|---|
+| American Express | American Express Graphite Business Cash Unlimited Card | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| American Express | American Express® Business Line of Credit | 0 | 0 | 4 | Resolve date, scope, evidence or representation gaps before promotion |
+| American Express | American Express® Personal Loans | 0 | 3 | 9 | Authenticated owner source review; preserve partial coverage |
+| American Express | The Blue Business Cash™ Card | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| AmeriCU | AmeriCU AmeriCONNECT Visa Signature Rewards Card | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| AmeriCU | AmeriCU Personal Line of Credit | 0 | 0 | 1 | Resolve date, scope, evidence or representation gaps before promotion |
+| AmeriCU | AmeriCU Personal Unsecured Loan | 0 | 0 | 1 | Resolve date, scope, evidence or representation gaps before promotion |
+| AmeriCU | AmeriCU Quick Cash | 0 | 0 | 5 | Resolve date, scope, evidence or representation gaps before promotion |
+| Bank of America | Bank of America Business Advantage Credit Line | 0 | 0 | 2 | Resolve date, scope, evidence or representation gaps before promotion |
+| Bank of America | Bank of America Business Advantage Term Loan | 0 | 0 | 2 | Resolve date, scope, evidence or representation gaps before promotion |
+| Bank of America | Bank of America® Unlimited Cash Rewards Credit Card | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| Best Egg | Best Egg Personal Loan | 0 | 0 | 3 | Resolve date, scope, evidence or representation gaps before promotion |
+| Chase | Chase Business Line of Credit | 0 | 0 | 5 | Resolve date, scope, evidence or representation gaps before promotion |
+| Chase | Chase Freedom Unlimited® | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| Chase | Chase My Chase Loan® | 0 | 0 | 1 | Resolve date, scope, evidence or representation gaps before promotion |
+| Chase | Chase Term Loan | 0 | 0 | 3 | Resolve date, scope, evidence or representation gaps before promotion |
+| Citizens | Citizens Business Platinum Mastercard | 1 | 0 | 3 | Retain active scope; evaluate remaining notes separately |
+| Citizens | Citizens Everyday Points Business Mastercard | 1 | 0 | 3 | Retain active scope; evaluate remaining notes separately |
+| Digital Federal Credit Union (DCU) | DCU Signature Personal Loan | 0 | 0 | 1 | Resolve date, scope, evidence or representation gaps before promotion |
+| Dollar Bank | Dollar Bank Personal Line of Credit | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| Dollar Bank | Dollar Bank Personal Term Loan | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| Elan Financial Services | Elan Unlimited Cash Card | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| Fifth Third Bank | Fifth Third Truly Simple Credit Card | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| First Citizens Bank | First Citizens Business EquityLine | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| First Citizens Bank | First Citizens Capital Line | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| First Citizens Bank | First Citizens Capital Manager | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| First Citizens Bank | First Citizens SBA Express Loans | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| FNBO (First National Bank of Omaha) | FNBO Evergreen® Business Edition® Credit Card | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| FNBO (First National Bank of Omaha) | FNBO Evergreen® Credit Card | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| FNBO (First National Bank of Omaha) | FNBO Personal Line of Credit | 0 | 0 | 1 | Resolve date, scope, evidence or representation gaps before promotion |
+| FNBO (First National Bank of Omaha) | FNBO Personal Loans | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| FNBO (First National Bank of Omaha) | FNBO Small Business Lines of Credit | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| FNBO (First National Bank of Omaha) | FNBO Small Business Loans | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| Happy Money | Happy Money The Payoff Loan | 0 | 0 | 4 | Resolve date, scope, evidence or representation gaps before promotion |
+| Huntington Bank | Huntington Business Line of Credit | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| Huntington Bank | Huntington Voice Business Credit Card | 0 | 0 | 2 | Resolve date, scope, evidence or representation gaps before promotion |
+| KeyBank | KeyBank Business Cash Rewards Card | 0 | 0 | 1 | Resolve date, scope, evidence or representation gaps before promotion |
+| KeyBank | KeyBank Business Rewards Card | 0 | 0 | 1 | Resolve date, scope, evidence or representation gaps before promotion |
+| KeyBank | KeyBank Lines of Credit | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| KeyBank | KeyBank Personal Loan | 0 | 0 | 1 | Resolve date, scope, evidence or representation gaps before promotion |
+| KeyBank | KeyBank Preferred Credit Line | 0 | 0 | 1 | Resolve date, scope, evidence or representation gaps before promotion |
+| M&T Bank | M&T Business Access Line of Credit | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| M&T Bank | M&T FlexLine of Credit | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| M&T Bank | M&T Term Loans | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| My Apex Card | No confirmed product | 0 | 0 | 0 | Establish exact issuer and product; do not invent catalog entry |
+| Navy Federal Credit Union | Navy Federal GO BIZ Rewards Visa Credit Card | 0 | 0 | 3 | Resolve date, scope, evidence or representation gaps before promotion |
+| Navy Federal Credit Union | Navy Federal GO REWARDS Credit Card | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| NIH Federal Credit Union | NIH FCU Personal Line of Credit | 0 | 0 | 1 | Resolve date, scope, evidence or representation gaps before promotion |
+| NIH Federal Credit Union | NIH FCU Personal Loan | 0 | 0 | 1 | Resolve date, scope, evidence or representation gaps before promotion |
+| Prosper | Prosper Personal Loan | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| Prosper | Prosper Personal Loan — Note Channel (individual borrower) | 6 | 0 | 12 | Retain active scope; evaluate remaining notes separately |
+| SoFi | SoFi Personal Loan | 0 | 2 | 6 | Authenticated owner source review; preserve partial coverage |
+| SoFi | SoFi Small Business Loan — offer-based working capital | 1 | 1 | 5 | Authenticated owner source review; preserve partial coverage |
+| Truist | Truist Business Cash Rewards Credit Card | 0 | 0 | 1 | Resolve date, scope, evidence or representation gaps before promotion |
+| Truist | Truist Business Premium Credit Card | 0 | 0 | 1 | Resolve date, scope, evidence or representation gaps before promotion |
+| Truist | Truist Business Travel Rewards Credit Card | 0 | 0 | 1 | Resolve date, scope, evidence or representation gaps before promotion |
+| Truist | Truist Simple Business Loan | 0 | 0 | 2 | Resolve date, scope, evidence or representation gaps before promotion |
+| Truist | Truist Small business line of credit | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| Truist | Truist Unsecured Personal Loans | 0 | 0 | 0 | Obtain exact dated primary underwriting evidence; manual review only |
+| Wells Fargo | Wells Fargo BusinessLine® line of credit | 0 | 0 | 3 | Resolve date, scope, evidence or representation gaps before promotion |
+| Wells Fargo | Wells Fargo Personal Loan | 0 | 0 | 1 | Resolve date, scope, evidence or representation gaps before promotion |
+| Zions Bank | Zions AmaZing Cash Business Card | 0 | 0 | 1 | Resolve date, scope, evidence or representation gaps before promotion |
+| Zions Bank | Zions AmaZing Rate Business Card | 0 | 0 | 1 | Resolve date, scope, evidence or representation gaps before promotion |
+| Zions Bank | Zions AmaZing Rewards Business Card | 0 | 0 | 1 | Resolve date, scope, evidence or representation gaps before promotion |
+
+## Sources reconciled
+
+- Live lender catalog, active rules, and source review candidates.
+- `docs/lender-research-reference/2026-11-29/`: archive is reference-only; no wholesale import.
+- Existing research SQL scripts and original catalog seeds: preserve existing identities and review decisions.
+- Owner's reconciled 24-lender underwriting/RBP report: pricing and unconfirmed numeric assertions are not verified hard rules.
+
+The 12 new live findings (Amex business line, Best Egg, KeyBank personal loan, DCU Signature, Wells Fargo BusinessLine, Happy Money, AmeriCU Quick Cash) remain nonrepresentable notes pending specific evidence. Existing six representable candidates from PR #65 remain subject to authenticated owner review. Prosper's Note Channel deduplicated inquiry predicate requires a lender-confirmed document-backed count and is not a generic report inquiry calculation. No new database DDL, no direct activation, no applicant data, no approval odds.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-11-30/eight-priority-implementation.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-11-30/eight-priority-implementation.md
+
+# Eight-priority policy conversion — 2026-11-30
+
+This is a staff preparation and policy configuration change, not an automated credit decision. All eight priorities have scoped preparation instructions tied to the retained source row, product and URL. The conditional Truist illustration is local-only and not an approved amount.
+
+## Enforcement candidates
+
+Four exact dated primary-source conditions have new dedicated evaluators, verified goal questions, goal isolation and missing-input handling:
+- Amex repeat personal loan: prior acceptance, at least 60 completed days after most recent agreement and new pre-approved offer; October 23, 2026 terms.
+- Best Egg: resulting open-loan count at most two; second simultaneous loan standing and positive payment history confirmed by lender; November 21, 2025 help article.
+- Best Egg: verifiable personal checking account for application, December 4, 2025 help article. No sensitive account or routing numbers collected.
+
+Best Egg combined balance definition is not resolved by the dated page; do not turn it into a proposed-amount formula. Keep the current conflicting state list separate.
+
+## Preparation, not underwriting rejection
+
+- DCU membership: January 22, 2026 public membership disclosure applies before opening a loan. Do not reject an application based on existing membership.
+- NIH FCU personal loan and line: retained undated funding-stage membership notes; the indexed official application page explicitly lists both products and states membership is required at disbursement, not application. Policy date remains unestablished; both stay advisory.
+- First Citizens SBA Express: dated October 26, 2026 lender guidance says operation for one year is typical, not universal. Federal SOP 50 10 8.1 effective October 1, 2026 requires program-specific lender review including exceptions. Do not automate an applicant eligibility decision or infer ownership/citizenship rules.
+- Truist Simple Business Loan: official undated Disclosure 1 describes 2 months gross revenue, 1 month for nonprofits and startups (<24 months), startup cap $25,000. The hypothetical arithmetic does not enforce approval, infer revenue, or replace product maximums/asset review.
+- Navy Federal GO BIZ: older undated FAQ describes possible $5,000 cap for business membership under one year; the current public FAQ omits that condition. Current applicability remains unconfirmed. Never infer a mandatory cap or rejection.
+
+## Database integration
+
+The existing 28 rule-key allowlist cannot represent the four new types. The proposed SQL package defaults to isolated dry run. It adds four exact source/product/input/version scope checks, retains existing six-key constraints, compares RLS/ACL/trigger/owner approval function fingerprints and row counts, and runs 122 synthetic checks. The dry run completed without SQL error and subsequent live readback showed zero new permanent constraints, 24 active rules and 124 findings. The direct SQL connector warned about managed migration tracking even for temporary DDL.
+
+**Prefer Lovable-managed schema changes, and reconcile the previous direct SQL migration with Lovable support before any additional permanent DDL.** No managed migration directory or journal edits. Do not apply a second unmanaged migration merely to get a green status. The exact package is saved in scripts/owner-schema-migrations/20261130-repeat-rule-keys.sql, with separate candidate staging and guarded rollback. Stage only after exact schema and deployed engine are verified; authenticated owner review remains required. Rollback refuses to delete evidence. No rule activation is implied by code or a dry run.
+
+All eight priorities are accounted for, but not all are eligible for hard rules. No real applicant records, credentials or loan applications are used.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-11-30/repository-reconciliation.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-11-30/repository-reconciliation.md
+
+# Repository research reconciliation — 2026-11-30
+
+Scope: indexed repository search for underwriting, eligibility, research, source-review candidates, 2025, and bureau pulls; actual source file reads and live database seed-key comparisons. This is not a certification that every Git object, historical branch or external research report was examined.
+
+## Reconciled evidence
+
+- November 16 original seed: all 13 static candidate keys present.
+- November 29 research SQL: checked the literal evidence keys across ten research and Amex seed files; no missing literal candidate key found. The generated three Zions credit-investigation keys are present. The two audit keys in research-catalog are present.
+- Reference README, supplemental research, implementation handoff, family matrix, and technology roster were consulted. Family coverage is 96 lender/family rows with unknown fields; not 96 named products or usable policies. The technology roster is an institutional/vendor reference, not a product approval matrix.
+- Original archive is reference-only; do not blindly replay historical SQL or duplicate reviewed rows.
+
+## Recovered leads and live notes
+
+Four new non-enforced notes inserted idempotently:
+- bofa-unsecured-line-official-current-ownership: minimum two years under existing ownership, exact unsecured line; https://business.bankofamerica.com/en/business-loans/unsecured-line-of-credit
+- keybank-preferred-line-official-residency: AK, CO, CT, ID, IN, MA, ME, MI, NY, OH, OR, PA, UT, VT, WA; https://www.key.com/personal/loans-lines/personal-line-of-credit.html
+- keybank-preferred-line-online-relationship: existing client required for online applications, not necessarily branch applications; same source.
+- keybank-unsecured-loan-lowest-rate-780: lowest-rate FICO criterion, not approval minimum; https://www.key.com/personal/loans-lines/unsecured-personal-loan.html
+
+Official sources reopened November 30; publication/effective dates not established. Retain as notes under the current August 2025–November 2026 research-date window. KeyBank Personal Loan state requirement independently reconfirmed; existing note preserved. NIH FCU and DCU product pages reopened but do not establish precise membership-at-funding policy date; no new cutoff inferred.
+
+## Catalog gaps in the archive
+
+The supplemental archive explicitly lists Bank of America Business Advantage Credit Line Cash Secured, which is absent from the 63-product live catalog. Official product page https://business.bankofamerica.com/en/business-loans/cash-secured-line-of-credit confirms six months under current ownership, $50,000 annualized revenue, bank account and security deposit requirements, $1,000–$50,000 advertised line. Current page undated; exact product scope must remain separate from unsecured credit line. Not added to catalog during this reconciliation.
+
+Other previously named research leads not in the live catalog include DCU Quick Loan, Prosper Credit Card, American Express Business Loans, Navy Federal Personal Loan, Chase Sapphire products, Citizens Business LOC and First Citizens equipment financing. These remain product-identity and current-availability leads, not established active policies. My Apex Card remains an unresolved product identity.
+
+## Live result
+
+24 lenders, 63 catalog products; 23 active rules across 11 products. Four new notes are not activations. No application code, permissions, client records, or migration schema changed. Preserve existing review and authorization controls. Next: exact dated product source recovery and engine support for remaining criteria, not generic family-level threshold import.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-11-30/staff-preparation-in-matching.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-11-30/staff-preparation-in-matching.md
+
+# Staff preparation in matching
+
+Source reconciliation date: 2026-11-30. All 20 preparation registry entries match existing source-review records on exact seed, product and URL, with non-enforcing primary-source status. Twelve new preparation actions extend the eight existing actions. Staff research reads now include the actual source version and freshness window; stale preparation is replaced with a recheck instruction in both views. The Truist illustrative calculator is hidden when its source becomes stale. No change to ranking or credit decisions.
+
+New dated source: [Prosper September 2, 2026 prospectus](https://www.sec.gov/Archives/edgar/data/1542574/000141626526000038/prospectus-september2026.htm), Borrowers p. 51, identity/financial verification p. 71, agreements p. 89. The general marketplace registration/funding requirement is a U.S. bank account, with verification of the account holder. The source is not evidence of universal Note Channel numerical credit criteria. Three distinct non-enforcing records added (general account, Note Channel account, and general prohibited-use preparation). No sensitive bank data is collected.
+
+[Huntington Voice Business Card disclosure](https://www.huntington.com/-/media/pdf/VoiceBusinessCreditCardESS.pdf?la=en), pages 1-2, form dated 09/26, accurate as of 11/2026: owner/authorized officer application authority, possible financial statement and consumer/business report requests. Do not infer universal guarantee, hard pull, or credit score. [Happy Money current approval page](https://happymoney.com/getting-approved) says zero delinquencies is ideal, not a mandatory cutoff; corrected the retained note. Other current undated lender terms remain discovery/preparation only. No new schema changes, active rules, or credit decisions.
+
+Previous direct schema migrations still need provider migration-history reconciliation; no additional unmanaged DDL in this pass. Synthetic CI only; no client records or credentials used.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-01/amex-minimum-request-candidate.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-01/amex-minimum-request-candidate.md
+
+# Amex personal-loan minimum request candidate (2026-12-01)
+
+Status: engine candidate, not staged or activated. The live retained source row is `amex_personal_20261023_min_request`, product `29086b08-f3dc-48b9-ba73-d2cf28a8dc9b`.
+
+- Source: https://www.americanexpress.com/en-us/banking/personal-loans/terms-and-conditions/
+- Locator: Fund Disbursement
+- Source excerpt retained: requested loan amount must be at least $3,500
+- Version: Last modified 2026-10-23; effective date not stated
+- Recorded check: 2026-11-30; original note review window 180 days
+- Scope: individual Amex Personal Loans, exact offer-specific requested principal; no approval, score, funding prediction, or transfer to other products.
+
+## Proposed exact candidate configuration
+
+| Field | Value |
+|---|---|
+| rule_key | amex_personal_min_request |
+| product_id | 29086b08-f3dc-48b9-ba73-d2cf28a8dc9b |
+| threshold | 3500 |
+| text_threshold | amex_personal_2026_10_23 |
+| input_key | amex_personal_min_request_29086b08f3dc48b9ba73d2cf28a8dc9b |
+| application_mode | individual |
+| requires_verified_facts | true |
+| bureau / score_model / lookback_months | null |
+| source tier | verified_primary after owner review |
+| candidate review | pending; no automatic activation |
+| candidate seed | amex_personal_20261023_min_request-engine-v1 |
+
+## Release gates
+
+1. Exact-head CI, combined engine release, and Lovable synchronization.
+2. Reconcile managed migration history and confirm current rule/source check constraints. Live schema currently has validated scoped and repeat constraints; do not execute unmanaged DDL.
+3. Managed migration must add the rule key to both allowlists and enforce exact product, input key, source, version, threshold, mode, null bureau/model/window and verified-facts requirement. Preserve all existing constraints, RLS and owner-review RPC. No broad constraint relaxation.
+4. Isolated synthetic tests must accept only exact configuration; reject wrong source, product, amount, mode, key, version, tier, scope, or missing verification. Check existing rule/source counts and security metadata.
+5. Stage a new representable candidate only if the original source record matches the exact date, product, URL, scope and review status, with a fresh source review. Existing historical note remains unchanged. Owner review must use the established RPC.
+6. Verify authenticated production engine and questionnaire before any rule activation. Report-only evidence cannot satisfy this request-specific condition. The funding planner suppresses a verified actual request when any hypothetical request differs.
+
+The new condition is deliberately not represented as an approval score or applicant-specific funding estimate. It does not expand the number of products with active rules until the managed schema and owner review gates are met.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-01/catalog-preparation-checkpoint.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-01/catalog-preparation-checkpoint.md
+
+# Catalog preparation coverage checkpoint — 2026-12-01
+
+## Observed state
+
+- Live product catalog: 63 products.
+- 164 source-review records, including 77 pending records; none of the pending records were representable as active rules at the preceding readback.
+- 28 active rules across 12 products. Existing Citizens scoped guarantee, Prosper positive income and lender-confirmed inquiry criteria are already active; do not duplicate them.
+- PR #71 (source freshness) and PR #72 (version-bound preparation) passed CI, merged and synchronized to Lovable. PR #74 (application evidence reporting) passed CI, merged and synchronized. Main and Lovable commit observed: 28f37e63a82f6e62a6d730c75046fa020fa92030.
+
+## Candidate preparation release (this branch)
+
+The expanded registry contains 72 preparation actions across 62 products. All 72 entries were reconciled against live stored primary-source notes on exact seed, product, URL and version; no mismatches or records outside their recorded review window were observed on December 1. Wells Fargo Personal Loan is the only product without a version-bound preparation note; its existing 12-month qualifying-product relationship rule remains active. No version is fabricated for the legacy note.
+
+Preparation is advisory and grouped by program review, request planning, application, funding and servicing. Missing or changed versions, duplicate records, and stale/future-effective sources suppress the action. Undated sources are confirmation-only, and offer/pricing/servicing conditions are not hard eligibility rules.
+
+Initial PR #73 CI: 527 synthetic tests passed; six formatting errors were corrected. Exact-head rerun and merge/sync remain separate gates. PR #75 independently improves application destination provenance; only two products currently have stored application URLs with complete source metadata. No additional active rule or client outcome was created by this work.
+
+## Resume without repeating
+
+1. Verify exact-head CI and reconcile any main-branch drift before merging preparation and destination changes.
+2. Confirm Lovable source SHA separately from production release and authenticated smoke tests.
+3. Convert research into enforceable criteria only where dated, exact product/channel scope and verified facts support the rule; use the existing owner-review workflow.
+4. Preserve the managed migration-history reconciliation gate; do not apply unmanaged DDL.
+5. Maintain the distinction between research coverage, advisory preparation coverage and active-rule coverage.
+
+Counts and source metadata only; no private applicant data, credentials or real loan applications.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-01/coverage-70-evening-checkpoint.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-01/coverage-70-evening-checkpoint.md
+
+# Coverage checkpoint: December 1, 2026 (evening)
+
+Production last independently verified build: b4bc231b75a77ff8fef56021b85fb0144899264b. Live database readback: 28 active rules across 8 of 24 lenders. Target 17 distinct lenders; nine additional lenders remain necessary. No new active rules are claimed.
+
+## New targeted findings, discovery only
+TinyFish completed the Navy Federal and Happy Money research runs. Verify dates on the exact policy, not adjacent product pricing.
+
+- Navy Federal consumer card FAQ, https://www.navyfederal.org/loans-cards/credit-cards/faqs.html, section "Is there a limit on the number of credit card accounts I can open?" explicitly describes a primary-cardholder limit of three Navy Federal cards (excludes Home Equity and GO BIZ for that count) and a 90-day new-card opening restriction. The current FAQ and its employeeinfo mirror do not establish a policy publication/effective date. Dated GO REWARDS terms and rewards program versions do not establish the restriction. The FAQ is primary evidence of the current wording; the TinyFish negative finding for the dated documents is not evidence that the FAQ restriction does not exist. Keep as a lead, not an enforced GO REWARDS rule.
+- Happy Money, https://happymoney.com/support/can-i-have-more-than-one-payoff-loantm: one Happy Money loan at a time, with refinancing of an existing loan a separate path. https://happymoney.com/support/how-often-can-i-refinance-my-happy-money-loan and https://happymoney.com/support/how-long-do-i-need-to-wait-before-i-can-refinance-my-happy-money-loan: reported limit of two refinances in a rolling 12 months and four-month holding period. https://happymoney.com/support/i-did-not-get-approved-can-i-re-apply-for-the-payoff-loantm: reported reapplication after 30 days. None of these FAQ pages yielded a qualifying publication or effective date. Recheck source before any candidate import; do not use unrelated dated rate footers, infer a time boundary, or conflate refinancing with an additional loan.
+- Chase, https://www.chase.com/business/banking/loans/business-line-of-credit and https://www.chase.com/business/support/banking/bloc-faqs: standard line of credit revenue requirement and prior fiscal-year gross revenue question, with relationship-manager exceptions and explicit permission to apply without meeting listed requirements. The source date and exact scope remain unresolved; do not classify every borrower failing a standard threshold as ineligible.
+- KeyBank, https://www.key.com/personal/loans-lines/personal-line-of-credit.html and https://www.key.com/personal/loans-lines/unsecured-personal-loan.html: both disclose the same 15-state application geography. The existing allowed_states key may be usable after dated source evidence and exact application-scope verification. The rates-as-of date is not the date of the geography restriction.
+
+No source met all activation requirements during this pass. Prioritize a different product or exact dated primary evidence next, not repeated searches of these same undated FAQs. Do not change the coverage denominator or treat pending code as activation.
+
