@@ -6717,3 +6717,327 @@ ON CONFLICT (seed_key) DO NOTHING
 RETURNING seed_key,review_status,representable;
 
 ````
+
+
+---
+
+# Source: scripts/research-citizens-2026-11-29.sql
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-citizens-2026-11-29.sql
+
+````sql
+-- November 2026 Citizens issuer disclosure, pages 1-4. No approval thresholds inferred.
+WITH evidence(name,apr_min,apr_max,intro_cycles) AS (VALUES
+ ('Citizens Business Platinum Mastercard',11.99,22.99,12),
+ ('Citizens Everyday Points Business Mastercard',14.99,24.99,6)
+)
+INSERT INTO public.lender_products
+(lender_id,name,product_type,official_url,amount_kind,pull_type,research_status,channel_scope,source_verified_on,published_apr_min,published_apr_max,apr_source_url,apr_as_of,product_note)
+SELECT l.id,e.name,'business_credit_card','https://www.citizensbank.com/dam/73c97d99-dfe5-450c-b59a-b4ec014076b0/business-credit-card-disclosure-original-file.pdf','credit_limit','unknown','partially_verified',
+'Business Mastercard disclosure covering credit limits up to $50,000; personal guarantee required; actual limit and new application eligibility unknown',
+DATE '2026-11-29',e.apr_min,e.apr_max,'https://www.citizensbank.com/dam/73c97d99-dfe5-450c-b59a-b4ec014076b0/business-credit-card-disclosure-original-file.pdf',DATE '2026-11-02',
+'November 2026 disclosure: introductory purchase APR 0% for first ' || e.intro_cycles || ' billing cycles, then variable tiered pricing; no annual fee. Disclosure scope is not a guaranteed or universal maximum limit. Personal guarantee required. Offer applies to new accounts without an existing Citizens Business Mastercard. No minimum score, bureau or scoring model stated.'
+FROM evidence e JOIN public.lenders l ON l.name='Citizens'
+ON CONFLICT (lender_id,name) DO NOTHING
+RETURNING name;
+
+WITH evidence(seed_key,product_name,criterion,scope,reason,locator) AS (VALUES
+('citizens-2026-platinum-guarantee','Citizens Business Platinum Mastercard','Personal guarantee and joint liability for business card obligations required.','Business Platinum Mastercard, disclosure scope up to $50,000','No verified guarantee-consent input or supported guarantee rule; review with applicant.','November 2026 disclosure, page 1'),
+('citizens-2026-everyday-guarantee','Citizens Everyday Points Business Mastercard','Personal guarantee and joint liability for business card obligations required.','Everyday Points Business Mastercard, disclosure scope up to $50,000','No verified guarantee-consent input or supported guarantee rule; review with applicant.','November 2026 disclosure, page 1'),
+('citizens-2026-platinum-offer','Citizens Business Platinum Mastercard','Advertised offer restricted to new accounts where business has no existing Citizens Business Mastercard.','Advertised offer only; not general card approval eligibility','Offer restriction cannot be applied as universal underwriting denial.','November 2026 disclosure, page 4'),
+('citizens-2026-everyday-offer','Citizens Everyday Points Business Mastercard','Advertised offer restricted to new accounts where business has no existing Citizens Business Mastercard.','Advertised offer only; not general card approval eligibility','Offer restriction cannot be applied as universal underwriting denial.','November 2026 disclosure, page 4')
+)
+INSERT INTO public.source_review_candidates
+(product_id,seed_key,criterion,scope,representable,not_enforced_reason,source_title,source_url,source_locator,verified_on,version_label)
+SELECT p.id,e.seed_key,e.criterion,e.scope,false,e.reason,'Citizens Business Credit Card Disclosure','https://www.citizensbank.com/dam/73c97d99-dfe5-450c-b59a-b4ec014076b0/business-credit-card-disclosure-original-file.pdf',e.locator,DATE '2026-11-29','November 2026; rates as of November 2'
+FROM evidence e JOIN public.lenders l ON l.name='Citizens' JOIN public.lender_products p ON p.lender_id=l.id AND p.name=e.product_name
+ON CONFLICT (seed_key) DO NOTHING
+RETURNING seed_key,review_status;
+
+-- SoFi company filing, signed November 5, 2026; qualitative underwriting only.
+INSERT INTO public.source_review_candidates
+(product_id,seed_key,criterion,scope,representable,not_enforced_reason,source_title,source_url,source_locator,verified_on,version_label)
+SELECT p.id,'sofi-2026-q3-underwriting','SoFi personal loan underwriting considers credit report attributes, industry scores, proprietary assessments and repayment capacity from free cash flow.',
+'Personal lending; Q3 2026 company disclosure, not a channel-specific eligibility matrix',false,
+'No exact model, bureau, numeric cutoff or cash-flow formula disclosed; cannot enforce.',
+'SoFi Technologies Q3 2026 Form 10-Q','https://www.sec.gov/Archives/edgar/data/1818874/000181887426000070/sofi-20260930.htm',
+'Management discussion, underwriting process; signed November 5, 2026',DATE '2026-11-29','2026-11-05'
+FROM public.lenders l JOIN public.lender_products p ON p.lender_id=l.id
+WHERE l.name='SoFi' AND p.name='SoFi Personal Loan'
+ON CONFLICT (seed_key) DO NOTHING
+RETURNING seed_key,review_status;
+
+````
+
+
+---
+
+# Source: scripts/research-huntington-americu-prosper-2026-11-29.sql
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-huntington-americu-prosper-2026-11-29.sql
+
+````sql
+-- Dated evidence only. Never activate unreviewed rules.
+-- Huntington November 2026 rendered disclosure; omit pricing because PDF text and rendered page differ.
+INSERT INTO public.lender_products
+(lender_id,name,product_type,official_url,amount_kind,pull_type,research_status,channel_scope,source_verified_on,product_note)
+SELECT id,'Huntington Voice Business Credit Card','business_credit_card',
+'https://www.huntington.com/-/media/pdf/VoiceBusinessCreditCardESS.pdf?la=en','credit_limit','unknown','partially_verified',
+'Voice Business credit card; November 2026 terms and conditions, pages 1-2',DATE '2026-11-29',
+'Business-use-only card. Authorized officer or owner applies; additional financial statements may be requested. Guarantors who agree to guarantee are jointly liable; universal guarantee requirement not established. Pricing omitted because rendered PDF and text extraction disagree.'
+FROM public.lenders WHERE name='Huntington Bank'
+ON CONFLICT(lender_id,name) DO NOTHING RETURNING name;
+
+WITH evidence(lender,product,seed_key,criterion,scope,reason,title,url,locator,version_label) AS (VALUES
+ ('Huntington Bank','Huntington Voice Business Credit Card','huntington-2026-voice-application',
+  'Applicant must be at least 18; owner or authorized officer applies for the business. Financial statements may be requested. Consumer and business credit reports may be obtained.',
+  'Voice Business Credit Card application and credit report authorization, November 2026 rendered disclosure.',
+  'Age and officer authorization have no supported verified input; discretionary documentation and credit access do not establish a minimum score or pull type.',
+  'Voice Business Credit Card Terms and Conditions','https://www.huntington.com/-/media/pdf/VoiceBusinessCreditCardESS.pdf?la=en','Rendered pages 1-2; form 09/26, information as of 11/2026','2026-11'),
+ ('Huntington Bank','Huntington Voice Business Credit Card','huntington-2026-voice-guarantee',
+  'When an applicant agrees to guarantee the account, that guarantor and the business are jointly and severally liable.',
+  'Voice Business Credit Card application agreement; conditional guarantee liability.',
+  'The source does not require every applicant to guarantee. Do not enforce a universal guarantee rule.',
+  'Voice Business Credit Card Terms and Conditions','https://www.huntington.com/-/media/pdf/VoiceBusinessCreditCardESS.pdf?la=en','Rendered page 1; form 09/26','2026-09'),
+ ('AmeriCU','AmeriCU Personal Unsecured Loan','americu-2026-personal-unsecured-pricing',
+  'Unsecured personal loan rate and term depend on credit history and underwriting; marketed maximum up to $50,000 depends on score.',
+  'Signature, Personal and Unsecured Loans pricing dated November 29, 2026.',
+  'No exact score threshold, bureau or model disclosed. Starting APR is not a full range.',
+  'AmeriCU Current Rates','https://www.americu.org/current-rates/','Signature, Personal and Unsecured Loans; November 29, 2026','2026-11-29'),
+ ('AmeriCU','AmeriCU Personal Line of Credit','americu-2026-personal-line-pricing',
+  'Marketed unsecured personal line up to $5,000; terms depend on credit history and credit approval.',
+  'Personal Line of Credit rate disclosure dated November 29, 2026.',
+  'No exact minimum score, model or bureau disclosed. Starting APR is not a full range.',
+  'AmeriCU Current Rates','https://www.americu.org/current-rates/','Personal Line of Credit; November 29, 2026','2026-11-29'),
+ ('Prosper','Prosper Personal Loan — Note Channel (individual borrower)','prosper-2026-note-existing-loan',
+  'A second outstanding loan requires the first to be current, held at least six months, and combined outstanding principal within the published maximum, plus prior-borrower constraints.',
+  'Note Channel, existing Prosper borrower with an outstanding loan; September 2, 2026 prospectus.',
+  'Conditional on existing Prosper relationship and aggregate principal; not general minimum membership age.',
+  'Prosper Funding LLC September 2026 prospectus','https://www.sec.gov/Archives/edgar/data/1416265/000141626526000038/prospectus-september2026.htm','Borrowers; existing loan restrictions','2026-09-02'),
+ ('Prosper','Prosper Personal Loan — Note Channel (individual borrower)','prosper-2026-note-prior-borrower',
+  'Returning borrowers must have no prior Prosper loan charge-offs and no Prosper loan delinquency exceeding 15 days during the preceding 12 months.',
+  'Note Channel prior Prosper borrowers only; September 2, 2026 prospectus.',
+  'Lender-specific internal payment history; report-wide charge-offs and late counts cannot substitute.',
+  'Prosper Funding LLC September 2026 prospectus','https://www.sec.gov/Archives/edgar/data/1416265/000141626526000038/prospectus-september2026.htm','Borrowers; prior-borrower restrictions','2026-09-02')
+)
+INSERT INTO public.source_review_candidates
+(product_id,seed_key,criterion,scope,representable,not_enforced_reason,source_title,source_url,source_locator,verified_on,version_label,evidence_status)
+SELECT p.id,e.seed_key,e.criterion,e.scope,false,e.reason,e.title,e.url,e.locator,DATE '2026-11-29',e.version_label,'primary_source_pending_owner'
+FROM evidence e JOIN public.lenders l ON l.name=e.lender JOIN public.lender_products p ON p.lender_id=l.id AND p.name=e.product
+ON CONFLICT(seed_key) DO NOTHING RETURNING seed_key,review_status;
+
+````
+
+
+---
+
+# Source: scripts/research-keybank-amex-happymoney-2026-11-29.sql
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-keybank-amex-happymoney-2026-11-29.sql
+
+````sql
+-- Only new dated research; preserve existing pricing and owner review decisions.
+WITH evidence(lender,product,seed_key,criterion,scope,reason,title,url,locator,version_label,evidence_status) AS (VALUES
+ ('KeyBank','KeyBank Business Rewards Card','keybank-2026-rewards-financial-review',
+  'Issuer may request annual financial statements and guarantor financial statements within 30 calendar days, and quarterly statements on request. Standard APR pricing varies with creditworthiness.',
+  'Business Rewards Mastercard agreement, ongoing account obligations and dated pricing, not initial credit eligibility.',
+  'No numeric score, financial threshold, exact bureau or universal guarantee requirement disclosed.',
+  'KeyBank Business Rewards Mastercard Cardmember Agreement',
+  'https://online1.keybank.com/dcm/GetEdasDisclosure?action=special&bn=101&name=KeyBank+Business+Rewards+MasterCard+CardMember+Agreement&output=html_complete&pa=INST&pd=1601&pg=CCA&sp=SBRR',
+  'Financial/Management Information; Rates and Fees Table, as of November 25, 2026','2026-11-25','primary_source_pending_owner'),
+ ('KeyBank','KeyBank Business Cash Rewards Card','keybank-2026-cash-financial-review',
+  'Issuer can request annual and guarantor financial statements within 30 calendar days and quarterly statements when requested. The variable standard purchase APR depends on creditworthiness.',
+  'Business Cash Rewards Mastercard agreement, ongoing account obligations and dated pricing, not initial credit eligibility.',
+  'No exact bureau, score model, score cutoff or quantified business financial eligibility disclosed.',
+  'KeyBank Business Cash Rewards Mastercard Cardmember Agreement',
+  'https://online1.keybank.com/dcm/GetEdasDisclosure?action=special&bn=101&name=KeyBank+Business+CashBack+MasterCard+Cardholder+Agreement.xml&output=html_complete&pa=INST&pd=101&pg=CCA&sp=SBCR',
+  'Financial/Management Information; Rates and Fees Table, as of November 29, 2026','2026-11-29','primary_source_pending_owner'),
+ ('American Express','American Express® Business Line of Credit','amex-2026-commercial-credit-context',
+  'Commercial underwriting considers company size, financial information, commercial bureau data and, for small business accounts, consumer bureau information.',
+  'Company-wide commercial credit practice; context only, not a Business Line of Credit eligibility matrix.',
+  'No product-specific bureau, score model, or numeric minimum is stated in this dated disclosure.',
+  'American Express 2025-2026 Sustainability Disclosure',
+  'https://s26.q4cdn.com/747928648/files/doc_downloads/2026/10/AXP_2025-2026_Sustainability-Disclosure.pdf',
+  'Page 7, Fair Lending and Financing; 2026 disclosure','2026-10','primary_source_pending_owner'),
+ ('Happy Money','Happy Money The Payoff Loan','happymoney-2026-inquiry-and-use',
+  'The rate check is a soft inquiry; signing the loan agreement triggers a hard inquiry. Loan proceeds are limited to personal, family or household purposes.',
+  'Happy Money lending partner disclosures in September 16, 2026 article; application process and use restrictions.',
+  'Not a credit score cutoff; no exact hard-pull bureau or model given.',
+  'The 2026 Credit Check-In by Happy Money',
+  'https://happymoney.com/articles/credit-check-in-2026',
+  'September 16, 2026, lending disclosure footnotes','2026-09-16','primary_source_pending_owner'),
+ ('Happy Money','Happy Money The Payoff Loan','happymoney-2026-secondary-dti-history',
+  'A dated third-party review reports a maximum DTI of 55% including housing and at least two years of credit history.',
+  'Secondary reported personal loan requirements, not independently verified by a dated lender policy.',
+  'Do not enforce secondary thresholds. Exact DTI methodology and history definition require primary evidence.',
+  'Happy Money 2026 Personal Loan Review',
+  'https://www.nerdwallet.com/personal-loans/reviews/happy-money-personal-loans',
+  'Borrowing requirements, last updated July 27, 2026','2026-07-27','secondary_source_pending_owner')
+)
+INSERT INTO public.source_review_candidates
+(product_id,seed_key,criterion,scope,representable,not_enforced_reason,source_title,source_url,source_locator,verified_on,version_label,evidence_status)
+SELECT p.id,e.seed_key,e.criterion,e.scope,false,e.reason,e.title,e.url,e.locator,DATE '2026-11-29',e.version_label,e.evidence_status
+FROM evidence e JOIN public.lenders l ON l.name=e.lender JOIN public.lender_products p ON p.lender_id=l.id AND p.name=e.product
+ON CONFLICT(seed_key) DO NOTHING RETURNING seed_key,review_status,evidence_status;
+
+````
+
+
+---
+
+# Source: scripts/research-matching-sofi-2026-11-29.sql
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-matching-sofi-2026-11-29.sql
+
+````sql
+-- Public source evidence only; no activation or existing-record modifications.
+-- SoFi Personal Loan Eligibility, current as of December 2025, re-opened 2026-11-29.
+-- Owner-expanded archive window begins July 2025; no fabricated exact publication day.
+WITH evidence(seed_key,criterion,scope,reason,locator) AS (VALUES
+ ('sofi-2025-personal-employment-alternatives',
+  'Personal loan eligibility considers employment, sufficient alternative income, or an employment offer starting within 90 days.',
+  'SoFi Personal Loan Eligibility; criteria current as of December 2025, corroborated by 2026 Help Center.',
+  'Alternative qualification paths are not equivalent to a single minimum income or employment-duration threshold.',
+  'Personal Loan Eligibility, employment condition'),
+ ('sofi-2025-personal-repeat-payment-history',
+  'For an additional personal loan, each existing SoFi personal loan must have at least three payments made and its three latest payments must have been timely.',
+  'SoFi Personal Loan Eligibility; existing SoFi personal loan borrowers only; criteria current as of December 2025.',
+  'Requires lender-specific, per-loan verified payment history; generic bureau late-payment counts cannot establish this.',
+  'Personal Loan Eligibility, existing personal loan condition')
+)
+INSERT INTO public.source_review_candidates
+(product_id,seed_key,criterion,scope,representable,not_enforced_reason,source_title,source_url,source_locator,verified_on,version_label,evidence_status)
+SELECT p.id,e.seed_key,e.criterion,e.scope,false,e.reason,'SoFi Eligibility Criteria',
+'https://www.sofi.com/eligibility-criteria/',e.locator,DATE '2026-11-29','2025-12 (month precision)','primary_source_pending_owner'
+FROM evidence e JOIN public.lenders l ON l.name='SoFi'
+JOIN public.lender_products p ON p.lender_id=l.id AND p.name='SoFi Personal Loan'
+ON CONFLICT(seed_key) DO NOTHING RETURNING seed_key,review_status;
+
+````
+
+
+---
+
+# Source: scripts/research-nfcu-business-2026-11-29.sql
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-nfcu-business-2026-11-29.sql
+
+````sql
+-- New product evidence from Navy Federal's August 2026 business application,
+-- October 2026 agreement and November 2, 2026 dated pricing. No activation.
+INSERT INTO public.lender_products
+(lender_id,name,product_type,official_url,amount_kind,pull_type,research_status,channel_scope,source_verified_on,published_apr_min,published_apr_max,apr_source_url,apr_as_of,product_note)
+SELECT l.id,'Navy Federal GO BIZ Rewards Visa Credit Card','business_credit_card',
+'https://www.navyfederal.org/services/business/credit-cards.html','credit_limit','unknown','partially_verified',
+'Business Visa applications; August 2026 form allows new Visa applications and Visa increases, Mastercard increases only',
+DATE '2026-11-29',16.90,18.00,'https://www.navyfederal.org/services/business/credit-cards.html',DATE '2026-11-02',
+'Standard variable APR as of November 2, 2026. October 2026 agreement documents no annual fee, commercial use only, and personal liability for guarantors. No published exact credit score cutoff, limit or pull type verified. Application availability not guaranteed.'
+FROM public.lenders l WHERE l.name='Navy Federal Credit Union'
+ON CONFLICT (lender_id,name) DO NOTHING
+RETURNING name;
+
+WITH evidence(seed_key,criterion,scope,reason,title,url,locator,version_label) AS (VALUES
+('nfcu-2026-gobiz-guarantor','Guarantors are personally liable for card transactions, interest and charges; consumer credit reports may be obtained for guarantors.','GO BIZ Rewards card agreement; obligations of guarantors','Agreement does not specify every applicant who must guarantee, exact credit bureau, model, or inquiry type. Keep as a note.','GO BIZ Rewards Credit Card Agreement and Disclosure','https://aec-content.navyfederal.org/content/dam/nfculibs/pdfs/business-solutions/nfcu_573b.pdf','Promise to Pay, section d; revision 573B (10-26)','2026-10'),
+('nfcu-2026-gobiz-application-scope','August 2026 application form lists Visa as new or increase; Mastercard as increase only.','Multi-purpose business loan application form; card selection','Channel-specific form scope; not a universal approval or availability rule.','Navy Federal Multi-Purpose Business Loan Application','https://aec-content.navyfederal.org/content/dam/nfculibs/pdfs/business-solutions/nfcu_96b.pdf','Page 2, section C; form 96B (8-26)','2026-08'),
+('nfcu-2026-gobiz-documents','Business application asks about current litigation, past-due taxes, prior bankruptcy, business obligations and owner details.','Multi-purpose business application; sections E and F','Questions are documentation requirements; no automatic denial or numeric threshold is stated.','Navy Federal Multi-Purpose Business Loan Application','https://aec-content.navyfederal.org/content/dam/nfculibs/pdfs/business-solutions/nfcu_96b.pdf','Pages 2 and 3, sections E and F; form 96B (8-26)','2026-08')
+)
+INSERT INTO public.source_review_candidates
+(product_id,seed_key,criterion,scope,representable,not_enforced_reason,source_title,source_url,source_locator,verified_on,version_label)
+SELECT p.id,e.seed_key,e.criterion,e.scope,false,e.reason,e.title,e.url,e.locator,DATE '2026-11-29',e.version_label
+FROM evidence e JOIN public.lenders l ON l.name='Navy Federal Credit Union'
+JOIN public.lender_products p ON p.lender_id=l.id AND p.name='Navy Federal GO BIZ Rewards Visa Credit Card'
+ON CONFLICT (seed_key) DO NOTHING
+RETURNING seed_key,review_status;
+
+````
+
+
+---
+
+# Source: scripts/research-precise-prosper-fnbo-nihfcu-bofa-2026-11-29.sql
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-precise-prosper-fnbo-nihfcu-bofa-2026-11-29.sql
+
+````sql
+-- Dated primary evidence: September 2, 2026 Prosper prospectus, Borrowers section.
+-- Positive income is a separate strictly greater-than condition, not an inclusive $0 minimum.
+INSERT INTO public.source_review_candidates
+(product_id,seed_key,criterion,scope,representable,rule_key,threshold,text_threshold,application_mode,requires_verified_facts,source_title,source_url,source_locator,verified_on,version_label,evidence_status)
+SELECT p.id,'prosper-2026-note-positive-income',
+'Annual income must be strictly greater than zero.',
+'Individual Note Channel only; not other lending channels or joint applicants.',
+true,'min_annual_income',0,'exclusive_minimum','individual',true,
+'Prosper Funding LLC September 2026 prospectus',
+'https://www.sec.gov/Archives/edgar/data/1416265/000141626526000038/prospectus-september2026.htm',
+'Borrowers; prospectus dated September 2, 2026',DATE '2026-11-29','2026-09-02','primary_source_pending_owner'
+FROM public.lender_products p JOIN public.lenders l ON l.id=p.lender_id
+WHERE l.name='Prosper' AND p.name='Prosper Personal Loan — Note Channel (individual borrower)'
+ON CONFLICT(seed_key) DO NOTHING RETURNING seed_key,review_status;
+
+WITH evidence(lender,product,seed_key,criterion,scope,reason,title,url,locator,version_label,evidence_status) AS (VALUES
+ ('FNBO (First National Bank of Omaha)','FNBO Personal Line of Credit','fnbo-2026-personal-line-offer-region',
+  'The advertised consumer unsecured line offer applies to residents of CO, IA, IL, KS, MO, NE, SD, TX and WY within the lending area; terms depend on relationship and credit qualifications.',
+  'Dated November 2, 2026 standard variable pricing disclosure and specific introductory offer.',
+  'Offer region includes a narrower lending-area qualifier; not evidence of universal product eligibility or a minimum score.',
+  'FNBO Personal Loans and Lines of Credit',
+  'https://www.fnbo.com/personal-banking/personal-loans','Important Information, variable rates as of November 2, 2026','2026-11-02','primary_source_pending_owner'),
+ ('NIH Federal Credit Union','NIH FCU Personal Loan','nihfcu-2026-personal-loan-qualifications',
+  'Lowest advertised rates depend on credit qualifications; approved pricing also depends on credit and payment history and payment method. Automatic-debit discount is 0.25 percentage points.',
+  'Personal loan pricing as of October 30, 2026; not a credit score or approval threshold.',
+  'No exact score model, minimum score or bureau; lowest advertised rates are not a full APR range.',
+  'NIHFCU Personal Loans & Lines','https://www.nihfcu.org/personal/loans-credit-cards/consumer-loans/loans-lines/',
+  'Personal Loan Rates; all information as of October 30, 2026','2026-10-30','primary_source_pending_owner'),
+ ('NIH Federal Credit Union','NIH FCU Personal Line of Credit','nihfcu-2026-personal-line-qualifications',
+  'Approved pricing depends on credit and payment history and payment method. Advertised starting APR 10.74% includes an automatic-debit discount.',
+  'Personal line pricing as of October 30, 2026.',
+  'Starting APR is not a full pricing range or published approval threshold.',
+  'NIHFCU Personal Loans & Lines','https://www.nihfcu.org/personal/loans-credit-cards/consumer-loans/loans-lines/',
+  'Personal Line of Credit Rates; all information as of October 30, 2026','2026-10-30','primary_source_pending_owner'),
+ ('Bank of America','Bank of America Business Advantage Credit Line','bofa-2026-secondary-business-line-criteria',
+  'Dated third-party review reports 700 personal credit score, $100,000 annual revenue and two years in business for its comparison of unsecured lines.',
+  'Bankrate review, October 22, 2026; general unsecured line comparison, not confirmed exact underwriting for every channel.',
+  'Secondary report, score model and channel scope not established; primary qualification page has no verified policy date.',
+  'Bankrate business lines of credit comparison','https://www.bankrate.com/loans/small-business/business-line-of-credit/',
+  'Bank of America How to qualify; updated October 22, 2026','2026-10-22','secondary_source_pending_owner')
+)
+INSERT INTO public.source_review_candidates
+(product_id,seed_key,criterion,scope,representable,not_enforced_reason,source_title,source_url,source_locator,verified_on,version_label,evidence_status)
+SELECT p.id,e.seed_key,e.criterion,e.scope,false,e.reason,e.title,e.url,e.locator,DATE '2026-11-29',e.version_label,e.evidence_status
+FROM evidence e JOIN public.lenders l ON l.name=e.lender JOIN public.lender_products p ON p.lender_id=l.id AND p.name=e.product
+ON CONFLICT(seed_key) DO NOTHING RETURNING seed_key,review_status;
+
+````
+
+
+---
+
+# Source: scripts/research-sofi-bestegg-apex-2026-11-29.sql
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/scripts/research-sofi-bestegg-apex-2026-11-29.sql
+
+````sql
+-- New dated application guidance and secondary score evidence, no active rules.
+WITH evidence(lender,product,seed_key,criterion,scope,reason,title,url,locator,version_label,tier) AS (VALUES
+ ('SoFi','SoFi Personal Loan','sofi-2026-application-pull-and-individual-income',
+ 'Initial rate check uses a soft inquiry; proceeding with the selected loan requires a full credit report inquiry. Individual applicants use individual income; a co-borrower is needed to consider both incomes.',
+ 'Personal Loan help center page, updated approximately June 2026 (visible five-month update on November 29).',
+ 'Application process and income scope, not an exact numeric credit threshold or bureau.',
+ 'Eligibility & Applying for a SoFi Personal Loan','https://support.sofi.com/hc/en-us/articles/eligibility-applying-for-a-sofi-personal-loan',
+ 'Will checking my rate affect my credit score?; Can I include household income?', '2026-06 (relative update)','primary_source_pending_owner'),
+ ('Best Egg','Best Egg Personal Loan','best-egg-2026-wsj-personal-loan-score',
+ 'Third-party review reports a minimum score of 600 and soft rate-check inquiry; income and credit history also considered.',
+ 'WSJ Buy Side review published November 2026; personal loan, exact scoring model and bureau not stated.',
+ 'Secondary source; exact score version, bureau and channel applicability unestablished. Cannot become verified underwriting rule.',
+ 'Best Egg Personal Loans Review 2026','https://www.wsj.com/buyside/personal-finance/personal-loans/best-egg-personal-loans-review',
+ 'Minimum score and application eligibility discussion', '2026-11','secondary_source_pending_owner')
+)
+INSERT INTO public.source_review_candidates
+(product_id,seed_key,criterion,scope,representable,not_enforced_reason,source_title,source_url,source_locator,verified_on,version_label,evidence_status)
+SELECT p.id,e.seed_key,e.criterion,e.scope,false,e.reason,e.title,e.url,e.locator,DATE '2026-11-29',e.version_label,e.tier
+FROM evidence e JOIN public.lenders l ON l.name=e.lender JOIN public.lender_products p ON p.lender_id=l.id AND p.name=e.product
+ON CONFLICT(seed_key) DO NOTHING RETURNING seed_key,review_status;
+-- Preserve identity discovery without inventing a credit product.
+UPDATE public.lenders SET notes=concat_ws(E'\n',nullif(notes,''),'2026-03-31 SEC subsidiary exhibit identifies My Apex Card, Inc. within Pinnacle Financial Partners. No dated product underwriting or consumer application channel verified. Source: https://www.sec.gov/Archives/edgar/data/2082866/000208286626000043/a211-orgchartofsubsidiarie.htm')
+WHERE name='My Apex Card' AND coalesce(notes,'') NOT LIKE '%2026-03-31 SEC subsidiary exhibit%';
+
+````
