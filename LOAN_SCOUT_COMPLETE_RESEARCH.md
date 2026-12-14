@@ -3786,3 +3786,1788 @@ Other findings: Best Egg's current calculator page says there is no single minim
 
 No schema migration, database writes, or deletion of existing underwriting rules. No new private applicant data. Synthetic tests exercise focused compatibility and retained threshold comparisons. Preserve original funding-estimate evidence and full-mode behavior.
 
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-01/three-factor-followup.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-01/three-factor-followup.md
+
+# Three-factor research follow-up (December 1, 2026)
+
+Reference-only; not imported into runtime, not approved underwriting rules. Scope: credit score, collections, charge-offs. No applicant data.
+
+| Lender / exact product | Reported score guidance | Collection maximum | Charge-off maximum | Official source and limitation |
+|---|---|---|---|---|
+| Bank of America Business Advantage unsecured Credit Line | Personal FICO >700 is typical, not absolute | Unknown | Unknown | https://business.bankofamerica.com/en/business-loans/unsecured-line-of-credit — Qualifications section; score model/version, bureau and policy effective date not specified. |
+| Bank of America Business Advantage unsecured Term Loan | Personal FICO >700 is typical, not absolute | Unknown | Unknown | https://business.bankofamerica.com/en/business-loans/unsecured-loan — Qualifications section; dated promotional pricing does not date the score guidance. |
+| Chase Business Line of Credit | FICO >=660; already retained | Unknown | Unknown | https://www.chase.com/business/banking/loans/business-line-of-credit — score version, bureau and effective date unspecified. |
+| First Citizens business credit cards | Search extract says no fixed minimum; full page returned 403 | Unknown | Unknown | https://www.firstcitizens.com/small-business/credit-financing/credit-cards — discovery only, not an established zero-score rule. |
+| SoFi personal loan | No numeric floor disclosed in eligibility support article | Unknown | Unknown | https://support.sofi.com/hc/en-us/articles/eligibility-applying-for-a-sofi-personal-loan — updated approximately five months before review, exact date not established. |
+| Prosper Note Channel | FICO 08 >=600 already retained | Unknown | Unknown for report-wide count | https://www.sec.gov/Archives/edgar/data/1416265/000141626526000012/prosper-20251231.htm — repeat borrowers must have no previous charge-offs on Prosper marketplace loans; not a total credit report charge-off maximum. |
+
+Two Bank of America numerical product references are suitable leads for a separately labeled typical-score comparison, not a strict minimum. No new active rules or qualifying dated score thresholds established. No zero defaults, no conversion between score models, no change to approval decisions. Existing owner review and evidence gate preserved.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-01/typical-score-recovery.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-01/typical-score-recovery.md
+
+# Recovery of existing score research
+
+The November 29 supplemental archive already contains both leads below. Reopened official product pages December 1, 2026; effective dates not established. Discovery and non-enforced references only, no hard-rule activation.
+
+- Wells Fargo BusinessLine: guarantor FICO typically at least 680. https://www.wellsfargo.com/biz/business-credit/lines-of-credit/ and https://www.wellsfargo.com/biz/help/faqs/business-line/ . Existing retained note `wf-businessline-typical-fico`, exact product `759d5708-4705-4494-97cb-0b847876e520`. The new read-only helper compares only the exact retained note if its text, scope, primary evidence and review window agree. The typical guidance cannot determine eligibility.
+- First Citizens equipment financing: minimum guarantor FICO 640 in official equipment program FAQ, https://www.firstcitizens.com/small-business/credit-financing/equipment-financing-leasing/equipment-financing?sf272296479=1 and specific construction equipment page https://www.firstcitizens.com/small-business/credit-financing/equipment-financing-leasing/construction . This is an equipment-finance lead, not the bank's unsecured loan or business card cutoff. Not present in the November 30 catalog gap reconciliation; no runtime import until exact catalog identity is established. No verified model version, bureau or effective date.
+- Bank of America unsecured Business Advantage Credit Line and Term Loan: typical personal FICO strictly above 700, official product Qualifications sections (see preceding follow-up). The new source-bound helper preserves strict above versus at least. An idempotent rollback-only script prepares two distinct source notes; it has not been executed, and does not activate any rule.
+- Prosper's previously retained zero prior Prosper charge-offs criterion applies only to repeat borrowers' lender history, not report-wide collections or charge-offs. No new report-wide maximum established.
+
+The helper does not change ranking, approvals, active rules, permissions or funding estimates. No private applicant data.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-02/independent-dti-derogatory-checkpoint.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-02/independent-dti-derogatory-checkpoint.md
+
+# Independent DTI, collections and charge-off evidence checkpoint
+Date: 2026-12-02. Project: Brightpath Loan Scout. Classification: public-source metadata only.
+
+## Owner's requested rule standard
+A lender's exact-product, exact-channel published requirement may be reviewed and activated independently. Do not require a full lender underwriting profile before considering one documented DTI, collections or charge-off maximum. Missing *other* policy fields are unknown and must not silently fail or become assumed zero. For any one enforceable rule, retain its actual numerical ceiling, product/channel scope, current source URL and the report/evidence definition the engine can evaluate. An undated qualitative statement such as "DTI is considered" establishes an underwriting factor, not a numerical cutoff.
+
+## 2026-12-02 live baseline
+- 24 lenders; 63 products; 28 active rules across 8 distinct lenders.
+- 79 pending source-review records; all 79 were marked representable=false, with no pending executable rule.
+- Exactly one active minimum score key and one active max_dti_pct key. No active max_collections or max_chargeoffs keys.
+- Prosper Note Channel individual borrower's max DTI is 50% and is **already active**; never duplicate.
+- Prosper returning-borrower charge-off rule is **already active** as the composite product-specific historical condition. It is not a max number of charge-offs on a generic tri-merge report.
+
+## Fresh primary-source observations, checked with TinyFish
+- Prosper Note Channel / dated September 2026 SEC prospectus: up to 50% DTI, product- and channel-specific. https://www.sec.gov/Archives/edgar/data/1416265/000141626526000038/prospectus-september2026.htm . Existing rule remains active.
+- Prosper help: repeat borrowers must have no prior charge-offs on Prosper-originated marketplace borrower loans; do not conflate with all credit-report charge-offs. https://help.prosper.com/hc/en-us/articles/210013963-What-are-the-minimum-criteria-to-borrow-on-Prosper
+- Truist unsecured personal loan: lender states DTI and FICO are reviewed, but does not publish an exact numerical DTI maximum on this page. https://www.truist.com/loans
+- Navy Federal GO REWARDS card: monthly DTI is considered when applying; no numeric maximum published on the referenced page. This is a card, not a personal-loan rule. https://www.navyfederal.org/loans-cards/credit-cards/go-rewards.html
+- Happy Money Payoff Loan: publishes a 620 FICO minimum and describes DTI as "lower is better"; does not publish a numerical DTI cutoff here. "Current delinquencies ideally zero" is not a universal collections or charge-off limit. https://happymoney.com/getting-approved
+
+No additional pending source supplied a separate precise, supported numerical DTI, collections or charge-off maximum. Therefore there is no evidence-supported new active credit-factor rule to count from these pending records; no assumed-zero thresholds or bulk retroactive approvals.
+
+## Live migration reconciliation
+- Repository journal: 56 entries; production drizzle.__drizzle_migrations: 48, ending at 0047.
+- Existing read-only structural script run again against live database: 59 of 60 structural/seed checks passed. The only discrepancy was Prosper historical candidate effective_date compared to the source's 2026-09-02 version date.
+- The source archive documents that current structures/functions from 0048-0055 are largely present and validated despite missing journal entries. **Never replay already-applied schema changes or backfill managed journal rows by direct SQL**. Managed reconciliation of object definitions, permissions, histories and backfills is still required.
+- Lovable's managed agent was asked to execute this scope and inspect history; the turn terminated out_of_credits before a migration or code change. No journal rows were added.
+
+## GitHub enhancement in this branch
+The source-review preflight now explicitly accepts a single complete DTI, collections or charge-off criterion without requiring any other family of criteria. For the individual criterion alone it verifies a meaningful numeric limit (DTI 0-100%, nonnegative integer collection/charge-off count) and requires a known report bureau for bureau-count rules. It retains existing source freshness, product scope, owner role and approval controls. Synthetic tests cover sparse valid rules and unspecified thresholds. This is an acceptance check, **not** automatic database activation or automatic owner impersonation.
+
+## Next operational gates
+1. Run CI on this source change and synchronize the reviewed commit to Lovable through GitHub two-way sync.
+2. Complete the managed 0048-0055 journal reconciliation through Lovable's supported migration mechanism, not a manual insertion.
+3. When a fresh official exact-product source supplies a numeric DTI, collections, or charge-off policy, stage only that criterion, with evidence and precise measurement scope. It can then pass owner-authenticated review independently of other lender research.
+4. Recount active rules, 24-lender coverage and pending source records by live database readback after any authenticated rule activation.
+
+No applicant data, client credentials, fake source dates, or fabricated underwriting cutoffs were imported.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-07/focused-credit-leads.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-07/focused-credit-leads.md
+
+# Focused credit research, 2026-12-07
+
+## Primary evidence
+- SoFi Personal Loan (88a93b69-7b1b-46bc-862d-0580079fe1f7): https://www.sofi.com/eligibility-criteria/ — Personal Loan Eligibility, current as of December 2025. Eligibility considers credit score, financial history and income versus expenses. No numeric cutoff or bureau/model disclosed.
+- AmeriCU Quick Cash: https://www.americu.org/quickcash/ — credit extended based on deposit history; no numeric credit score cutoff established by this page.
+
+## Secondary discovery only
+The following publisher recommendations are not lender underwriting policies; do not enforce or rank on them. Search extracts retrieved 2026-12-07; full source verification outstanding.
+- Zions AmaZing Cash Business: 670–799, https://myfin.us/credit-cards/zions-bank/amazing-cash-for-business-review
+- Zions AmaZing Rate Business: 670–799, https://myfin.us/credit-cards/zions-bank/amazing-rate-for-business-review
+- Zions AmaZing Rewards Business: 670–799, https://myfin.us/credit-cards/zions-bank/amazing-rewards-business-review
+- Huntington Voice Business: 670–799, https://myfin.us/credit-cards/huntington/voice-business-review
+- KeyBank Business Rewards: 580–739, https://myfin.us/credit-cards/keybank/business-rewards-mastercard-review
+
+Zions secondary sources disagree on credit tier; no lender cutoff inferred. No collection or charge-off thresholds established.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-08/borrower-profile-calibration-ledger.json
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-08/borrower-profile-calibration-ledger.json
+
+````json
+{
+  "reviewedOn": "2026-12-08",
+  "researchWindow": [
+    "2026-01-01",
+    "2026-11-29"
+  ],
+  "catalogLenders": 24,
+  "catalogProducts": 63,
+  "unmappedLender": "My Apex Card",
+  "counts": {
+    "portfolio_context_only": 10,
+    "not_established": 38,
+    "matched_card_context_only": 1,
+    "institution_category_context_only": 7,
+    "reported_profile_scope_limited": 3,
+    "program_approval_aggregate": 1,
+    "exact_product_anecdote_and_category_context": 1,
+    "reported_profile_and_originated_aggregate": 1,
+    "related_channel_aggregate_only": 1
+  },
+  "meaning": "Research inventory only; no unobserved values, no active eligibility rules or validated predictions. Not established means no adequate borrower profile captured in this pass; not proof of nondisclosure.",
+  "sources": {
+    "best": {
+      "date": "2026-08-10",
+      "url": "https://www.nerdwallet.com/personal-loans/reviews/best-egg-personal-loans",
+      "scope": "Best Egg personal-loan review; secured/unsecured mix not specified",
+      "kind": "reported_typical_profile",
+      "amount": [
+        10000,
+        20000
+      ],
+      "score": [
+        690,
+        719
+      ],
+      "income": [
+        100000,
+        null
+      ],
+      "dti": [
+        31,
+        50
+      ],
+      "termMonths": 60,
+      "apr": [
+        20,
+        24.99
+      ]
+    },
+    "bestPrime": {
+      "date": "2026-09-14",
+      "url": "https://www.privatecredit.kbra.com/publications/VxPmbVbp/kbra-affirms-and-upgrades-ratings-from-marlette-funding-trusts?format=web",
+      "scope": "Marlette Prime unsecured customers; not secured customers",
+      "kind": "rating_agency_profile",
+      "averageFico": 725,
+      "averageIncome": 130000
+    },
+    "happy": {
+      "date": "2026-07-27",
+      "url": "https://www.nerdwallet.com/personal-loans/reviews/happy-money-personal-loans",
+      "scope": "Happy Money personal loan lender response; funding partner split not supplied",
+      "kind": "reported_typical_profile",
+      "amount": [
+        10000,
+        20000
+      ],
+      "score": [
+        690,
+        719
+      ],
+      "income": [
+        100000,
+        null
+      ],
+      "dti": [
+        31,
+        50
+      ],
+      "termMonths": 48,
+      "apr": [
+        15,
+        19.99
+      ]
+    },
+    "prosper": {
+      "date": "2026-07-27",
+      "url": "https://www.nerdwallet.com/personal-loans/reviews/prosper-personal-loans",
+      "scope": "General Prosper personal loans; no Note Channel split",
+      "kind": "reported_typical_profile",
+      "amount": [
+        10000,
+        20000
+      ],
+      "score": [
+        690,
+        719
+      ],
+      "income": [
+        100000,
+        null
+      ],
+      "dti": [
+        31,
+        50
+      ],
+      "termMonths": 60,
+      "apr": [
+        20,
+        24.99
+      ]
+    },
+    "prosperSec": {
+      "date": "2026-09-02",
+      "url": "https://www.sec.gov/Archives/edgar/data/1416265/000141626526000038/prospectus-september2026.htm",
+      "scope": "Marketplace historical originations across programs, not Note Channel only; amount cohort July 2009–June 2026; credit characteristics Sept 2013–June 2026; different cohort periods",
+      "kind": "primary_originated_loan_aggregate",
+      "originations": 2142754,
+      "averageLoan": 13667,
+      "averageFico8": 708,
+      "averageCurrentDelinquencies": 0.14,
+      "averageOpenLines": 12,
+      "averageTotalLines": 23.4,
+      "grades": [
+        [
+          "AA",
+          14932,
+          765,
+          0.02,
+          11.7,
+          24.9
+        ],
+        [
+          "A",
+          15280,
+          727,
+          0.08,
+          12.2,
+          24.4
+        ],
+        [
+          "B",
+          14596,
+          710,
+          0.1,
+          11.5,
+          22.2
+        ],
+        [
+          "C",
+          14220,
+          697,
+          0.16,
+          11.8,
+          22.6
+        ],
+        [
+          "D",
+          12618,
+          686,
+          0.21,
+          12.1,
+          23.2
+        ],
+        [
+          "E",
+          9442,
+          672,
+          0.29,
+          12.9,
+          24.1
+        ],
+        [
+          "HR",
+          5408,
+          657,
+          0.44,
+          12.2,
+          23.1
+        ]
+      ],
+      "gradeColumns": [
+        "rating",
+        "averageLoan",
+        "averageFico8",
+        "averageCurrentDelinquencies",
+        "averageOpenLines",
+        "averageTotalLines"
+      ]
+    },
+    "prosperMonth": {
+      "periodEnd": "2026-09-30",
+      "datePrecision": "period_end_not_publication_date",
+      "url": "https://www.prosper.com/blog/prosper-performance-update-september-2026",
+      "scope": "September 2026 platform originations; exact publication date not visible; discovery until dated release verified",
+      "kind": "primary_origination_discovery",
+      "averageLoan": 16712,
+      "weightedAverageBorrowerRate": 15.9,
+      "medianMonthlyLoanPaymentToIncome": 5.1
+    },
+    "sofi": {
+      "date": "2026-07-27",
+      "url": "https://www.nerdwallet.com/personal-loans/reviews/sofi-personal-loans",
+      "scope": "SoFi lender response for personal loans; program split unknown",
+      "kind": "reported_typical_profile",
+      "amount": [
+        20000,
+        29000
+      ],
+      "score": [
+        720,
+        null
+      ],
+      "income": [
+        100000,
+        null
+      ],
+      "dti": null,
+      "termMonths": 60,
+      "apr": [
+        10,
+        14.99
+      ]
+    },
+    "sba": {
+      "date": "2026-11-21",
+      "periodEnd": "2026-09-30",
+      "url": "https://www.crowdfundedwealth.com/articles/sba-express-loan-lenders-fy2026-limits-rates-sba-data",
+      "rawSource": "https://data.sba.gov/dataset/7a-504-foia",
+      "scope": "First-Citizens Bank & Trust Company SBA Express program, FY2026 noncancelled records, source analyst calculation; assigned lender field not necessarily original lender; raw rows not independently recomputed",
+      "kind": "secondary_approved_program_aggregate",
+      "count": 81,
+      "medianLoan": 350000,
+      "grossApproval": 23836300,
+      "medianInitialRate": 9.75
+    },
+    "sbaEarlier": {
+      "periodEnd": "2026-06-30",
+      "datePrecision": "period_end_not_publication_date",
+      "url": "https://www.sbaexpress.loans/sba-express-lenders/first-citizens-bank-and-trust-company/",
+      "scope": "FY2025 and FY2026 through June, independent time window; publication date unknown; discovery only",
+      "kind": "secondary_program_discovery",
+      "count": 88,
+      "medianLoan": 350000,
+      "averageLoan": 327610,
+      "businessOlderThan2YearsPct": 93.2,
+      "loanAtLeast100kPct": 97.7
+    },
+    "chase": {
+      "date": "2026-11-10",
+      "periodEnd": "2026-09-30",
+      "url": "https://www.sec.gov/Archives/edgar/data/1658982/000119312526454911/d185854d8k.htm",
+      "scope": "Chase Issuance Trust mature card accounts, not Freedom Unlimited originations",
+      "kind": "issuer_portfolio_context",
+      "averageCurrentLimit": 16411,
+      "averageReceivable": 1796,
+      "averageAgeMonths": 299,
+      "aggregateUtilization": 10.95
+    },
+    "bofa": {
+      "periodEnd": "2026-07-01",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.sec.gov/Archives/edgar/data/1128250/000092963826003645/exhibit99-1.htm",
+      "scope": "BA Master Trust II mature card accounts, not Unlimited Cash Rewards originations",
+      "kind": "issuer_portfolio_context",
+      "averageCurrentLimit": 19754,
+      "averagePrincipalReceivable": 3053,
+      "averageAgeMonths": 315,
+      "aggregateUtilization": 15.9
+    },
+    "fnbo": {
+      "periodEnd": "2026-03-31",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.sec.gov/Archives/edgar/data/1396730/000110465926065213/tm2614387d4_424b5.htm",
+      "scope": "FNBO Visa/Mastercard designated trust pool, no Evergreen or business card split",
+      "kind": "issuer_portfolio_context",
+      "weightedAverageCurrentLimit": 20110,
+      "averageReceivable": 1113,
+      "weightedAverageAgeYears": 14.37,
+      "aggregateUtilization": 8.78
+    },
+    "fifth": {
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.sec.gov/Archives/edgar/data/35527/000003552726000229/fifththirdbancorppresent.htm",
+      "scope": "Fifth Third aggregate outstanding card portfolio, not Truly Simple originations",
+      "kind": "issuer_portfolio_context",
+      "weightedAverageFicoAtOrigination": 743
+    },
+    "wells": {
+      "url": "https://www.nerdwallet.com/personal-loans/reviews/wells-fargo-personal-loans",
+      "scope": "Review notes limited typical borrower disclosures; exact dated profile not found",
+      "kind": "negative_disclosure_search"
+    },
+    "elan": {
+      "date": "2026-10-05",
+      "url": "https://www.elanfinancialservices.com/credit-card/news-and-community/unlimited-cash-card.html",
+      "scope": "Product launch confirmation only, no approval distribution",
+      "kind": "product_identity_only"
+    },
+    "zions": {
+      "date": "2026-03-26",
+      "url": "https://s203.q4cdn.com/215756951/files/doc_downloads/2026/03/Business-Products-Grid.pdf",
+      "scope": "Page 3 product availability grid for all three named business cards; no borrower statistics",
+      "kind": "product_identity_only"
+    },
+    "mt": {
+      "url": "https://www.mtb.com/business/business-financing/small-business-lines-of-credit",
+      "scope": "Business Access Line of Credit expressly excludes SBA-guaranteed credit; do not transfer SBA Express cohort",
+      "kind": "scope_exclusion_discovery"
+    },
+    "amexMatched": {
+      "date": "2026-11-25",
+      "url": "https://www.creditkarma.com/credit-cards/insights/the-american-express-blue-business-cash-card",
+      "kind": "matched_card_context",
+      "scope": "Editorial updated November 25; member statistics refreshed daily, snapshot date not fixed; approved or self-matched named or similar cards, no origination cohort or sample size. Income may be estimated. Discovery only for amount prediction.",
+      "averageCurrentLimit": 10298,
+      "modeCurrentLimit": 5000,
+      "averageScore": 691,
+      "averageUtilization": 28,
+      "averageEstimatedIncome": 111879
+    },
+    "navyMatched": {
+      "date": "2025-12-04",
+      "url": "https://www.creditkarma.com/credit-cards/insights/go-rewards-credit-card",
+      "kind": "matched_card_discovery",
+      "scope": "Editorial outside research window; daily statistics undated, matched similar cards included.",
+      "averageCurrentLimit": 10013,
+      "modeCurrentLimit": 1000,
+      "averageScore": 697,
+      "averageUtilization": 42.2,
+      "averageEstimatedIncome": 103120
+    },
+    "navy5300": {
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.bankregreports.com/credit-unions/navy-federal-credit-union-5536/call-report/",
+      "kind": "institution_category_context",
+      "scope": "NCUA 5300 secondary transcription accounts 396/993. All unsecured card loans, not GO REWARDS initial limits; rounded reported amount.",
+      "outstanding": 33380000000,
+      "accountCount": 5182587,
+      "approximateOutstandingPerLoan": 6441
+    },
+    "nih5300": {
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.bankregreports.com/credit-unions/national-institutes-of-health-federal-credit-union-3601/call-report/",
+      "kind": "institution_category_context",
+      "scope": "NCUA 5300 accounts 397/994, all other unsecured loans/lines; rounded outstanding amount, no product split or origination amount.",
+      "outstanding": 15200000,
+      "accountCount": 3959,
+      "approximateOutstandingPerLoan": 3839
+    },
+    "ameri5300": {
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://ncuso.org/credit-union/68433/financials/",
+      "kind": "institution_category_context",
+      "scope": "Secondary transcription of NCUA 5300; searchable excerpt reports all other unsecured loans/lines including SBA PPP; not exact loan channel. Full source page inaccessible in this pass; raw rows not verified.",
+      "outstanding": 334545476,
+      "accountCount": 23542,
+      "approximateOutstandingPerLoan": 14211
+    },
+    "dcu5300": {
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.bankregreports.com/credit-unions/first-technology-federal-credit-union-23521/call-report/",
+      "mergerSource": "https://www.dcu.org/content/dam/dcu/global/generic/documents/digitalbankingagreement.html",
+      "kind": "combined_institution_category_context",
+      "scope": "First Technology Federal Credit Union combined with DCU January 1, 2026. Accounts 397/994; both divisions pooled. No DCU Signature product split; rounded balance.",
+      "outstanding": 1350000000,
+      "accountCount": 158121,
+      "approximateOutstandingPerLoan": 8538
+    },
+    "keyConsumer": {
+      "date": "2026-08-04",
+      "periodEnd": "2026-06-30",
+      "url": "https://d18rn0p25nwr6d.cloudfront.net/CIK-0000091576/832ad666-cb3b-4909-91da-5ed8622b45ad.html",
+      "kind": "issuer_portfolio_context",
+      "scope": "10-Q Other consumer loans, amortized cost millions by refreshed FICO; mixed products including term and revolving, not applicant counts or origination scores.",
+      "scoreBands": [
+        "750+",
+        "660–749",
+        "Below 660",
+        "No score"
+      ],
+      "balancesMillions": [
+        2831,
+        952,
+        240,
+        326
+      ],
+      "totalMillions": 4349
+    },
+    "amexTrust": {
+      "periodEnd": "2026-07-31",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.sec.gov/Archives/edgar/data/1283434/000110465926106578/tm2621521-1_424h.htm",
+      "kind": "issuer_portfolio_context",
+      "scope": "American Express Credit Account Master Trust, 12,312,055 accounts including Pay Over Time; refreshed FICO receivables share, not product-specific and not applicant share.",
+      "scoreBands": [
+        "Below 560",
+        "560–659",
+        "660–699",
+        "700–759",
+        "760+",
+        "Unavailable"
+      ],
+      "receivablesPct": [
+        0.82,
+        4.59,
+        7.99,
+        29.75,
+        56.81,
+        0.03
+      ]
+    },
+    "lightstreamHistorical": {
+      "date": "2026-10-30",
+      "url": "https://www.credible.com/personal-loan/lightstream-personal-loans-review",
+      "kind": "related_discontinued_channel",
+      "scope": "Credible historical closed-loan cohort for LightStream (not Truist in-branch loans); source states online originations ended October 2026. Exclude from Truist calibration.",
+      "averageFico": 772
+    },
+    "lendingTreeMarket": {
+      "date": "2026-09-07",
+      "periodEnd": "2026-06-30",
+      "url": "https://www.lendingtree.com/personal/personal-loans-statistics/",
+      "kind": "market_closed_loan_reference",
+      "scope": "Q2 2026 closed loans $5,000–$54,999 and terms 36–83 months, not individual lender, sample count not disclosed in table.",
+      "scoreBands": [
+        "Below 560",
+        "560–579",
+        "580–619",
+        "620–639",
+        "640–659",
+        "660–679",
+        "680–719",
+        "720+"
+      ],
+      "averageAmounts": [
+        11850,
+        11516,
+        12218,
+        12942,
+        13900,
+        15291,
+        17670,
+        20121
+      ],
+      "averageApr": [
+        30.44,
+        31.58,
+        31.01,
+        29.65,
+        28.28,
+        26.64,
+        22.86,
+        15.69
+      ]
+    },
+    "credibleMarket": {
+      "url": "https://www.credible.com/personal-loan/personal-loan-statistics",
+      "datePrecision": "rolling_snapshot_discovery",
+      "kind": "market_closed_loan_reference",
+      "scope": "Search snapshot November 2025–October 2026, 75,158 closed loans; live page now rolls through November (77,071). Dynamic snapshot not fixed to publication date; discovery, no model activation. Successful prequalification distinct from approval.",
+      "closedCount": 75158,
+      "periodEnd": "2026-10-31",
+      "incomeBands": [
+        "Below 20k",
+        "20–39,999",
+        "40–59,999",
+        "60–89,999",
+        "90k+"
+      ],
+      "averageAmounts": [
+        4771,
+        7009,
+        10159,
+        14506,
+        27900
+      ],
+      "averageFico": [
+        686,
+        692,
+        691,
+        697,
+        709
+      ]
+    },
+    "navyBizJuly": {
+      "date": "2026-07-05",
+      "followupDate": "2026-07-12",
+      "url": "https://ficoforums.myfico.com/t5/Business-Credit/Approved-NFCU-GO-Biz-Credit-Card-15-000-CL/m-p/6868860/highlight/true",
+      "kind": "exact_product_self_reported_approval",
+      "scope": "Single first-person report; no independent verification, no business revenue or complete adverse-credit history. No population or approval inference.",
+      "startingLimit": 15000,
+      "reportedFico8": 700,
+      "reportedPullBureau": "experian",
+      "reportedInterestRate": 17.65,
+      "businessYears": 3,
+      "existingPersonalNavyLimits": [
+        28000,
+        23000
+      ],
+      "existingDepositRelationship": true
+    },
+    "navyBiz5300": {
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.bankregreports.com/credit-unions/navy-federal-credit-union-5536/call-report/",
+      "definitionUrl": "https://ncua.gov/files/publications/regulations/call-report-instructions-september-2025.pdf",
+      "kind": "institution_category_granted_or_purchased_context",
+      "scope": "Accounts 090C6/475C6 member commercial unsecured revolving lines granted or purchased YTD; NCUA definition includes commercial cards but also other qualifying lines and reporting thresholds. Rounded amount, not exact GO BIZ or all new accounts.",
+      "count": 15,
+      "total": 250000,
+      "approximateMean": 16667
+    },
+    "ameriCard5300": {
+      "periodEnd": "2026-06-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://ncuso.org/credit-union/68433/financials/",
+      "kind": "institution_category_context",
+      "scope": "Search excerpt of secondary NCUA transcription for charter 68433. Full page inaccessible; raw data not independently verified. All unsecured cards, not AmeriCONNECT starting limits.",
+      "outstanding": 112966839,
+      "accountCount": 34040,
+      "approximateOutstandingPerLoan": 3319
+    },
+    "amexSmallBusinessPortfolio": {
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.sec.gov/Archives/edgar/data/4962/000000496226000409/axp-20260930.htm",
+      "kind": "issuer_portfolio_context",
+      "scope": "Tables 2.1 and 2.4 aggregate small business card balances, not Graphite spending capacity or Blue Business Cash initial limits; dollar-weighted performance.",
+      "outstandingMillions": 57315,
+      "principalNetWriteOffPct": 2.3,
+      "days30PlusPastDuePct": 1.3
+    },
+    "truistCardPortfolio": {
+      "periodEnd": "2026-09-30",
+      "datePrecision": "dated_snapshot",
+      "url": "https://www.sec.gov/Archives/edgar/data/92230/000009223026000129/tfc-20260930.htm",
+      "scopeDefinitionUrl": "https://www.sec.gov/Archives/edgar/data/92230/000009223026000030/tfc-20251231.htm",
+      "kind": "issuer_portfolio_context",
+      "scope": "Combined commercial and consumer cards, no product split. Existing-client marketing strategy described in 2025 annual report filed February 2026; not a mandatory relationship requirement.",
+      "averageBalanceMillions": 4811
+    },
+    "amexPersonalOffer": {
+      "date": "2026-10-23",
+      "url": "https://www.americanexpress.com/en-us/banking/personal-loans/terms-and-conditions/?searchresult=loan+account",
+      "negativeDisclosureUrl": "https://www.nerdwallet.com/personal-loans/reviews/american-express-personal-loans",
+      "kind": "exact_product_offer_context",
+      "scope": "Official terms indicate creditworthiness and other factors set individualized preapproved offer; no published typical score, income, DTI or approved amount distribution. Actual offer is needed to establish amount. Not a statistical profile.",
+      "minRequest": 3500
+    },
+    "huntingtonSmallBusinessProcess": {
+      "date": "2026-02-13",
+      "url": "https://ir.huntington.com/regulatory-sec-filings/all-sec-filings/content/0000049196-26-000015/hban-20251231.htm",
+      "kind": "institution_underwriting_process_context",
+      "scope": "Small business loan decisions excepted from ordinary regional credit-officer authority; centralized portfolio monitoring. No exact product borrower or loan-size profile. Process context only, not used to elevate statistical coverage."
+    },
+    "cra2025Release": {
+      "date": "2026-11-05",
+      "periodEnd": "2025-12-31",
+      "url": "https://www.ffiec.gov/news/press-releases/2026/pr-11-05",
+      "flatFilesUrl": "https://www.ffiec.gov/data/cra/flat-files",
+      "transmittalUrl": "https://www.ffiec.gov/sites/default/files/data/cra/flat-files/CRA2025_Transmittal.zip",
+      "disclosureUrl": "https://www.ffiec.gov/sites/default/files/data/cra/flat-files/cra2025_Discl_D5.zip",
+      "specUrl": "https://www.ffiec.gov/sites/default/files/data/cra/flat-files/25FlatDiscSpecs.pdf",
+      "transmittalSpecUrl": "https://www.ffiec.gov/sites/default/files/data/cra/flat-files/25FlatTransSpecs.pdf",
+      "kind": "market_origination_and_acquisition_source",
+      "scope": "Actual 2025 origination counts and dollars by institution/size bucket, not exact product. ZIP downloads failed; do not claim lender-level extraction. National aggregates: 94.6% of small business originations by count <=$100k; 52.4% of originations by count and 34.1% by dollars to firms with revenue <=$1m.",
+      "shareCountAtMost100k": 94.6,
+      "shareCountRevenueAtMost1m": 52.4,
+      "shareDollarsRevenueAtMost1m": 34.1
+    }
+  },
+  "products": [
+    {
+      "productId": "e8e69801-4126-43ef-a0f5-de1b6bb52eb8",
+      "lender": "American Express",
+      "product": "American Express Graphite Business Cash Unlimited Card",
+      "type": "business_credit_card",
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "amexSmallBusinessPortfolio"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "216c1d91-903e-4d57-8319-73347a56a9b4",
+      "lender": "American Express",
+      "product": "American Express® Business Line of Credit",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "29086b08-f3dc-48b9-ba73-d2cf28a8dc9b",
+      "lender": "American Express",
+      "product": "American Express® Personal Loans",
+      "type": "personal_loan",
+      "status": "not_established",
+      "referenceKeys": [
+        "amexPersonalOffer"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "398cc09d-c632-4344-bfbb-92ca6c115732",
+      "lender": "American Express",
+      "product": "The Blue Business Cash™ Card",
+      "type": "business_credit_card",
+      "status": "matched_card_context_only",
+      "referenceKeys": [
+        "amexMatched",
+        "amexSmallBusinessPortfolio"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "38f0882e-e122-4e84-8bef-a5c76c010574",
+      "lender": "AmeriCU",
+      "product": "AmeriCU AmeriCONNECT Visa Signature Rewards Card",
+      "type": "credit_card",
+      "status": "institution_category_context_only",
+      "referenceKeys": [
+        "ameriCard5300"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "4f83773c-0064-468c-a89e-8281907f9975",
+      "lender": "AmeriCU",
+      "product": "AmeriCU Personal Line of Credit",
+      "type": "personal_line_of_credit",
+      "status": "institution_category_context_only",
+      "referenceKeys": [
+        "ameri5300"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "de60a76f-80a7-460f-800c-e2e127a0d2a1",
+      "lender": "AmeriCU",
+      "product": "AmeriCU Personal Unsecured Loan",
+      "type": "personal_loan",
+      "status": "institution_category_context_only",
+      "referenceKeys": [
+        "ameri5300"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "daf0645a-23c0-40eb-98dd-27ca3be363ae",
+      "lender": "AmeriCU",
+      "product": "AmeriCU Quick Cash",
+      "type": "personal_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "d977add7-50f8-4e22-9fea-7f3045f3a867",
+      "lender": "Bank of America",
+      "product": "Bank of America Business Advantage Credit Line",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "9f1a6690-4a9c-419f-8cc6-24765690f6d0",
+      "lender": "Bank of America",
+      "product": "Bank of America Business Advantage Term Loan",
+      "type": "business_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "6cbc5fc2-22f9-46f0-ab3e-9a2bef261c4f",
+      "lender": "Bank of America",
+      "product": "Bank of America® Unlimited Cash Rewards Credit Card",
+      "type": "credit_card",
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "bofa"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "bd4f1265-001b-457a-b2e9-03838b7f0965",
+      "lender": "Best Egg",
+      "product": "Best Egg Personal Loan",
+      "type": "personal_loan",
+      "status": "reported_profile_scope_limited",
+      "referenceKeys": [
+        "best",
+        "bestPrime"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "b9ebb396-2b8c-41f5-b660-679bc9cc7df0",
+      "lender": "Chase",
+      "product": "Chase Business Line of Credit",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "6856d793-59f5-44a1-9c15-631bc512fa46",
+      "lender": "Chase",
+      "product": "Chase Freedom Unlimited®",
+      "type": "credit_card",
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "chase"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "136335d3-b978-4a6a-ac59-b06fa6c16117",
+      "lender": "Chase",
+      "product": "Chase My Chase Loan®",
+      "type": "credit_card_feature",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "4bb750ae-5a90-49f4-9d16-0b666b263a1e",
+      "lender": "Chase",
+      "product": "Chase Term Loan",
+      "type": "business_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "835d9437-df3a-4fbe-b5ec-59418ec2e8ec",
+      "lender": "Citizens",
+      "product": "Citizens Business Platinum Mastercard",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "fc04799e-0668-4b39-b68e-3eae517155b9",
+      "lender": "Citizens",
+      "product": "Citizens Everyday Points Business Mastercard",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "cd46ee8c-b403-4ce6-a974-99279b5a385d",
+      "lender": "Digital Federal Credit Union (DCU)",
+      "product": "DCU Signature Personal Loan",
+      "type": "personal_loan",
+      "status": "institution_category_context_only",
+      "referenceKeys": [
+        "dcu5300"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "72111d6d-3a97-4ada-8700-fb39307b997a",
+      "lender": "Dollar Bank",
+      "product": "Dollar Bank Personal Line of Credit",
+      "type": "personal_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "79929431-b9a8-4ad1-a889-655aa662b17d",
+      "lender": "Dollar Bank",
+      "product": "Dollar Bank Personal Term Loan",
+      "type": "personal_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "6b65e093-59c2-4219-ab1f-dcd6f30eb900",
+      "lender": "Elan Financial Services",
+      "product": "Elan Unlimited Cash Card",
+      "type": "credit_card",
+      "status": "not_established",
+      "referenceKeys": [
+        "elan"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "028cd1c2-d1a3-4322-9ce2-33944158fafe",
+      "lender": "Fifth Third Bank",
+      "product": "Fifth Third Truly Simple Credit Card",
+      "type": "credit_card",
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "fifth"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "418fb10b-d5a8-45aa-8171-b7d9a5f8a1c7",
+      "lender": "First Citizens Bank",
+      "product": "First Citizens Business EquityLine",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "fdc3a9d1-6443-4922-a33b-624f5353a6b2",
+      "lender": "First Citizens Bank",
+      "product": "First Citizens Capital Line",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "31cf3e98-8420-4811-ac90-12dfb4bde78b",
+      "lender": "First Citizens Bank",
+      "product": "First Citizens Capital Manager",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "e88ff23b-ab75-4130-ad9c-36a87b327f42",
+      "lender": "First Citizens Bank",
+      "product": "First Citizens SBA Express Loans",
+      "type": "business_loan",
+      "status": "program_approval_aggregate",
+      "referenceKeys": [
+        "sba",
+        "sbaEarlier"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "3143314c-a041-4e08-a751-4234720f32d3",
+      "lender": "FNBO (First National Bank of Omaha)",
+      "product": "FNBO Evergreen® Business Edition® Credit Card",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "ff496a06-d378-4554-965c-7d6f354461eb",
+      "lender": "FNBO (First National Bank of Omaha)",
+      "product": "FNBO Evergreen® Credit Card",
+      "type": "credit_card",
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "fnbo"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "236f6ddf-7522-4154-86a5-2f7ba5feadcc",
+      "lender": "FNBO (First National Bank of Omaha)",
+      "product": "FNBO Personal Line of Credit",
+      "type": "personal_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "29b9620e-d73d-45c6-8a67-ce988b5d2a33",
+      "lender": "FNBO (First National Bank of Omaha)",
+      "product": "FNBO Personal Loans",
+      "type": "personal_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "902dc96b-1cf4-4271-9963-a78164dbb3e9",
+      "lender": "FNBO (First National Bank of Omaha)",
+      "product": "FNBO Small Business Lines of Credit",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "5149158b-af88-4f3e-a367-e4b7917d832c",
+      "lender": "FNBO (First National Bank of Omaha)",
+      "product": "FNBO Small Business Loans",
+      "type": "business_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "e74ec2bc-8d71-43da-997b-9a848c615c38",
+      "lender": "Happy Money",
+      "product": "Happy Money The Payoff Loan",
+      "type": "personal_loan",
+      "status": "reported_profile_scope_limited",
+      "referenceKeys": [
+        "happy"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "099ffb21-ed02-4fcd-ba05-b09258607f82",
+      "lender": "Huntington Bank",
+      "product": "Huntington Business Line of Credit",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [
+        "huntingtonSmallBusinessProcess"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "d60d6a80-23a2-453f-b42d-14d5ba30df48",
+      "lender": "Huntington Bank",
+      "product": "Huntington Voice Business Credit Card",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "ea402b1e-d9bf-4805-b213-5d21f47c43b4",
+      "lender": "KeyBank",
+      "product": "KeyBank Business Cash Rewards Card",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "84152182-9c22-48f1-b630-de32e225d475",
+      "lender": "KeyBank",
+      "product": "KeyBank Business Rewards Card",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "99a2294a-0e01-4f60-a010-7777d35ffdb2",
+      "lender": "KeyBank",
+      "product": "KeyBank Lines of Credit",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "952a4995-75ef-433c-ae4d-99e8e29cd367",
+      "lender": "KeyBank",
+      "product": "KeyBank Personal Loan",
+      "type": "personal_loan",
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "keyConsumer"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "0512d19e-e6bd-4157-9c09-0a8bce9927b1",
+      "lender": "KeyBank",
+      "product": "KeyBank Preferred Credit Line",
+      "type": "personal_line_of_credit",
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "keyConsumer"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "c663fb90-1023-470c-8060-9d248d3d4f95",
+      "lender": "M&T Bank",
+      "product": "M&T Business Access Line of Credit",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [
+        "mt"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "bf61c519-2cb0-4360-9999-9f961c38ed6b",
+      "lender": "M&T Bank",
+      "product": "M&T FlexLine of Credit",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "1743e520-7b00-4d8d-86e2-63242fee8909",
+      "lender": "M&T Bank",
+      "product": "M&T Term Loans",
+      "type": "business_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "a3489c64-e3f8-4634-9e3c-beb97ac1bd90",
+      "lender": "Navy Federal Credit Union",
+      "product": "Navy Federal GO BIZ Rewards Visa Credit Card",
+      "type": "business_credit_card",
+      "status": "exact_product_anecdote_and_category_context",
+      "referenceKeys": [
+        "navyBizJuly",
+        "navyBiz5300"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "5472c1e4-8b84-49dd-94e6-2233ba59164e",
+      "lender": "Navy Federal Credit Union",
+      "product": "Navy Federal GO REWARDS Credit Card",
+      "type": "credit_card",
+      "status": "institution_category_context_only",
+      "referenceKeys": [
+        "navy5300",
+        "navyMatched"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "859e7ec7-b257-4b95-aec2-826d81461e52",
+      "lender": "NIH Federal Credit Union",
+      "product": "NIH FCU Personal Line of Credit",
+      "type": "personal_line_of_credit",
+      "status": "institution_category_context_only",
+      "referenceKeys": [
+        "nih5300"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "bb5508c1-ff0f-4edb-ab7c-2d19b9da03d3",
+      "lender": "NIH Federal Credit Union",
+      "product": "NIH FCU Personal Loan",
+      "type": "personal_loan",
+      "status": "institution_category_context_only",
+      "referenceKeys": [
+        "nih5300"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "8f8fa2ae-17c0-42ec-a211-ddfc00f69686",
+      "lender": "Prosper",
+      "product": "Prosper Personal Loan",
+      "type": "personal_loan",
+      "status": "reported_profile_and_originated_aggregate",
+      "referenceKeys": [
+        "prosper",
+        "prosperSec",
+        "prosperMonth"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "bcae0d72-ae30-4bec-8f61-b00d88055915",
+      "lender": "Prosper",
+      "product": "Prosper Personal Loan — Note Channel (individual borrower)",
+      "type": "personal_loan",
+      "status": "related_channel_aggregate_only",
+      "referenceKeys": [
+        "prosperSec"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "88a93b69-7b1b-46bc-862d-0580079fe1f7",
+      "lender": "SoFi",
+      "product": "SoFi Personal Loan",
+      "type": "personal_loan",
+      "status": "reported_profile_scope_limited",
+      "referenceKeys": [
+        "sofi"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "a4a67bc0-332e-4272-8688-30298ea040bb",
+      "lender": "SoFi",
+      "product": "SoFi Small Business Loan — offer-based working capital",
+      "type": "business_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "3de7896c-d471-4c96-8d37-3243babb2cea",
+      "lender": "Truist",
+      "product": "Truist Business Cash Rewards Credit Card",
+      "type": "business_credit_card",
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "truistCardPortfolio"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "0748079d-f956-4210-9cd9-fc301c21aa5f",
+      "lender": "Truist",
+      "product": "Truist Business Premium Credit Card",
+      "type": "business_credit_card",
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "truistCardPortfolio"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "d53a13c5-daea-493f-899f-462138066d22",
+      "lender": "Truist",
+      "product": "Truist Business Travel Rewards Credit Card",
+      "type": "business_credit_card",
+      "status": "portfolio_context_only",
+      "referenceKeys": [
+        "truistCardPortfolio"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "3ab83a50-ba1e-4f56-8cec-18bc12c129ba",
+      "lender": "Truist",
+      "product": "Truist Simple Business Loan",
+      "type": "business_loan",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "d18aa212-77b3-4a89-8e4e-b677639de8aa",
+      "lender": "Truist",
+      "product": "Truist Small business line of credit",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "1a613854-4355-440d-bfa5-4f4da02f90ba",
+      "lender": "Truist",
+      "product": "Truist Unsecured Personal Loans",
+      "type": "personal_loan",
+      "status": "not_established",
+      "referenceKeys": [
+        "lightstreamHistorical"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "759d5708-4705-4494-97cb-0b847876e520",
+      "lender": "Wells Fargo",
+      "product": "Wells Fargo BusinessLine® line of credit",
+      "type": "business_line_of_credit",
+      "status": "not_established",
+      "referenceKeys": [],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "bb9e3830-ecf1-4bd8-924d-28ddafecaefe",
+      "lender": "Wells Fargo",
+      "product": "Wells Fargo Personal Loan",
+      "type": "personal_loan",
+      "status": "not_established",
+      "referenceKeys": [
+        "wells"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "728fc620-9611-4405-9800-91ff6fc098a5",
+      "lender": "Zions Bank",
+      "product": "Zions AmaZing Cash Business Card",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [
+        "zions"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "8bb6b4a9-a2ba-4300-a18c-8286649b6c07",
+      "lender": "Zions Bank",
+      "product": "Zions AmaZing Rate Business Card",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [
+        "zions"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    },
+    {
+      "productId": "52fb197d-a48b-4266-aa31-a79f9d8e720f",
+      "lender": "Zions Bank",
+      "product": "Zions AmaZing Rewards Business Card",
+      "type": "business_credit_card",
+      "status": "not_established",
+      "referenceKeys": [
+        "zions"
+      ],
+      "calibratedPredictionAuthorized": false,
+      "approvalProbability": null,
+      "predictiveAmountInterval": null
+    }
+  ],
+  "marketReferenceKeys": [
+    "lendingTreeMarket",
+    "credibleMarket",
+    "cra2025Release"
+  ],
+  "unmappedIssuerContextKeys": [
+    "amexTrust"
+  ],
+  "researchNotes": "New context: one exact product anecdote plus commercial category data, one unsecured card category, and four mixed portfolio card mappings. Five scope-limited product/program profiles remain unchanged. No prediction, automatic denial, or approval rule. CRA 2025 public ZIP access failed; exact extraction plan retained."
+}
+
+````
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-08/borrower-profile-calibration-method.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-08/borrower-profile-calibration-method.md
+
+# Borrower-profile calibration research — 2026-12-08
+
+## Coverage and boundaries
+
+See borrower-profile-calibration-ledger.json for the exact 63 catalog product IDs and retained public evidence. There are 24 lender identities, including My Apex Card without a product. Five products/programs have scope-limited profiles or amounts; one Note Channel row has a related marketplace aggregate; four credit card products have issuer-portfolio context only; 53 lack an established borrower profile from this pass. Do not treat these classes as equivalent. All predictions remain unauthorized by this research alone.
+
+## Data acquisition sources
+
+- SBA 7(a)/504 FOIA loan-level data: https://data.sba.gov/dataset/7a-504-foia. Match exact legal lender, program, origination time and revolving/term status. First Citizens FY2026 SBA Express result in dated secondary analysis is 81 noncancelled records, $350,000 median. Independently reproduce from raw data before treating it as a validated amount distribution. Assigned bank field may differ from original lender. Never carry an SBA Express amount to a conventional product; M&T Business Access expressly excludes SBA-guaranteed credit.
+- FFIEC 2025 institution-level CRA disclosure reports: https://www.ffiec.gov/data/cra/data-products?source=govdelivery. Loan counts/dollars by size category, geography and business revenue. Institution/category aggregates only, not exact product, applicant score, denied applications or starting card limits.
+- Federal Reserve small business lending survey: https://www.kansascityfed.org/surveys/small-business-lending-survey/ and 2026 employer firms report https://www.fedsmallbusiness.org/survey/2026-report-on-employer-firms. Market/contextual data, not exact lender.
+- CFPB May 1 2026 final rule extends Section 1071 compliance date to January 1 2028: https://www.consumerfinance.gov/1071-rule/. Do not imply the revised public reporting dataset is already available.
+- NCUA June 2026 call report releases: https://ncua.gov/newsroom/press-release/2026/ncua-releases-second-quarter-2026-credit-union-system-performance-data. Institutional outstanding balances and counts, not product-specific approvals or initial limits.
+- Credible marketplace dataset disclosure: https://www.credible.com/personal-loan/personal-loan-statistics. Marketplace claims access to lender-level loan amount, score, approval rate and other data. Request dated aggregates and definitions, including whether "approval" means prequalified, offered, final approved or funded; do not treat market-wide closed loans as an exact lender population.
+- Public card trust reports document seasoned accounts. Do not use current limit distribution as starting limit distribution. Consumer market origination benchmarks from the existing funding-amount-benchmarks.md remain separate.
+
+## Calibration design
+
+1. Retain precise product/channel identifiers, sample window, score model/bureau, requested amount, income, monthly obligations, DTI definition, and relevant report characteristics. For business products retain business revenue, time in business, cash flow, guarantee and collateral scope. Do not use demographic/protected traits or proxies for protected traits as scoring inputs.
+2. Separate prequalification, offer, final decision and disbursement. For approved-amount estimation, use initial limit or approved principal, not outstanding balance, spending power or requested amount. Model loan and card amount kinds separately.
+3. For each product, use a dated independent holdout, sufficient sample size and measured empirical interval coverage. Track absolute amount error and calibration of approval probabilities separately. If only public marginal aggregates exist, present a reference/benchmark, not a probability or an interval with claimed coverage. Do not infer Prosper grade from mean scores.
+4. Retain historical planning range independently of these public benchmarks; do not intersect unrelated populations' typical amounts and present the result as a predictive interval. Exact policy ceilings are conditional constraints, not statistical quantiles.
+5. No actual application, adverse decision, personal data upload or underwriting-rule activation in this research PR.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-08/catalog-community-evidence.json
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-08/catalog-community-evidence.json
+
+````json
+{
+  "scope": "Only exact existing catalog products. Public self-reported outcomes; not authenticated client outcomes or issuer policy.",
+  "window": {
+    "from": "2025-03-01",
+    "through": "2026-12-08",
+    "priority_from": "2026-08-01"
+  },
+  "records": [
+    {
+      "observation_id": "dp-20261205-cfu-1ydaygz",
+      "criterion": "Reported $1,000 starting limit despite 20 personal accounts opened in 24 months; recent direct deposit relationship. Score and derogatories N/A. Not evidence of a universal exception.",
+      "effective_date": "2026-12-05",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "Chase Freedom Unlimited®",
+      "product_id": "6856d793-59f5-44a1-9c15-631bc512fa46",
+      "product_type": "credit_card",
+      "review_status": "pending",
+      "source_locator": "Dated source post/follow-up: 2026-12-05",
+      "source_title": "Chase Freedom Unlimited Approved at 20/24 accounts",
+      "source_url": "https://www.reddit.com/r/CreditCards/comments/1ydaygz/chase_freedom_unlimited_approved_at_2024_accounts/",
+      "version_label": null
+    },
+    {
+      "observation_id": "dp-20261204-sofi-1ycsywk",
+      "criterion": "Reported personal loan approval with nearly 100% revolving utilization. Amount, exact score, bureau, income, derogatories and installment obligations N/A. Not proof of general tolerance.",
+      "effective_date": "2026-12-04",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "SoFi Personal Loan",
+      "product_id": "88a93b69-7b1b-46bc-862d-0580079fe1f7",
+      "product_type": "personal_loan",
+      "review_status": "pending",
+      "source_locator": "First-person post; publication 2026-12-04",
+      "source_title": "Personal loan approval discussion",
+      "source_url": "https://www.reddit.com/r/sofi/comments/1ycsywk/personan_loan_help/",
+      "version_label": "community_first_person_v1"
+    },
+    {
+      "observation_id": "dp-20261201-cfu-1y9lhki",
+      "criterion": "Reported $5,000 starting limit after branch offer; existing checking relationship; previously settled Amex and Discover debt; 5/24 after approval. Score N/A.",
+      "effective_date": "2026-12-01",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "Chase Freedom Unlimited®",
+      "product_id": "6856d793-59f5-44a1-9c15-631bc512fa46",
+      "product_type": "credit_card",
+      "review_status": "pending",
+      "source_locator": "Dated source post/follow-up: 2026-12-01",
+      "source_title": "Chase freedom in branch offer luck",
+      "source_url": "https://www.reddit.com/r/CreditCards/comments/1y9lhki/chase_freedom_in_branch_offer_luck/",
+      "version_label": null
+    },
+    {
+      "observation_id": "dp-20261128-bbc-6878737",
+      "criterion": "Secondhand spouse report: targeted offer, $10,000 starting limit, no hard inquiry reported, $50,000 existing personal Amex exposure. Applicant score N/A.",
+      "effective_date": "2026-11-28",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "The Blue Business Cash™ Card",
+      "product_id": "398cc09d-c632-4344-bfbb-92ca6c115732",
+      "product_type": "business_credit_card",
+      "review_status": "pending",
+      "source_locator": "Dated source post/follow-up: 2026-11-28",
+      "source_title": "Elevated $400 SUB Blue Business Cash Approval",
+      "source_url": "https://ficoforums.myfico.com/t5/Credit-Card-Approvals/Elevated-400-SUB-Blue-Business-Cash-Approval/td-p/6878737",
+      "version_label": null
+    },
+    {
+      "observation_id": "dp-20261002-sofi-1wdmx3b",
+      "criterion": "Reported approval for $30,000, 24 months, 6.25% rate without discount. Mortgage mentioned; balance, payment, score and derogatories N/A. Rate not verified as APR.",
+      "effective_date": "2026-10-02",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "SoFi Personal Loan",
+      "product_id": "88a93b69-7b1b-46bc-862d-0580079fe1f7",
+      "product_type": "personal_loan",
+      "review_status": "pending",
+      "source_locator": "First-person comment dated October 2; publication 2026-10-02",
+      "source_title": "Personal loan discussion",
+      "source_url": "https://www.reddit.com/r/sofi/comments/1wdmx3b/personal_loan/",
+      "version_label": "community_first_person_v1"
+    },
+    {
+      "observation_id": "dp-20260912-sofi-1weggyq",
+      "criterion": "Reported SoFi personal loan approval during consolidation shopping; chose different lender. Amount, exact score, bureau, derogatories and obligations N/A; no disbursement from SoFi established.",
+      "effective_date": "2026-09-12",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "SoFi Personal Loan",
+      "product_id": "88a93b69-7b1b-46bc-862d-0580079fe1f7",
+      "product_type": "personal_loan",
+      "review_status": "pending",
+      "source_locator": "First-person comment; publication 2026-09-12",
+      "source_title": "Debt consolidation loan discussion",
+      "source_url": "https://www.reddit.com/r/Debt/comments/1weggyq/best_debt_consolidation_personal_loan_for/",
+      "version_label": "community_first_person_v1"
+    },
+    {
+      "observation_id": "dp-20260831-sofi-1w32uc0",
+      "criterion": "Reported $40,000 personal loan approval and disbursement; stated 12.88% rate, $2,400 origination fee, five revolving accounts, over $25,000 combined on two cards directed to payoff; earlier SoFi loan balance $5,800. Score, bureau and derogatories N/A.",
+      "effective_date": "2026-08-31",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "SoFi Personal Loan",
+      "product_id": "88a93b69-7b1b-46bc-862d-0580079fe1f7",
+      "product_type": "personal_loan",
+      "review_status": "pending",
+      "source_locator": "First-person post; publication 2026-08-31",
+      "source_title": "Personal loan payoff discussion",
+      "source_url": "https://www.reddit.com/r/DebtAdvice/comments/1w32uc0/payoff_priority_advice_need_please_with_40k/",
+      "version_label": "community_first_person_v1"
+    },
+    {
+      "observation_id": "dp-20260829-graphite-1w1xvjv",
+      "criterion": "Reported Graphite Business Card approval through existing login. Starting limit, score, credit history and actual pull N/A.",
+      "effective_date": "2026-08-29",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "American Express Graphite Business Cash Unlimited Card",
+      "product_id": "e8e69801-4126-43ef-a0f5-de1b6bb52eb8",
+      "product_type": "business_credit_card",
+      "review_status": "pending",
+      "source_locator": "Dated source post/follow-up: 2026-08-29",
+      "source_title": "Approved for Graphite - how do I get it to show up in my account?",
+      "source_url": "https://www.reddit.com/r/amex/comments/1w1xvjv/approved_for_graphite_how_do_i_get_it_to_show_up/",
+      "version_label": null
+    },
+    {
+      "observation_id": "dp-20260825-sofi-1vxawfw",
+      "criterion": "Reported joint personal loan approval after co-borrower employment verification and identification; signed agreement, funds pending at post date. Described good credit and stable jobs over five years; exact score, amount and other obligations N/A.",
+      "effective_date": "2026-08-25",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "SoFi Personal Loan",
+      "product_id": "88a93b69-7b1b-46bc-862d-0580079fe1f7",
+      "product_type": "personal_loan",
+      "review_status": "pending",
+      "source_locator": "First-person follow-up comment; publication 2026-08-25",
+      "source_title": "Personal loan review discussion",
+      "source_url": "https://www.reddit.com/r/sofi/comments/1vxawfw/why_is_my_personal_loan_taking_so_long/",
+      "version_label": "community_first_person_v1"
+    },
+    {
+      "observation_id": "dp-20260824-wf-1vxjq4l",
+      "criterion": "Reported receiving Wells Fargo unsecured personal loan; described excellent credit, exact score/model and loan amount N/A. A $45,000 repair cost is not the approved loan amount.",
+      "effective_date": "2026-08-24",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "Wells Fargo Personal Loan",
+      "product_id": "bb9e3830-ecf1-4bd8-924d-28ddafecaefe",
+      "product_type": "personal_loan",
+      "review_status": "pending",
+      "source_locator": "First-person post; publication 2026-08-24",
+      "source_title": "Loan approval calls discussion",
+      "source_url": "https://www.reddit.com/r/CRedit/comments/1vxjq4l/getting_loan_approval_calls_to_stop/",
+      "version_label": "community_first_person_v1"
+    },
+    {
+      "observation_id": "dp-20260820-cfu-1udwmq3",
+      "criterion": "June application, August 20 follow-up: reported initial identity-related denial reversed after verification; one hard pull. Starting limit and score N/A. Not a credit-risk threshold.",
+      "effective_date": "2026-08-20",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "Chase Freedom Unlimited®",
+      "product_id": "6856d793-59f5-44a1-9c15-631bc512fa46",
+      "product_type": "credit_card",
+      "review_status": "pending",
+      "source_locator": "Dated source post/follow-up: 2026-08-20",
+      "source_title": "CHASE Freedom Unlimited Card Application Denied for Potential Fraud",
+      "source_url": "https://www.reddit.com/r/CreditCards/comments/1udwmq3/chase_freedom_unlimited_card_application_denied/",
+      "version_label": null
+    },
+    {
+      "observation_id": "dp-20260520-amex-bbc-6865426",
+      "criterion": "Self-reported approval: $2,000 starting limit; mid-700s personal credit scores, model unspecified; 2 inquiries in 24 months; LLC under one year. No minimum credit score established.",
+      "effective_date": "2026-05-20",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "The Blue Business Cash™ Card",
+      "product_id": "398cc09d-c632-4344-bfbb-92ca6c115732",
+      "product_type": "business_credit_card",
+      "review_status": "pending",
+      "source_locator": "Original post 2026-05-20",
+      "source_title": "Amex Blue Business Cash Approval!",
+      "source_url": "https://ficoforums.myfico.com/t5/Business-Credit/Amex-Blue-Business-Cash-Approval/td-p/6865426",
+      "version_label": null
+    },
+    {
+      "observation_id": "dp-20260326-graphite-6859838",
+      "criterion": "Reported Graphite approval with $15,000 Pay Over Time amount and five existing Amex cards. Pay Over Time is not a revolving starting credit limit. Score, bureau, derogatories and obligations N/A.",
+      "effective_date": "2026-03-26",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "American Express Graphite Business Cash Unlimited Card",
+      "product_id": "e8e69801-4126-43ef-a0f5-de1b6bb52eb8",
+      "product_type": "business_credit_card",
+      "review_status": "pending",
+      "source_locator": "First-person post; publication 2026-03-26",
+      "source_title": "Approved for Amex Graphite card",
+      "source_url": "https://ficoforums.myfico.com/t5/Business-Credit/Approved-for-Amex-Graphite-card/td-p/6859838",
+      "version_label": "community_first_person_v1"
+    },
+    {
+      "observation_id": "dp-20260222-cfu-1rc06sd",
+      "criterion": "Reported approval after roughly three years rebuilding; prior Chase debt and collections reportedly resolved. Score at approval and starting limit N/A.",
+      "effective_date": "2026-02-22",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "Chase Freedom Unlimited®",
+      "product_id": "6856d793-59f5-44a1-9c15-631bc512fa46",
+      "product_type": "credit_card",
+      "review_status": "pending",
+      "source_locator": "Dated source post/follow-up: 2026-02-22",
+      "source_title": "Credit grind",
+      "source_url": "https://www.reddit.com/r/CRedit/comments/1rc06sd/credit_grind/",
+      "version_label": null
+    },
+    {
+      "observation_id": "dp-20260217-chase-cfu-1r7hz2d",
+      "criterion": "Self-reported approval as starter card; score, starting limit, collections and charge-offs N/A; no minimum history established.",
+      "effective_date": "2026-02-17",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "Chase Freedom Unlimited®",
+      "product_id": "6856d793-59f5-44a1-9c15-631bc512fa46",
+      "product_type": "credit_card",
+      "review_status": "pending",
+      "source_locator": "Original post 2026-02-17",
+      "source_title": "Is the Chase Freedom Unlimited actually a good starter card?",
+      "source_url": "https://www.reddit.com/r/CreditCards/comments/1r7hz2d/is_the_chase_freedom_unlimited_actually_a_good/",
+      "version_label": null
+    },
+    {
+      "observation_id": "dp-20260205-amex-bbc-6855450",
+      "criterion": "Secondhand approval report after identity verification; two existing personal Amex cards; no hard pull reported; starting limit and score N/A.",
+      "effective_date": "2026-02-05",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "The Blue Business Cash™ Card",
+      "product_id": "398cc09d-c632-4344-bfbb-92ca6c115732",
+      "product_type": "business_credit_card",
+      "review_status": "pending",
+      "source_locator": "Original post 2026-02-05",
+      "source_title": "Spouse approved for AmEx Blue Business Cash",
+      "source_url": "https://ficoforums.myfico.com/t5/Business-Credit/Spouse-approved-for-AmEx-Blue-Business-Cash/td-p/6855450",
+      "version_label": null
+    },
+    {
+      "observation_id": "dp-20251013-cfu-6843944",
+      "criterion": "Reported $10,000 starting limit despite previous highest unsecured limit $700; previous derogatory items removed; EX FICO 8 readings reported, exact decision score N/A.",
+      "effective_date": "2025-10-13",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "Chase Freedom Unlimited®",
+      "product_id": "6856d793-59f5-44a1-9c15-631bc512fa46",
+      "product_type": "credit_card",
+      "review_status": "pending",
+      "source_locator": "Dated source post/follow-up: 2025-10-13",
+      "source_title": "Chase Freedom Unlimited Approval",
+      "source_url": "https://ficoforums.myfico.com/t5/Credit-Card-Approvals/Chase-Freedom-Unlimited-Approval/td-p/6843944",
+      "version_label": null
+    },
+    {
+      "observation_id": "dp-20250826-cfu-6839164",
+      "criterion": "Reported denial and unsuccessful reconsideration; eight active accounts, two aged seven years; recent auto lease. Insufficient established accounts and recent credit requests cited. Score N/A.",
+      "effective_date": "2025-08-26",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "Chase Freedom Unlimited®",
+      "product_id": "6856d793-59f5-44a1-9c15-631bc512fa46",
+      "product_type": "credit_card",
+      "review_status": "pending",
+      "source_locator": "Dated source post/follow-up: 2025-08-26",
+      "source_title": "Chase Freedom Unlimited denial",
+      "source_url": "https://ficoforums.myfico.com/t5/Credit-Card-Applications/Chase-Freedom-Unlimited-denial/td-p/6839164",
+      "version_label": null
+    }
+  ]
+}
+
+````
