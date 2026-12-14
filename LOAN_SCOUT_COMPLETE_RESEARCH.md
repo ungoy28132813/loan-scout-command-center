@@ -5571,3 +5571,526 @@ Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967
 }
 
 ````
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-08/catalog-evidence-priority.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-08/catalog-evidence-priority.md
+
+# Exact-catalog evidence priority — December 8, 2026
+
+## Scope and implementation
+
+The live 63-product catalog remains unchanged. Public observations are attached only to the exact matching product ID, not a related card or lender family. The earlier broader research archive remains historical; noncatalog observations are not imported. The accompanying JSON records 18 exact-product observations present in production, including seven new records in this batch. All are secondary, non-representable, pending review as of this checkpoint.
+
+Research priority = evidence quality × publication-period multiplier. This is an ordering aid, not an eligibility score, statistical confidence, probability or predicted amount.
+
+| Evidence quality category | Weight |
+| --- | ---: |
+| Owner-approved, representable primary requirement | 100 |
+| Authenticated application outcome (reserved; not present in this source batch) | 90 |
+| Independently documented community outcome (reserved; none established here) | 65 |
+| Identified first-person community report | 45 |
+| Secondhand report | 25 |
+| Unclassified or rejected evidence | 0 |
+
+Publication multipliers: 2025-03-01 through 2025-12-31 = 0.50; 2026-01-01 through 2026-07-31 = 0.75; 2026-08-01 through 2026-12-08 = 1.00. Missing, invalid and out-of-cohort dates yield zero research weight. Do not use retrieval date as publication date. Existing approved primary rules retain their authority independently of display weight. Representable candidates retain priority in the owner review queue.
+
+The staff one-upload results include a separate, ordered exact-product community section with source links, date, pending/reviewed status and research priority. These observations do not change screening, recommendation rank, eligibility, or funding estimates. No personal or business application outcome is inferred from these anecdotes. Unknown stays unknown; no score-model substitution or cross-product transfers.
+
+## New evidence and limitations
+
+Five new SoFi observations include high utilization, prior installment obligations, co-borrower verification and approvals not necessarily funded. One Wells Fargo personal loan observation does not establish approved amount. One Amex Graphite report describes Pay Over Time, not a revolving starting credit limit. Exact-source dates and direct links are in the JSON. No new hard cutoff or independently authenticated client outcome is established.
+
+The research archive in PR #110 preserves earlier broader observations. Their inclusion does not make those products part of the catalog. The current research cohort is a fixed December 8 snapshot, not a rule for future research periods. No unvalidated community evidence can be used to reject applicants or to claim predicted approval amounts.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-08/community-card-calibration.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-08/community-card-calibration.md
+
+# Dated community card research: 2026-12-08
+
+Window: 2025-03-01 through 2026-12-08 inclusive. Prioritize 2026-08-01 onward. The accompanying CSV contains 22 reported applications, 17 approvals and 5 denials, from 20 distinct threads. Two threads each contribute two applications. Publication date is not necessarily the application date. N/A is missing, not zero. No customer credit reports, names, addresses, usernames or private identifiers are stored. These are self-reported/secondhand observations, not authenticated lender outcomes or representative samples.
+
+Live database checkpoint: 216 source_review_candidates and zero application_outcomes before this batch; the user's earlier 215 count cannot be verified as labeled outcome records. Three exact catalog-card observations were inserted into source_review_candidates as secondary_source_pending_owner, representable=false. No new hard cutoffs. Do not import these into application_outcomes as client events.
+
+## Observed counterexamples
+- Discover it: 2026-10-24 report of $500 approval with a prior unpaid same-issuer charge-off from 2024; continuing account status not established. 2026-09-12 report of $6,000 approval after settled Discover debt and two older Chase charge-offs. Neither demonstrates universal tolerance.
+- Elan: Fidelity 2025-10-21 $2,500 with 78% utilization and TU disclosure 653; 2026-10-03 $500 with EQ FICO8 647. Max Cash Preferred 2026-11-11 $500 despite mid-800s scores and $135k available credit. Do not transfer co-brand observations across products or infer a minimum existing limit.
+- Chase: Southwest denial 2026-11-07 under self-reported 5/24; separate business Reserve denial on 2026-08-28 and approval reported 2026-10-29 after balance and exposure changes. Do not infer causal threshold from changes or count business cards as personal accounts without evidence.
+- Citi Strata Elite high-score denial versus Double Cash approval are different products. No common score cutoff.
+- Bilt Palladium high reported velocity and HELOC did not prevent this one approval; no numerical debt cutoff inferred.
+- Capital One Venture X reported approval with low prior individual limit; do not equate network minimum new-card limit to prior-card eligibility requirement.
+
+## Engine boundary and validation
+1. Existing exact-product, current, independently supported hard rules remain authoritative for comparisons; unknown inputs remain unknown.
+2. Community observations are research-only until independently supported and product matched. Do not promote anecdotes to lender-specific suppression, eligibility, odds or estimated starting limits.
+3. Capture separate collection/charge-off status, age, paid status, amount, and same-issuer flag; preserve unknowns; do not infer from score factors.
+4. Separate personal account openings from inquiries; separate owned revolving limits from authorized-user limits, total exposure from available credit, installment debt from monthly payments. No DTI calculation without verified income and required obligations.
+5. Proposed recency analysis: stratify by product, score model, source quality and time window; keep 2025, early 2026, and Aug-Dec 2026 cohorts separate. Split training/evaluation chronologically and by applicant/thread to avoid leakage. Do not treat the observed approval fraction as population approval odds. No policy trend established with one 2025 observation and nonmatched profiles.
+6. Before calibration, collect permissioned outcome evidence including application date, exact product, underwriting bureau/model, final decision and starting limit, and preapplication snapshot. Never use postapproval limits as preapproval input. Validate on held-out outcomes; report coverage, sample counts and uncertainty.
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-08/community-card-outcomes-batch-2.csv
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-08/community-card-outcomes-batch-2.csv
+
+````csv
+"publication_or_followup_date","issuer","product","outcome","starting_limit_usd","score_bureau_model","velocity","derogatories","existing_limits_utilization","loan_obligations","context","source_url"
+"2026-12-05","Chase","Freedom Unlimited","approved","1000","N/A","20 personal accounts/24m; recent direct deposit","N/A","N/A","N/A","Self-report; cold application","https://www.reddit.com/r/CreditCards/comments/1ydaygz/chase_freedom_unlimited_approved_at_2024_accounts/"
+"2026-12-01","Chase","Freedom Unlimited","approved","5000","N/A","5/24 after approval","Prior settled Discover and Amex debts; exact ages/balances N/A","N/A","N/A","In-branch offer; checking relationship","https://www.reddit.com/r/CreditCards/comments/1y9lhki/chase_freedom_in_branch_offer_luck/"
+"2026-11-28","American Express","Blue Business Cash","approved","10000","N/A","No hard pull reported","N/A","$50000 existing personal Amex exposure","N/A","Secondhand spouse report; targeted offer","https://ficoforums.myfico.com/t5/Credit-Card-Approvals/Elevated-400-SUB-Blue-Business-Cash-Approval/td-p/6878737"
+"2026-11-17","Bank of America","Premium Rewards","approved","16500","Approximately 800; bureau/model N/A","Fourth application that year","No derogatories reported","$150000 total; $32500 highest; 1% utilization","Reported DTI 1%; loan balances N/A","$5000 checking; no other BofA cards","https://ficoforums.myfico.com/t5/Credit-Card-Approvals/BoA-Approval/m-p/6878223"
+"2026-10-13","Chase","Freedom Flex","approved_after_reconsideration","N/A","760; bureau/model N/A","Amazon Visa about four months prior; CFU CLI denied in September","N/A","Low utilization; exact percent N/A","Student and personal loans; balances/payments N/A","Initial denial cited recent issuer credit activity","https://www.reddit.com/r/CreditCards/comments/1x4iq99/chase_freedom_flex_denied_initially_then_approved/"
+"2026-10-08","Imprint","Rakuten Amex","approved","17000","TU hard pull; consumer TU FICO8 806 as of 2026-08-11; decision score N/A","Prior Imprint application 2026-08-22","N/A","N/A preapplication total","N/A","Do not assign to American Express underwriting","https://ficoforums.myfico.com/t5/Credit-Card-Approvals/Approved-17k-for-the-Rakuten-American-Express/m-p/6875785/highlight/true"
+"2026-09-11","Chase","N/A","denied","N/A","N/A","N/A","Two charge-offs around one year old; settlement payments reported; exact balances/status at application N/A","N/A","N/A","Product unspecified; not a product rule","https://www.reddit.com/r/CRedit/comments/1wd4rgb/how_can_i_improve_my_situation/"
+"2026-09-01","American Express","Gold","approved","N/A","EQ618 TU655 EX613; model N/A; TU pulled","TU10 EX1 EQ0 inquiries; window N/A","Several collections and charge-offs being addressed; 2016 BK7 included $2500 Amex BCP","$42242 total reported limits; $19000 AU account separately mentioned; inclusion in total not explicit; 4% utilization; $5000 highest owned limit","N/A","$140000 salary; charge card, not revolving limit outcome","https://ficoforums.myfico.com/t5/Credit-Card-Approvals/I-m-back-with-American-Express-after-BK7-10-years-ago/m-p/6873000"
+"2026-08-29","American Express","Graphite Business","approved","N/A","N/A","Actual pull N/A","N/A","N/A","N/A","Applied through existing login","https://www.reddit.com/r/amex/comments/1w1xvjv/approved_for_graphite_how_do_i_get_it_to_show_up/"
+"2026-08-20","Chase","Freedom Unlimited","approved_after_identity_review","N/A","N/A","One hard pull reported","N/A","N/A","N/A","Dated follow-up; June application; one event, not two labels","https://www.reddit.com/r/CreditCards/comments/1udwmq3/chase_freedom_unlimited_card_application_denied/"
+"2026-02-22","Chase","Freedom Unlimited","approved","N/A","N/A","N/A","Prior Chase debt and collections reportedly resolved","N/A","N/A","Approximately three years rebuilding","https://www.reddit.com/r/CRedit/comments/1rc06sd/credit_grind/"
+"2025-10-13","Chase","Freedom Unlimited","approved","10000","EX FICO8 readings reported; decision score N/A","Additional inquiry on review","Prior derogatory items removed; type N/A","Previous highest unsecured limit $700","PenFed share-secured loan; balance N/A","Historical limits not postapproval signature values","https://ficoforums.myfico.com/t5/Credit-Card-Approvals/Chase-Freedom-Unlimited-Approval/td-p/6843944"
+"2025-08-26","Chase","Freedom Unlimited","denied_after_reconsideration","N/A","N/A","Recent auto lease inquiry; other inquiries N/A","N/A","8 active accounts; two 7y old; limits N/A","Auto lease; balance/payment N/A","Reported denial reasons recent issuer credit activity and insufficient established accounts","https://ficoforums.myfico.com/t5/Credit-Card-Applications/Chase-Freedom-Unlimited-denial/td-p/6839164"
+
+````
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-08/community-card-outcomes.csv
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-08/community-card-outcomes.csv
+
+````csv
+"publication_date","issuer","product","outcome","starting_limit_usd","score_bureau_model","velocity","derogatories","existing_limits_utilization","loan_obligations","context","source_url"
+"2026-11-29","Chase","United Quest","denied","N/A","N/A","5/24 including business cards; personal-only count not established","N/A","N/A","N/A","Recent accounts cited by representative; no exact threshold established","https://www.reddit.com/r/CreditCards/comments/1y82aos/chase_cc_application_rejection_for_number_of/"
+"2026-11-16","Capital One","Venture","approved","3000","FICO 667; version/bureau N/A","N/A","2 charge-offs; late payments; payment status N/A","N/A","N/A","Product identified by poster in follow-up","https://www.reddit.com/r/CapitalOne_/comments/1xxj7vr/approved_3_years_after_rebuilding/"
+"2026-11-11","Elan","Max Cash Preferred","approved","500","mid-800s; exact model at application N/A","0 new accounts and inquiries /12","N/A","available credit $135000; utilization <2%","N/A","Original starting limit, not subsequently adjusted limit","https://ficoforums.myfico.com/t5/Credit-Card-Approvals/Elan-Max-Cash-Preferred-Approval/m-p/6877763/highlight/true"
+"2026-11-10","Bilt","Palladium","approved","50000","EX FICO 9 742; FICO 8 753; exact model pulled N/A","new personal accounts 2/3,3/6,3/12,6/24; EX inquiries 20/24","N/A","N/A","new HELOC; balance N/A","Applicant reported EX pull","https://ficoforums.myfico.com/t5/Credit-Card-Approvals/Another-Bilt-Palladium-50k-approval/m-p/6877748/highlight/true"
+"2026-11-07","Chase","Southwest card (variant N/A)","denied","N/A","N/A","3 personal cards/24; 1 business Amex July","N/A","6 personal Chase cards; 1 Chase business card","N/A","Issuer response cites requests/accounts; exact cutoff unknown","https://www.reddit.com/r/CreditCards/comments/1xqabyq/chase_credit_card_denialsouthwest_card/"
+"2026-10-29","Chase","Sapphire Reserve for Business","approved","10000","FICO 740s; two EX pulls","4/24","N/A","personal limits $31550; Chase limits $34200 before approval; Ink utilization <5%","N/A","Phone verification; separate reapplication; earlier denial","https://www.reddit.com/r/ITIN/comments/1xip0gf/chase_sapphire_reserve_for_business_10k_limit/"
+"2026-10-29","Chase","Sapphire Reserve for Business","denied","N/A","N/A","N/A","N/A","Ink Unlimited utilization about 35%","N/A","Event 2026-08-28; high balance and existing issuer exposure cited; later separate approval","https://www.reddit.com/r/ITIN/comments/1xip0gf/chase_sapphire_reserve_for_business_10k_limit/"
+"2026-10-24","Discover","Discover it","approved","500","560; model/bureau N/A","N/A","same-issuer charge-off in 2024 unpaid; amount N/A","existing limits $500,$300,$300,$300,$300","N/A","Approval reported; ongoing account status not verified","https://www.reddit.com/r/discover/comments/1xdyy2e/got_approved_for_discover_it_card_despite_a/"
+"2026-10-11","Citi","Double Cash","approved","11600","EX 817; exact pulled model N/A; consumer FICO8 EX815 EQ825 TU834","3/6 and 4/12 reported","N/A","0% utilization; listed card limits not used as preapplication totals","N/A","Prequalified then instant approval","https://ficoforums.myfico.com/t5/Credit-Card-Approvals/Citi-Double-Cash-Approval-SL-11-6K/m-p/6875972"
+"2026-10-03","Elan","Fidelity Rewards","approved","500","EQ FICO8 647 reported","N/A","N/A","N/A","N/A","Initial pending; identity verification then approved","https://www.reddit.com/r/CreditCards/comments/1wwc2qv/got_approved_for_fidelity_cc/"
+"2026-09-12","Discover","Discover it","approved","6000","TU674 EX665; model N/A","N/A","settled Discover $15000 prior debt; 2 current Chase charge-offs about 5 years old","AU on 4 accounts","mortgage since 2014 never late; cosigned car loan","Event 2026-09-11; same poster as Apple record","https://ficoforums.myfico.com/t5/Credit-Card-Approvals/Back-in-with-Discover-Approved/td-p/6873899"
+"2026-09-12","Apple Card","Apple Card","approved","4000","N/A","N/A","N/A at application","N/A at application","N/A","Event 2026-08-11; same poster as Discover record; do not backfill later snapshot","https://ficoforums.myfico.com/t5/Credit-Card-Approvals/Back-in-with-Discover-Approved/td-p/6873899"
+"2026-09-11","Chase","Amazon Prime Visa","approved","6600","N/A","HP EQ0/6,0/12,1/24; TU1/6,1/12,1/24; EX1/6,1/12,3/24; timing vs approval not explicit","N/A","N/A","N/A","First Chase card","https://ficoforums.myfico.com/t5/Credit-Card-Approvals/Approved-Amazon-Prime-Visa-Chase/m-p/6873857"
+"2026-09-04","Chase","Sapphire Preferred","approved","11000","N/A","N/A","Rebuilding payment history; specifics N/A","prior CFU $5000; Amex EveryDay $4400","N/A","Preapproval followed by instant approval","https://www.reddit.com/r/CreditCards/comments/1w79ldo/approved_for_sapphire_preferred/"
+"2026-08-02","Capital One","Venture X","approved","23000","FICO760; version/bureau N/A","1 hard inquiry; window N/A","100% payment history; collection/CO status N/A","prior Savor $1000 raised to $3000 near application; utilization 2%","N/A","Income $65000; assets $10000; credit age 8y7m","https://www.reddit.com/r/CapitalOne_/comments/1vdpl3h/got_approved_for_the_venture_x_1k_23k_credit/"
+"2026-07-23","Capital One","Venture X","approved","30000","TU775 approval letter; model N/A","N/A","N/A","9 open cards; total limits N/A","N/A","Income $101000; prior repeated preapproval rejections not counted as denials","https://www.reddit.com/r/CreditCards/comments/1v4t6dn/dp_venture_x_approval_after_lots_of_rejection_for/"
+"2026-07-08","Citi","Strata Elite","denied","N/A","average FICO825; bureau/model N/A","N/A","no missed revolving/mortgage payments reported; collections/CO N/A","low revolving utilization","vehicle recently paid off","Income $125000; too few established/open accounts cited; reconsideration unsuccessful","https://www.reddit.com/r/CreditCards/comments/1uqddlq/citi_strata_elite_denial_odd_denial_reasoning/"
+"2026-05-20","American Express","Blue Business Cash","approved","2000","mid-700s across three bureaus; model N/A","1/24; 2 inquiries/24 preapplication","N/A","3 personal revolvers; oldest 4y5m","N/A","Income $20000 gross incl. LLC $8500; LLC <1y; personal soft pull reported","https://ficoforums.myfico.com/t5/Business-Credit/Amex-Blue-Business-Cash-Approval/td-p/6865426"
+"2026-02-17","Chase","Freedom Unlimited","approved","N/A","N/A","N/A","N/A","N/A","N/A","Reported as starter card","https://www.reddit.com/r/CreditCards/comments/1r7hz2d/is_the_chase_freedom_unlimited_actually_a_good/"
+"2026-02-10","Wells Fargo","Autograph","denied","N/A","average FICO8 820; all >800","0 inquiries; last new card 2023","N/A","5 cards; $88000 available credit; usage <4% avg 6mo","mortgage paid off","Income $90000; existing WF cobranded card; no checking; no confirmed reason","https://ficoforums.myfico.com/t5/Credit-Card-Applications/WF-Autograph-denial-Some-DPs/td-p/6855828"
+"2026-02-05","American Express","Blue Business Cash","approved","N/A","N/A","N/A","N/A","2 existing personal Amex cards","N/A","Secondhand spouse report; identity verification; no hard pull reported","https://ficoforums.myfico.com/t5/Business-Credit/Spouse-approved-for-AmEx-Blue-Business-Cash/td-p/6855450"
+"2025-10-21","Elan","Fidelity Rewards","approved","2500","TU653 disclosure; TU FICO8 668","inquiries 0/12,3/24; new accounts 0/12,3/24","N/A","78% utilization","N/A","EQ/EX frozen; TU pulled","https://ficoforums.myfico.com/t5/Credit-Card-Approvals/Elan-Fidelity-Visa-Accidentally-Applied-amp-Approved/m-p/6844696"
+
+````
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-08/cra-2025-extraction-plan.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-08/cra-2025-extraction-plan.md
+
+# CRA 2025 institution origination extraction plan
+
+FFIEC released the 2025 data on 2026-11-05. Both ZIP downloads failed in this session; no lender totals were computed. Use the official links in cra2025Release.
+
+- Join transmittal and disclosure by respondent ID and agency, not institution-name substring; confirm ID_RSSD and legal entity against the catalog. Preserve mergers, affiliate attribution and reporting-year identity.
+- TS.DAT fixed-width: respondent ID characters 1–10, agency 11, year 12–15, respondent name 16–45, ID_RSSD 133–142. Confirm actual length and exact identifiers.
+- Disclosure record length 145. Filter D1-1, year 2025, loan type 4, action 1; report level 004 (national total inside and outside assessment areas), blank geography and income-group totals. Require exactly one national total for each respondent/agency; do not add other summary levels. Review source records if ambiguous.
+- Fields 16–21 at chars 46–105, six ten-character numeric fields: counts and dollars in thousands for <=100k, >100k to <=250k, >250k to <=1m. Fields 22–23 at 106–125 count and amount for business revenues <=1m; 24–25 at 126–145 affiliate count/amount. Compute each bucket average only if count positive, multiply dollars by 1000, and report counts/denominators and affiliate scope. No product split, no applicant scores, no denials.
+- Store only institution aggregates, definitions, exact source hashes and reconciliation diagnostics. Do not map CRA buckets to a specific card or term loan, use geographic income group as applicant income, or infer calibration from coarse counts.
+
+Official specifications: https://www.ffiec.gov/sites/default/files/data/cra/flat-files/25FlatDiscSpecs.pdf (pages 2–4) and https://www.ffiec.gov/sites/default/files/data/cra/flat-files/25FlatTransSpecs.pdf (page 1).
+
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-08/focused-credit-catalog-dispositions.json
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-08/focused-credit-catalog-dispositions.json
+
+````json
+{
+  "purpose": "Focused source review dispositions. No invented approval requirements; unknown, pricing, process, family guidance and secondary recommendations must not be treated as verified numeric eligibility rules. Keyword-based recorded coverage includes research gaps, not confirmed lender requirements.",
+  "coverage": [
+    {
+      "pre_outcome_coverage": 42,
+      "recorded": 63,
+      "reviewed": 16,
+      "total": 63
+    }
+  ],
+  "records": [
+    {
+      "criterion": "Rates and terms depend on overall credit history; credit score cutoff and derogatory limits not disclosed in the personal line of credit rate section.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "AmeriCU Personal Line of Credit",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: pricing",
+      "seed_key": "focused-outcome-20261208-americu-loc",
+      "source_locator": "Personal Line of Credit, rates as of December 7, 2026",
+      "source_title": "AmeriCU Current Rates",
+      "source_url": "https://www.americu.org/current-rates/",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "BestCards recommends good or excellent credit score tier (publisher estimate based on a variation of FICO 9).",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "Citizens Business Platinum Mastercard",
+      "not_enforced_reason": "Publisher tier, not lender policy; review product terms may be outdated.",
+      "review_status": "pending",
+      "scope": "Informational research; scope limited as noted",
+      "seed_key": "citizens-platinum-bestcards-tier",
+      "source_locator": "Product review or lender guidance",
+      "source_title": "Citizens Bank Business Platinum Mastercard review",
+      "source_url": "https://www.bestcards.com/credit-cards/citizens-bank-business-platinum-mastercard/",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "BestCards recommends good or excellent credit score tier.",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "Citizens Everyday Points Business Mastercard",
+      "not_enforced_reason": "Publisher tier, not lender policy; no lender model established.",
+      "review_status": "pending",
+      "scope": "Informational research; scope limited as noted",
+      "seed_key": "citizens-everyday-bestcards-tier",
+      "source_locator": "Product review or lender guidance",
+      "source_title": "Citizens Everyday Points Business Mastercard review",
+      "source_url": "https://www.bestcards.com/credit-cards/citizens-bank-everyday-points-business-mastercard/",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "Actual APR depends in part on review of credit; no numerical credit score or collection/charge-off limit identified in the rate disclosure.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "Dollar Bank Personal Line of Credit",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: pricing",
+      "seed_key": "focused-outcome-20261208-dollar-loc",
+      "source_locator": "Variable Rate Unsecured Lines of Credit and disclosures",
+      "source_title": "Dollar Bank Personal Loan Rates",
+      "source_url": "https://dollar.bank/personal/borrowing/personal-loans/unsecured-personal-loan-rates",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "Advertised rates are for well-qualified borrowers; actual APR depends in part on credit review. Credit score cutoff not identified.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "Dollar Bank Personal Term Loan",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: pricing",
+      "seed_key": "focused-outcome-20261208-dollar-term",
+      "source_locator": "Fixed Rate Unsecured Term Loans and disclosures",
+      "source_title": "Dollar Bank Personal Loan Rates",
+      "source_url": "https://dollar.bank/personal/borrowing/personal-loans/unsecured-personal-loan-rates",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "Credit score, collection and charge-off eligibility thresholds not identified in the October 5, 2026 product launch. Partner terms may differ.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "Elan Unlimited Cash Card",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: gap",
+      "seed_key": "focused-outcome-20261208-elan-unlimited",
+      "source_locator": "Product launch announcement",
+      "source_title": "Elan Launches New Unlimited Cash Card",
+      "source_url": "https://www.elanfinancialservices.com/credit-card/news-and-community/unlimited-cash-card.html",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "Lender education describes a solid credit score and established business history as generally relevant to bank lines of credit; specific Business EquityLine thresholds not established.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "First Citizens Business EquityLine",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: family",
+      "seed_key": "focused-outcome-20261208-firstcitizens-equityline",
+      "source_locator": "General line-of-credit guidance; exact product page returned access error",
+      "source_title": "First Citizens Starting a Small Business",
+      "source_url": "https://www.firstcitizens.com/small-business/insights/starting-a-business/starting-small-business",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "Lender education describes a solid credit score and established business history as generally relevant to bank lines of credit; specific Capital Line thresholds not established.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "First Citizens Capital Line",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: family",
+      "seed_key": "focused-outcome-20261208-firstcitizens-capitalline",
+      "source_locator": "General line-of-credit guidance; exact product page returned access error",
+      "source_title": "First Citizens Starting a Small Business",
+      "source_url": "https://www.firstcitizens.com/small-business/insights/starting-a-business/starting-small-business",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "Capital Manager revolving line of credit is subject to normal credit approval; no credit score, collection or charge-off cutoff identified in the product disclosure.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "First Citizens Capital Manager",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: gap",
+      "seed_key": "focused-outcome-20261208-firstcitizens-capitalmanager",
+      "source_locator": "Disclosures",
+      "source_title": "First Citizens Capital Manager",
+      "source_url": "https://www.firstcitizens.com/small-business/cash-management/liquidity-management/capital-manager",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "Credit score, collection and charge-off cutoff not identified in the reviewed product page. Older self-reported approvals are not a current lender policy.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "FNBO Evergreen® Business Edition® Credit Card",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: gap",
+      "seed_key": "focused-outcome-20261208-fnbo-evergreen-biz",
+      "source_locator": "Product features and important information",
+      "source_title": "FNBO Evergreen Business Edition Credit Card",
+      "source_url": "https://www.fnbo.com/small-business/credit-cards/evergreen",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "No product-specific credit score, collection or charge-off requirement identified in the small business lines of credit section.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "FNBO Small Business Lines of Credit",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: gap",
+      "seed_key": "focused-outcome-20261208-fnbo-business-loc",
+      "source_locator": "Small Business Lines of Credit",
+      "source_title": "FNBO Small Business Lending",
+      "source_url": "https://www.fnbo.com/small-business/loans",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "No product-specific credit score, collection or charge-off requirement identified in the small business loans section.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "FNBO Small Business Loans",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: gap",
+      "seed_key": "focused-outcome-20261208-fnbo-business-loan",
+      "source_locator": "Small Business Loans",
+      "source_title": "FNBO Small Business Lending",
+      "source_url": "https://www.fnbo.com/small-business/loans",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "No minimum credit score or numerical collection or charge-off criterion identified in the product page; branch inquiry required for specifics.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "Huntington Business Line of Credit",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: gap",
+      "seed_key": "focused-outcome-20261208-huntington-business-loc",
+      "source_locator": "Product description",
+      "source_title": "Huntington Business Line of Credit",
+      "source_url": "https://www.huntington.com/SmallBusiness/loans/business-line-of-credit",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "Independent product review states credit score requirement not published by issuer; no numerical requirement established.",
+      "evidence_status": "secondary_source_pending_owner",
+      "name": "KeyBank Business Cash Rewards Card",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: secondary-gap",
+      "seed_key": "focused-outcome-20261208-key-business-cash",
+      "source_locator": "Who Can Get This Card, October 29, 2026",
+      "source_title": "Benchmark Money KeyBank Business Cash Rewards Card",
+      "source_url": "https://benchmarkmoney.com/credit-cards/keybank-business-cash-rewards-card/",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "Credit score, collection and charge-off thresholds not identified in the reviewed small business lines of credit page. Personal credit line FICO pricing guidance is not transferable.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "KeyBank Lines of Credit",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: gap",
+      "seed_key": "focused-outcome-20261208-key-business-loc",
+      "source_locator": "Product descriptions",
+      "source_title": "KeyBank Small Business Lines of Credit",
+      "source_url": "https://www.key.com/small-business/banking/loans-lines/small-business-lines-credit.html",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "M&T business borrowing guidance discusses personal and business credit scores and credit history for lending; no Business Access Line score cutoff published in reviewed product page.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "M&T Business Access Line of Credit",
+      "not_enforced_reason": "Family-level education only, not exact product underwriting requirement.",
+      "review_status": "pending",
+      "scope": "Informational research; scope limited as noted",
+      "seed_key": "mtb-access-loc-score-education",
+      "source_locator": "Product review or lender guidance",
+      "source_title": "M&T Prepare for a Business Loan",
+      "source_url": "https://www.mtb.com/business/education-portal/financing-small-businesses/how-to-prepare-for-a-business-loan",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "M&T business borrowing guidance discusses personal and business credit scores; no FlexLine score cutoff established.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "M&T FlexLine of Credit",
+      "not_enforced_reason": "Family-level education only, not exact product underwriting requirement.",
+      "review_status": "pending",
+      "scope": "Informational research; scope limited as noted",
+      "seed_key": "mtb-flex-loc-score-education",
+      "source_locator": "Product review or lender guidance",
+      "source_title": "M&T Prepare for a Business Loan",
+      "source_url": "https://www.mtb.com/business/education-portal/financing-small-businesses/how-to-prepare-for-a-business-loan",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "Credit scores, income, debt and other credit report factors may affect risk-based interest rate; income and credit history reviewed for application.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "Navy Federal GO BIZ Rewards Visa Credit Card",
+      "not_enforced_reason": "Pricing and review factors only; no numeric cutoff.",
+      "review_status": "pending",
+      "scope": "Informational research; scope limited as noted",
+      "seed_key": "nfcu-gobiz-score-pricing",
+      "source_locator": "Product review or lender guidance",
+      "source_title": "GO BIZ Rewards Business Credit Cards",
+      "source_url": "https://www.navyfederal.org/services/business/credit-cards.html",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "Final rates and terms depend on credit and payment history; lowest advertised rate is for highly qualified applicants. No numerical credit score cutoff identified.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "NIH FCU Personal Line of Credit",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: pricing",
+      "seed_key": "focused-outcome-20261208-nih-personal-loc",
+      "source_locator": "Personal Line of Credit Rates, December 7, 2026",
+      "source_title": "NIHFCU Personal Loans & Lines",
+      "source_url": "https://www.nihfcu.org/personal/loans-credit-cards/consumer-loans/loans-lines/",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "Final rates and terms depend on credit and payment history; lowest advertised rate is for highly qualified applicants. No numerical credit score cutoff identified.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "NIH FCU Personal Loan",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: pricing",
+      "seed_key": "focused-outcome-20261208-nih-personal-loan",
+      "source_locator": "Personal Loan Rates, December 7, 2026",
+      "source_title": "NIHFCU Personal Loans & Lines",
+      "source_url": "https://www.nihfcu.org/personal/loans-credit-cards/consumer-loans/loans-lines/",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "Business activity is periodically reviewed for offer eligibility; final terms are viewed with a soft credit check. No minimum credit score or collection/charge-off cutoff identified in published eligibility FAQ.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "SoFi Small Business Loan — offer-based working capital",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: process",
+      "seed_key": "focused-outcome-20261208-sofi-business",
+      "source_locator": "How loans work and eligibility",
+      "source_title": "SoFi Everything You Need to Know About Small Business Loans",
+      "source_url": "https://support.sofi.com/hc/en-us/articles/everything-you-need-to-know-about-small-business-loans?from=search%3Asecurity",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "Purchase and balance transfer APR depend on creditworthiness. No numerical credit score cutoff or derogatory-account threshold established.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "Truist Business Cash Rewards Credit Card",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: pricing",
+      "seed_key": "focused-outcome-20261208-truist-business-cash",
+      "source_locator": "Interest Rates and Interest Charges",
+      "source_title": "Truist Business Cash Rewards disclosures",
+      "source_url": "https://www.truist.com/small-business/credit-cards/business-cash-rewards/disclosures",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "Purchase and balance transfer APR depend on creditworthiness. No numerical credit score cutoff or derogatory-account threshold established.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "Truist Business Premium Credit Card",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: pricing",
+      "seed_key": "focused-outcome-20261208-truist-business-premium",
+      "source_locator": "Interest Rates and Interest Charges",
+      "source_title": "Truist Business Premium disclosures",
+      "source_url": "https://www.truist.com/small-business/credit-cards/business-premium-rewards/disclosures",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "Purchase and balance transfer APR depend on creditworthiness. No numerical credit score cutoff or derogatory-account threshold established.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "Truist Business Travel Rewards Credit Card",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: pricing",
+      "seed_key": "focused-outcome-20261208-truist-business-travel",
+      "source_locator": "Interest Rates and Interest Charges",
+      "source_title": "Truist Business Travel Rewards disclosures",
+      "source_url": "https://www.truist.com/small-business/credit-cards/business-travel-rewards/disclosures",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "Product page states credit approval and standard underwriting apply; credit score, collection and charge-off thresholds not established. Lender education describes personal and business payment history as general lending factors.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "Truist Simple Business Loan",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: gap",
+      "seed_key": "focused-outcome-20261208-truist-simple-business",
+      "source_locator": "Product disclosures; supplementary lender education",
+      "source_title": "Truist Simple Business Loan",
+      "source_url": "https://www.truist.com/small-business/loans/simple-business-loan",
+      "verified_on": "2026-12-08"
+    },
+    {
+      "criterion": "Product disclosure states standard underwriting and credit policies apply; no credit score, collection or charge-off thresholds identified.",
+      "evidence_status": "primary_source_pending_owner",
+      "name": "Truist Small business line of credit",
+      "not_enforced_reason": "Research disposition only. No numerical lender eligibility rule established. Do not rank or reject based on this note.",
+      "review_status": "pending",
+      "scope": "Focused research outcome: gap",
+      "seed_key": "focused-outcome-20261208-truist-business-loc",
+      "source_locator": "Disclosures",
+      "source_title": "Truist Small Business Line of Credit",
+      "source_url": "https://www.truist.com/small-business/loans/line-of-credit",
+      "verified_on": "2026-12-08"
+    }
+  ]
+}
+
+````
+
+
+---
+
+# Source: docs/lender-research-reference/2026-12-08/funding-amount-benchmarks.md
+
+Original: https://github.com/ungoy28132813/loan-scout-command-center/blob/7df967f4ffd7d431b3c8330fa57adb9e694361f4/docs/lender-research-reference/2026-12-08/funding-amount-benchmarks.md
+
+# Funding amount benchmarks — December 8, 2026
+
+- Federal Reserve Bank of Philadelphia, Q2 2026 Insights Report, October 7, 2026: median new personal card limits by reported score group: below 660 $600, 660–719 $2,700, 720+ $7,000. Aggregate originations, not product-specific and not interchangeable score models. https://www.philadelphiafed.org/surveys-and-data/2026-q2-large-bank
+- Federal Reserve staff note January 16, 2026: historical superprime (above 760) mean original line approximately $12,000, versus approximately $15,000 after five years. Different cohort, statistic and vintage; not an interval to combine with the quarterly median. https://www.federalreserve.gov/econres/notes/feds-notes/more-credit-more-debt-new-evidence-on-automated-credit-decisions-20260116.html
+- Prosper Funding LLC prospectus September 2, 2026, printed page 72, Maximum Loan Amount: AA/A $50,000, B $43,000, C $41,000, D $32,000, E $20,000, HR $13,000. Exact catalog Note Channel reference only. A borrower’s proprietary rating cannot be derived from a bureau score alone. Show conditional cap intersections with historical planning ranges, not denials or inferred grades. https://www.sec.gov/Archives/edgar/data/1416265/000141626526000038/prospectus-september2026.htm
+- NerdWallet, July 27, 2026, Profile of an average Happy Money borrower: lender told the reviewer its typical loan amount is $10,000–$20,000, credit score 690–719, income $100,000 or higher and DTI 31–50%. Secondary reference, not a universal cap or matched applicant cohort. https://www.nerdwallet.com/personal-loans/reviews/happy-money-personal-loans
+
+Implementation: one conservative observation per reconciled account; central nearest-rank quartiles for at least four accounts, full range for fewer. Add a rounded median historical planning target constrained to the displayed range and product bounds. Preserve full historical endpoints. The three current references expire from active display after 180 days. No approval odds, underwriting activation, or issuer-specific predictions are inferred from aggregate figures. No real borrower data is included.
+
