@@ -1,0 +1,929 @@
+{
+  "schema_version": "1.1",
+  "generated": "2026-12-14",
+  "scope": "All 20 independently Gemini-revalidated mandatory Class-A knockout candidates (18 revalidated + 2 newly discovered)",
+  "disclaimer": "Synthetic boundary tests for published eligibility predicates only. Expected outcomes are strictly published_requirement_met, published_requirement_not_met, needs_review, or not_applicable — never approval probabilities or credit decisions.",
+  "test_suites": [
+    {
+      "finding_id": "GMR-0027",
+      "prior_finding_id": "CLR-028",
+      "product_id": "#02",
+      "factor_id": "F15",
+      "rule_summary": "Amex BLOC: FICO score >= 660 at application (model/bureau undisclosed; asterisk notes required score may be higher)",
+      "cases": [
+        {
+          "case_id": "T02-F15-01",
+          "type": "boundary_below",
+          "inputs": {
+            "score_value": 659,
+            "score_model": "FICO_8",
+            "channel": "Amex Business Blueprint online"
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T02-F15-02",
+          "type": "boundary_equal",
+          "inputs": {
+            "score_value": 660,
+            "score_model": "FICO_8",
+            "channel": "Amex Business Blueprint online"
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T02-F15-03",
+          "type": "boundary_above",
+          "inputs": {
+            "score_value": 720,
+            "score_model": "FICO_8",
+            "channel": "Amex Business Blueprint online"
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T02-F15-04",
+          "type": "wrong_score_model_vantage",
+          "inputs": {
+            "score_value": 700,
+            "score_model": "VantageScore_3.0",
+            "channel": "Amex Business Blueprint online"
+          },
+          "expected": "needs_review"
+        },
+        {
+          "case_id": "T02-F15-05",
+          "type": "missing_input",
+          "inputs": {
+            "score_value": null,
+            "score_model": null
+          },
+          "expected": "needs_review"
+        }
+      ]
+    },
+    {
+      "finding_id": "GMR-0028",
+      "prior_finding_id": "CLR-030",
+      "product_id": "#03",
+      "factor_id": "F12",
+      "rule_summary": "Amex Personal Loans: must hold an active Amex Card AND receive a targeted offer",
+      "cases": [
+        {
+          "case_id": "T03-F12-01",
+          "type": "both_met",
+          "inputs": {
+            "has_active_amex_card": true,
+            "has_targeted_offer": true
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T03-F12-02",
+          "type": "no_active_card",
+          "inputs": {
+            "has_active_amex_card": false,
+            "has_targeted_offer": true
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T03-F12-03",
+          "type": "no_offer",
+          "inputs": {
+            "has_active_amex_card": true,
+            "has_targeted_offer": false
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T03-F12-04",
+          "type": "missing_offer_flag",
+          "inputs": {
+            "has_active_amex_card": true,
+            "has_targeted_offer": null
+          },
+          "expected": "needs_review"
+        }
+      ]
+    },
+    {
+      "finding_id": "GMR-0029",
+      "prior_finding_id": "CLR-032",
+      "product_id": "#03",
+      "factor_id": "F17",
+      "rule_summary": "Amex Personal Loans: repeat applicants must wait >= 60 days after signing most recent loan agreement AND hold new preapproved offer",
+      "cases": [
+        {
+          "case_id": "T03-F17-01",
+          "type": "not_applicable_first_loan",
+          "inputs": {
+            "has_prior_amex_pl": false
+          },
+          "expected": "not_applicable"
+        },
+        {
+          "case_id": "T03-F17-02",
+          "type": "boundary_below_59d",
+          "inputs": {
+            "has_prior_amex_pl": true,
+            "days_since_last_signing": 59,
+            "has_new_offer": true
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T03-F17-03",
+          "type": "boundary_equal_60d",
+          "inputs": {
+            "has_prior_amex_pl": true,
+            "days_since_last_signing": 60,
+            "has_new_offer": true
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T03-F17-04",
+          "type": "boundary_above_61d",
+          "inputs": {
+            "has_prior_amex_pl": true,
+            "days_since_last_signing": 61,
+            "has_new_offer": true
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T03-F17-05",
+          "type": "missing_signing_date",
+          "inputs": {
+            "has_prior_amex_pl": true,
+            "days_since_last_signing": null,
+            "has_new_offer": true
+          },
+          "expected": "needs_review"
+        }
+      ]
+    },
+    {
+      "finding_id": "GMR-0030",
+      "prior_finding_id": "CLR-031",
+      "product_id": "#03",
+      "factor_id": "F18",
+      "rule_summary": "Amex Personal Loans: <= 2 active Amex Personal and/or Business Loans at any time (so <= 1 before adding a new loan)",
+      "cases": [
+        {
+          "case_id": "T03-F18-01",
+          "type": "boundary_below_can_add",
+          "inputs": {
+            "active_amex_pl_bl_count": 1,
+            "active_amex_bloc_count": 0
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T03-F18-02",
+          "type": "boundary_at_cap_cannot_add",
+          "inputs": {
+            "active_amex_pl_bl_count": 2,
+            "active_amex_bloc_count": 0
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T03-F18-03",
+          "type": "ambiguous_bloc_interaction",
+          "inputs": {
+            "active_amex_pl_bl_count": 1,
+            "active_amex_bloc_count": 1
+          },
+          "expected": "needs_review"
+        },
+        {
+          "case_id": "T03-F18-04",
+          "type": "missing_count",
+          "inputs": {
+            "active_amex_pl_bl_count": null
+          },
+          "expected": "needs_review"
+        }
+      ]
+    },
+    {
+      "finding_id": "GMR-0040",
+      "prior_finding_id": "CLR-038",
+      "product_id": "#08",
+      "factor_id": "F18",
+      "rule_summary": "AmeriCU Quick Cash: limit of 1 Quick Cash loan per member (must hold 0 active to add another)",
+      "cases": [
+        {
+          "case_id": "T08-F18-01",
+          "type": "zero_active_met",
+          "inputs": {
+            "active_americu_quickcash_count": 0,
+            "channel": "AmeriCU Online & Mobile Banking"
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T08-F18-02",
+          "type": "one_active_not_met",
+          "inputs": {
+            "active_americu_quickcash_count": 1,
+            "channel": "AmeriCU Online & Mobile Banking"
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T08-F18-03",
+          "type": "missing_input",
+          "inputs": {
+            "active_americu_quickcash_count": null
+          },
+          "expected": "needs_review"
+        }
+      ]
+    },
+    {
+      "finding_id": "GMR-0031",
+      "prior_finding_id": "CLR-107",
+      "product_id": "#12",
+      "factor_id": "F18",
+      "rule_summary": "Best Egg: max 2 open Best Egg loans, first loan in good standing, combined balances <= $100,000",
+      "cases": [
+        {
+          "case_id": "T12-F18-01",
+          "type": "boundary_equal_balance_ok",
+          "inputs": {
+            "open_bestegg_loans": 1,
+            "existing_balance_usd": 60000,
+            "requested_loan_usd": 40000,
+            "first_loan_good_standing": true
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T12-F18-02",
+          "type": "boundary_above_balance_fail",
+          "inputs": {
+            "open_bestegg_loans": 1,
+            "existing_balance_usd": 60000,
+            "requested_loan_usd": 40001,
+            "first_loan_good_standing": true
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T12-F18-03",
+          "type": "boundary_at_loan_count_cap",
+          "inputs": {
+            "open_bestegg_loans": 2,
+            "existing_balance_usd": 20000,
+            "requested_loan_usd": 10000,
+            "first_loan_good_standing": true
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T12-F18-04",
+          "type": "not_in_good_standing",
+          "inputs": {
+            "open_bestegg_loans": 1,
+            "existing_balance_usd": 10000,
+            "requested_loan_usd": 10000,
+            "first_loan_good_standing": false
+          },
+          "expected": "published_requirement_not_met"
+        }
+      ]
+    },
+    {
+      "finding_id": "GMR-0032",
+      "prior_finding_id": "CLR-055",
+      "product_id": "#13",
+      "factor_id": "F15",
+      "rule_summary": "Chase BLOC: personal FICO Score >= 660 required (multi-owner: at least one guarantor >= 660)",
+      "cases": [
+        {
+          "case_id": "T13-F15-01",
+          "type": "boundary_below",
+          "inputs": {
+            "guarantor_scores": [
+              {
+                "score": 659,
+                "model": "FICO_8"
+              }
+            ]
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T13-F15-02",
+          "type": "boundary_equal",
+          "inputs": {
+            "guarantor_scores": [
+              {
+                "score": 660,
+                "model": "FICO_8"
+              }
+            ]
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T13-F15-03",
+          "type": "exception_multi_owner_one_passes",
+          "inputs": {
+            "guarantor_scores": [
+              {
+                "score": 640,
+                "model": "FICO_8"
+              },
+              {
+                "score": 685,
+                "model": "FICO_8"
+              }
+            ]
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T13-F15-04",
+          "type": "wrong_score_model_vantage",
+          "inputs": {
+            "guarantor_scores": [
+              {
+                "score": 700,
+                "model": "VantageScore_3.0"
+              }
+            ]
+          },
+          "expected": "needs_review"
+        }
+      ]
+    },
+    {
+      "finding_id": "GMR-0033",
+      "prior_finding_id": "CLR-100",
+      "product_id": "#27",
+      "factor_id": "F22",
+      "rule_summary": "First Citizens SBA Express: no prior federal loan default causing loss to federal government (with PN 5000-879464 non-controlling minority equity exception eff. 2026-06-01)",
+      "cases": [
+        {
+          "case_id": "T27-F22-01",
+          "type": "clean_caivrs",
+          "inputs": {
+            "caivrs_prior_federal_loss": false,
+            "channel": "SBA Express"
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T27-F22-02",
+          "type": "controlling_owner_prior_loss",
+          "inputs": {
+            "caivrs_prior_federal_loss": true,
+            "associate_role": "controlling_owner",
+            "loss_satisfied": false,
+            "channel": "SBA Express"
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T27-F22-03",
+          "type": "exception_non_controlling_minority",
+          "inputs": {
+            "caivrs_prior_federal_loss": true,
+            "associate_role": "non_controlling_minority_equity_investor",
+            "application_date": "2026-12-14",
+            "channel": "SBA Express"
+          },
+          "expected": "needs_review"
+        },
+        {
+          "case_id": "T27-F22-04",
+          "type": "wrong_product_conventional",
+          "inputs": {
+            "product_id": "#25",
+            "caivrs_prior_federal_loss": true
+          },
+          "expected": "not_applicable"
+        }
+      ]
+    },
+    {
+      "finding_id": "GMR-0034",
+      "prior_finding_id": "CLR-013",
+      "product_id": "#34",
+      "factor_id": "F15",
+      "rule_summary": "Happy Money The Payoff Loan: FICO Score >= 620 (model version and bureau undisclosed)",
+      "cases": [
+        {
+          "case_id": "T34-F15-01",
+          "type": "boundary_below",
+          "inputs": {
+            "score_value": 619,
+            "score_model": "FICO_8",
+            "channel": "happymoney.com direct"
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T34-F15-02",
+          "type": "boundary_equal",
+          "inputs": {
+            "score_value": 620,
+            "score_model": "FICO_8",
+            "channel": "happymoney.com direct"
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T34-F15-03",
+          "type": "boundary_above",
+          "inputs": {
+            "score_value": 621,
+            "score_model": "FICO_8",
+            "channel": "happymoney.com direct"
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T34-F15-04",
+          "type": "wrong_score_model_vantage",
+          "inputs": {
+            "score_value": 650,
+            "score_model": "VantageScore_3.0",
+            "channel": "happymoney.com direct"
+          },
+          "expected": "needs_review"
+        },
+        {
+          "case_id": "T34-F15-05",
+          "type": "missing_score",
+          "inputs": {
+            "score_value": null,
+            "score_model": null
+          },
+          "expected": "needs_review"
+        }
+      ]
+    },
+    {
+      "finding_id": "GMR-0035",
+      "prior_finding_id": "CLR-132",
+      "product_id": "#41",
+      "factor_id": "F12",
+      "rule_summary": "KeyBank Preferred Credit Line: online application requires existing KeyBank client",
+      "cases": [
+        {
+          "case_id": "T41-F12-01",
+          "type": "online_existing_client",
+          "inputs": {
+            "is_existing_keybank_client": true,
+            "channel": "KeyBank online"
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T41-F12-02",
+          "type": "online_non_client",
+          "inputs": {
+            "is_existing_keybank_client": false,
+            "channel": "KeyBank online"
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T41-F12-03",
+          "type": "branch_channel_exception",
+          "inputs": {
+            "is_existing_keybank_client": false,
+            "channel": "KeyBank branch"
+          },
+          "expected": "not_applicable"
+        }
+      ]
+    },
+    {
+      "finding_id": "GMR-0042",
+      "prior_finding_id": "CLR-136",
+      "product_id": "#45",
+      "factor_id": "F18",
+      "rule_summary": "Navy Federal GO BIZ: max 1 GO BIZ card per business membership AND max 2 total across memberships",
+      "cases": [
+        {
+          "case_id": "T45-F18-01",
+          "type": "eligible_first_for_entity_second_total",
+          "inputs": {
+            "gobiz_on_target_business_membership": 0,
+            "gobiz_total_across_memberships": 1
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T45-F18-02",
+          "type": "fail_entity_cap",
+          "inputs": {
+            "gobiz_on_target_business_membership": 1,
+            "gobiz_total_across_memberships": 1
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T45-F18-03",
+          "type": "fail_total_cap",
+          "inputs": {
+            "gobiz_on_target_business_membership": 0,
+            "gobiz_total_across_memberships": 2
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T45-F18-04",
+          "type": "missing_counts",
+          "inputs": {
+            "gobiz_on_target_business_membership": null,
+            "gobiz_total_across_memberships": 1
+          },
+          "expected": "needs_review"
+        }
+      ]
+    },
+    {
+      "finding_id": "GMR-0036",
+      "prior_finding_id": "CLR-070",
+      "product_id": "#46",
+      "factor_id": "F17",
+      "rule_summary": "Navy Federal GO REWARDS: max 1 new NFCU credit card per 90 days (0 opened in prior 90 days before applying)",
+      "cases": [
+        {
+          "case_id": "T46-F17-01",
+          "type": "boundary_below_89d",
+          "inputs": {
+            "days_since_last_nfcu_card_open": 89
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T46-F17-02",
+          "type": "boundary_equal_90d",
+          "inputs": {
+            "days_since_last_nfcu_card_open": 90
+          },
+          "expected": "needs_review"
+        },
+        {
+          "case_id": "T46-F17-03",
+          "type": "boundary_above_91d",
+          "inputs": {
+            "days_since_last_nfcu_card_open": 91
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T46-F17-04",
+          "type": "missing_date",
+          "inputs": {
+            "days_since_last_nfcu_card_open": null
+          },
+          "expected": "needs_review"
+        }
+      ]
+    },
+    {
+      "finding_id": "GMR-0037",
+      "prior_finding_id": "CLR-071",
+      "product_id": "#46",
+      "factor_id": "F18",
+      "rule_summary": "Navy Federal GO REWARDS: max 3 primary NFCU personal credit cards (Home Equity and GO BIZ excluded; <=2 before adding another)",
+      "cases": [
+        {
+          "case_id": "T46-F18-01",
+          "type": "boundary_below_2_cards",
+          "inputs": {
+            "primary_nfcu_personal_cards": 2,
+            "gobiz_cards": 1,
+            "home_equity_cards": 1
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T46-F18-02",
+          "type": "boundary_at_3_cards",
+          "inputs": {
+            "primary_nfcu_personal_cards": 3,
+            "gobiz_cards": 0
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T46-F18-03",
+          "type": "missing_count",
+          "inputs": {
+            "primary_nfcu_personal_cards": null
+          },
+          "expected": "needs_review"
+        }
+      ]
+    },
+    {
+      "finding_id": "GMR-0038",
+      "prior_finding_id": "CLR-104",
+      "product_id": "#49",
+      "factor_id": "F18",
+      "rule_summary": "Prosper Personal Loan: max 2 outstanding Prosper loans, 1st current, held >= 6 months, combined principal <= $50,000",
+      "cases": [
+        {
+          "case_id": "T49-F18-01",
+          "type": "boundary_equal_met",
+          "inputs": {
+            "open_prosper_loans": 1,
+            "first_loan_current": true,
+            "first_loan_months_held": 6,
+            "existing_principal_usd": 20000,
+            "requested_usd": 30000
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T49-F18-02",
+          "type": "fail_seasoning_5m",
+          "inputs": {
+            "open_prosper_loans": 1,
+            "first_loan_current": true,
+            "first_loan_months_held": 5,
+            "existing_principal_usd": 10000,
+            "requested_usd": 10000
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T49-F18-03",
+          "type": "fail_balance_cap",
+          "inputs": {
+            "open_prosper_loans": 1,
+            "first_loan_current": true,
+            "first_loan_months_held": 12,
+            "existing_principal_usd": 30000,
+            "requested_usd": 20001
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T49-F18-04",
+          "type": "fail_count_cap",
+          "inputs": {
+            "open_prosper_loans": 2,
+            "first_loan_current": true,
+            "first_loan_months_held": 12,
+            "existing_principal_usd": 10000,
+            "requested_usd": 5000
+          },
+          "expected": "published_requirement_not_met"
+        }
+      ]
+    },
+    {
+      "finding_id": "GMR-0044",
+      "prior_finding_id": "CLR-106",
+      "product_id": "#49",
+      "factor_id": "F21",
+      "rule_summary": "Prosper Personal Loan: repeat borrower never > 15 days late on any Prosper loan in last 12 months",
+      "cases": [
+        {
+          "case_id": "T49-F21-01",
+          "type": "not_applicable_new_borrower",
+          "inputs": {
+            "has_prior_prosper_loan": false
+          },
+          "expected": "not_applicable"
+        },
+        {
+          "case_id": "T49-F21-02",
+          "type": "boundary_equal_15d_met",
+          "inputs": {
+            "has_prior_prosper_loan": true,
+            "max_dpd_prosper_12m": 15
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T49-F21-03",
+          "type": "boundary_above_16d_fail",
+          "inputs": {
+            "has_prior_prosper_loan": true,
+            "max_dpd_prosper_12m": 16
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T49-F21-04",
+          "type": "missing_dpd",
+          "inputs": {
+            "has_prior_prosper_loan": true,
+            "max_dpd_prosper_12m": null
+          },
+          "expected": "needs_review"
+        }
+      ]
+    },
+    {
+      "finding_id": "GMR-0043",
+      "prior_finding_id": "CLR-105",
+      "product_id": "#49",
+      "factor_id": "F22",
+      "rule_summary": "Prosper Personal Loan: repeat borrower must have 0 prior Prosper charge-offs",
+      "cases": [
+        {
+          "case_id": "T49-F22-01",
+          "type": "not_applicable_new_borrower",
+          "inputs": {
+            "has_prior_prosper_loan": false
+          },
+          "expected": "not_applicable"
+        },
+        {
+          "case_id": "T49-F22-02",
+          "type": "zero_chargeoffs_met",
+          "inputs": {
+            "has_prior_prosper_loan": true,
+            "prior_prosper_chargeoffs": 0
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T49-F22-03",
+          "type": "one_chargeoff_fail",
+          "inputs": {
+            "has_prior_prosper_loan": true,
+            "prior_prosper_chargeoffs": 1
+          },
+          "expected": "published_requirement_not_met"
+        }
+      ]
+    },
+    {
+      "finding_id": "GMR-0002",
+      "prior_finding_id": "CLR-023",
+      "product_id": "#51",
+      "factor_id": "F18",
+      "rule_summary": "SoFi Personal Loan: existing SoFi PL borrowers must have made >= 3 payments on each existing SoFi PL (AND most recent 3 on-time per GMR-0001)",
+      "cases": [
+        {
+          "case_id": "T51-F18-01",
+          "type": "not_applicable_new_borrower",
+          "inputs": {
+            "existing_sofi_pl_count": 0
+          },
+          "expected": "not_applicable"
+        },
+        {
+          "case_id": "T51-F18-02",
+          "type": "boundary_below_2_pmts",
+          "inputs": {
+            "existing_sofi_pl_count": 1,
+            "min_payments_made_per_loan": 2,
+            "late_in_last_3_max": 0
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T51-F18-03",
+          "type": "boundary_equal_3_pmts",
+          "inputs": {
+            "existing_sofi_pl_count": 1,
+            "min_payments_made_per_loan": 3,
+            "late_in_last_3_max": 0
+          },
+          "expected": "published_requirement_met"
+        }
+      ]
+    },
+    {
+      "finding_id": "GMR-0001",
+      "prior_finding_id": "CLR-023",
+      "product_id": "#51",
+      "factor_id": "F21",
+      "rule_summary": "SoFi Personal Loan: existing SoFi PL borrowers must have 0 late payments in most recent 3 payments on each existing SoFi PL",
+      "cases": [
+        {
+          "case_id": "T51-F21-01",
+          "type": "not_applicable_new_borrower",
+          "inputs": {
+            "existing_sofi_pl_count": 0
+          },
+          "expected": "not_applicable"
+        },
+        {
+          "case_id": "T51-F21-02",
+          "type": "boundary_equal_0_lates",
+          "inputs": {
+            "existing_sofi_pl_count": 1,
+            "min_payments_made_per_loan": 3,
+            "late_in_last_3_max": 0
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T51-F21-03",
+          "type": "boundary_above_1_late",
+          "inputs": {
+            "existing_sofi_pl_count": 1,
+            "min_payments_made_per_loan": 6,
+            "late_in_last_3_max": 1
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T51-F21-04",
+          "type": "missing_input",
+          "inputs": {
+            "existing_sofi_pl_count": 1,
+            "min_payments_made_per_loan": 4,
+            "late_in_last_3_max": null
+          },
+          "expected": "needs_review"
+        }
+      ]
+    },
+    {
+      "finding_id": "GMR-0003",
+      "prior_finding_id": null,
+      "product_id": "#59",
+      "factor_id": "F18",
+      "rule_summary": "Wells Fargo BusinessLine: applicant business must not already have a BusinessLine product (= 0 existing)",
+      "cases": [
+        {
+          "case_id": "T59-F18-01",
+          "type": "zero_existing_met",
+          "inputs": {
+            "existing_wf_businessline_count": 0,
+            "is_business_owner": true
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T59-F18-02",
+          "type": "one_existing_fail",
+          "inputs": {
+            "existing_wf_businessline_count": 1,
+            "is_business_owner": true
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T59-F18-03",
+          "type": "missing_input",
+          "inputs": {
+            "existing_wf_businessline_count": null,
+            "is_business_owner": true
+          },
+          "expected": "needs_review"
+        },
+        {
+          "case_id": "T59-F18-04",
+          "type": "undated_source_strict_gate",
+          "inputs": {
+            "existing_wf_businessline_count": 0,
+            "strict_dated_source_required": true
+          },
+          "expected": "needs_review"
+        }
+      ]
+    },
+    {
+      "finding_id": "GMR-0039",
+      "prior_finding_id": "CLR-087",
+      "product_id": "#60",
+      "factor_id": "F12",
+      "rule_summary": "Wells Fargo Personal Loan: existing customer with qualifying consumer product open >= 12 months",
+      "cases": [
+        {
+          "case_id": "T60-F12-01",
+          "type": "boundary_below_11m",
+          "inputs": {
+            "wf_qualifying_consumer_product_months": 11
+          },
+          "expected": "published_requirement_not_met"
+        },
+        {
+          "case_id": "T60-F12-02",
+          "type": "boundary_equal_12m",
+          "inputs": {
+            "wf_qualifying_consumer_product_months": 12
+          },
+          "expected": "published_requirement_met"
+        },
+        {
+          "case_id": "T60-F12-03",
+          "type": "non_qualifying_product_unknown",
+          "inputs": {
+            "wf_product_type": "business_checking_only",
+            "wf_qualifying_consumer_product_months": null
+          },
+          "expected": "needs_review"
+        }
+      ]
+    }
+  ]
+}
